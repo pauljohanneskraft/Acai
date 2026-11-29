@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Reports work on this codebase that was still running when the app last stopped, with the action that redoes it.
 struct CodebaseInterruptedBanner<StaleBanner: View>: View {
-    @ObservedObject var activityCenter: ActivityCenter
+    let activityCenter: ActivityCenter
     let codebaseID: UUID
     let phase: (InterruptedOperationRecord.CodebaseWork) -> AsyncOperationPhase
     let resume: (InterruptedOperationRecord.CodebaseWork) -> Void
