@@ -6,7 +6,7 @@ import AcaiCore
 /// A burst of changes to the one shared store must cost one animated prune, not one per change.
 @Suite("ProjectBrowserViewModel selection prune", .timeLimit(.minutes(1)))
 @MainActor
-struct ProjectBrowserViewModelSelectionPruneTests {
+struct ProjectBrowserSelectionPruneTests {
     private func makeModel() -> ProjectBrowserViewModel {
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("acai-prune-tests-\(UUID().uuidString)", isDirectory: true)
