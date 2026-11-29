@@ -123,6 +123,37 @@ struct StateDiagramViewModelTests {
         #expect(vm.diagram?.transitions.isEmpty == true)
     }
 
+    /// The selected transition sits at index 2 before the filter and index 1 after it.
+    @Test("A filter that removes an earlier transition keeps the selected one")
+    func filterKeepsSelectionWhenAnEarlierTransitionGoes() throws {
+        let vm = StateDiagramViewModel(artifact: artifact(), configuration: config())
+        let before = try #require(vm.diagram?.transitions)
+        let index = try #require(before.firstIndex { $0.from == "state_loading" })
+        vm.selectTransition(at: index)
+        let selected = before[index]
+
+        vm.applyFilter(Selector(typeGlob: "load*"))
+
+        #expect(vm.selectedTransition == selected)
+        let after = try #require(vm.diagram?.transitions)
+        let moved = try #require(after.firstIndex(of: selected))
+        #expect(moved != index)
+        #expect(vm.isSelectedTransition(at: moved))
+    }
+
+    @Test("Filtering out the selected transition clears the selection")
+    func filteringOutTheSelectedTransitionClearsIt() throws {
+        let vm = StateDiagramViewModel(artifact: artifact(), configuration: config())
+        let before = try #require(vm.diagram?.transitions)
+        let index = try #require(before.firstIndex { $0.to == "state_idle" })
+        vm.selectTransition(at: index)
+        #expect(vm.selectedTransition != nil)
+
+        vm.applyFilter(Selector(typeGlob: "load*"))
+
+        #expect(vm.selectedTransition == nil)
+    }
+
     @Test func filterKeepsPositionOverridesForSurvivingNodes() {
         let vm = StateDiagramViewModel(artifact: artifact(), configuration: config())
         vm.positionOverrides = ["state_loading": CGPoint(x: 5, y: 6)]
@@ -205,10 +236,12 @@ struct StateDiagramViewModelTests {
         #expect(vm.transitionDeltaStatus(transition) == nil)
     }
 
-    @Test func aComparisonChangeDropsPositionsSelectionAndHistoryInPlace() {
+    @Test("A comparison change drops positions and history but keeps a surviving selection")
+    func aComparisonChangeKeepsASurvivingSelection() throws {
         let vm = StateDiagramViewModel(artifact: artifact(), configuration: config())
         vm.positionOverrides["state_idle"] = CGPoint(x: 40, y: 0)
-        vm.selectedTransitionID = 0
+        vm.selectTransition(at: 0)
+        let selected = try #require(vm.selectedTransition)
         vm.recordUndo()
         #expect(vm.canUndo)
 
@@ -216,7 +249,7 @@ struct StateDiagramViewModelTests {
 
         #expect(vm.isDeltaMode)
         #expect(vm.positionOverrides.isEmpty)
-        #expect(vm.selectedTransitionID == nil)
+        #expect(vm.selectedTransition == selected)
         #expect(!vm.canUndo)
 
         vm.updateComparison(artifact: artifact(), comparison: nil)
