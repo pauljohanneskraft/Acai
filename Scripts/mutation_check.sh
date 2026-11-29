@@ -19,6 +19,9 @@ MODULES="$MODULES AcaiDart AcaiPython AcaiCFamily CPythonScanner"
 TIME_LIMIT="${MUTATION_CHECK_TIME_LIMIT:-1200}"
 STARTED=$(date +%s)
 
+# Spawned from inside another `swift test`, an unbounded nested build starves the suite around it.
+JOBS=${MUTATION_CHECK_JOBS:+--jobs $MUTATION_CHECK_JOBS}
+
 # coreutils' `timeout`, which macOS does not ship; without it the budget is checked between hunks.
 TIMEOUT=$(command -v timeout || command -v gtimeout || true)
 
@@ -106,15 +109,18 @@ if [ ! -s "$WORK/hunks.tsv" ]; then
     echo "✓ No hunks under the engine or its plugins between $1 and HEAD."
     exit 0
 fi
+# Not `wc -l`: BSD pads its number, which indents the report into a Markdown code block.
+HUNKS=$(awk 'END { print NR }' "$WORK/hunks.tsv")
 
 # Judged against HEAD's own tests, whole and green: `--filter` and `--parallel` both run fewer.
 echo "▸ Building HEAD and running its tests to compare against"
-if ! swift build --package-path "$TREE" --scratch-path "$SCRATCH" --build-tests > "$WORK/baseline.log" 2>&1; then
+if ! swift build $JOBS --package-path "$TREE" --scratch-path "$SCRATCH" --build-tests \
+    > "$WORK/baseline.log" 2>&1; then
     echo "✗ HEAD does not build, so a reverted hunk proves nothing:" >&2
     tail -30 "$WORK/baseline.log" >&2
     exit 1
 fi
-if ! swift test --package-path "$TREE" --scratch-path "$SCRATCH" > "$WORK/baseline.log" 2>&1; then
+if ! swift test $JOBS --package-path "$TREE" --scratch-path "$SCRATCH" > "$WORK/baseline.log" 2>&1; then
     echo "✗ HEAD's own tests do not pass, so every reverted hunk would look caught:" >&2
     tail -30 "$WORK/baseline.log" >&2
     exit 1
@@ -145,8 +151,8 @@ while IFS=$'\t' read -r PATCH FILE LOCATION <&3; do
     fi
 
     STATUS=0
-    bounded "$REMAINING" swift build --package-path "$TREE" --scratch-path "$SCRATCH" --build-tests \
-        > "$WORK/build.log" 2>&1 || STATUS=$?
+    bounded "$REMAINING" swift build $JOBS --package-path "$TREE" --scratch-path "$SCRATCH" \
+        --build-tests > "$WORK/build.log" 2>&1 || STATUS=$?
     REMAINING=$((TIME_LIMIT - ($(date +%s) - STARTED)))
     if [ "$STATUS" -eq 124 ] || [ "$REMAINING" -le 0 ]; then
         UNREACHED+=("$FILE:$LOCATION")
@@ -159,7 +165,7 @@ while IFS=$'\t' read -r PATCH FILE LOCATION <&3; do
         echo "  — not applicable"
     else
         STATUS=0
-        bounded "$REMAINING" swift test --package-path "$TREE" --scratch-path "$SCRATCH" \
+        bounded "$REMAINING" swift test $JOBS --package-path "$TREE" --scratch-path "$SCRATCH" \
             > "$WORK/test.log" 2>&1 || STATUS=$?
         if [ "$STATUS" -eq 124 ]; then
             UNREACHED+=("$FILE:$LOCATION")
@@ -188,7 +194,7 @@ done 3< "$WORK/hunks.tsv"
     echo "## Mutation check"
     echo
     printf '%s hunk(s) against `%s`: %s caught, %s surviving, %s not applicable, %s not reached.\n' \
-        "$(wc -l < "$WORK/hunks.tsv")" "$1" "$CAUGHT" "${#SURVIVING[@]}" "${#SKIPPED[@]}" "${#UNREACHED[@]}"
+        "$HUNKS" "$1" "$CAUGHT" "${#SURVIVING[@]}" "${#SKIPPED[@]}" "${#UNREACHED[@]}"
     if [ "${#SURVIVING[@]}" -gt 0 ]; then
         printf '\n### Surviving — no test sees this change\n\n'
         printf -- '- `%s`\n' "${SURVIVING[@]}"

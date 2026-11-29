@@ -24,11 +24,17 @@ cat > Package.swift <<'EOF'
 // swift-tools-version:6.0
 import PackageDescription
 
+// Host directories so the check's path filter covers them, but names of its own: a nested runner
+// resolves `<Module>.so` through the outer run's LD_LIBRARY_PATH before its own directory.
 let package = Package(
     name: "Fixture",
     targets: [
-        .target(name: "AcaiCore"),
-        .testTarget(name: "AcaiCoreTests", dependencies: ["AcaiCore"]),
+        .target(name: "MutationFixture", path: "Sources/AcaiCore"),
+        .testTarget(
+            name: "MutationFixtureTests",
+            dependencies: ["MutationFixture"],
+            path: "Tests/AcaiCoreTests"
+        ),
     ]
 )
 EOF
@@ -71,7 +77,7 @@ write_tests() {
     cat > "$1/Tests/AcaiCoreTests/TotalTests.swift" <<'EOF'
 import Testing
 import XCTest
-import AcaiCore
+import MutationFixture
 
 @Test func totalOfOne() { #expect(Total(values: [4]).sum == 4) }
 
@@ -154,7 +160,7 @@ fi
 cp -a "$FIXTURE/." "$PROBE"
 git -C "$PROBE" worktree prune
 cat > "$PROBE/Tests/AcaiCoreTests/TotalTests.swift" <<'EOF'
-import AcaiCore
+import MutationFixture
 
 func unusedHelper() -> Total { Total(values: []) }
 EOF
