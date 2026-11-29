@@ -4,8 +4,7 @@ import Observation
 import Testing
 @testable import AcaiApp
 
-/// `ActivityCenter` is `@Observable`, so a view reading one of its lists must not be invalidated by a
-/// change to the other.
+/// `ActivityCenter` is `@Observable`, so a view reading one list is not invalidated by the other.
 @Suite("ActivityCenter observation", .timeLimit(.minutes(1)))
 @MainActor
 struct ActivityCenterObservationTests {
