@@ -1,7 +1,13 @@
 import Foundation
 import Testing
 
-@Suite("mutation_check.sh", .timeLimit(.minutes(10)))
+// Opt-in: its nested SwiftPM builds hold the machine for ~100s, which trips the time limit of every
+// other test sharing a `swift test --parallel` run.
+@Suite(
+    "mutation_check.sh",
+    .enabled(if: ProcessInfo.processInfo.environment["ACAI_RUN_SCRIPT_TESTS"] != nil),
+    .timeLimit(.minutes(10))
+)
 struct MutationCheckTests {
 
     @Test func everyHunkOutcomeIsClassified() throws {
