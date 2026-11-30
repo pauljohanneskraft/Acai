@@ -325,4 +325,56 @@ struct SequenceDiagramTests {
         let diagram = SequenceDiagramBuilder(entryPoint: ("A", "a")).build(from: art)
         #expect(diagram.title == "A.a()")
     }
+
+    // MARK: - Construction
+
+    /// A construction is traced to the target's initializer by ``MemberKind``, so a site naming the
+    /// type (Java, Dart, C++) still expands the constructor's own body, and the message is labelled
+    /// with the constructor the language declares rather than with the type.
+    @Test func tracesAConstructionToTheInitializerWhateverTheSiteNames() {
+        for siteName in ["Song", "init", "__init__", "constructor"] {
+            let art = artifact(types: [
+                type("Factory", members: [
+                    method("make", calls: [
+                        CallSite(receiver: .type("Song"), methodName: siteName, isConstruction: true)
+                    ])
+                ]),
+                type("Song", members: [
+                    Member(
+                        name: "init", kind: .initializer, accessLevel: .internal,
+                        callSites: [CallSite(receiver: .type("Tagger"), methodName: "tag")]),
+                    method("play")
+                ]),
+                type("Tagger", members: [method("tag")])
+            ])
+
+            let diagram = SequenceDiagramBuilder(entryPoint: ("Factory", "make")).build(from: art)
+
+            #expect(diagram.messages.first?.label == "init", "\(siteName) was labelled wrongly")
+            #expect(
+                diagram.participants.map(\.name) == ["Factory", "Song", "Tagger"],
+                "\(siteName) did not expand the initializer's body")
+        }
+    }
+
+    /// Resolution by kind is confined to constructions: an ordinary call naming the type matches no
+    /// member, so the participant appears without its body being expanded.
+    @Test func anOrdinaryCallNamingTheTypeDoesNotExpandItsInitializer() {
+        let art = artifact(types: [
+            type("Factory", members: [
+                method("make", calls: [CallSite(receiver: .type("Song"), methodName: "Song")])
+            ]),
+            type("Song", members: [
+                Member(
+                    name: "init", kind: .initializer, accessLevel: .internal,
+                    callSites: [CallSite(receiver: .type("Tagger"), methodName: "tag")])
+            ]),
+            type("Tagger", members: [method("tag")])
+        ])
+
+        let diagram = SequenceDiagramBuilder(entryPoint: ("Factory", "make")).build(from: art)
+
+        #expect(diagram.participants.map(\.name) == ["Factory", "Song"])
+        #expect(diagram.messages.first?.label == "Song")
+    }
 }
