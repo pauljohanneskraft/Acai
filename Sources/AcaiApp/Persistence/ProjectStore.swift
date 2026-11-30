@@ -75,10 +75,9 @@ final class ProjectStore: ObservableObject {
     /// Writes generated diagrams, coalescing bursts. Injectable so a test can count writes and
     /// shorten the debounce.
     let diagramWriter: DebouncedDiagramWriter
-    /// The shared analysis store an artifact is read from and written to. `AnalysisStore.standard`
-    /// (`~/.acai/analysis`) only for the production `baseDir`, shared there with the CLI and an MCP
-    /// session over the same directory; any other `baseDir` keeps its analyses under itself, so a
-    /// test's writes never reach the real store.
+    /// Where an artifact is read from and written to: `AnalysisStore.standard` (`~/.acai/analysis`,
+    /// shared with the CLI and an MCP session) for the production `baseDir`, and `<baseDir>/analysis`
+    /// for any other, so a test's writes never reach the real store.
     let analysisStore: AnalysisStore
     /// `nil` by default over an explicit `baseDir`, so a test never writes the real App Group container.
     let widgetPublisher: CodebaseWidgetPublisher?
@@ -112,17 +111,18 @@ final class ProjectStore: ObservableObject {
     ) {
         self.diagramWriter = diagramWriter
         let fileManager = FileManager.default
-        var isProductionBaseDir = false
         if let baseDir {
             self.baseDir = baseDir
             self.widgetPublisher = widgetPublisher
+            self.analysisStore = analysisStore ?? AnalysisStore(under: baseDir)
         } else if let fixtureBaseDir = UITestFixtureResolver().resolveBaseDir() {
             self.baseDir = fixtureBaseDir
             self.widgetPublisher = CodebaseWidgetPublisher(
                 store: CodebaseWidgetSnapshotStore(containerURL: fixtureBaseDir.appendingPathComponent("widget")))
+            self.analysisStore = analysisStore ?? AnalysisStore(under: fixtureBaseDir)
         } else {
-            isProductionBaseDir = true
             self.widgetPublisher = widgetPublisher ?? CodebaseWidgetPublisher()
+            self.analysisStore = analysisStore ?? .standard
             #if os(macOS)
             let appSupport = try? fileManager.url(
                 for: .applicationSupportDirectory,
@@ -139,17 +139,10 @@ final class ProjectStore: ObservableObject {
                 .appendingPathComponent("AcaiApp", isDirectory: true)
             #endif
         }
-        self.analysisStore = analysisStore
-            ?? (isProductionBaseDir
-                ? .standard
-                : AnalysisStore(directory: self.baseDir.appendingPathComponent("analysis", isDirectory: true)))
         self.activityCenter = ActivityCenter(store: InterruptedOperationStore(baseDir: self.baseDir))
-        try? fileManager.createDirectory(at: self.baseDir, withIntermediateDirectories: true)
-        try? fileManager.createDirectory(at: projectsDir, withIntermediateDirectories: true)
-        try? fileManager.createDirectory(at: diagramsDir, withIntermediateDirectories: true)
-        try? fileManager.createDirectory(at: rulesDir, withIntermediateDirectories: true)
-        try? fileManager.createDirectory(at: gitRepositoriesDir, withIntermediateDirectories: true)
-        try? fileManager.createDirectory(at: gitWorktreesDir, withIntermediateDirectories: true)
+        for directory in [self.baseDir, projectsDir, diagramsDir, rulesDir, gitRepositoriesDir, gitWorktreesDir] {
+            try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
         activityCenter.onPersistenceFailure = { @MainActor [weak self] error in
             self?.report(.app("Error.ActivityCenter.LedgerWriteFailed \(error.localizedDescription)"))
         }

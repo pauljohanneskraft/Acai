@@ -10,15 +10,19 @@ import Foundation
 /// human-chosen name as the file name, so `acai store <name> <dir>` keeps writing (and `acai list`
 /// keeps listing) exactly the files it always has.
 public struct AnalysisStore: Sendable {
-    /// Resolved on each access rather than captured once, so a process that sets
-    /// ``AcaiConstants/homeDirectoryVariable`` after launch still reads and writes the
-    /// directory that variable names.
+    /// Resolved on each access, so a process that sets ``AcaiConstants/homeDirectoryVariable`` after
+    /// launch still reads and writes the directory that variable names.
     public static var standard: AnalysisStore { AnalysisStore() }
 
     public let directory: URL
 
     public init(directory: URL = AcaiConstants.standard.analysisDirectory) {
         self.directory = directory
+    }
+
+    /// The store `baseDir` keeps to itself, in the same `analysis` subdirectory the shared one uses.
+    public init(under baseDir: URL) {
+        self.init(directory: baseDir.appendingPathComponent("analysis", isDirectory: true))
     }
 
     /// One analysis: the artifact, where it came from, and enough to tell whether it's still
