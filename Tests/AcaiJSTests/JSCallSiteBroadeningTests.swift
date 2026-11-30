@@ -86,7 +86,7 @@ struct JSCallSiteBroadeningTests {
         let worker = artifact.types.first { $0.name == "Worker" }
         let sites = worker?.members.first { $0.name == "run" }?.callSites ?? []
         #expect(sites.count == 2)
-        #expect(sites.allSatisfy { $0.methodName == "constructor" && $0.receiver == .type("Thing") })
+        #expect(sites.allSatisfy { $0.isConstruction && $0.receiver == .type("Thing") })
     }
 
     /// A qualified `new ns.Thing()` names no provable type, so it records no edge rather than one

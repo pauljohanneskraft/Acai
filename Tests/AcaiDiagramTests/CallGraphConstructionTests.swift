@@ -38,11 +38,40 @@ struct CallGraphConstructionTests {
         #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init()", weight: 1)])
     }
 
-    @Test func aMissingInitializerOnATypeThatDeclaresOthersStaysUnresolved() {
+    /// A construction is resolved by ``MemberKind/initializer``, not by the name the site carries, so
+    /// a site naming the type (Java, Dart, C++) reaches an initializer the parser recorded as `init`.
+    @Test func aConstructionResolvesToTheInitializerWhateverTheSiteNames() {
+        for siteName in ["B", "init", "__init__", "constructor"] {
+            let graph = CallGraphBuilder().build(from: artifact(
+                constructedMembers: [Member(name: "init", kind: .initializer, accessLevel: .internal)],
+                site: CallSite(receiver: .type("B"), methodName: siteName, isConstruction: true)))
+            #expect(graph.coverage.resolved == 1, "\(siteName) went unresolved")
+            #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init()", weight: 1)])
+        }
+    }
+
+    /// Resolution by kind is confined to constructions: an ordinary call still has to match a member
+    /// name, so naming the type does not reach its initializer.
+    @Test func anOrdinaryCallNamingTheTypeDoesNotReachItsInitializer() {
         let graph = CallGraphBuilder().build(from: artifact(
             constructedMembers: [Member(name: "init", kind: .initializer, accessLevel: .internal)],
-            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
+            site: CallSite(receiver: .type("B"), methodName: "B")))
         #expect(graph.coverage.resolved == 0)
+        #expect(graph.edges.isEmpty)
+    }
+
+    /// Overload choice among initializers is #506's, by arity: a one-argument construction picks the
+    /// one-parameter initializer rather than every declaration of the name.
+    @Test func aConstructionPicksTheInitializerOverloadMatchingItsArity() {
+        let graph = CallGraphBuilder().build(from: artifact(
+            constructedMembers: [
+                Member(name: "init", kind: .initializer, accessLevel: .internal),
+                Member(
+                    name: "init", kind: .initializer, accessLevel: .internal,
+                    parameters: [Parameter(internalName: "x", type: TypeReference(name: "Int"))])
+            ],
+            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true, arguments: [nil])))
+        #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init(Int)", weight: 1)])
     }
 
     @Test func anOrdinaryCallToAMissingMemberStaysUnresolved() {

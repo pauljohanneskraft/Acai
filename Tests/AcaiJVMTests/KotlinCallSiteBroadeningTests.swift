@@ -126,7 +126,7 @@ struct KotlinCallSiteBroadeningTests {
         let worker = artifact.types.first { $0.name == "Worker" }
         let sites = worker?.members.first { $0.name == "run" }?.callSites ?? []
         #expect(sites.contains { $0.methodName == "helper" && $0.receiver == .selfDispatch })
-        #expect(sites.contains { $0.methodName == "init" && $0.receiver == .type("Helper") })
+        #expect(sites.contains { $0.isConstruction && $0.receiver == .type("Helper") })
     }
 
     /// Calls made only from a property initializer, an `init { }` block, or a custom accessor are

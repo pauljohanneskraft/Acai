@@ -220,7 +220,7 @@
                 "filePath" : "bodies.py",
                 "line" : 15
               },
-              "methodName" : "__init__",
+              "methodName" : "Sink",
               "receiver" : {
                 "type" : {
                   "_0" : "Sink"
@@ -710,7 +710,7 @@
                 "filePath" : "bodies.py",
                 "line" : 39
               },
-              "methodName" : "__init__",
+              "methodName" : "Cache",
               "receiver" : {
                 "type" : {
                   "_0" : "Cache"
@@ -772,7 +772,7 @@
                 "filePath" : "bodies.py",
                 "line" : 42
               },
-              "methodName" : "__init__",
+              "methodName" : "Logger",
               "receiver" : {
                 "type" : {
                   "_0" : "Logger"
@@ -1285,7 +1285,7 @@
                 "filePath" : "bodies.py",
                 "line" : 49
               },
-              "methodName" : "__init__",
+              "methodName" : "Cache",
               "receiver" : {
                 "type" : {
                   "_0" : "Cache"
@@ -1303,7 +1303,7 @@
                 "filePath" : "bodies.py",
                 "line" : 50
               },
-              "methodName" : "__init__",
+              "methodName" : "Repository",
               "receiver" : {
                 "type" : {
                   "_0" : "Repository"
@@ -1941,7 +1941,7 @@
                 "filePath" : "bodies.py",
                 "line" : 79
               },
-              "methodName" : "__init__",
+              "methodName" : "Cache",
               "receiver" : {
                 "type" : {
                   "_0" : "Cache"
@@ -2222,7 +2222,7 @@
                 "filePath" : "bodies.py",
                 "line" : 91
               },
-              "methodName" : "__init__",
+              "methodName" : "Cache",
               "receiver" : {
                 "type" : {
                   "_0" : "Cache"
@@ -2284,7 +2284,7 @@
                 "filePath" : "bodies.py",
                 "line" : 94
               },
-              "methodName" : "__init__",
+              "methodName" : "Cache",
               "receiver" : {
                 "type" : {
                   "_0" : "Cache"
@@ -2302,7 +2302,7 @@
                 "filePath" : "bodies.py",
                 "line" : 95
               },
-              "methodName" : "__init__",
+              "methodName" : "Logger",
               "receiver" : {
                 "type" : {
                   "_0" : "Logger"
@@ -3009,7 +3009,7 @@
                 "filePath" : "bodies.py",
                 "line" : 135
               },
-              "methodName" : "__init__",
+              "methodName" : "Cache",
               "receiver" : {
                 "type" : {
                   "_0" : "Cache"

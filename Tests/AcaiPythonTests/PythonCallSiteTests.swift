@@ -201,7 +201,7 @@ struct PythonCallSiteTests {
         """
         let sites = callSites(source, method: "run")
         #expect(sites.map(\.receiver) == [.type("Widget")])
-        #expect(sites.map(\.methodName) == ["__init__"])
+        #expect(sites.allSatisfy { $0.isConstruction })
     }
 
     /// A bare call to anything that is not a declared type is unchanged: Python has no implicit
@@ -235,7 +235,7 @@ struct PythonCallSiteTests {
         let artifact = parser.parse(source: source, fileName: "test.py")
         let topLevel = artifact.freestandingFunctions.first { $0.name == "<top-level>" }
         #expect(topLevel?.callSites.map(\.receiver) == [.type("Widget")])
-        #expect(topLevel?.callSites.map(\.methodName) == ["__init__"])
+        #expect(topLevel?.callSites.allSatisfy { $0.isConstruction } == true)
     }
 
     /// An inherited `__init__` is recorded against the subclass exactly as an inherited regular
@@ -262,6 +262,7 @@ struct PythonCallSiteTests {
         """
         let sites = callSites(source, method: "run")
         #expect(sites.map(\.receiver) == [.type("Child"), .type("Child")])
-        #expect(sites.map(\.methodName) == ["__init__", "shared"])
+        #expect(sites.map(\.isConstruction) == [true, false])
+        #expect(sites.map(\.methodName) == ["Child", "shared"])
     }
 }
