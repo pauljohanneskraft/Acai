@@ -61,7 +61,7 @@ struct EnrichmentTests {
 
     @Test func annotationStereotypeWinsOverKind() {
         var user = type("User", kind: .class, accessLevel: .public)
-        user.annotations = ["@Entity"]
+        user.annotations = [Annotation(name: "Entity")]
         // The annotation → stereotype map is injected (it lives in a language's configuration now).
         #expect(user.stereotype(annotationStereotypes: ["entity": "entity"]) == "entity")
         #expect(user.stereotype(annotationStereotypes: [:]) == nil)
@@ -69,13 +69,13 @@ struct EnrichmentTests {
 
     @Test func kindStereotypeUsedWhenNoKnownAnnotation() {
         var widget = type("Widget", kind: .protocol, accessLevel: .public)
-        widget.annotations = ["@SomethingUnknown"]
+        widget.annotations = [Annotation(name: "SomethingUnknown")]
         #expect(widget.stereotype() == "interface")
     }
 
-    @Test func annotationStereotypeToleratesWhitespaceNewlinesAndQualifiers() {
+    @Test func annotationStereotypeResolvesAQualifiedMarkerAsItIsStored() {
         var user = type("User", kind: .class, accessLevel: .public)
-        user.annotations = ["\n  @jakarta.persistence.Table(name = \"users\")"]
+        user.annotations = [Annotation(source: "\n  @jakarta.persistence.Table(name = \"users\")")]
         #expect(user.stereotype(annotationStereotypes: ["table": "entity"]) == "entity")
     }
 

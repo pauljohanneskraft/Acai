@@ -84,7 +84,7 @@ struct TypeScriptParserTests {
         """
         let artifact = parser.parse(source: source, fileName: "app.ts")
         let comp = artifact.types[0]
-        #expect(comp.annotations.contains("@Component"))
+        #expect(comp.annotations.contains { $0.name == "Component" })
         #expect(comp.accessLevel == .public)
     }
 
@@ -164,7 +164,7 @@ struct TypeScriptParserTests {
         let artifact = parser.parse(source: source, fileName: "main.ts")
         let main = artifact.types[0]
         #expect(main.accessLevel == .public)
-        #expect(main.annotations.contains("default"))
+        #expect(main.annotations.contains(Annotation(name: "default")))
     }
 
     @Test func freestandingFunction() {
@@ -385,7 +385,7 @@ struct ExtendedTypeScriptParserTests {
         let decorated = artifact.types[0]
         #expect(decorated.annotations.count >= 3)
         let valueField = decorated.members.first { $0.name == "value" }
-        #expect(valueField?.annotations.contains("@Input") == true)
+        #expect(valueField?.annotations.contains(Annotation(name: "Input")) == true)
     }
 
     @Test func computedPropertyNames() {
@@ -466,7 +466,7 @@ struct ExtendedTypeScriptParserTests {
         let artifact = parser.parse(source: source, fileName: "exports.ts")
         let types = artifact.types
         #expect(types.count >= 1)
-        let defaultClass = types.first { $0.annotations.contains("default") }
+        let defaultClass = types.first { $0.annotations.contains(Annotation(name: "default")) }
         #expect(defaultClass != nil)
     }
 

@@ -9,7 +9,7 @@ struct DeadCodeScanTests {
         _ name: String,
         access: AccessLevel = .private,
         modifiers: [Modifier] = [],
-        annotations: [String] = [],
+        annotations: [Annotation] = [],
         calls: [CallSite] = []
     ) -> Member {
         Member(
@@ -22,7 +22,7 @@ struct DeadCodeScanTests {
         kind: MemberKind,
         access: AccessLevel = .private,
         modifiers: [Modifier] = [],
-        annotations: [String] = [],
+        annotations: [Annotation] = [],
         labels: [String] = []
     ) -> Member {
         Member(
@@ -61,7 +61,7 @@ struct DeadCodeScanTests {
                 method("unused"),
                 method("publicButUncalled", access: .public),
                 method("overridden", modifiers: [.override]),
-                method("lifecycle", annotations: ["@Test"])
+                method("lifecycle", annotations: [Annotation(name: "Test")])
             ],
             location: SourceLocation(filePath: "Service.swift", line: 1, column: 1))
         return CodeArtifact(metadata: .init(sourceLanguage: .swift), types: [service])
@@ -265,7 +265,7 @@ struct DeadCodeScanTests {
             member("init", kind: .initializer, access: .public),
             member("init", kind: .initializer, modifiers: [.override]),
             member("init", kind: .initializer, modifiers: [.abstract]),
-            member("init", kind: .initializer, annotations: ["@Test"])
+            member("init", kind: .initializer, annotations: [Annotation(name: "Test")])
         ])]
         let scan = DeadCodeScan(
             artifact: CodeArtifact(metadata: .init(sourceLanguage: .swift), types: types),

@@ -27,7 +27,8 @@ struct ModifierClassifierTests {
             }
         },
         postProcess: { info in
-            if info.annotations.contains("@Override"), !info.modifiers.contains(.override) {
+            if info.annotations.contains(where: { $0.matchKey == "override" }),
+               !info.modifiers.contains(.override) {
                 info.modifiers.append(.override)
             }
         })
@@ -47,10 +48,10 @@ struct ModifierClassifierTests {
         """)
         #expect(info.accessLevel == .private)
         #expect(info.modifiers == [.static, .final])
-        #expect(info.annotations == ["@SuppressWarnings(\"unchecked\")"])
+        #expect(info.annotations == [Annotation(name: "SuppressWarnings", arguments: "\"unchecked\"")])
     }
 
-    @Test("A marker annotation is normalised with a leading `@` and can drive a post-process rule")
+    @Test("A marker annotation keeps its bare name and can drive a post-process rule")
     func postProcessSeesTheAssembledResult() throws {
         let info = try modifierInfo(of: """
         class A {
@@ -59,7 +60,7 @@ struct ModifierClassifierTests {
         }
         """)
         #expect(info.accessLevel == .public)
-        #expect(info.annotations == ["@Override"])
+        #expect(info.annotations == [Annotation(name: "Override")])
         #expect(info.modifiers == [.override])
     }
 
