@@ -217,13 +217,15 @@ struct CFamilyTypeFidelityTests {
     // MARK: - Encoding
 
     @Test func indirectionIsEncodedOnlyWhenItCarriesInformation() throws {
-        let plain = String(decoding: try JSONEncoder().encode(TypeReference(name: "Money")), as: UTF8.self)
+        let encoder = JSONEncoder()
+        let bare = try encoder.encode(TypeReference(name: "Money"))
+        let plain = try #require(String(bytes: bare, encoding: .utf8))
         #expect(!plain.contains("pointerDepth"))
         #expect(!plain.contains("arrayExtent"))
 
         let indirect = TypeReference(name: "Money", isArray: true, pointerDepth: 2, arrayExtent: 4)
-        let encoded = try JSONEncoder().encode(indirect)
-        let text = String(decoding: encoded, as: UTF8.self)
+        let encoded = try encoder.encode(indirect)
+        let text = try #require(String(bytes: encoded, encoding: .utf8))
         #expect(text.contains("\"pointerDepth\" : 2") || text.contains("\"pointerDepth\":2"))
         #expect(text.contains("arrayExtent"))
         #expect(try JSONDecoder().decode(TypeReference.self, from: encoded) == indirect)
