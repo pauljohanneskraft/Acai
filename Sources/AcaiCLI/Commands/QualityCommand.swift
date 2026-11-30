@@ -58,7 +58,7 @@ extension AcaiCommand {
         ))
         var baseline: String?
 
-        @Option(name: .long, help: "Report format: human or json.")
+        @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")

@@ -41,7 +41,7 @@ extension AcaiCommand {
 
         @OptionGroup var generatedScope: GeneratedScopeOption
 
-        @Option(name: .long, help: "Report format: human or json.")
+        @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
         @Flag(name: .long, help: ArgumentHelp(

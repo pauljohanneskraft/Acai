@@ -43,8 +43,8 @@ extension AcaiCommand {
         var health = false
 
         @Option(name: .long, help: ArgumentHelp(
-            "Health-report format when --health is set: human (default) or json. Without --health the\n"
-            + " artifact JSON is written, because it is the --from input rather than a report."))
+            "Health-report format when --health is set: human (default) or json. Without --health,"
+            + " the artifact JSON is written, because it is the --from input rather than a report."))
         var format: ReportFormatOption = .human
 
         @Option(name: .long, help: "Output file path for the result. Prints to stdout if omitted.")

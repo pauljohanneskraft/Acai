@@ -18,7 +18,7 @@ extension AcaiCommand {
         var format: ReportFormatOption = .human
 
         @Option(name: .long, help: ArgumentHelp(
-            "Per-type ranking for the human tables: "
+            "Per-type ranking, applied to the human tables and to --top: "
             + "fanOut (default), fanIn, weightedMethods, numberOfMethods, depthOfInheritance, "
             + "numberOfChildren, "
             + "responseForClass, publicMemberCount, publicMemberRatio, mutablePublicState, maxParameters, "
