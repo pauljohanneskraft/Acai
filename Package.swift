@@ -47,10 +47,9 @@ optionalTargets.append(
 cliOptionalDependencies.append(.target(name: "AcaiRender", condition: .when(platforms: [.macOS])))
 mcpOptionalDependencies.append(.target(name: "AcaiRender", condition: .when(platforms: [.macOS])))
 
-// MARK: Real git engine (libgit2 via SwiftGitX), `AcaiApp`-only — pure git, no code analysis.
-// Only `AcaiApp` needs this, so it's scoped here like `AcaiRender`, keeping `AcaiCLI`/`AcaiMCP`'s
-// Linux builds (and the cost of compiling libgit2 from source) out of every target that doesn't
-// need it.
+// MARK: Real git engine (libgit2 via SwiftGitX) — pure git, no code analysis.
+// Optional, like `AcaiRender`: `AcaiApp` links it on every platform, `AcaiCLI`/`AcaiMCP` on macOS
+// only, so a Linux build of those two never compiles libgit2 from source.
 optionalTargets.append(
     .target(
         name: "AcaiGit",

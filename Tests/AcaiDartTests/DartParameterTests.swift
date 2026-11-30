@@ -7,8 +7,7 @@ struct DartParameterTests {
     let parser = DartCodeParser()
 
     /// `this.artist` states no type of its own — it takes the field's — and `[this.album]` is an
-    /// optional positional parameter. Both used to be lost: the first appeared untyped, the second
-    /// not at all, so the rendered constructor signature was shorter than the source's.
+    /// optional positional parameter, so both carry a type and reach the constructor signature.
     @Test func fieldFormalAndOptionalPositionalParameters() {
         let source = """
         class Song {

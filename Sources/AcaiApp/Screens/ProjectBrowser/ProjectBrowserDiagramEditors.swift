@@ -7,11 +7,9 @@ import AcaiLibrary
 import AcaiRender
 import AcaiQuality
 
-// Diagram-management collaborators carved out of `ProjectBrowserViewModel` (it had grown into a
-// god-object). Each is a thin value over the shared `ProjectStore` reference plus the owning view
-// model's change hooks, so behaviour is identical: `persist` = save + `objectWillChange`, `notify`
-// = `objectWillChange` only. The view model exposes them as `diagrams` / `freeforms`; views call
-// e.g. `model.diagrams.rename(...)`.
+// Diagram-management collaborators over the shared `ProjectStore`, exposed by
+// `ProjectBrowserViewModel` as `diagrams` / `freeforms`: `persist` saves and fires
+// `objectWillChange`, `notify` only fires it.
 
 @MainActor
 struct GeneratedDiagramEditor {
