@@ -892,7 +892,7 @@
                 "filePath" : "shop.kt",
                 "line" : 22
               },
-              "methodName" : "init",
+              "methodName" : "Logger",
               "receiver" : {
                 "type" : {
                   "_0" : "Logger"
@@ -1079,7 +1079,7 @@
                 "filePath" : "shop.kt",
                 "line" : 40
               },
-              "methodName" : "init",
+              "methodName" : "Money",
               "receiver" : {
                 "type" : {
                   "_0" : "Money"
@@ -1330,7 +1330,7 @@
                     "filePath" : "shop.kt",
                     "line" : 26
                   },
-                  "methodName" : "init",
+                  "methodName" : "Product",
                   "receiver" : {
                     "type" : {
                       "_0" : "Product"
@@ -1439,7 +1439,7 @@
                     "filePath" : "shop.kt",
                     "line" : 30
                   },
-                  "methodName" : "init",
+                  "methodName" : "Product",
                   "receiver" : {
                     "type" : {
                       "_0" : "Product"
@@ -1541,7 +1541,7 @@
                 "filePath" : "shop.kt",
                 "line" : 58
               },
-              "methodName" : "init",
+              "methodName" : "Sink",
               "receiver" : {
                 "type" : {
                   "_0" : "Sink"

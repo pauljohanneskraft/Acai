@@ -1,0 +1,26 @@
+{
+  "types": [
+    {
+      "name": "Factory",
+      "kind": "class",
+      "access": "+",
+      "members": [
+        {
+          "name": "make", "role": "method", "access": "+", "type": "#primitive",
+          "calls": ["Song.<init>"]
+        }
+      ]
+    },
+    {
+      "name": "Song",
+      "kind": "class",
+      "access": "+",
+      "members": [
+        { "name": "<init>", "role": "initializer", "access": "+", "parameters": ["id: #primitive"] }
+      ]
+    }
+  ],
+  "languages": {
+    "javascript": { "unchecked": ["type"] }
+  }
+}

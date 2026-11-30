@@ -1,0 +1,1 @@
+C has no constructor to call; a struct is initialised by an initializer list or a hand-written init function, so there is no construction call to resolve to a member.

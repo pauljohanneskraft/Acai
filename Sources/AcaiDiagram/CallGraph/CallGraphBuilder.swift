@@ -11,7 +11,8 @@ import AcaiCore
 /// A call site resolves by its `CallReceiver`: a `.type` receiver when `receiverType.methodName`
 /// matches a member, a `.selfDispatch` when `callerType.methodName` matches (falling back to a
 /// free function of that name, since a bare `foo()` is recorded as `.selfDispatch`), a `.free`
-/// when `methodName` matches a free function. The resolved share is `CallGraph.coverage`.
+/// when `methodName` matches a free function. A site flagged `isConstruction` matches the receiver
+/// type's initializers by kind instead of by name. The resolved share is `CallGraph.coverage`.
 ///
 /// ``OverloadResolver`` picks among same-named declarations; a free-function call prefers its own file.
 ///
@@ -167,8 +168,12 @@ private struct CallGraphAccumulator {
         }
     }
 
+    /// A construction targets the type's initializers by ``MemberKind``, since each language spells
+    /// its constructor differently; everything else matches the member name.
     private func members(of type: TypeDeclaration, site: CallSite, inScope: Bool) -> [CallTarget] {
-        let candidates = membersByTypeID[type.id]?[site.methodName] ?? []
+        let candidates = site.isConstruction
+            ? type.initializers(named: site.methodName)
+            : membersByTypeID[type.id]?[site.methodName] ?? []
         return OverloadResolver(candidates: candidates)
             .targets(of: site)
             .map { CallTarget(type: type, member: $0, inScope: inScope) }

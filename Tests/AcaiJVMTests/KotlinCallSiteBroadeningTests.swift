@@ -126,7 +126,7 @@ struct KotlinCallSiteBroadeningTests {
         let worker = artifact.types.first { $0.name == "Worker" }
         let sites = worker?.members.first { $0.name == "run" }?.callSites ?? []
         #expect(sites.contains { $0.methodName == "helper" && $0.receiver == .selfDispatch })
-        #expect(sites.contains { $0.methodName == "init" && $0.receiver == .type("Helper") })
+        #expect(sites.contains { $0.isConstruction && $0.receiver == .type("Helper") })
     }
 
     /// Calls made only from a property initializer, an `init { }` block, or a custom accessor are
@@ -201,5 +201,81 @@ struct KotlinCallSiteBroadeningTests {
         #expect(sites.contains {
             $0.methodName == "write" && $0.receiver == .propertyChain(headTypeName: "Logger", hops: ["sink"])
         })
+    }
+
+    /// An `init { }` block is the primary constructor's body, so two `.initializer` members would
+    /// make the real constructor and its body look like separate constructors.
+    @Test func initBlockCallsBelongToThePrimaryConstructor() {
+        let source = """
+        class Worker(val name: String) {
+            init { wire() }
+            fun wire() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Worker.kt")
+        let worker = artifact.types.first { $0.name == "Worker" }
+        let initializers = worker?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 1)
+        #expect(initializers.first?.parameters.map(\.internalName) == ["name"])
+        #expect(initializers.first?.callSites.contains { $0.methodName == "wire" } == true)
+    }
+
+    /// With no primary-constructor parameters there is no initializer to fold into, so one is emitted
+    /// parameterless rather than the block's calls being dropped.
+    @Test func anInitBlockWithoutConstructorParametersStillGetsOneInitializer() {
+        let source = """
+        class Worker {
+            init { wire() }
+            fun wire() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Worker.kt")
+        let worker = artifact.types.first { $0.name == "Worker" }
+        let initializers = worker?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 1)
+        #expect(initializers.first?.parameters.isEmpty == true)
+        #expect(initializers.first?.callSites.contains { $0.methodName == "wire" } == true)
+    }
+
+    /// Several `init { }` blocks are one constructor body split up, so every block's calls land on
+    /// the same member.
+    @Test func everyInitBlockFoldsIntoTheSamePrimaryConstructor() {
+        let source = """
+        class Worker(val name: String) {
+            init { first() }
+            init { second() }
+            fun first() {}
+            fun second() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Worker.kt")
+        let worker = artifact.types.first { $0.name == "Worker" }
+        let initializers = worker?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 1)
+        let names = initializers.first?.callSites.map(\.methodName) ?? []
+        #expect(names.contains("first"))
+        #expect(names.contains("second"))
+    }
+
+    /// A secondary constructor stays its own member: only the `init { }` block is the primary
+    /// constructor's body.
+    @Test func aSecondaryConstructorStaysSeparateFromTheFoldedInitBlock() {
+        let source = """
+        class Worker(val name: String) {
+            constructor() : this("") { fallback() }
+            init { wire() }
+            fun wire() {}
+            fun fallback() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Worker.kt")
+        let worker = artifact.types.first { $0.name == "Worker" }
+        let initializers = worker?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 2)
+        let primary = initializers.first { !$0.parameters.isEmpty }
+        let secondary = initializers.first { $0.parameters.isEmpty }
+        #expect(primary?.callSites.contains { $0.methodName == "wire" } == true)
+        #expect(secondary?.callSites.contains { $0.methodName == "fallback" } == true)
+        #expect(secondary?.callSites.contains { $0.methodName == "wire" } == false)
     }
 }
