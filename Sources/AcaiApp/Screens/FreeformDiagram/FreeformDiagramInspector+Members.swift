@@ -28,13 +28,13 @@ extension FreeformDiagramInspector {
     }
 
     private func property(nodeID: String, memberID: UUID) -> FreeformDiagram.Node.Member? {
-        guard let node = viewModel.nodes.first(where: { $0.id == nodeID }),
+        guard let node = viewModel.node(nodeID),
               case .type(let content) = node.content else { return nil }
         return content.properties.first { $0.id == memberID }
     }
 
     private func method(nodeID: String, memberID: UUID) -> FreeformDiagram.Node.Member? {
-        guard let node = viewModel.nodes.first(where: { $0.id == nodeID }),
+        guard let node = viewModel.node(nodeID),
               case .type(let content) = node.content else { return nil }
         return content.methods.first { $0.id == memberID }
     }
