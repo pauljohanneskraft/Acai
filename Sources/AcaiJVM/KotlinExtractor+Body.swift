@@ -46,6 +46,9 @@ extension KotlinExtractor {
         )
 
         let namedChildren = node.namedChildren()
+        // The primary constructor is the only initializer present before the body is walked, so its
+        // position here is what an `init { }` block's calls fold into.
+        let primaryConstructor = typeDecl.members.firstIndex { $0.kind == .initializer }
         var bodyContext = BodyChildContext(
             siblings: namedChildren,
             typeDecl: typeDecl,
@@ -56,6 +59,22 @@ extension KotlinExtractor {
             handleBodyChild(child, at: index, context: &bodyContext)
         }
         typeDecl = bodyContext.typeDecl
+        attach(initBlockCallSites: bodyContext.initBlockCallSites, to: primaryConstructor, in: &typeDecl)
+    }
+
+    /// An `init { }` block is the primary constructor's body, not a constructor of its own, so its
+    /// calls belong to that member — which is emitted parameterless when the class declares no
+    /// primary constructor parameters.
+    private func attach(
+        initBlockCallSites: [CallSite], to primaryConstructor: Int?, in typeDecl: inout TypeDeclaration
+    ) {
+        guard !initBlockCallSites.isEmpty else { return }
+        guard let primaryConstructor else {
+            typeDecl.members.append(Member(
+                name: "init", kind: .initializer, accessLevel: .internal, callSites: initBlockCallSites))
+            return
+        }
+        typeDecl.members[primaryConstructor].callSites += initBlockCallSites
     }
 
     private struct BodyChildContext {
@@ -63,6 +82,7 @@ extension KotlinExtractor {
         var typeDecl: TypeDeclaration
         let scope: CallSiteScope
         let skipEnumEntries: Bool
+        var initBlockCallSites: [CallSite] = []
     }
 
     private mutating func handleBodyChild(
@@ -99,9 +119,7 @@ extension KotlinExtractor {
                 memberExtractor.propertyDeclaration(child, isComputed: hasGetterOrSetter, scope: context.scope)
             )
         case "anonymous_initializer":
-            // An `init { … }` block — Kotlin's real constructor body. Record its calls on an
-            // `.initializer` member so they're never a dead-code false positive.
-            context.typeDecl.members.append(memberExtractor.anonymousInitializer(child, scope: context.scope))
+            context.initBlockCallSites += memberExtractor.initBlockCallSites(child, scope: context.scope)
         case "secondary_constructor":
             context.typeDecl.members.append(memberExtractor.secondaryConstructor(child, scope: context.scope))
         case "companion_object", "class_declaration", "object_declaration":

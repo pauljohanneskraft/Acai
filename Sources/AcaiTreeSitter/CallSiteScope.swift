@@ -70,17 +70,20 @@ public struct CallSiteScope: Sendable {
     /// An explicit construction of `typeName` (`new Thing()`). A capitalised name not declared in-file is
     /// deferred like ``resolvedCallSite(receiverName:methodName:location:)``'s, and speculative: it may
     /// be a library type, which then stays out of coverage rather than counting as unresolved.
+    ///
+    /// The site's `methodName` is the constructed type's own name in every language: `isConstruction`
+    /// is what a consumer resolves on, against the target's ``MemberKind/initializer`` members, so no
+    /// language's spelling of its constructor reaches this shared guard.
     public func constructionCallSite(
         typeName: String,
-        methodName: String,
         location: SourceLocation?
     ) -> CallSite? {
         if knownTypeNames.contains(typeName) {
-            return CallSite(receiver: .type(typeName), methodName: methodName, location: location, isConstruction: true)
+            return CallSite(receiver: .type(typeName), methodName: typeName, location: location, isConstruction: true)
         }
         guard typeName.first?.isUppercase == true else { return nil }
         return CallSite(
-            receiver: .unresolvedTypeName(typeName), methodName: methodName, location: location,
+            receiver: .unresolvedTypeName(typeName), methodName: typeName, location: location,
             isConstruction: true, isSpeculative: true)
     }
 
@@ -103,25 +106,20 @@ public struct CallSiteScope: Sendable {
     }
 
     /// Resolves a bare `foo()` with no explicit receiver. When `name` is a known type, it's a
-    /// construction rather than a call: dropped unless the calling language passes
-    /// `constructorMethodName`, in which case it resolves to a `.type` call site targeting whatever
-    /// member name that closure names for the constructor (Kotlin's fixed `"init"`, Dart's own type
-    /// name for a default constructor) — letting each language opt in independently rather than
-    /// hardcoding one language's naming into this shared guard. `implicitSelf` tags a
-    /// non-construction bare call `.selfDispatch` for languages with an implicit receiver — resolved
-    /// against the enclosing type first, then a free function; otherwise `.free` (e.g. JS, which has
-    /// no implicit `this`).
+    /// construction rather than a call: dropped unless the calling language sets `constructs`, since
+    /// `Foo()` builds a `Foo` in Kotlin, Dart, Python and C++ but is not a construction in Java or
+    /// JS, which spell it `new Foo()`. `implicitSelf` tags a non-construction bare call
+    /// `.selfDispatch` for languages with an implicit receiver — resolved against the enclosing type
+    /// first, then a free function; otherwise `.free` (e.g. JS, which has no implicit `this`).
     public func bareCall(
         named name: String,
         implicitSelf: Bool,
-        constructorMethodName: ((String) -> String)? = nil,
+        constructs: Bool = false,
         location: SourceLocation?
     ) -> CallSite? {
         if knownTypeNames.contains(name) {
-            guard let constructorMethodName else { return nil }
-            return CallSite(
-                receiver: .type(name), methodName: constructorMethodName(name), location: location,
-                isConstruction: true)
+            guard constructs else { return nil }
+            return CallSite(receiver: .type(name), methodName: name, location: location, isConstruction: true)
         }
         return CallSite(receiver: implicitSelf ? .selfDispatch : .free, methodName: name, location: location)
     }

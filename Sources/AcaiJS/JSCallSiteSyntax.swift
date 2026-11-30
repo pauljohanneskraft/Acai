@@ -20,7 +20,7 @@ struct JSCallSiteSyntax: CallSiteSyntax {
             guard let ctor = node.child(byFieldName: "constructor"), ctor.nodeType == "identifier"
             else { return nil }
             return scope.constructionCallSite(
-                typeName: ctor.text(in: context), methodName: "constructor", location: node.location(in: context))
+                typeName: ctor.text(in: context), location: node.location(in: context))
         }
 
         guard node.nodeType == "call_expression",
