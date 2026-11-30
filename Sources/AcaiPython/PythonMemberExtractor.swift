@@ -101,7 +101,9 @@ struct PythonMemberExtractor {
 
     /// Built only from methods with an explicit `-> Type` (Python has no return-type inference to
     /// fall back to); ambiguous overloaded names are dropped rather than guessed.
-    func methodReturnTypeMap(fromMethodNodes methodNodes: [(node: Node, decorators: [Annotation])]) -> [String: String] {
+    func methodReturnTypeMap(
+        fromMethodNodes methodNodes: [(node: Node, decorators: [Annotation])]
+    ) -> [String: String] {
         var returnTypes = UnambiguousTypeNames()
         for method in methodNodes {
             guard let nameNode = method.node.child(byFieldName: "name"),

@@ -118,4 +118,3 @@ public struct Selector: Codable, Hashable, Sendable {
 
     private var namesTypes: Bool { typeGlob != nil || explicitIDs != nil }
 }
-
