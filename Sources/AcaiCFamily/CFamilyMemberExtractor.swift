@@ -170,8 +170,7 @@ struct CFamilyMemberExtractor {
             .compactMap { virtualSpecifierModifier($0.text(in: context)) }
     }
 
-    /// `double price() const;` qualifies the function, so its `const` hangs off the declarator rather
-    /// than the declaration's type.
+    /// A trailing `const` qualifies the function, so it hangs off the declarator, not the type.
     private func trailingQualifiers(in node: Node?) -> [Modifier] {
         guard let declarator = functionDeclarator(in: node) else { return [] }
         return declarator.children()

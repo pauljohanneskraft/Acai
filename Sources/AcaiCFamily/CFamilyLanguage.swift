@@ -127,9 +127,7 @@ enum CFamilyDialect: Sendable {
     /// A pointer names a type the owner only refers to, and C/C++ let it be null.
     private static let pointerOwnership = ReferenceOwnership(kind: .aggregation, multiplicity: "0..1")
 
-    /// Handles and product types that hold their argument without being a type of their own:
-    /// `unique_ptr` owns what it points at, the shared handles only refer to it, and `pair`/`tuple`/
-    /// `variant` hold their members by value rather than as a collection of them.
+    /// Handle and product types that are never a node of their own, with how each holds its argument.
     private static let cppOwnershipWrappers: [String: ReferenceOwnership] = {
         let owning = ReferenceOwnership(kind: .composition, multiplicity: "0..1")
         let byValue = ReferenceOwnership(kind: .composition, multiplicity: "1")

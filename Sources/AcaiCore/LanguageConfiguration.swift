@@ -84,11 +84,9 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
     /// How this language spells each variance where it marks one, e.g. `[.covariant: "out"]`. A
     /// renderer looks the keyword up here so a parameter shows the source language's own wording.
     public var varianceKeywords: [Variance: String]
-    /// How a reference with a non-zero ``TypeReference/pointerDepth`` is held, or `nil` where the
-    /// language spells no pointers.
+    /// How a pointer reference is held, or `nil` where the language spells no pointers.
     public var pointerOwnership: ReferenceOwnership?
-    /// Handle type names that are never a node of their own: the wrapped argument is the related type,
-    /// held with the ownership given here, e.g. `["unique_ptr": .init(kind: .composition, …)]`.
+    /// Handle type names whose wrapped argument is the related type, with how that argument is held.
     public var ownershipWrapperTypeNames: [String: ReferenceOwnership]
 
     public init(
@@ -119,8 +117,7 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
     public func isCollectionType(_ name: String) -> Bool { collectionTypeNames.contains(name) }
     public func ownership(wrapping name: String) -> ReferenceOwnership? { ownershipWrapperTypeNames[name] }
 
-    /// How a property's reference is held: a configured wrapper first, then a collection, then a
-    /// pointer, else the plain scalar reading an optional narrows to `0..1`.
+    /// How a reference is held: a wrapper, else a collection, else a pointer, else a plain scalar.
     public func ownership(of reference: TypeReference) -> ReferenceOwnership {
         if let wrapper = ownership(wrapping: reference.name) { return wrapper }
         if reference.isArray || isCollectionType(reference.name) {

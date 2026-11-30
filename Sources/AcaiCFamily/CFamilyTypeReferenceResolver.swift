@@ -57,8 +57,7 @@ struct CFamilyTypeReferenceResolver {
             var info = parseDeclarator(node.child(byFieldName: "declarator"))
             info.isFunction = true
             info.parameters = parseParameterList(node.child(byFieldName: "parameters"))
-            // `int (*callback)(int)` points at the function, not at `int`; only the pointers written
-            // outside the declarator — `Engine *make()` — qualify the return type.
+            // A pointer inside the declarator binds the function itself, not its return type.
             info.pointerDepth = 0
             return info
         case "array_declarator":
@@ -119,8 +118,7 @@ struct CFamilyTypeReferenceResolver {
 
     // MARK: - Type references
 
-    /// Builds a `TypeReference` from a declaration's `type` node, folding in the indirection the
-    /// declarator spells so `Foo bar[]` relates as a collection and `Foo *bar` as a pointer.
+    /// Builds a `TypeReference` from a declaration's `type`, folding in the declarator's indirection.
     func typeReference(from typeNode: Node?, declarator: CFamilyDeclarator) -> TypeReference? {
         guard let typeNode, let ref = baseTypeReference(typeNode) else { return nil }
         guard declarator.isArray || declarator.pointerDepth > 0 else { return ref }

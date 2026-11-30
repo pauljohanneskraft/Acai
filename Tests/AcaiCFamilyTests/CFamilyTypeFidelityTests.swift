@@ -82,8 +82,7 @@ struct CFamilyTypeFidelityTests {
     // MARK: - Smart pointers and product types
 
     @Test func eachHandleRelatesAsItsOwnershipRatherThanAsACollection() {
-        // A distinct target per member: enrichment keeps one edge per pair, so reusing one type
-        // would collapse every handle into whichever member came first.
+        // A distinct target per member: enrichment keeps one edge per pair.
         let artifact = cpp.parse(source: """
         #include <memory>
         class Engine { public: int rpm; };
