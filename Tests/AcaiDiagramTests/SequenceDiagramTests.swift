@@ -328,9 +328,8 @@ struct SequenceDiagramTests {
 
     // MARK: - Construction
 
-    /// A construction is traced to the target's initializer by ``MemberKind``, so a site naming the
-    /// type (Java, Dart, C++) still expands the constructor's own body, and the message is labelled
-    /// with the constructor the language declares rather than with the type.
+    /// A construction is traced to the target's initializer by kind, and labelled with the
+    /// constructor the language declares rather than with the type.
     @Test func tracesAConstructionToTheInitializerWhateverTheSiteNames() {
         for siteName in ["Song", "init", "__init__", "constructor"] {
             let art = artifact(types: [

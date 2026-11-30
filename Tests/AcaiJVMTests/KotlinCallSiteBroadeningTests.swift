@@ -203,9 +203,8 @@ struct KotlinCallSiteBroadeningTests {
         })
     }
 
-    /// An `init { }` block is the primary constructor's body, so its calls belong to that member
-    /// rather than to an initializer of its own — two `.initializer` members on one class would make
-    /// the real constructor and its body look like separate constructors.
+    /// An `init { }` block is the primary constructor's body, so two `.initializer` members would
+    /// make the real constructor and its body look like separate constructors.
     @Test func initBlockCallsBelongToThePrimaryConstructor() {
         let source = """
         class Worker(val name: String) {

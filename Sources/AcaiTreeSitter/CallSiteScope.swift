@@ -71,9 +71,8 @@ public struct CallSiteScope: Sendable {
     /// deferred like ``resolvedCallSite(receiverName:methodName:location:)``'s, and speculative: it may
     /// be a library type, which then stays out of coverage rather than counting as unresolved.
     ///
-    /// The site's `methodName` is the constructed type's own name in every language: `isConstruction`
-    /// is what a consumer resolves on, against the target's ``MemberKind/initializer`` members, so no
-    /// language's spelling of its constructor reaches this shared guard.
+    /// `methodName` is the constructed type's own name in every language; a consumer resolves on
+    /// `isConstruction`, against the target's ``MemberKind/initializer`` members.
     public func constructionCallSite(
         typeName: String,
         location: SourceLocation?

@@ -60,8 +60,8 @@ struct CallGraphConstructionTests {
         #expect(graph.edges.isEmpty)
     }
 
-    /// Overload choice among initializers is #506's, by arity: a one-argument construction picks the
-    /// one-parameter initializer rather than every declaration of the name.
+    /// Overload choice among initializers stays the shared arity matching: a one-argument
+    /// construction picks the one-parameter initializer, not every initializer.
     @Test func aConstructionPicksTheInitializerOverloadMatchingItsArity() {
         let graph = CallGraphBuilder().build(from: artifact(
             constructedMembers: [

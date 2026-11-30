@@ -62,9 +62,8 @@ extension KotlinExtractor {
         attach(initBlockCallSites: bodyContext.initBlockCallSites, to: primaryConstructor, in: &typeDecl)
     }
 
-    /// An `init { }` block is the primary constructor's body, not a constructor of its own, so its
-    /// calls belong to that member — which is emitted parameterless when the class declares no
-    /// primary constructor parameters.
+    /// An `init { }` block is the primary constructor's body, not a constructor of its own, so the
+    /// member is emitted parameterless when the class declares no constructor parameters.
     private func attach(
         initBlockCallSites: [CallSite], to primaryConstructor: Int?, in typeDecl: inout TypeDeclaration
     ) {
