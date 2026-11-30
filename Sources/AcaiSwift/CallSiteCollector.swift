@@ -143,7 +143,7 @@ struct CallSiteCollector {
     /// parses `x?.foo()` as `MemberAccessExprSyntax(base: OptionalChainingExprSyntax(x), …)` — the `?`
     /// wraps only the base — so every receiver-resolution entry point needs this, not just the callee.
     /// Loops since `?`/`!` can interleave (`a?.b!.c`).
-    private func unwrappedReceiverBase(_ expr: ExprSyntax) -> ExprSyntax {
+    func unwrappedReceiverBase(_ expr: ExprSyntax) -> ExprSyntax {
         var current = expr
         while true {
             if let optional = current.as(OptionalChainingExprSyntax.self) {

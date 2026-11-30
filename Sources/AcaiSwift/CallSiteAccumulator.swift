@@ -14,6 +14,9 @@ struct CallSiteAccumulator {
     /// Separate from `propertyMap`: an array's element is only a valid receiver inside an iteration
     /// closure's implicit `$0`, never a direct call on the property itself.
     var arrayElementPropertyMap: [String: String] = [:]
+    /// The `arrayElementPropertyMap` counterparts for the body's own array-typed parameters and locals.
+    var arrayElementParameterMap: [String: String] = [:]
+    var arrayElementLocalMap: [String: String] = [:]
     var localMap: [String: String] = [:]
     /// A binding whose type couldn't be proven concretely in this file but is resolvable post-merge.
     /// Consulted only after `localMap` misses.

@@ -29,6 +29,9 @@ final class CallSiteTracker {
     /// (multi-)return-type overload, so those are never mistaken for a cross-file method and deferred.
     private var ambiguousReturnTypeMethodNamesStack: [Set<String>] = []
     private var methodNameMapStack: [Set<String>] = []
+    /// Mirrors `DeclarationVisitor.typeStack`: each type's `methodName → array return element type`
+    /// map, so an iteration closure over `makeSpecs()` binds its parameter to `SourceSpec`.
+    private var methodArrayElementReturnTypeMapStack: [[String: String]] = []
 
     let callSites: CallSiteCollector
     private let signatures = DeclarationSignatureExtractor()
@@ -43,6 +46,9 @@ final class CallSiteTracker {
     private var currentMethodReturnTypes: [String: String] { methodReturnTypeMapStack.last ?? [:] }
     private var currentAmbiguousReturnTypeMethodNames: Set<String> { ambiguousReturnTypeMethodNamesStack.last ?? [] }
     var currentMethodNames: Set<String> { methodNameMapStack.last ?? [] }
+    private var currentMethodArrayElementReturnTypes: [String: String] {
+        methodArrayElementReturnTypeMapStack.last ?? [:]
+    }
 
     // MARK: - Type scope, driven by `DeclarationVisitor.pushType`/`popType`
 
@@ -53,12 +59,14 @@ final class CallSiteTracker {
         // post-merge pass, which resolves per-type and would otherwise guess.
         ambiguousReturnTypeMethodNamesStack.append(returnTypes.ambiguous)
         methodNameMapStack.append(methodNames(from: memberBlock))
+        methodArrayElementReturnTypeMapStack.append(arrayElementReturnTypes(in: memberBlock))
     }
 
     func popTypeScope() {
         methodReturnTypeMapStack.removeLast()
         ambiguousReturnTypeMethodNamesStack.removeLast()
         methodNameMapStack.removeLast()
+        methodArrayElementReturnTypeMapStack.removeLast()
     }
 
     /// A raw pre-pass over the type's direct member list, so a forward-declared method's return
@@ -75,6 +83,21 @@ final class CallSiteTracker {
         return returnTypes
     }
 
+    /// The `returnTypes(in:)` counterpart for `[Element]`-returning methods, whose element only ever
+    /// resolves a receiver inside an iteration closure. An overloaded name answering with two element
+    /// types is dropped rather than guessed.
+    private func arrayElementReturnTypes(in memberBlock: MemberBlockSyntax) -> [String: String] {
+        var elementTypes = UnambiguousTypeNames()
+        for item in memberBlock.members {
+            guard let function = item.decl.as(FunctionDeclSyntax.self),
+                  let returnClause = function.signature.returnClause,
+                  let name = callSites.arrayElementTypeName(from: returnClause.type)
+            else { continue }
+            elementTypes.record(name, for: function.name.text)
+        }
+        return elementTypes.resolved
+    }
+
     private func methodNames(from memberBlock: MemberBlockSyntax) -> Set<String> {
         Set(memberBlock.members.compactMap { $0.decl.as(FunctionDeclSyntax.self)?.name.text })
     }
@@ -89,6 +112,7 @@ final class CallSiteTracker {
             fieldReadScope: fieldReadScope,
             propertyMap: propertyMap,
             arrayElementPropertyMap: arrayElementPropertyMap,
+            arrayElementParameterMap: arrayElementParameterMap(from: parameterClause),
             parameterMap: parameterMap(from: parameterClause),
             knownLocalNames: knownParameterNames(from: parameterClause)
         )
@@ -117,6 +141,18 @@ final class CallSiteTracker {
         return map
     }
 
+    private func arrayElementParameterMap(
+        from parameterClause: FunctionParameterClauseSyntax
+    ) -> [String: String] {
+        var map: [String: String] = [:]
+        for parameter in parameterClause.parameters {
+            if let elementType = callSites.arrayElementTypeName(from: parameter.type) {
+                map[(parameter.secondName ?? parameter.firstName).text] = elementType
+            }
+        }
+        return map
+    }
+
     private func knownParameterNames(from parameterClause: FunctionParameterClauseSyntax) -> Set<String> {
         Set(signatures.extractParameters(from: parameterClause).map(\.internalName))
     }
@@ -128,6 +164,8 @@ final class CallSiteTracker {
                 callSiteState.parameterMap[parameter.internalName] = typeName
             }
         }
+        callSiteState.arrayElementParameterMap.merge(
+            arrayElementParameterMap(from: parameterClause)) { _, nested in nested }
     }
 
     // MARK: - Local & condition bindings
@@ -171,6 +209,10 @@ final class CallSiteTracker {
             if let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
                 callSiteState.knownLocalNames.insert(name)
             }
+            if let arrayElement = callSites.arrayElementLocalBinding(
+                from: binding, methodArrayElementReturnTypes: currentMethodArrayElementReturnTypes) {
+                callSiteState.arrayElementLocalMap[arrayElement.name] = arrayElement.elementType
+            }
             if let local = callSites.localBinding(
                 from: binding, methodReturnTypes: returnTypes, ambiguousMethodNames: ambiguousMethodNames) {
                 newLocals.append(local)
@@ -184,6 +226,10 @@ final class CallSiteTracker {
     ) -> (name: String, origin: LocalBindingOrigin)? {
         if let name = node.pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
             callSiteState.knownLocalNames.insert(name)
+        }
+        if let arrayElement = callSites.arrayElementLocalBinding(
+            from: node, methodArrayElementReturnTypes: currentMethodArrayElementReturnTypes) {
+            callSiteState.arrayElementLocalMap[arrayElement.name] = arrayElement.elementType
         }
         return callSites.localBinding(
             from: node, methodReturnTypes: currentMethodReturnTypes,
@@ -353,19 +399,30 @@ final class CallSiteTracker {
         }
     }
 
-    /// Binds an implicit-`$0` iteration closure's parameter to the iterated array property's element
-    /// type (`addedRelationships.map { $0.reportPhrase() }`). A no-op when `node` isn't such a closure
-    /// or its receiver isn't a resolvable array property.
+    /// Binds an iteration closure's single parameter to the element type its receiver expression
+    /// resolves to (`specs.filter { … }.map { $0.detected() }`). A no-op when `node` isn't such a
+    /// closure or no element type is provable for its receiver.
     private func recordIterationClosureCallSites(
         in node: FunctionCallExprSyntax, enclosingTypeName: String?
     ) {
-        guard let (receiverBase, closure) = callSites.iterationClosure(in: node),
-              let elementReceiver = callSites.arrayElementReceiverType(
-                of: receiverBase, arrayElementPropertyMap: callSiteState.arrayElementPropertyMap,
-                enclosingTypeName: enclosingTypeName, knownLocalNames: callSiteState.knownLocalNames)
+        guard let iteration = callSites.iterationClosure(in: node),
+              let elementReceiver = callSites.elementReceiver(
+                of: iteration.receiverBase, in: arrayElementScope(enclosingTypeName: enclosingTypeName))
         else { return }
-        let walker = Closure0CallSiteWalker(elementReceiver: elementReceiver, sourceLocations: sourceLocations)
-        walker.walk(closure)
+        let walker = ClosureParameterCallSiteWalker(
+            parameterName: iteration.parameterName, elementReceiver: elementReceiver,
+            sourceLocations: sourceLocations)
+        walker.walk(iteration.closure)
         callSiteState.pendingCallSites.append(contentsOf: walker.collected)
+    }
+
+    private func arrayElementScope(enclosingTypeName: String?) -> ArrayElementScope {
+        ArrayElementScope(
+            properties: callSiteState.arrayElementPropertyMap,
+            parameters: callSiteState.arrayElementParameterMap,
+            locals: callSiteState.arrayElementLocalMap,
+            methodReturns: currentMethodArrayElementReturnTypes,
+            enclosingTypeName: enclosingTypeName,
+            knownLocalNames: callSiteState.knownLocalNames)
     }
 }

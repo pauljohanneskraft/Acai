@@ -31,6 +31,44 @@ extension CallSiteCollector {
             ambiguousMethodNames: ambiguousMethodNames)
     }
 
+    /// The element type a `let`/`var` binding provably introduces for an iteration closure's parameter:
+    /// read off an `[Element]` annotation or an array-returning method of the enclosing type.
+    func arrayElementLocalBinding(
+        from binding: PatternBindingSyntax, methodArrayElementReturnTypes: [String: String]
+    ) -> (name: String, elementType: String)? {
+        guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
+        return arrayElementLocalBindingType(
+            name: name, typeAnnotation: binding.typeAnnotation?.type,
+            initializerValue: binding.initializer?.value,
+            methodArrayElementReturnTypes: methodArrayElementReturnTypes)
+    }
+
+    /// The `guard let x = …` / `if let x = …` analogue of
+    /// ``arrayElementLocalBinding(from:methodArrayElementReturnTypes:)``.
+    func arrayElementLocalBinding(
+        from binding: OptionalBindingConditionSyntax, methodArrayElementReturnTypes: [String: String]
+    ) -> (name: String, elementType: String)? {
+        guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
+        return arrayElementLocalBindingType(
+            name: name, typeAnnotation: binding.typeAnnotation?.type,
+            initializerValue: binding.initializer?.value,
+            methodArrayElementReturnTypes: methodArrayElementReturnTypes)
+    }
+
+    private func arrayElementLocalBindingType(
+        name: String, typeAnnotation: TypeSyntax?, initializerValue: ExprSyntax?,
+        methodArrayElementReturnTypes: [String: String]
+    ) -> (name: String, elementType: String)? {
+        if let typeAnnotation, let elementType = arrayElementTypeName(from: typeAnnotation) {
+            return (name, elementType)
+        }
+        guard let call = initializerValue?.as(FunctionCallExprSyntax.self),
+              let methodName = calleeMethodName(call),
+              let elementType = methodArrayElementReturnTypes[methodName]
+        else { return nil }
+        return (name, elementType)
+    }
+
     private func localBindingType(
         name: String, typeAnnotation: TypeSyntax?, initializerValue: ExprSyntax?,
         methodReturnTypes: [String: String], ambiguousMethodNames: Set<String>
@@ -78,7 +116,7 @@ extension CallSiteCollector {
 
     /// The bare method name of a `compute()` / `self.compute()` call expression's callee, or `nil` for
     /// any other shape — those are handled by their own resolution paths.
-    private func calleeMethodName(_ call: FunctionCallExprSyntax) -> String? {
+    func calleeMethodName(_ call: FunctionCallExprSyntax) -> String? {
         let callee = unwrappedCallee(call.calledExpression)
         if let declRef = callee.as(DeclReferenceExprSyntax.self), !isTypeName(declRef.baseName.text) {
             return declRef.baseName.text
