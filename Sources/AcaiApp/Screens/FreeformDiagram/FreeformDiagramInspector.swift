@@ -62,7 +62,7 @@ struct FreeformDiagramInspector: View {
                 edgeInspector(edge: edge)
             } else if viewModel.selectedNodeIDs.count == 1,
                       let nodeID = viewModel.selectedNodeIDs.first,
-                      let node = viewModel.nodes.first(where: { $0.id == nodeID }) {
+                      let node = viewModel.node(nodeID) {
                 nodeInspector(node: node)
             } else if viewModel.selectedNodeIDs.count > 1 {
                 multiNodeInspector
@@ -299,7 +299,7 @@ extension FreeformDiagramInspector {
                 HStack {
                     let outgoing = edge.sourceNodeID == node.id
                     let otherID = outgoing ? edge.targetNodeID : edge.sourceNodeID
-                    let otherName = viewModel.nodes.first(where: { $0.id == otherID })?.name ?? "?"
+                    let otherName = viewModel.node(otherID)?.name ?? "?"
                     Text(verbatim: "\(edge.messageOrder ?? 0).")
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
@@ -339,7 +339,7 @@ extension FreeformDiagramInspector {
                         .font(.caption)
                     Spacer()
                     let otherID = edge.sourceNodeID == node.id ? edge.targetNodeID : edge.sourceNodeID
-                    let otherName = viewModel.nodes.first(where: { $0.id == otherID })?.name ?? "?"
+                    let otherName = viewModel.node(otherID)?.name ?? "?"
                     Text(verbatim: otherName)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
@@ -435,8 +435,8 @@ extension FreeformDiagramInspector {
     }
 
     private func edgeSummary(edge: FreeformDiagram.Edge) -> some View {
-        let sourceName = viewModel.nodes.first(where: { $0.id == edge.sourceNodeID })?.name ?? "?"
-        let targetName = viewModel.nodes.first(where: { $0.id == edge.targetNodeID })?.name ?? "?"
+        let sourceName = viewModel.node(edge.sourceNodeID)?.name ?? "?"
+        let targetName = viewModel.node(edge.targetNodeID)?.name ?? "?"
         return Text(.app("View.FreeformDiagramInspector.EdgeSummary \(sourceName) \(targetName)"))
             .font(.caption)
             .foregroundStyle(.secondary)

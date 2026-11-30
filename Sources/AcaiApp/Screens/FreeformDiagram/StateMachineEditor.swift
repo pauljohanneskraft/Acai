@@ -52,7 +52,7 @@ final class StateMachineEditor {
     }
 
     func updateStateKind(_ nodeID: String, kind: StateDiagram.State.Kind) {
-        guard let idx = context.nodes.firstIndex(where: { $0.id == nodeID }),
+        guard let idx = context.indexOfNode(nodeID),
               case .state = context.nodes[idx].content else { return }
         context.recordUndo(coalescingKey: nil)
         context.nodes[idx].content = .state(kind)
