@@ -16,7 +16,19 @@ public struct AcaiConstants: Sendable {
         self.maximumSourceFileBytes = maximumSourceFileBytes
     }
 
-    private var baseDirectory: URL {
+    /// Relocates the whole store: a test run points it at a temporary directory, a developer at a scratch one.
+    public static let homeDirectoryVariable = "ACAI_HOME"
+
+    public var baseDirectory: URL {
+        guard let override = ProcessInfo.processInfo.environment[Self.homeDirectoryVariable],
+              !override.isEmpty else {
+            return defaultBaseDirectory
+        }
+        return URL(fileURLWithPath: (override as NSString).expandingTildeInPath, isDirectory: true)
+    }
+
+    /// Where the store lives when ``homeDirectoryVariable`` is unset.
+    public var defaultBaseDirectory: URL {
         #if os(macOS)
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".acai")

@@ -9,7 +9,7 @@ import Testing
 /// *and* each command's `validate()`, so validation failures surface as thrown errors here exactly
 /// as they would on the real command line. `run()` paths are reached by casting the parsed root to
 /// the concrete subcommand. Filesystem fixtures live under a unique temp directory and are cleaned
-/// up by the caller; tests never touch the user's `~/.config/acai`.
+/// up by the caller; tests never touch the user's own store.
 enum CLITestSupport {
 
     // MARK: - Parsing

@@ -4,9 +4,8 @@ import Testing
 import AcaiCore
 @testable import AcaiCLI
 
-/// Covers `analyze`, `store`, and `list` at the safe level: validation/parse paths and the
-/// `analyze` run path via `--output`. The `store`/`list` run paths write/read the user's
-/// `~/.config/acai`, so they are only exercised at the parse level.
+/// Covers `analyze`, `store`, and `list`: validation/parse paths and the `analyze` run path via
+/// `--output`. `StoreUnderAcaiHomeTests` covers the `store` run path, which needs a temporary store.
 @Suite("Analyze / Store / List Commands")
 struct AnalyzeListStoreCommandTests {
 
@@ -66,7 +65,7 @@ struct AnalyzeListStoreCommandTests {
     }
 
     @Test func storeNonexistentSourceThrowsBeforeWriting() async throws {
-        // The source-dir guard runs before any write to `~/.config/acai`, so this is safe to run.
+        // The source-dir guard runs before any write to the store.
         let root = try AcaiCommand.parseAsRoot(["store", "name", CLITestSupport.nonexistentPath()])
         var cmd = try #require(root as? AcaiCommand.Store)
         await #expect {

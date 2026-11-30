@@ -117,7 +117,7 @@ struct DeepNestingTests {
     /// A crash here takes the test process down; the declaration check rules out an empty parse.
     @Test("a 5,000-deep file analyses instead of crashing", arguments: cases)
     func analysesWithoutOverflowingTheStack(testCase: Case) async throws {
-        try await expectAnalyses(testCase, with: .standard)
+        try await expectAnalyses(testCase, with: AnalysisService.standard)
     }
 
     /// Swift alone, as the only language whose deep parse outgrows a pool thread.

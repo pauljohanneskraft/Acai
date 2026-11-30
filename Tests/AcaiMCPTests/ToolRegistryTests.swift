@@ -1,12 +1,15 @@
 import Foundation
 import MCP
 import Testing
+import AcaiTestSupport
 @testable import AcaiMCP
 
 /// Covers the tool registry's advertised surface: the read-only tool set with well-formed,
 /// self-describing schemas, and clean dispatch errors.
 @Suite("Tool Registry")
 struct ToolRegistryTests {
+    /// Held because `ToolRegistry.standard` is named below, and carries the production store.
+    private let home = TemporaryAcaiHome.current
 
     /// The 8 cross-platform tools; `acai_image` (SwiftUI renderer) and `acai_hotspots` (libgit2
     /// history walk) are added on macOS.
