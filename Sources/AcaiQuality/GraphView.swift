@@ -20,7 +20,7 @@ public struct GraphView: Sendable {
         /// outside that pipeline. Lets a `Selector` scope a budget to one language in a polyglot codebase.
         public var language: CodeArtifact.SourceLanguage?
         public var stereotype: String?
-        /// Normalized annotation markers (`@Entity` → `entity`).
+        /// The type's annotations as stored: bare marker names, matched case-insensitively.
         public var annotations: [Annotation]
         public var location: SourceLocation?
         /// Declared member count (properties + methods + cases) — used by member-count selectors.
