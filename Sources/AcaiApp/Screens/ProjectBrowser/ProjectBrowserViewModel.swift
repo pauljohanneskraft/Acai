@@ -9,7 +9,7 @@ import AcaiRender
 
 @MainActor
 final class ProjectBrowserViewModel: ObservableObject {
-    @Published var store: ProjectStore
+    let store: ProjectStore
     @Published var selection: Selection?
     /// While set, ⌫ belongs to the freeform canvas rather than to the sidebar's selection.
     @Published var canvasHasDeletableSelection = false
@@ -29,6 +29,10 @@ final class ProjectBrowserViewModel: ObservableObject {
     }
 
     private(set) var pendingOpen: Task<Void, Never>?
+    /// The prune a store change scheduled; the next change replaces it rather than queueing another.
+    private(set) var pendingSelectionPrune: Task<Void, Never>?
+    /// How many of those prunes have run.
+    private(set) var selectionPruneRuns = 0
     var storeSubscriptions: Set<AnyCancellable> = []
     let analyzers: CodebaseAnalyzerProviding
     let comparisonSources: ComparisonArtifactSourcing
@@ -50,8 +54,7 @@ final class ProjectBrowserViewModel: ObservableObject {
             .sink { [weak self] _ in
                 MainActor.assumeIsolated {
                     self?.objectWillChange.send()
-                    // `objectWillChange` fires before the mutation lands.
-                    Task { @MainActor [weak self] in withAnimation(.outlineChange) { self?.pruneDanglingSelection() } }
+                    self?.scheduleSelectionPrune()
                 }
             }
             .store(in: &storeSubscriptions)
@@ -80,6 +83,17 @@ final class ProjectBrowserViewModel: ObservableObject {
         withAnimation(.outlineChange) {
             pruneDanglingSelection()
             objectWillChange.send()
+        }
+    }
+
+    /// Runs the prune after the mutation `store.objectWillChange` precedes, once per burst of changes.
+    private func scheduleSelectionPrune() {
+        pendingSelectionPrune?.cancel()
+        pendingSelectionPrune = Task { @MainActor [weak self] in
+            guard !Task.isCancelled, let self else { return }
+            pendingSelectionPrune = nil
+            selectionPruneRuns += 1
+            withAnimation(.outlineChange) { pruneDanglingSelection() }
         }
     }
 

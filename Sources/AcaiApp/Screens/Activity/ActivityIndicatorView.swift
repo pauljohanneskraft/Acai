@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ActivityIndicatorView: View {
-    @ObservedObject var activityCenter: ActivityCenter
+    let activityCenter: ActivityCenter
     @State private var isExpanded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -50,7 +50,7 @@ struct ActivityIndicatorView: View {
 }
 
 private struct ActivityOperationListView: View {
-    @ObservedObject var activityCenter: ActivityCenter
+    let activityCenter: ActivityCenter
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -87,7 +87,7 @@ private struct ActivityOperationListView: View {
 }
 
 private struct ActivityOperationRow: View {
-    @ObservedObject var activityCenter: ActivityCenter
+    let activityCenter: ActivityCenter
     let operation: ActivityOperation
 
     var body: some View {

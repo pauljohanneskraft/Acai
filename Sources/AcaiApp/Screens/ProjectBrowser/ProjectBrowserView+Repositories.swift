@@ -25,7 +25,7 @@ extension ProjectBrowserView {
 /// `.repository(remoteURL)`, so a spinner replaces the static icon here too while a fetch is in
 /// flight.
 private struct RepositoryRow: View {
-    @ObservedObject var activityCenter: ActivityCenter
+    let activityCenter: ActivityCenter
     let entry: RepositoryIndexEntry
 
     private var isBusy: Bool { activityCenter.isBusy(.repository(entry.remoteURL)) }

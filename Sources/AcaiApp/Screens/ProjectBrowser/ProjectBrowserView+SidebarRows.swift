@@ -249,7 +249,7 @@ extension ProjectBrowserView {
 }
 
 private struct SidebarCodebaseRow: View {
-    @ObservedObject var activityCenter: ActivityCenter
+    let activityCenter: ActivityCenter
     let codebase: Codebase
 
     private var busyOperation: ActivityOperation? { activityCenter.operation(for: .codebase(codebase.id)) }

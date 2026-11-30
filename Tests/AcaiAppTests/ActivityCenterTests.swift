@@ -63,7 +63,7 @@ struct ActivityCenterTests {
     }
 
     @Test(.timeLimit(.minutes(5)))
-    func progressOverloadPublishesReportedValuesOnTheRow() async throws {
+    func progressOverloadReportsValuesOnTheRow() async throws {
         let center = ActivityCenter()
         let gate = AsyncGate()
         let task = Task {
@@ -73,13 +73,10 @@ struct ActivityCenterTests {
                 return 1
             }
         }
-        // Awaits the publish itself rather than polling against a deadline: the report crosses three
-        // main-actor hops that a fully loaded parallel run can delay arbitrarily.
-        var reported = false
-        for await found in center.$operations.contains(where: { $0.first?.progress == 0.5 }).values {
-            reported = found
+        // Generous: the report crosses three main-actor hops a fully loaded parallel run can delay.
+        try await Eventually(timeout: .seconds(60)).waitUntil("the reported progress reaches the row") {
+            center.operations.first?.progress == 0.5
         }
-        #expect(reported)
         #expect(center.operations.first?.progress == 0.5)
         await gate.open()
         _ = try await task.value
