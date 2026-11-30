@@ -53,7 +53,6 @@ public struct AcaiConstants: Sendable {
         "third_party", "thirdparty", "vendor", "vendored"
     ]
 
-    /// Schema/tool version stamped into every analyzed `CodeArtifact`'s metadata. Bump when the
-    /// stored `CodeArtifact` JSON shape changes in a way consumers need to detect.
+    /// The release version: `acai --version`, the MCP server's `initialize`, and every artifact's metadata.
     public let toolVersion = "1.0.0"
 }

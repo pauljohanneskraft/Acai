@@ -42,9 +42,8 @@ actor AnalysisSnapshotCache {
         if !refresh, let cached = entries[key], cached.fingerprint == fingerprint {
             return cached.artifact
         }
-        let toolVersion = AcaiConstants.standard.toolVersion
         if !refresh, case .entry(let stored) = store.lookup(forResolvedPath: key),
-           stored.isCurrent(sourcePath: key, fingerprint: fingerprint, toolVersion: toolVersion) {
+           stored.isCurrent(sourcePath: key, fingerprint: fingerprint) {
             try validateSchemaVersion(of: stored.artifact, at: key)
             entries[key] = Entry(fingerprint: fingerprint, artifact: stored.artifact)
             return stored.artifact

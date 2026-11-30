@@ -1,5 +1,6 @@
 import ArgumentParser
 import Foundation
+import AcaiCore
 import Yams
 
 @main
@@ -7,6 +8,7 @@ struct AcaiCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "acai",
         abstract: "UML diagram generator from source code",
+        version: AcaiConstants.standard.toolVersion,
         subcommands: subcommandList
     )
 

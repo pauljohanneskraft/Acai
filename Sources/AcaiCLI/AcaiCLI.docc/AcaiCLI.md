@@ -103,6 +103,15 @@ A stored analysis is also your **baseline** for drift checks — see [`diff`](#d
 
 These appear on nearly every command.
 
+### Root flags
+
+| Flag | Meaning |
+| --- | --- |
+| `--version` | Print the release version and exit. Accepted on `acai` and on every subcommand. |
+
+`acai --version` prints the same release version the MCP server reports to `initialize` and that
+every analysed artifact carries as its `metadata.toolVersion`.
+
 ### Artifact source
 
 | Flag | Meaning |
