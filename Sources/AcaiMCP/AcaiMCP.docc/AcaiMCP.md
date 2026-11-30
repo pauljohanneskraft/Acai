@@ -149,9 +149,9 @@ extra leading text block naming the diagnostic count before the diagram text.
 
 Per-module coupling and instability; per-type fan-in/out, weighted methods, inheritance depth, cohesion (LCOM), data-class score and physical lines of code. Use it to find god classes and coupling hotspots before a refactor.
 
-Properties: `path` *, `languages`, `refresh`, `includeGenerated`.
+Properties: `path` *, `languages`, `refresh`, `includeGenerated`, `top`.
 
-Rank client-side: high `fanOut` means too many collaborators (an SRP risk), high `fanIn` means a change-magnet hub, high `weightedMethods` means a god class — it is the textbook WMC, the summed cyclomatic complexity of every method and initialiser, so `numberOfMethods` is the number to read when you want the plain declaration count. `linesOfCode` is reported per type, per module and across the codebase (`counts.linesOfCode`), and is the natural denominator when comparing two types' other numbers.
+`top` reports only that many types, ranked by `fanOut` as `acai metrics --top` is by default. `counts` and `modules` still describe the whole codebase. Rank client-side for any other order: high `fanOut` means too many collaborators (an SRP risk), high `fanIn` means a change-magnet hub, high `weightedMethods` means a god class — it is the textbook WMC, the summed cyclomatic complexity of every method and initialiser, so `numberOfMethods` is the number to read when you want the plain declaration count. `linesOfCode` is reported per type, per module and across the codebase (`counts.linesOfCode`), and is the natural denominator when comparing two types' other numbers.
 
 Result shape: `{ "metrics": <CodeMetrics>, "health": <HealthCheck.Summary> }`.
 
@@ -213,6 +213,7 @@ Three cuts of the static call graph.
 | `languages`, `refresh`, `includeGenerated` | | |
 | `mode` | `metrics` \| `cycles` \| `deadcode` | Default `metrics`. |
 | `scope` | string | `type:Name` or `module:Name`. Ignored in `deadcode` mode. |
+| `top` | integer | `metrics` mode: report only the top N hottest methods. `nodeCount`/`edgeCount` still describe the whole graph. |
 
 - **`metrics`** — per-method fan-in/out, recursion, resolution coverage. Finds hot methods.
 - **`cycles`** — method-level mutual recursion and tangled clusters.
@@ -405,8 +406,8 @@ The tools mirror CLI commands closely, but not exactly. Where they diverge:
 | --- | --- |
 | `acai_analyze` | Returns a compact summary, not the full model. `health: true` does mirror `acai analyze --health`. |
 | `acai_quality` | Never exits non-zero — it can't gate CI. `baseline: <dir>` analyzes that directory's *current* contents, so it must be a different checkout or a `.json` written before the edit; `--baseline <dir>` instead reads that directory's *stored* analysis, and also accepts a stored analysis name. |
-| `acai_metrics` | No `--sort` / `--top`; rank client-side. JSON only. |
-| `acai_callgraph` | No `--top`, no `--no-fail`. JSON only. |
+| `acai_metrics` | No `--sort` — `top` ranks by `fanOut`; rank client-side for any other order. JSON only. |
+| `acai_callgraph` | No `--no-fail` — it never exits non-zero. JSON only. |
 | `acai_diff` | Both sides must be filesystem paths. No delta-diagram rendering. |
 | `acai_diagram` | Exposes none of the class-diagram flags, no theme, no config file, no focus direction/relationship control. |
 | `acai_image` | No `--grouping`, `--hide-members`, `--min-access`, or delta-image inputs. |

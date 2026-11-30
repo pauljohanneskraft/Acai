@@ -70,6 +70,12 @@ extension AnalysisTool {
         ]
     }
 
+    /// The `--top` twin: a ceiling on the ranked rows a report carries, so a large codebase answers
+    /// without filling the context with its tail.
+    func topProperty(_ description: String) -> [String: Value] {
+        ["top": ["type": "integer", "description": .string(description)]]
+    }
+
     var generatedScopeProperty: [String: Value] {
         [
             "includeGenerated": [

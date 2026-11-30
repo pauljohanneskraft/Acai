@@ -26,6 +26,15 @@ public struct CallGraphMetrics: Sendable {
         public var edgeCount: Int
         /// Nodes ranked hottest first (by fan-in, then fan-out).
         public var nodes: [NodeMetric]
+
+        /// Cut to the `top` hottest methods, leaving `nodeCount`/`edgeCount` describing the whole
+        /// graph. Unchanged when `top` is absent.
+        public func boundedToTop(_ top: Int?) -> Report {
+            guard let top else { return self }
+            var bounded = self
+            bounded.nodes = Array(nodes.prefix(max(top, 0)))
+            return bounded
+        }
     }
 
     private let artifact: CodeArtifact

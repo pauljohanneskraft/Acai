@@ -39,7 +39,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
-        @Option(name: .long, help: "Limit the human metrics table to the top N hottest methods.")
+        @Option(name: .long, help: ArgumentHelp(
+            "Report only the top N hottest methods, in human and JSON output alike."))
         var top: Int?
 
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
@@ -78,7 +79,7 @@ extension AcaiCommand {
             let rendered: String
             if format == .json {
                 let payload = CallGraphMetricsPayload(
-                    callGraph: report, health: HealthCheck(artifact: artifact).summary)
+                    callGraph: report.boundedToTop(top), health: HealthCheck(artifact: artifact).summary)
                 rendered = try JSONReport(payload).text
             } else {
                 rendered = metricsHuman(report)
@@ -92,7 +93,7 @@ extension AcaiCommand {
                 "Call graph: \(report.nodeCount) method(s), \(report.edgeCount) edge(s), "
                 + "\(coverage)% resolved."
             ]
-            let rows = top.map { Array(report.nodes.prefix($0)) } ?? report.nodes
+            let rows = report.boundedToTop(top).nodes
             for node in rows {
                 let recursion = node.isRecursive ? " (recursive)" : ""
                 lines.append(

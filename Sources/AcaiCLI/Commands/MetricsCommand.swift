@@ -26,7 +26,8 @@ extension AcaiCommand {
             + "featureEnvyMethods, linesOfCode."))
         var sort: MetricsSortKey = .fanOut
 
-        @Option(name: .long, help: "Limit the human type table to the top N rows.")
+        @Option(name: .long, help: ArgumentHelp(
+            "Report only the top N types by --sort, in human and JSON output alike."))
         var top: Int?
 
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
@@ -42,7 +43,9 @@ extension AcaiCommand {
             let rendered: String
             switch format {
             case .json:
-                let payload = MetricsPayload(metrics: metrics, health: HealthCheck(artifact: artifact).summary)
+                let payload = MetricsPayload(
+                    metrics: metrics.boundedToTop(top, rankedBy: sort),
+                    health: HealthCheck(artifact: artifact).summary)
                 rendered = try JSONReport(payload).text
             case .human:
                 rendered = MetricsTextReport(metrics: metrics, sort: sort, top: top).render() + "\n"

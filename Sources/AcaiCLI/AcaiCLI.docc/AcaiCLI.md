@@ -411,7 +411,7 @@ The PDF carries a format marker (`Acai Codebase Atlas — Format 1`) on the titl
 | `--include-generated` | |
 | `--format` | `human` (default), `json` |
 | `--sort <metric>` | Ranking for the human tables. Default `fanOut`. |
-| `--top <n>` | Limit the human type table. |
+| `--top <n>` | Report only the top N types by `--sort`, in human and JSON output alike. `counts` and the module table still describe the whole codebase. |
 | `--output` | file or stdout |
 
 `--sort` accepts: `fanOut`, `fanIn`, `weightedMethods`, `numberOfMethods`, `depthOfInheritance`, `numberOfChildren`, `responseForClass`, `publicMemberCount`, `publicMemberRatio`, `mutablePublicState`, `maxParameters`, `meanParameters`, `dataClassScore`, `overrideCount`, `nestingDepth`, `deepAndWide`, `lackOfCohesion`, `featureEnvyMethods`, `linesOfCode`.
@@ -613,7 +613,7 @@ necessarily all of them.
 | `--mode` | `metrics` (default), `cycles`, `deadcode` |
 | `--scope` | `type:Name` or `module:Name` — metrics/cycles only. |
 | `--format` | `human` (default), `json` |
-| `--top <n>` | Limit the human metrics table to the hottest methods. |
+| `--top <n>` | `--mode metrics`: report only the top N hottest methods, in human and JSON output alike. `nodeCount`/`edgeCount` still describe the whole graph. |
 | `--no-fail` | In `cycles` mode, exit 0 even when cycles are found. |
 | `--output` | file or stdout |
 
