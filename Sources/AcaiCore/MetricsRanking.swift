@@ -1,5 +1,4 @@
-/// Which per-type metric a bounded metrics report is ranked by, so `--top` / `top` names the worst
-/// offenders rather than an arbitrary slice.
+/// Which per-type metric a bounded report ranks by, so `top` names the worst offenders.
 public enum MetricsSortKey: String, CaseIterable, Sendable {
     case fanOut
     case fanIn
@@ -51,8 +50,7 @@ public enum MetricsSortKey: String, CaseIterable, Sendable {
 }
 
 extension CodeMetrics {
-    /// Types worst-first by `sort`, cut to `top` when given. Ties break on `id` so a bounded report
-    /// is the same list every run.
+    /// Types worst-first by `sort`, cut to `top`; ties break on `id` so the list is stable.
     public func rankedTypes(by sort: MetricsSortKey, top: Int? = nil) -> [TypeMetric] {
         let ranked = types.sorted { lhs, rhs in
             let (left, right) = (sort.value(of: lhs), sort.value(of: rhs))
@@ -62,8 +60,7 @@ extension CodeMetrics {
         return Array(ranked.prefix(max(top, 0)))
     }
 
-    /// The whole metric set with its types ranked and bounded, for a report that carries the other
-    /// sections too. Unchanged when `top` is absent, so an unbounded report keeps the analysis order.
+    /// The whole metric set with its types ranked and bounded; unchanged when `top` is absent.
     public func boundedToTop(_ top: Int?, rankedBy sort: MetricsSortKey) -> CodeMetrics {
         guard top != nil else { return self }
         var bounded = self

@@ -70,8 +70,7 @@ extension AnalysisTool {
         ]
     }
 
-    /// The `--top` twin: a ceiling on the ranked rows a report carries, so a large codebase answers
-    /// without filling the context with its tail.
+    /// The `--top` twin: a ceiling on a report's ranked rows, so a large codebase answers compactly.
     func topProperty(_ description: String) -> [String: Value] {
         ["top": ["type": "integer", "description": .string(description)]]
     }

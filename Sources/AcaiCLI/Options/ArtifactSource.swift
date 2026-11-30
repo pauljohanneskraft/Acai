@@ -56,11 +56,10 @@ struct ArtifactSource: ParsableArguments {
         return artifact
     }
 
-    /// Resolves `--from` against, in order: a path to a `.json` artifact file (today's behavior,
-    /// kept as-is), a path to a source directory that has a stored entry, and the name of a stored
-    /// analysis. A `DecodingError` on a direct file, or a named entry that exists but fails to
-    /// decode as either the current or the legacy shape, is reported as "regenerate it" rather
-    /// than a raw decode dump.
+    /// Resolves `--from` against, in order: a path to a `.json` artifact file, a path to a source
+    /// directory that has a stored entry, and the name of a stored analysis. Each way of failing is
+    /// reported as itself — not an artifact, a schema this build doesn't read, or nothing there —
+    /// rather than as a raw decode dump.
     static func loadStored(_ value: String) throws -> CodeArtifact {
         let directURL = URL(fileURLWithPath: value)
         var isDirectory: ObjCBool = false
@@ -73,8 +72,8 @@ struct ArtifactSource: ParsableArguments {
                 artifact = try JSONDecoder().decode(CodeArtifact.self, from: Data(contentsOf: directURL))
             } catch is DecodingError {
                 throw ValidationError(
-                    "Stored analysis '\(value)' was produced by an older Açaí version and can no longer be read. "
-                    + "Re-run `acai analyze` / `acai store` to regenerate it."
+                    "'\(value)' is not an Açaí analysis. Pass a .json file written by "
+                    + "`acai analyze --output <file>.json`, or the name of a stored analysis."
                 )
             }
             try artifact.validatingSchemaVersion(describedAs: description)
@@ -125,13 +124,14 @@ struct ArtifactSource: ParsableArguments {
 }
 
 extension CodeArtifact {
-    /// Rejects a stored analysis newer than this build understands, naming both versions rather than
+    /// Rejects a stored analysis this build's schema doesn't cover, naming both versions rather than
     /// letting the mismatch surface later as some unrelated decode or usage failure.
     fileprivate func validatingSchemaVersion(describedAs description: String) throws {
         guard schemaVersion <= Self.currentSchemaVersion else {
             throw ValidationError(
-                "\(description) has schema version \(schemaVersion), but this build of Açaí supports up to "
-                + "\(Self.currentSchemaVersion). Update Açaí to read it."
+                "\(description) was produced by a different Açaí version: it has schema version "
+                + "\(schemaVersion) and this build reads up to \(Self.currentSchemaVersion). "
+                + "Update Açaí to read it, or regenerate it with this build."
             )
         }
     }

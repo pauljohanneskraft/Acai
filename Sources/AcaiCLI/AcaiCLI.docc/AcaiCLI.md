@@ -125,9 +125,15 @@ every analysed artifact carries as its `metadata.toolVersion`.
 `--from` resolves in order: an existing `.json` file path; an existing directory, looked up in the
 shared analysis store by its resolved path (this is how the CLI picks up an analysis the app or an MCP
 session already produced for that directory, with no name needed); otherwise it's looked up as a name
-under the store. An artifact written by an older Açaí version reports that it must be regenerated
-rather than failing obscurely, and an artifact whose `schemaVersion` is newer than this build
-understands reports the found and expected version numbers rather than misreading it.
+under the store.
+
+A `.json` path that doesn't load says which of three things went wrong, rather than failing obscurely:
+
+| What it found | What it says |
+| --- | --- |
+| Not JSON, or JSON that isn't an artifact | `'<path>' is not an Açaí analysis`, naming how to write one. |
+| A `schemaVersion` this build doesn't read | `was produced by a different Açaí version`, with the found and supported numbers. |
+| Nothing at that path or name | `Could not find analysis '<name>'`. |
 
 ### What gets parsed
 
