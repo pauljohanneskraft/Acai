@@ -11,7 +11,8 @@ public struct Selector: Codable, Hashable, Sendable {
     public var typeGlob: String?
     /// Required UML stereotype (e.g. `entity`, `repository`), resolved from annotations + kind.
     public var stereotype: String?
-    /// Required annotation marker (normalized: `@Entity`, `jakarta.persistence.Entity` → `entity`).
+    /// Required annotation marker, named as the model stores it — the bare name, without a leading
+    /// `@` or an argument list (`Entity`). Compared case-insensitively.
     public var annotation: String?
     /// Minimum visibility the type must have (e.g. `public`).
     public var minimumAccess: AccessLevel?
@@ -80,7 +81,9 @@ public struct Selector: Codable, Hashable, Sendable {
 
     private func matchesDeclaration(_ node: GraphView.Node) -> Bool {
         if let stereotype, node.stereotype != stereotype { return false }
-        if let annotation, !node.annotations.contains(annotation.normalizedAnnotation) { return false }
+        if let annotation, !node.annotations.contains(where: { $0.matchKey == annotation.lowercased() }) {
+            return false
+        }
         if let minimumAccess, node.access.visibilityRank < minimumAccess.visibilityRank { return false }
         if let kind, node.kind != kind { return false }
         if let language, node.language != language { return false }
@@ -114,16 +117,4 @@ public struct Selector: Codable, Hashable, Sendable {
     private var namesModules: Bool { module != nil || explicitModules != nil }
 
     private var namesTypes: Bool { typeGlob != nil || explicitIDs != nil }
-}
-
-extension String {
-    /// Reduces an annotation marker to its bare comparable name, matching the normalization used by
-    /// `TypeDeclaration.stereotype` (`@Entity`, `jakarta.persistence.Entity` → `entity`).
-    var normalizedAnnotation: String {
-        var name = trimmingCharacters(in: .whitespacesAndNewlines)
-        if name.hasPrefix("@") { name.removeFirst() }
-        if let paren = name.firstIndex(of: "(") { name = String(name[..<paren]) }
-        if let dot = name.lastIndex(of: ".") { name = String(name[name.index(after: dot)...]) }
-        return name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    }
 }

@@ -68,7 +68,7 @@ extension JSExtractor {
         _ node: Node,
         isExported: Bool,
         isDefault: Bool = false,
-        decorators: [String] = [],
+        decorators: [Annotation] = [],
         namespace: String? = nil
     ) -> (types: [TypeDeclaration], functions: [Member]) {
         guard let nodeType = node.nodeType else { return ([], []) }
@@ -104,7 +104,7 @@ extension JSExtractor {
         _ node: Node,
         isExported: Bool,
         isDefault: Bool,
-        decorators: [String],
+        decorators: [Annotation],
         namespace: String?
     ) -> (types: [TypeDeclaration], functions: [Member]) {
         for child in node.namedChildren() {
@@ -124,7 +124,7 @@ extension JSExtractor {
     private mutating func dispatchVariableClassExpressions(
         _ node: Node,
         isExported: Bool,
-        decorators: [String],
+        decorators: [Annotation],
         namespace: String?
     ) -> (types: [TypeDeclaration], functions: [Member]) {
         var allTypes: [TypeDeclaration] = []
@@ -182,7 +182,7 @@ extension JSExtractor {
 
     private func applyMetadata(
         to declaration: TypeDeclaration,
-        decorators: [String],
+        decorators: [Annotation],
         namespace: String?
     ) -> TypeDeclaration {
         var result = declaration
@@ -202,7 +202,7 @@ extension JSExtractor {
 
         let modifiers: [Modifier] = isAbstract ? [.abstract] : []
         var annotations = memberExtractor.decorators(node)
-        if isDefault { annotations.append("default") }
+        if isDefault { annotations.append(Annotation(name: "default")) }
 
         let generics = isTypeScript ? typeReferences.extractTypeParameters(node) : []
         let (inherited, rels) = extractClassHeritage(node, className: name)

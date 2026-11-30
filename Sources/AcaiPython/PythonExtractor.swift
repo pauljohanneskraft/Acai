@@ -133,16 +133,11 @@ extension PythonExtractor {
     }
 
     /// Bare decorator names, e.g. `@app.route(...)` → `"app.route"`, `@dataclass` → `"dataclass"`.
-    private func extractDecorators(_ node: Node) -> [String] {
-        var result: [String] = []
-        for child in node.children() where child.nodeType == "decorator" {
-            var raw = child.text(in: context)
-            if raw.hasPrefix("@") { raw.removeFirst() }
-            if let paren = raw.firstIndex(of: "(") { raw = String(raw[raw.startIndex..<paren]) }
-            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty { result.append(trimmed) }
-        }
-        return result
+    private func extractDecorators(_ node: Node) -> [Annotation] {
+        node.children()
+            .filter { $0.nodeType == "decorator" }
+            .map { Annotation(source: $0.text(in: context)) }
+            .filter { !$0.name.isEmpty }
     }
 }
 
@@ -150,7 +145,7 @@ extension PythonExtractor {
 
 extension PythonExtractor {
 
-    private mutating func extractClass(_ node: Node, decorators: [String]) -> TypeDeclaration {
+    private mutating func extractClass(_ node: Node, decorators: [Annotation]) -> TypeDeclaration {
         let name = node.child(byFieldName: "name").map { $0.text(in: context) } ?? "_Anonymous"
         // Namespaced so a nested `Inner` doesn't collide with a top-level `Inner`.
         let qualified = declarations.qualifiedName(name)
@@ -250,8 +245,8 @@ extension PythonExtractor {
         }
     }
 
-    private func collectMethodNodes(_ body: Node) -> [(node: Node, decorators: [String])] {
-        var result: [(node: Node, decorators: [String])] = []
+    private func collectMethodNodes(_ body: Node) -> [(node: Node, decorators: [Annotation])] {
+        var result: [(node: Node, decorators: [Annotation])] = []
         for child in body.namedChildren() {
             if child.nodeType == "function_definition" {
                 result.append((child, []))
@@ -285,7 +280,7 @@ extension PythonExtractor {
         return fields
     }
 
-    private func extractCallable(_ node: Node, decorators: [String], scope: CallSiteScope) -> Member {
+    private func extractCallable(_ node: Node, decorators: [Annotation], scope: CallSiteScope) -> Member {
         let params = node.child(byFieldName: "parameters").map { parameterExtractor.parameters($0) } ?? []
         let returnType = node.child(byFieldName: "return_type")
             .flatMap { typeReferenceResolver.resolve(fromTypeField: $0) }

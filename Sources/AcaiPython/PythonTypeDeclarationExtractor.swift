@@ -13,7 +13,7 @@ struct PythonTypeDeclarationExtractor {
     struct Signature {
         let name: String
         let qualifiedName: String
-        let decorators: [String]
+        let decorators: [Annotation]
         let bases: PythonBaseClassResolver.Bases
         let accessLevel: AccessLevel
     }

@@ -19,7 +19,7 @@ struct PythonMemberExtractor {
     ]
 
     struct Signature {
-        let decorators: [String]
+        let decorators: [Annotation]
         let parameters: [Parameter]
         let returnType: TypeReference?
         let accessLevel: AccessLevel
@@ -38,22 +38,22 @@ struct PythonMemberExtractor {
             params.removeFirst()
         }
 
-        let decoratorTails = Set(signature.decorators.map { $0.components(separatedBy: ".").last ?? $0 })
+        let decoratorNames = Set(signature.decorators.map(\.name))
         var kind: MemberKind = (name == "__init__") ? .initializer : .method
         var modifiers: [Modifier] = []
         var isComputed = false
 
-        if decoratorTails.contains("property") || decoratorTails.contains("cached_property")
-            || decoratorTails.contains("setter") || decoratorTails.contains("getter") {
+        if decoratorNames.contains("property") || decoratorNames.contains("cached_property")
+            || decoratorNames.contains("setter") || decoratorNames.contains("getter") {
             kind = .property
             isComputed = true
         }
-        if decoratorTails.contains("staticmethod") { modifiers.append(.static) }
-        if decoratorTails.contains("abstractmethod") { modifiers.append(.abstract) }
-        if decoratorTails.contains("final") { modifiers.append(.final) }
-        // Catches `@override`, `@typing.override` and `@typing_extensions.override` alike, since
-        // decoratorTails already strips the module qualifier down to the bare decorator name.
-        if decoratorTails.contains("override") { modifiers.append(.override) }
+        if decoratorNames.contains("staticmethod") { modifiers.append(.static) }
+        if decoratorNames.contains("abstractmethod") { modifiers.append(.abstract) }
+        if decoratorNames.contains("final") { modifiers.append(.final) }
+        // Catches `@override`, `@typing.override` and `@typing_extensions.override` alike: a stored
+        // annotation's name carries no module qualifier.
+        if decoratorNames.contains("override") { modifiers.append(.override) }
         if node.hasDirectChildText("async", in: context) { modifiers.append(.async) }
 
         let body = node.child(byFieldName: "body")
@@ -101,7 +101,9 @@ struct PythonMemberExtractor {
 
     /// Built only from methods with an explicit `-> Type` (Python has no return-type inference to
     /// fall back to); ambiguous overloaded names are dropped rather than guessed.
-    func methodReturnTypeMap(fromMethodNodes methodNodes: [(node: Node, decorators: [String])]) -> [String: String] {
+    func methodReturnTypeMap(
+        fromMethodNodes methodNodes: [(node: Node, decorators: [Annotation])]
+    ) -> [String: String] {
         var returnTypes = UnambiguousTypeNames()
         for method in methodNodes {
             guard let nameNode = method.node.child(byFieldName: "name"),
@@ -124,7 +126,7 @@ struct PythonMemberExtractor {
     /// `self.x = …` inside methods is the only place idiomatic Python declares instance attributes,
     /// so this synthesises properties from those assignments, skipping ones already in `existing`.
     func synthesizeSelfFields(
-        fromMethods methods: [(node: Node, decorators: [String])],
+        fromMethods methods: [(node: Node, decorators: [Annotation])],
         existing: Set<String>,
         declaredTypeNames: Set<String>,
         accessLevel: (String) -> AccessLevel

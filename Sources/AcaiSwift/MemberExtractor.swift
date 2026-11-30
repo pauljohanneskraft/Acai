@@ -99,7 +99,7 @@ struct MemberExtractor {
         let accessLevel: AccessLevel
         let setAccessLevel: AccessLevel?
         let modifiers: [Modifier]
-        let annotations: [String]
+        let annotations: [Annotation]
         let location: AcaiCore.SourceLocation
         let documentation: String?
     }

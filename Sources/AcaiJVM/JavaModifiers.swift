@@ -29,7 +29,7 @@ struct JavaModifiers {
             return nil
         },
         postProcess: { info in
-            let hasOverrideAnnotation = info.annotations.contains { $0.lowercased() == "@override" }
+            let hasOverrideAnnotation = info.annotations.contains { $0.matchKey == "override" }
             if !info.modifiers.contains(.override), hasOverrideAnnotation {
                 info.modifiers.append(.override)
             }

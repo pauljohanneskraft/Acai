@@ -91,7 +91,7 @@ struct PythonTypeTests {
         """
         let artifact = parser.parse(source: source, fileName: "point.py")
         let point = artifact.types.first { $0.name == "Point" }
-        #expect(point?.annotations.contains("dataclass") == true)
+        #expect(point?.annotations.contains(Annotation(name: "dataclass")) == true)
     }
 
     @Test func nestedClass() {

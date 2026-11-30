@@ -110,7 +110,8 @@ Adding language `<Lang>` (e.g. `Rust`) means, in order:
    - For modifier/access-level parsing, build one
      `ModifierClassifier(defaultAccessLevel:annotationNodeTypes:classify:postProcess:)` and call
      `.modifierInfo(for: modifiersNode, in: context)` per declaration — `JavaExtractor` and
-     `KotlinExtractor` each hold one instance with their own lookup table.
+     `KotlinExtractor` each hold one instance with their own lookup table. Annotations your grammar
+     puts elsewhere go through `Annotation(source:)`, never into the model as source text.
    - For documentation comments, build one
      `DocumentationReader(convention:commentNodeTypes:transparentParentTypes:skippedSiblingTypes:)`
      around a `DocumentationComment` describing only the markers your language really uses, and set

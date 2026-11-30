@@ -1,5 +1,5 @@
 {
   "types": [
-    { "name": "Box", "kind": "class", "access": "+", "annotations": ["Marker"] }
+    { "name": "Box", "kind": "class", "access": "+", "annotations": ["Marker", "Tagged"] }
   ]
 }

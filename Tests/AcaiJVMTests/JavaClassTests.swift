@@ -125,7 +125,7 @@ struct JavaClassTests {
         let artifact = parser.parse(source: source, fileName: "AnnotatedClass.java")
         let annotatedClass = artifact.types[0]
         #expect(annotatedClass.annotations.count >= 1)
-        #expect(annotatedClass.annotations.contains { $0.contains("Deprecated") })
+        #expect(annotatedClass.annotations.contains { $0.name == "Deprecated" })
     }
 
     @Test func genericConstraints() {

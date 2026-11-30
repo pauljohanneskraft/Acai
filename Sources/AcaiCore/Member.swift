@@ -22,7 +22,7 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
     public var parameters: [Parameter]
     public var genericParameters: [GenericParameter]
     public var isComputed: Bool
-    public var annotations: [String]
+    public var annotations: [Annotation]
     /// Where the member is declared. Drives provenance-aware module attribution (a cross-module
     /// extension's members attribute to the extension's file).
     public var location: SourceLocation?
@@ -63,7 +63,7 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
         parameters: [Parameter] = [],
         genericParameters: [GenericParameter] = [],
         isComputed: Bool = false,
-        annotations: [String] = [],
+        annotations: [Annotation] = [],
         location: SourceLocation? = nil,
         callSites: [CallSite] = [],
         assignments: [VariableAssignment] = [],

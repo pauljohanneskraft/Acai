@@ -6,12 +6,12 @@ import AcaiCore
 public struct ModifierInfo: Equatable, Sendable {
     public var accessLevel: AccessLevel
     public var modifiers: [Modifier]
-    public var annotations: [String]
+    public var annotations: [Annotation]
 
     public init(
         accessLevel: AccessLevel,
         modifiers: [Modifier] = [],
-        annotations: [String] = []
+        annotations: [Annotation] = []
     ) {
         self.accessLevel = accessLevel
         self.modifiers = modifiers

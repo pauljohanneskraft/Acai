@@ -165,7 +165,7 @@ copying it in place.
 | `--kind <kind>` | `class`, `actor`, `struct`, `enum`, `protocol`, `interface`, `trait`, `typeAlias`, `object`, `extension`, `annotation`, `module`, `record`, `mixin` |
 | `--min-access <level>` | `public`, `open`, `internal`, `protected`, `private`, `filePrivate`, `packagePrivate` |
 | `--stereotype <name>` | UML stereotype, e.g. `entity`, `repository`. |
-| `--annotation <name>` | Annotation marker, e.g. `Entity`. |
+| `--annotation <name>` | Annotation marker as the model stores it: the bare name, without a leading `@` or an argument list, e.g. `Entity` for `@Entity(name = "x")`. Case-insensitive. |
 | `--min-members <n>` | Types with at least *n* members — finds god types. |
 | `--min-nesting <n>` | Types nested at least *n* deep. |
 

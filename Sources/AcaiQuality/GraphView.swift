@@ -1,7 +1,7 @@
 import AcaiCore
 
 /// A precomputed, queryable view of a `CodeArtifact` for conformance evaluation: every type
-/// flattened and tagged with its module, stereotype, normalized annotations and metrics, plus the
+/// flattened and tagged with its module, stereotype, annotations and metrics, plus the
 /// relationship edges resolved to canonical ids. Built once and shared by all rules.
 ///
 /// It is language-agnostic: the `ModuleResolver` and the annotation→stereotype map are injected by
@@ -20,8 +20,8 @@ public struct GraphView: Sendable {
         /// outside that pipeline. Lets a `Selector` scope a budget to one language in a polyglot codebase.
         public var language: CodeArtifact.SourceLanguage?
         public var stereotype: String?
-        /// Normalized annotation markers (`@Entity` → `entity`).
-        public var annotations: [String]
+        /// The type's annotations as stored: bare marker names, matched case-insensitively.
+        public var annotations: [Annotation]
         public var location: SourceLocation?
         /// Declared member count (properties + methods + cases) — used by member-count selectors.
         public var memberCount: Int
@@ -59,7 +59,7 @@ public struct GraphView: Sendable {
                 language: type.sourceLanguage,
                 stereotype: type.stereotype(
                     annotationStereotypes: languageResolver.configuration(for: type).annotationStereotypes),
-                annotations: type.annotations.map(\.normalizedAnnotation),
+                annotations: type.annotations,
                 location: type.location,
                 memberCount: type.members.count + type.enumCases.count,
                 nestingDepth: nestingByID[type.id] ?? 0
