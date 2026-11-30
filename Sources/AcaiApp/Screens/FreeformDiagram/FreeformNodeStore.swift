@@ -1,17 +1,15 @@
 import Foundation
 
-/// Resolves a freeform node id to its position in the node array. Injected into
-/// ``FreeformDiagramViewModel`` so a test can count every lookup the canvas makes.
+/// Resolves a freeform node id to its offset in the node array, injected so a test can count lookups.
 @MainActor
 protocol FreeformNodeStoring: AnyObject {
-    /// Drops what is held; the next lookup rebuilds it from the array it is handed.
+    /// Drops the map; the next lookup rebuilds it from the array it is handed.
     func invalidate()
 
     func index(of nodeID: String, in nodes: [FreeformDiagram.Node]) -> Int?
 }
 
-/// Rebuilds its id-to-offset map once per node-array change, so a lookup is a dictionary hit
-/// rather than a scan that copies `Node` structs as it goes.
+/// Rebuilds its map once per node-array change, so a lookup is a dictionary hit and not a scan.
 @MainActor
 final class FreeformNodeStore: FreeformNodeStoring {
     private var offsets: [String: Int]?

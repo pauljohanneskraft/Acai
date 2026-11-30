@@ -380,7 +380,9 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
         guard let node = node(nodeID) else { return fallbackNodeSize }
         return nodeSize(of: node)
     }
+}
 
+extension FreeformDiagramViewModel {
     func nodeSize(of node: FreeformDiagram.Node) -> CGSize {
         if let w = node.width, let h = node.height {
             return CGSize(width: w, height: h)
@@ -432,9 +434,7 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
             return CGSize(width: width, height: 60)
         }
     }
-}
 
-extension FreeformDiagramViewModel {
     func nodeRect(_ nodeID: String) -> CGRect {
         guard let node = node(nodeID) else {
             return CGRect(

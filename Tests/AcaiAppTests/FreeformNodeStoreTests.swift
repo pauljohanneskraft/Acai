@@ -4,14 +4,13 @@ import Testing
 import AcaiCore
 @testable import AcaiApp
 
-/// Pins the cost of the freeform canvas's node lookups: the edge layer resolves two rects per edge,
-/// so a scan per lookup makes drawing O(edges × nodes).
+/// Pins the cost of the freeform edge layer's lookups, which resolve two node rects per edge.
 @Suite("Freeform Node Store")
 @MainActor
 struct FreeformNodeStoreTests {
 
-    /// Indexes exactly as ``FreeformNodeStore`` does and counts what it is asked, so a test can tell
-    /// a lookup apart from an index build. Injected per view model — no shared counter.
+    /// Indexes as ``FreeformNodeStore`` does, counting lookups and index builds separately.
+    @MainActor
     final class CountingNodeStore: FreeformNodeStoring {
         private var offsets: [String: Int]?
         private(set) var lookups = 0
@@ -57,7 +56,7 @@ struct FreeformNodeStoreTests {
         }
     }
 
-    /// Drives the edge layer's lookups for a 1,000-node, 1,000-edge diagram.
+    /// Drives the edge layer's lookups for all 1,000 edges of a diagram of `nodeCount` nodes.
     private func lookupsDrawingEveryEdge(nodeCount: Int) -> (lookups: Int, indexBuilds: Int, edges: Int) {
         let store = CountingNodeStore()
         let viewModel = FreeformDiagramViewModel(nodeStore: store)

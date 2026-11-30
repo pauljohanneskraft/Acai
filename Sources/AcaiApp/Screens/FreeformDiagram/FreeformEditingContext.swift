@@ -13,8 +13,7 @@ protocol FreeformEditingContext: AnyObject {
     /// Selected node ids in click order — drives "first selected → second selected" direction.
     var selectionOrder: [String] { get }
 
-    /// A requirement, not just an extension default, so a conformer backed by an id index
-    /// resolves a node without scanning.
+    /// A requirement, not an extension default, so an index-backed conformer is reached through `any`.
     func node(_ id: String) -> FreeformDiagram.Node?
     /// The node's offset in `nodes`, for a caller that mutates it in place.
     func indexOfNode(_ id: String) -> Int?
