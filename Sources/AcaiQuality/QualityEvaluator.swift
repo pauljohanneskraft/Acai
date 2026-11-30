@@ -25,7 +25,7 @@ public struct QualityEvaluator: Sendable {
         // Machine-generated types are dropped before evaluation unless the rules opt in — so budgets
         // and cycles reflect only hand-written code. Idempotent, so a pre-filtered artifact is fine.
         // Idempotent, so a pre-filtered artifact is fine.
-        let artifact = rules.includeGeneratedTypes
+        let artifact = rules.includeGenerated
             ? rawArtifact
             : rawArtifact.filteringGeneratedTypes(using: languageResolver)
         let graph = GraphView(
@@ -55,7 +55,7 @@ public struct QualityEvaluator: Sendable {
         let budgets = budgetViolations(graph, typesByID: typesByID)
         var violations = budgets + structural
         if let baseline, !rules.movements.isEmpty {
-            let filteredBaseline = rules.includeGeneratedTypes
+            let filteredBaseline = rules.includeGenerated
                 ? baseline
                 : baseline.filteringGeneratedTypes(using: languageResolver)
             let baseGraph = GraphView(

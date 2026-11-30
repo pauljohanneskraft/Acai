@@ -164,6 +164,7 @@ Check against a declarative rules file: forbidden dependencies, cycles, layering
 | `path` * | string | |
 | `languages` | string[] | |
 | `refresh` | boolean | |
+| `includeGenerated` | boolean | ORed with the rules' own `includeGenerated`: it widens a rules file that excludes generated types, never narrows one that opted in. Default `false`. |
 | `rules` | string | Path to the YAML rules file. Omit for the built-in smell budgets. |
 | `explore` | boolean | Rank findings and additionally list dependency cycles, with no pass/fail gate. |
 | `scope` | `modules` \| `types` \| `all` | Cycle scope in explore mode. Default `all`. |
@@ -181,8 +182,6 @@ A module cycle carries the reference behind every hop, so it can be acted on wit
 ```
 
 > **This tool cannot gate CI.** It returns a verdict but never a non-zero exit status. Use `acai quality` on the CLI for that.
-
-Note it has no `includeGenerated` — generated-type filtering goes through the rules' own `includeGeneratedTypes` key instead.
 
 #### Proving a movement with `baseline`
 
@@ -284,7 +283,7 @@ Render a diagram as DOT or Mermaid text you can embed in a reply.
 | Property | Type | Notes |
 | --- | --- | --- |
 | `path` * | string | |
-| `languages`, `refresh` | | |
+| `languages`, `refresh`, `includeGenerated` | | |
 | `kind` | `class` \| `package` \| `moduleCoupling` \| `sequence` \| `state` \| `callgraph` | Default `class`. |
 | `format` | `dot` \| `mermaid` | **Default `mermaid`**, as on the CLI. |
 | `focus`, `focusDepth` | string, integer | Class diagram only. |
@@ -331,6 +330,7 @@ Identical to `acai_diagram`, minus `format`, plus:
 | --- | --- | --- |
 | `kind` | `class` \| `package` \| `sequence` \| `state` \| `callgraph` | Default `class`. No `moduleCoupling` — it has no image renderer, as `acai image` also rejects `--module-coupling`. Render it as text with `acai_diagram`. |
 | `scale` | number | Resolution factor, default `2`. |
+| `includeGenerated` | boolean | Include machine-generated types. Default `false`. |
 | `theme` | `light` \| `dark` | Default light. `default` is still parsed as a deprecated spelling of `light`, but the schema no longer advertises it. |
 
 Returns base64 PNG image content.
@@ -344,6 +344,7 @@ The whole picture as one PDF, for when someone wants a document rather than an a
 | `output` | string | **Required.** Path to write the PDF to. A relative path resolves against the server's working directory. |
 | `name` | string | Title-page name. Defaults to the analyzed directory's name. |
 | `rules` | string | YAML rules file the findings section is judged by. Omit for the built-in smell budgets. An unreadable file is `invalidParams`. |
+| `includeGenerated` | boolean | ORed with the rules' own `includeGenerated`, as on `acai_quality`. Default `false`. |
 | `scale` | number | Diagram resolution factor, greater than `0` (default `2`). |
 | `theme` | `light` \| `dark` | Default light. |
 | `maxNodes` | integer | Node ceiling per graph diagram before its page reports it could not render, `1`–`1000000` (default `2000`). |

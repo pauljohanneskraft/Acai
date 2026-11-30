@@ -10,6 +10,7 @@ extension AcaiCommand {
         )
 
         @OptionGroup var artifactSource: ArtifactSource
+        @OptionGroup var generatedScope: GeneratedScopeOption
 
         @Option(name: .long, help: "Path to a YAML configuration file.")
         var config: String?
@@ -42,7 +43,7 @@ extension AcaiCommand {
         }
 
         mutating func run() async throws {
-            let artifact = try await artifactSource.resolve()
+            let artifact = try await generatedScope.applied(to: artifactSource.resolve())
 
             let diagramFormat = format?.diagramFormat ?? DiagramFormat(inferredFromOutput: output)
             let selectedTheme = theme?.diagramTheme

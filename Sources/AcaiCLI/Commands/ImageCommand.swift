@@ -17,6 +17,7 @@ extension AcaiCommand {
         )
 
         @OptionGroup var artifactSource: ArtifactSource
+        @OptionGroup var generatedScope: GeneratedScopeOption
 
         @Option(name: .long, help: "Output PNG file path.")
         var output: String
@@ -65,12 +66,12 @@ extension AcaiCommand {
 
         private func resolveOldArtifact() async throws -> CodeArtifact? {
             guard fromOld != nil || sourceOld != nil else { return nil }
-            return try await ArtifactSource.resolve(
-                from: fromOld, source: sourceOld, language: artifactSource.language)
+            return try await generatedScope.applied(to: ArtifactSource.resolve(
+                from: fromOld, source: sourceOld, language: artifactSource.language))
         }
 
         mutating func run() async throws {
-            let artifact = try await artifactSource.resolve()
+            let artifact = try await generatedScope.applied(to: artifactSource.resolve())
             let oldArtifact = try await resolveOldArtifact()
 
             let data = try await renderData(artifact: artifact, old: oldArtifact)

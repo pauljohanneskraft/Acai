@@ -38,6 +38,7 @@ extension AcaiCommand {
         }
 
         @OptionGroup var artifactSource: ArtifactSource
+        @OptionGroup var generatedScope: GeneratedScopeOption
 
         @Option(name: .long, help: ArgumentHelp(
             "Path to the YAML rules file. Defaults to the built-in curated smell budgets when omitted."))
@@ -69,8 +70,10 @@ extension AcaiCommand {
 
         mutating func run() async throws {
             let artifact = try await artifactSource.resolve()
-            let ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) }
+            var ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) }
                 ?? QualityRules.defaultQuality
+            // --include-generated widens a rules file that excludes them; it never narrows one that opted in.
+            ruleSet.includeGenerated = ruleSet.includeGenerated || generatedScope.includeGenerated
             guard baseline != nil || ruleSet.movements.isEmpty else {
                 throw ValidationError(
                     "The rules file declares \(ruleSet.movements.count) movement rule(s), which require"

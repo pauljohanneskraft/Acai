@@ -21,7 +21,7 @@ struct CodebaseAnalysis: Sendable {
 extension CodebaseAnalysis {
     /// Pure and `nonisolated`, so callers run it off the main actor.
     ///
-    /// The rules' `includeGeneratedTypes` (default `false`) governs the whole statistics pane —
+    /// The rules' `includeGenerated` (default `false`) governs the whole statistics pane —
     /// metrics, health, and dead-code are computed on the same filtered artifact the quality
     /// report uses, keeping the pane internally consistent with the CLI/MCP default.
     init(artifact: CodeArtifact, configuration: QualityCheckConfiguration?) {
@@ -51,7 +51,7 @@ extension CodebaseAnalysis {
         }
 
         try checkpoint()
-        let artifact = rules.includeGeneratedTypes
+        let artifact = rules.includeGenerated
             ? rawArtifact
             : rawArtifact.filteringGeneratedTypes(using: rawArtifact.standardLanguageResolver)
 

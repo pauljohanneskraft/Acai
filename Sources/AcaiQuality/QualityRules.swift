@@ -18,9 +18,8 @@ public struct QualityRules: Codable, Equatable, Sendable {
     public var movements: [MetricMovement]
 
     /// `false` (the default) drops each language's generated types before metrics/smells/cycles are
-    /// evaluated. Mirrors the CLI's `--include-generated` / MCP `includeGenerated` for the tools that
-    /// aren't rules-file driven.
-    public var includeGeneratedTypes: Bool
+    /// evaluated. Spelled as the CLI's `--include-generated` and the MCP `includeGenerated` are.
+    public var includeGenerated: Bool
 
     public init(
         forbidden: [DependencyRule] = [],
@@ -29,7 +28,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
         layers: LayerRule? = nil,
         contracts: [StereotypeContract] = [],
         movements: [MetricMovement] = [],
-        includeGeneratedTypes: Bool = false
+        includeGenerated: Bool = false
     ) {
         self.forbidden = forbidden
         self.cycles = cycles
@@ -37,7 +36,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
         self.layers = layers
         self.contracts = contracts
         self.movements = movements
-        self.includeGeneratedTypes = includeGeneratedTypes
+        self.includeGenerated = includeGenerated
     }
 
     /// A rules file may omit any section it doesn't use (an absent `forbidden`/`budgets` is empty,
@@ -50,7 +49,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
         layers = try container.decodeIfPresent(LayerRule.self, forKey: .layers)
         contracts = try container.decodeIfPresent([StereotypeContract].self, forKey: .contracts) ?? []
         movements = try container.decodeIfPresent([MetricMovement].self, forKey: .movements) ?? []
-        includeGeneratedTypes = try container.decodeIfPresent(Bool.self, forKey: .includeGeneratedTypes) ?? false
+        includeGenerated = try container.decodeIfPresent(Bool.self, forKey: .includeGenerated) ?? false
     }
 
     /// The number of distinct rules evaluated — reported so a passing run still proves it checked

@@ -32,6 +32,7 @@ struct QualityTool: AnalysisTool {
             ]
         ]) { $1 }
         properties.merge(EnumArgument<CycleScope>.scope.property) { $1 }
+        properties.merge(generatedScopeProperty) { $1 }
         return objectSchema(extraProperties: properties)
     }
 

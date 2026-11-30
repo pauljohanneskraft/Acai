@@ -24,6 +24,7 @@ extension AcaiCommand {
         )
 
         @OptionGroup var artifactSource: ArtifactSource
+        @OptionGroup var generatedScope: GeneratedScopeOption
 
         @Option(name: .long, help: "Output PDF file path.")
         var output: String
@@ -56,7 +57,8 @@ extension AcaiCommand {
 
         mutating func run() async throws {
             let artifact = try await artifactSource.resolve()
-            let ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) } ?? QualityRules.defaultQuality
+            var ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) } ?? QualityRules.defaultQuality
+            ruleSet.includeGenerated = ruleSet.includeGenerated || generatedScope.includeGenerated
             guard ruleSet.movements.isEmpty else {
                 throw ValidationError(
                     "The rules file declares \(ruleSet.movements.count) movement rule(s), which the atlas"

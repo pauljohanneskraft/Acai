@@ -35,13 +35,14 @@ struct ImageTool: AnalysisTool {
         ]
         properties.merge(EnumArgument<ImageDiagramKind>.kind.property) { $1 }
         properties.merge(EnumArgument<ThemeOption>.theme.property) { $1 }
+        properties.merge(generatedScopeProperty) { $1 }
         return objectSchema(extraProperties: properties)
     }
 
     func run(arguments: ToolArguments, cache: AnalysisSnapshotCache) async throws -> ToolOutput {
         let kind = try EnumArgument<ImageDiagramKind>.kind.value(in: arguments, or: .class)
         let theme = try EnumArgument<ThemeOption>.theme.value(in: arguments, or: .light)
-        let artifact = try await resolveArtifact(arguments, cache)
+        let artifact = try await analysisArtifact(arguments, cache)
         do {
             let data = try await renderData(kind, theme: theme, arguments, artifact: artifact)
             return .content([

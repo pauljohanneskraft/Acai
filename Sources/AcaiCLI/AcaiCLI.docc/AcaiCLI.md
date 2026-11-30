@@ -309,6 +309,7 @@ The text-output workhorse. Renders a **class** diagram by default; one flag swit
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
+| `--include-generated` | |
 | `--format` | `dot`, `mermaid`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); `mermaid` for any other extension or stdout. |
 | `--theme` | `light`, `dark` |
 | `--config <yaml>` | Lock options down in a file for repeatable output. |
@@ -359,6 +360,7 @@ Same diagram families as `diagram`, rendered natively through SwiftUI instead of
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
+| `--include-generated` | Applied to both sides of a delta image. |
 | `--output <path>` | **Required.** |
 | `--grouping` | `none`, `directory`, `product` (default `product`) — note this differs from `diagram`'s `--group-by`. |
 | `--min-access <level>` | Hides members *and whole types* below the level. |
@@ -383,6 +385,7 @@ The same document format as the app's Codebase Atlas export: a title page, one p
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
+| `--include-generated` | ORed with the rules file's own `includeGenerated`. |
 | `--output <output>` | **Required.** Output PDF file path. |
 | `--name <name>` | Name for the title page. Defaults to the analyzed directory's name. |
 | `--rules <rules>` | Path to the YAML rules file the findings section is judged by. Defaults to the built-in curated smell budgets. |
@@ -460,6 +463,7 @@ acai hotspots --source . --commits 200 --format json --output hotspots.json
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
+| `--include-generated` | ORed with the rules file's own `includeGenerated`: it widens a rules file that excludes generated types, never narrows one that opted in. |
 | `--rules <yaml>` | Rules file. Defaults to the built-in smell budgets. |
 | `--explore` | Report findings but **always exit 0**, and additionally list dependency cycles. |
 | `--scope` | `modules`, `types`, `all` (default) — cycle scope in explore mode. |
@@ -483,7 +487,7 @@ acai quality --source . --rules quality.yml --baseline last-release
 | `layers` | `{layers: [{name, selector}], allowSkip: Bool}` — ordered top to bottom, `allowSkip` defaults `true` |
 | `contracts` | list of `{into: Selector, only: Selector, kinds: [Kind]?, message: String?}` |
 | `movements` | list of `{target: Selector?, metric: <name>, minImprovement: Double?, message: String?}` — only evaluated with `--baseline` |
-| `includeGeneratedTypes` | `Bool`, default `false` |
+| `includeGenerated` | `Bool`, default `false` |
 
 **Cycles come with their evidence.** A module cycle names one witnessing reference per hop — `source type → target type`, its relationship kind and the `file:line` to open — so `AcaiApp → AcaiGit → AcaiApp` can be broken or disproven without digging for the reference behind it. Witnesses appear in the violation message, in `detail.witnesses` for `--format json`, and in the `--explore` listing. Where an edge comes from an extension declared outside the referencing type's own file, the witness also names that file, because that provenance is what decided which module the hop leaves.
 

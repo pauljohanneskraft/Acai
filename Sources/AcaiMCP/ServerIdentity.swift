@@ -1,8 +1,7 @@
 import MCP
 import AcaiCore
 
-/// What the server reports to `initialize`: its name, its release version, and the instruction block
-/// an agent reads when deciding which `acai_*` tool to reach for.
+/// What the server reports to `initialize`, the tool-choosing instruction block included.
 struct ServerIdentity: Sendable {
     let name = "acai"
     let version = AcaiConstants.standard.toolVersion

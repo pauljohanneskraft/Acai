@@ -3,7 +3,7 @@ import AcaiDiagram
 import AcaiQuality
 import Foundation
 
-/// The rules' `includeGeneratedTypes` governs every section, not just the quality report.
+/// The rules' `includeGenerated` governs every section, not just the quality report.
 public struct AtlasAnalysis {
     public let metrics: CodeMetrics
     public let findings: [AtlasFinding]
@@ -11,7 +11,7 @@ public struct AtlasAnalysis {
     public init(
         artifact rawArtifact: CodeArtifact, rules: QualityRules, languages: LanguageConfigurationResolver
     ) {
-        let artifact = rules.includeGeneratedTypes
+        let artifact = rules.includeGenerated
             ? rawArtifact
             : rawArtifact.filteringGeneratedTypes(using: languages)
         self.metrics = artifact.computeMetrics()

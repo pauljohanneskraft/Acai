@@ -35,13 +35,14 @@ struct DiagramTool: AnalysisTool {
         ]
         properties.merge(EnumArgument<DiagramKind>.kind.property) { $1 }
         properties.merge(EnumArgument<DiagramFormat>.format.property) { $1 }
+        properties.merge(generatedScopeProperty) { $1 }
         return objectSchema(extraProperties: properties)
     }
 
     func run(arguments: ToolArguments, cache: AnalysisSnapshotCache) async throws -> ToolOutput {
         let kind = try EnumArgument<DiagramKind>.kind.value(in: arguments, or: .class)
         let format = try EnumArgument<DiagramFormat>.format.value(in: arguments, or: .standard)
-        let artifact = try await resolveArtifact(arguments, cache)
+        let artifact = try await analysisArtifact(arguments, cache)
         do {
             let export = try export(kind, for: arguments, artifact: artifact)
             var content: [Tool.Content] = []
