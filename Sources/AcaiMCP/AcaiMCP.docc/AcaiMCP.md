@@ -231,7 +231,8 @@ Enumerate types and members matching a selector, each with a `file:line` jump ta
 | `module`, `type` | string — glob (`*`, `?`) |
 | `kind` | `class` \| `actor` \| `struct` \| `enum` \| `protocol` \| `interface` \| `trait` \| `typeAlias` \| `object` \| `extension` \| `annotation` \| `module` \| `record` \| `mixin` |
 | `minAccess` | `public` \| `open` \| `internal` \| `protected` \| `private` \| `filePrivate` \| `packagePrivate` |
-| `stereotype`, `annotation` | string |
+| `stereotype` | string |
+| `annotation` | string — the bare annotation name, without a leading `@` or an argument list (`Entity` for `@Entity(name = "x")`); case-insensitive |
 | `minMembers`, `minNesting` | integer |
 | `memberKind` | `property` \| `method` \| `initializer` \| `deinitializer` \| `subscript` |
 | `minParameters` | integer |

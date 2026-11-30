@@ -88,6 +88,7 @@ the existing plugins for a template.
 - ``Member``
 - ``Relationship``
 - ``EnumCase``
+- ``Annotation``
 - ``AccessLevel``
 - ``TypeKind``
 - ``Modifier``
