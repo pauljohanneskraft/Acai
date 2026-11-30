@@ -7,8 +7,7 @@ import AcaiLibrary
 import AcaiRender
 import AcaiQuality
 
-// Diagram-management collaborators over the shared `ProjectStore`, exposed by
-// `ProjectBrowserViewModel` as `diagrams` / `freeforms`: `persist` saves and fires
+// Diagram-management collaborators over the shared `ProjectStore`: `persist` saves and fires
 // `objectWillChange`, `notify` only fires it.
 
 @MainActor

@@ -27,8 +27,7 @@ opt_in_rules:
   - switch_case_on_newline
 
 # A comment describes the current code, never how it got there. `previously` and `no longer` are
-# deliberately absent: both read naturally in present-tense prose about an algorithm's own earlier
-# step.
+# absent deliberately: both read correctly in present-tense prose.
 custom_rules:
   historical_comment:
     name: "Historical comment"
