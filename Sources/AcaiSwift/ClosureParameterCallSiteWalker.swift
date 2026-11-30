@@ -1,10 +1,7 @@
 import SwiftSyntax
 import AcaiCore
 
-/// Collects the call sites made through an iteration closure's single parameter, implicit (`specs.map
-/// { $0.detected() }`) or named (`specs.filter { spec in spec.isReady() }`). The parameter's type is
-/// resolved once by the caller, via `elementReceiver(of:in:)`; this walker only binds it inside the
-/// closure body.
+/// Collects the calls made through an iteration closure's single parameter, typed by its caller.
 final class ClosureParameterCallSiteWalker: SyntaxVisitor {
     private let parameterName: String
     private let elementReceiver: CallReceiver
@@ -40,8 +37,7 @@ final class ClosureParameterCallSiteWalker: SyntaxVisitor {
         return .visitChildren
     }
 
-    /// A nested closure takes over `$0`, and shadows a named parameter when its own signature declares
-    /// that name, so its body's calls belong to its own element type rather than this one's.
+    /// A nested closure takes `$0` over, and a named parameter when its own signature declares it.
     private func rebindsParameter(_ closure: ClosureExprSyntax) -> Bool {
         guard !parameterName.hasPrefix("$") else { return true }
         guard let signature = closure.signature else { return false }

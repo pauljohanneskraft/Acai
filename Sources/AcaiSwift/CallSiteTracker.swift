@@ -29,8 +29,7 @@ final class CallSiteTracker {
     /// (multi-)return-type overload, so those are never mistaken for a cross-file method and deferred.
     private var ambiguousReturnTypeMethodNamesStack: [Set<String>] = []
     private var methodNameMapStack: [Set<String>] = []
-    /// Mirrors `DeclarationVisitor.typeStack`: each type's `methodName → array return element type`
-    /// map, so an iteration closure over `makeSpecs()` binds its parameter to `SourceSpec`.
+    /// Mirrors `DeclarationVisitor.typeStack`: each type's `methodName → array return element type`.
     private var methodArrayElementReturnTypeMapStack: [[String: String]] = []
 
     let callSites: CallSiteCollector
@@ -83,9 +82,7 @@ final class CallSiteTracker {
         return returnTypes
     }
 
-    /// The `returnTypes(in:)` counterpart for `[Element]`-returning methods, whose element only ever
-    /// resolves a receiver inside an iteration closure. An overloaded name answering with two element
-    /// types is dropped rather than guessed.
+    /// The `returnTypes(in:)` counterpart for `[Element]`-returning methods.
     private func arrayElementReturnTypes(in memberBlock: MemberBlockSyntax) -> [String: String] {
         var elementTypes = UnambiguousTypeNames()
         for item in memberBlock.members {
@@ -399,9 +396,7 @@ final class CallSiteTracker {
         }
     }
 
-    /// Binds an iteration closure's single parameter to the element type its receiver expression
-    /// resolves to (`specs.filter { … }.map { $0.detected() }`). A no-op when `node` isn't such a
-    /// closure or no element type is provable for its receiver.
+    /// Binds an iteration closure's single parameter to the element type its receiver proves.
     private func recordIterationClosureCallSites(
         in node: FunctionCallExprSyntax, enclosingTypeName: String?
     ) {

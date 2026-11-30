@@ -1,22 +1,18 @@
 import SwiftSyntax
 import AcaiCore
 
-/// Element-type binding for an iteration closure's single parameter, implicit (`specs.map {
-/// $0.detected() }`) or named (`specs.filter { spec in spec.isReady() }`).
+/// Element-type binding for an iteration closure's single parameter, implicit or named.
 extension CallSiteCollector {
     private var iterationMethodNames: Set<String> {
         ["map", "compactMap", "flatMap", "filter", "forEach", "allSatisfy", "contains", "first", "sorted"]
     }
 
-    /// Sequence methods answering with the element type they were called on, so a chained receiver's
-    /// element survives the hop (`specs.filter { … }.map { $0.detected() }`).
+    /// Sequence methods answering with the element type they were called on.
     private var elementPreservingMethodNames: Set<String> {
         ["filter", "sorted", "reversed", "shuffled", "dropFirst", "dropLast", "prefix", "suffix"]
     }
 
-    /// The receiver expression, body and bound parameter name of an iteration call whose closure takes
-    /// exactly one parameter — `nil` for a closure taking several (`sorted { $0.x < $1.x }` binds two)
-    /// or a method outside `iterationMethodNames`.
+    /// `nil` unless `call` is an `iterationMethodNames` call whose closure binds exactly one parameter.
     func iterationClosure(
         in call: FunctionCallExprSyntax
     ) -> (receiverBase: ExprSyntax, closure: ClosureExprSyntax, parameterName: String)? {
@@ -41,11 +37,7 @@ extension CallSiteCollector {
         }
     }
 
-    /// The element type an iteration closure's parameter takes from its receiver expression: a binding
-    /// (local, parameter or the enclosing type's property), the enclosing type's array-returning
-    /// method, or a chain of element-preserving sequence calls over either. A property whose element
-    /// isn't provable here defers post-merge via `.ownPropertyElement`; anything else unresolvable
-    /// drops the call rather than guessing.
+    /// The element type a receiver proves, deferring an own property post-merge and otherwise `nil`.
     func elementReceiver(of expr: ExprSyntax, in scope: ArrayElementScope) -> CallReceiver? {
         let unwrapped = unwrappedReceiverBase(expr)
         if let name = bareLowercaseIdentifier(unwrapped) {
@@ -60,8 +52,7 @@ extension CallSiteCollector {
         return nil
     }
 
-    /// The element type name of an `[Element]` annotation, unwrapping `Optional` sugar. `nil` for every
-    /// other shape, a nested array and a dictionary included — none names a single element type.
+    /// The element of an `[Element]` annotation under any `Optional` sugar; `nil` for every other shape.
     func arrayElementTypeName(from typeSyntax: TypeSyntax) -> String? {
         if let optional = typeSyntax.as(OptionalTypeSyntax.self) {
             return arrayElementTypeName(from: optional.wrappedType)
@@ -101,9 +92,8 @@ extension CallSiteCollector {
         _ call: FunctionCallExprSyntax, in scope: ArrayElementScope
     ) -> CallReceiver? {
         let callee = unwrappedCallee(call.calledExpression)
-        if let declRef = callee.as(DeclReferenceExprSyntax.self), let elementType = scope.methodReturns[
-            declRef.baseName.text] {
-            return .type(elementType)
+        if let declRef = callee.as(DeclReferenceExprSyntax.self) {
+            return scope.methodReturns[declRef.baseName.text].map(CallReceiver.type)
         }
         guard let memberAccess = callee.as(MemberAccessExprSyntax.self), let base = memberAccess.base else {
             return nil
@@ -112,8 +102,8 @@ extension CallSiteCollector {
         if elementPreservingMethodNames.contains(name) {
             return elementReceiver(of: base, in: scope)
         }
-        guard isSelfReference(base), let elementType = scope.methodReturns[name] else { return nil }
-        return .type(elementType)
+        guard isSelfReference(base) else { return nil }
+        return scope.methodReturns[name].map(CallReceiver.type)
     }
 
     private func isSelfReference(_ expr: ExprSyntax) -> Bool {

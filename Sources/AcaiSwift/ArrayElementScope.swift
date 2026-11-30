@@ -1,6 +1,4 @@
-/// The element-type lookups an iteration closure's single parameter resolves against: the enclosing
-/// type's array-typed properties and array-returning methods, the current body's array-typed
-/// parameters and locals, and every name already known to be local.
+/// The lookups an iteration closure's single parameter resolves its element type against.
 struct ArrayElementScope {
     var properties: [String: String] = [:]
     var parameters: [String: String] = [:]

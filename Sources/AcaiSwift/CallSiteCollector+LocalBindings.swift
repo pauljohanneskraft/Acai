@@ -31,8 +31,7 @@ extension CallSiteCollector {
             ambiguousMethodNames: ambiguousMethodNames)
     }
 
-    /// The element type a `let`/`var` binding provably introduces for an iteration closure's parameter:
-    /// read off an `[Element]` annotation or an array-returning method of the enclosing type.
+    /// The element type a binding proves: an `[Element]` annotation, or an array-returning own method.
     func arrayElementLocalBinding(
         from binding: PatternBindingSyntax, methodArrayElementReturnTypes: [String: String]
     ) -> (name: String, elementType: String)? {
@@ -43,8 +42,7 @@ extension CallSiteCollector {
             methodArrayElementReturnTypes: methodArrayElementReturnTypes)
     }
 
-    /// The `guard let x = …` / `if let x = …` analogue of
-    /// ``arrayElementLocalBinding(from:methodArrayElementReturnTypes:)``.
+    /// The `guard let x = …` / `if let x = …` analogue of the above.
     func arrayElementLocalBinding(
         from binding: OptionalBindingConditionSyntax, methodArrayElementReturnTypes: [String: String]
     ) -> (name: String, elementType: String)? {
