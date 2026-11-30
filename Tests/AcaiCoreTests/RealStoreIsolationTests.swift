@@ -19,14 +19,20 @@ struct RealStoreReach {
         "AnalysisStore.standard",
         "AnalysisStore()",
         "AcaiConstants.standard.analysisDirectory",
-        "AcaiConstants.standard.baseDirectory"
+        "AcaiConstants.standard.baseDirectory",
+        "ToolRegistry.standard"
     ]
+
+    /// A production singleton handed to a collaborator without naming its type — `on: .standard`
+    /// reaches the same shared store as the spellings above, and reads as harmless.
+    private let implicitDefaultArguments = [": .standard", "(.standard"]
 
     /// Initializers that fall back to the shared store unless told otherwise, each with the
     /// argument that tells it otherwise.
     private let injectableInitializers = [
         (callee: "ProjectStore(", argument: "baseDir:"),
-        (callee: "AnalysisSnapshotCache(", argument: "store:")
+        (callee: "AnalysisSnapshotCache(", argument: "store:"),
+        (callee: "ToolRegistry(", argument: "cache:")
     ]
 
     let directory: URL
@@ -53,9 +59,14 @@ struct RealStoreReach {
     private func sites(in text: String, of url: URL) -> [Site] {
         let lines = text.components(separatedBy: "\n").map(uncommented)
         var found: [Site] = []
+        var insideLiteral = false
         for (offset, line) in lines.enumerated() {
+            let opensOrCloses = line.components(separatedBy: "\"\"\"").count - 1
+            defer { if opensOrCloses % 2 == 1 { insideLiteral.toggle() } }
+            guard !insideLiteral else { continue }
             let site = { Site(file: url.lastPathComponent, line: offset + 1, source: line.trimmed) }
-            if defaultedExpressions.contains(where: { line.mentions($0) }) {
+            if defaultedExpressions.contains(where: { line.mentions($0) })
+                || implicitDefaultArguments.contains(where: line.contains) {
                 found.append(site())
                 continue
             }
@@ -128,6 +139,26 @@ struct RealStoreIsolationTests {
             """)
     }
 
+    @Test func nothingReachedTheRealStoreWhileThisRunHasBeenGoing() throws {
+        let home = TemporaryAcaiHome.current
+        let real = AcaiConstants.standard.defaultBaseDirectory
+            .appendingPathComponent("analysis", isDirectory: true)
+        let written = (try? FileManager.default.contentsOfDirectory(
+            at: real, includingPropertiesForKeys: [.contentModificationDateKey]))?
+            .filter { url in
+                let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey])
+                    .contentModificationDate
+                return (modified ?? .distantPast) >= home.startedAt
+            } ?? []
+
+        #expect(written.isEmpty, """
+            Something wrote into the real store at \(real.path) during this run. \
+            Whatever produced these resolves its store from the defaults instead of a directory of \
+            its own:
+            \(written.map(\.lastPathComponent).sorted().joined(separator: "\n"))
+            """)
+    }
+
     @Test func theScanSeesASourceThatReachesTheRealStore() throws {
         let probe = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: probe) }
@@ -135,11 +166,13 @@ struct RealStoreIsolationTests {
             let store = AnalysisStore.standard
             let viewModel = ProjectStore(analysisStore: store)
             let cache = AnalysisSnapshotCache()
+            let value = try await call("acai_analyze", on: ToolRegistry.standard, path: dir)
+            let other = try await call("acai_metrics", on: .standard, path: dir)
             func derivesItsAnalysisStore() {}
             """.write(to: probe.appendingPathComponent("Probe.swift"), atomically: true, encoding: .utf8)
 
         let sites = RealStoreReach(directory: probe, exemptFileNames: []).sites
-        #expect(sites.map(\.line) == [1, 2, 3])
+        #expect(sites.map(\.line) == [1, 2, 3, 4, 5])
     }
 
     @Test func theScanAcceptsAnInjectedDirectoryAndARedirectedProcess() throws {
@@ -157,6 +190,12 @@ struct RealStoreIsolationTests {
             let home = TemporaryAcaiHome.current
             let store = AnalysisStore.standard
             """.write(to: probe.appendingPathComponent("Redirected.swift"), atomically: true, encoding: .utf8)
+        try #"""
+            let fixture = """
+                let store = AnalysisStore.standard
+                let registry = ToolRegistry.standard
+                """
+            """#.write(to: probe.appendingPathComponent("Fixture.swift"), atomically: true, encoding: .utf8)
 
         #expect(RealStoreReach(directory: probe, exemptFileNames: []).sites.isEmpty)
     }

@@ -2,6 +2,7 @@ import Foundation
 import MCP
 import Testing
 import AcaiCore
+import AcaiTestSupport
 @testable import AcaiMCP
 
 /// Shared helpers for driving the MCP tools in-process. Fixtures live under a unique temp directory
@@ -9,7 +10,7 @@ import AcaiCore
 enum MCPTestSupport {
 
     static func withTempDirectory<T>(_ body: (URL) async throws -> T) async throws -> T {
-        let dir = FileManager.default.temporaryDirectory
+        let dir = TemporaryAcaiHome.current.directory
             .appendingPathComponent("AcaiMCPTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -19,13 +20,12 @@ enum MCPTestSupport {
     /// An `AnalysisStore` under a fresh temp directory, so a test's writes/reads never reach the
     /// real analysis store the production server uses.
     static func freshStore() -> AnalysisStore {
-        AnalysisStore(directory: FileManager.default.temporaryDirectory
+        AnalysisStore(directory: TemporaryAcaiHome.current.directory
             .appendingPathComponent("AcaiMCPTests-store-\(UUID().uuidString)", isDirectory: true))
     }
 
-    /// A `ToolRegistry` wired to a fresh temp-directory store — the test-safe stand-in for
-    /// `ToolRegistry.standard`, which shares the production `AnalysisStore.standard` and so would
-    /// otherwise write into the real `~/.acai/analysis` when a test calls a tool.
+    /// A `ToolRegistry` wired to a fresh temp-directory store, rather than the production
+    /// `AnalysisStore.standard` that `ToolRegistry.standard` carries.
     static var testRegistry: ToolRegistry {
         ToolRegistry(tools: ToolRegistry.standard.tools, cache: AnalysisSnapshotCache(store: freshStore()))
     }

@@ -5,21 +5,21 @@ import Darwin
 import Glibc
 #endif
 
-/// A temporary store location for a test process. Reading ``current`` points `ACAI_HOME` at a fresh
-/// directory under the system temp directory, so a test that goes through `AnalysisStore.standard`
-/// — or any other default resolved from `AcaiConstants` — writes there instead of the developer's
-/// own `~/.acai`.
-///
-/// The redirection happens in the initializer of a global, so `swift_once` runs it exactly once
-/// however many suites in a parallel run ask for it, and `setenv` never races a concurrent read.
+/// A store location of its own for a test process: reading ``current`` points `ACAI_HOME` at a fresh
+/// temporary directory, so a test that goes through a default — `AnalysisStore.standard`, or anything
+/// else resolved from `AcaiConstants` — writes there rather than into the developer's own `~/.acai`.
 public struct TemporaryAcaiHome: Sendable {
+    /// A global, so `swift_once` performs the `setenv` once and serialises it against a parallel run.
     public static let current = TemporaryAcaiHome()
 
-    /// Spelled here rather than imported, because this target stays a leaf. `AcaiHomeTests` pins it
-    /// to `AcaiConstants.homeDirectoryVariable`.
+    /// Spelled here rather than imported, because this target stays a leaf; `AcaiHomeTests` pins the two.
     public static let environmentVariable = "ACAI_HOME"
 
     public let directory: URL
+
+    /// When the redirection took effect, so a guard test can tell a write made during this run from
+    /// one an earlier run left behind.
+    public let startedAt: Date
 
     /// Where analyses written through a default-constructed store land.
     public var analysisDirectory: URL {
@@ -27,6 +27,7 @@ public struct TemporaryAcaiHome: Sendable {
     }
 
     private init() {
+        startedAt = Date()
         directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(
                 "acai-test-home-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
