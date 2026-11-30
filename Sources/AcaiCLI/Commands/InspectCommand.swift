@@ -6,7 +6,7 @@ import AcaiLibrary
 extension AcaiCommand {
     struct Inspect: AsyncParsableCommand {
         static let configuration = CommandConfiguration(
-            abstract: "Enumerate types and members as JSON/human, filtered by a selector"
+            abstract: "Enumerate types and members, filtered by a selector"
         )
 
         @OptionGroup var artifactSource: ArtifactSource

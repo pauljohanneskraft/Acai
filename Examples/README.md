@@ -53,7 +53,7 @@ Five little domains, each chosen to exercise a different corner of the analysis:
 
 Run these from the repository root with the CLI built (`swift build`, then use `.build/debug/AcaiCLI`, or install it as `acai` via `./Scripts/cli_install.sh`). Substitute each language the diagram supports (see the coverage table) for `<lang>`.
 
-Each golden names its format and is generated with an explicit `--format`, so the commands keep producing the same file whatever the CLI's default is (it is `mermaid`). The `.dot` and `.mmd` siblings differ only in that flag and the extension — same source, entry point and variable. Every `acai image` command renders the light theme by default; add `--theme dark` and write to the `<lang>.dark.png` sibling to regenerate the dark-palette proof image (e.g. `acai image --source Examples/ClassDiagram --language swift --grouping none --theme dark --output Examples/ClassDiagram/Exports/swift.dark.png --scale 2`).
+Each golden names its notation and is generated with an explicit `--notation`, so the commands keep producing the same file whatever the CLI's default is (it is `mermaid`). The `.dot` and `.mmd` siblings differ only in that flag and the extension — same source, entry point and variable. Every `acai image` command renders the light theme by default; add `--theme dark` and write to the `<lang>.dark.png` sibling to regenerate the dark-palette proof image (e.g. `acai image --source Examples/ClassDiagram --language swift --grouping none --theme dark --output Examples/ClassDiagram/Exports/swift.dark.png --scale 2`).
 
 ```sh
 # Class diagram — DOT + Mermaid + PNG per language (swift kotlin java typescript dart python c cpp), macOS only for images
@@ -121,25 +121,25 @@ acai image   --source Examples/CallGraph/<Lang> --language <lang> --call-graph \
 # uncolored, the class form still tinting nodes via `style`; the `.delta.dot` and `.delta.png`
 # carry the full colour for every type.)
 acai diff --source-old Examples/ClassDiagramDiff/<Lang>/Before \
-    --source-new Examples/ClassDiagramDiff/<Lang>/After --language <lang> --diagram dot \
-    --output Examples/ClassDiagramDiff/Exports/<lang>.delta.dot   # repeat with --diagram mermaid
+    --source-new Examples/ClassDiagramDiff/<Lang>/After --language <lang> --diagram --notation dot \
+    --output Examples/ClassDiagramDiff/Exports/<lang>.delta.dot   # repeat with --notation mermaid
 
 acai diff --source-old Examples/SequenceDiagramDiff/<Lang>/Before \
     --source-new Examples/SequenceDiagramDiff/<Lang>/After --language <lang> \
-    --sequence-from "Checkout.placeOrder" --diagram dot \
+    --sequence-from "Checkout.placeOrder" --diagram --notation dot \
     --output Examples/SequenceDiagramDiff/Exports/<lang>.delta.dot   # C: --sequence-from place_order
 
 acai diff --source-old Examples/StateDiagramDiff/<Lang>/Before \
     --source-new Examples/StateDiagramDiff/<Lang>/After --language <lang> \
-    --state-from "Download.state" --diagram dot \
+    --state-from "Download.state" --diagram --notation dot \
     --output Examples/StateDiagramDiff/Exports/<lang>.delta.dot
 
 acai diff --source-old Examples/PackageDiagramDiff/<Lang>/Before \
-    --source-new Examples/PackageDiagramDiff/<Lang>/After --language <lang> --package --diagram dot \
+    --source-new Examples/PackageDiagramDiff/<Lang>/After --language <lang> --package --diagram --notation dot \
     --output Examples/PackageDiagramDiff/Exports/<lang>.delta.dot
 
 acai diff --source-old Examples/CallGraphDiff/<Lang>/Before \
-    --source-new Examples/CallGraphDiff/<Lang>/After --language <lang> --call-graph --diagram dot \
+    --source-new Examples/CallGraphDiff/<Lang>/After --language <lang> --call-graph --diagram --notation dot \
     --output Examples/CallGraphDiff/Exports/<lang>.delta.dot
 
 # Delta PNGs (macOS only) — `acai image` with --source-old renders the union with the same colour

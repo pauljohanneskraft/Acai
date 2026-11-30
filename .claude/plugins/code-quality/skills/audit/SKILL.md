@@ -24,7 +24,8 @@ the default path for the interactive audit. Call **`acai_analyze <path>` with `h
 - **`acai_metrics`** — the full metric set (the single home for the raw numbers): per-module
   coupling/instability, per-type fan-in/out, weighted methods (WMC), inheritance depth, cohesion
   (LCOM), data-class score. High `fanOut` = too many collaborators (SRP risk); high `fanIn` =
-  hub/change-magnet; high `weightedMethods` = god class. Rank client-side and triage the outliers.
+  hub/change-magnet; high `weightedMethods` = god class. Pass `top` for the worst N by `fanOut`;
+  rank client-side for any other order.
 - **`acai_quality`** — the code-quality gate and the single home for verdicts. Omit `rules` for the
   built-in curated smell budgets (long parameter lists, data classes, low cohesion, feature envy, deep
   nesting, god classes) — each finding carries a `file:line` and a fix hint. Pass a `rules:` path to
@@ -47,7 +48,7 @@ the default path for the interactive audit. Call **`acai_analyze <path>` with `h
 - **`acai_diff` (`pathOld`, `pathNew`)** — the structural delta between two revisions (added/removed
   types, changed relationships, metric movement). Each side is a source dir or a `.json` baseline —
   the drift check, "what did this change alter?".
-- **`acai_diagram`** (`kind: class|package|sequence|state|callgraph`, `format: dot|mermaid`) — the
+- **`acai_diagram`** (`kind: class|package|sequence|state|callgraph`, `notation: dot|mermaid`) — the
   diagram source as text you can embed; **`acai_image`** (macOS) returns a PNG you can *see*. Read the
   package/class diagram for hairballs, lopsided layouts, edges pointing "up" the layer stack, orphans;
   `focus` a type to zoom its neighbourhood.

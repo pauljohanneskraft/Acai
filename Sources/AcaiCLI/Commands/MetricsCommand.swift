@@ -8,7 +8,7 @@ extension MetricsSortKey: ExpressibleByArgument {}
 extension AcaiCommand {
     struct Metrics: AsyncParsableCommand {
         static let configuration = CommandConfiguration(
-            abstract: "Compute static-analysis metrics (counts, coupling, OO metrics) as JSON"
+            abstract: "Compute static-analysis metrics: counts, coupling and OO metrics per type and module"
         )
 
         @OptionGroup var artifactSource: ArtifactSource

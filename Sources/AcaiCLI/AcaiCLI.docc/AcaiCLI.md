@@ -409,7 +409,7 @@ The PDF carries a format marker (`Acai Codebase Atlas — Format 1`) on the titl
 
 ### `metrics`
 
-> Compute static-analysis metrics (counts, coupling, OO metrics) as JSON.
+> Compute static-analysis metrics: counts, coupling and OO metrics per type and module.
 
 | Flag | Notes |
 | --- | --- |
@@ -565,7 +565,7 @@ Review and tighten before committing.
 
 ### `inspect`
 
-> Enumerate types and members as JSON/human, filtered by a selector.
+> Enumerate types and members, filtered by a selector.
 
 Structured search — the answer to *"which public classes in module X have a method with four or more parameters?"* without grepping. Every row carries a `file:line`.
 

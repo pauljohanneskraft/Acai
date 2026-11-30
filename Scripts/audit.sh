@@ -17,7 +17,7 @@ OUT_DIR="${2:-./audit-report}"
 RULES="${3:-quality.yml}"
 
 # Prefer an installed `acai`; fall back to a debug build of this repo.
-ACAI="$(command -v acai || true)"w
+ACAI="$(command -v acai || true)"
 [ -z "$ACAI" ] && ACAI="$(dirname "$0")/../.build/debug/AcaiCLI"
 
 mkdir -p "$OUT_DIR"
@@ -27,7 +27,7 @@ echo "▸ analyze (one pass) → $ARTIFACT"
 "$ACAI" analyze --source "$SOURCE_DIR" --output "$ARTIFACT"
 
 echo "▸ metrics (json + human)"
-"$ACAI" metrics --from "$ARTIFACT" --output "$OUT_DIR/metrics.json"
+"$ACAI" metrics --from "$ARTIFACT" --format json --output "$OUT_DIR/metrics.json"
 "$ACAI" metrics --from "$ARTIFACT" --format human --sort weightedMethods --top 25 \
     --output "$OUT_DIR/metrics.txt"
 
@@ -35,16 +35,17 @@ echo "▸ quality explore (ranked smells + dependency cycles, no gate)"
 "$ACAI" quality --from "$ARTIFACT" --explore --scope all --format json --output "$OUT_DIR/quality-explore.json"
 
 echo "▸ call graph (metrics + method cycles + dead code)"
-"$ACAI" callgraph --from "$ARTIFACT" --mode metrics --output "$OUT_DIR/callgraph.json"
-"$ACAI" callgraph --from "$ARTIFACT" --mode cycles --no-fail --output "$OUT_DIR/call-cycles.json"
-"$ACAI" callgraph --from "$ARTIFACT" --mode deadcode --output "$OUT_DIR/deadcode.json"
+"$ACAI" callgraph --from "$ARTIFACT" --mode metrics --format json --output "$OUT_DIR/callgraph.json"
+"$ACAI" callgraph --from "$ARTIFACT" --mode cycles --no-fail --format json \
+    --output "$OUT_DIR/call-cycles.json"
+"$ACAI" callgraph --from "$ARTIFACT" --mode deadcode --format json --output "$OUT_DIR/deadcode.json"
 
 echo "▸ parse health"
-"$ACAI" analyze --from "$ARTIFACT" --health --output "$OUT_DIR/health.json"
+"$ACAI" analyze --from "$ARTIFACT" --health --format json --output "$OUT_DIR/health.json"
 
 echo "▸ type + member inventory (+ enum inventory)"
-"$ACAI" inspect --from "$ARTIFACT" --output "$OUT_DIR/inspect.json"
-"$ACAI" inspect --from "$ARTIFACT" --enums --output "$OUT_DIR/enums.json"
+"$ACAI" inspect --from "$ARTIFACT" --format json --output "$OUT_DIR/inspect.json"
+"$ACAI" inspect --from "$ARTIFACT" --enums --format json --output "$OUT_DIR/enums.json"
 
 echo "▸ package diagram (dot)"
 "$ACAI" diagram --from "$ARTIFACT" --package --notation dot --output "$OUT_DIR/package.dot"
