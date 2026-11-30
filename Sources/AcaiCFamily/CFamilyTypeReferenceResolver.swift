@@ -65,17 +65,20 @@ struct CFamilyTypeReferenceResolver {
             info.isArray = true
             info.arrayExtent = arrayExtent(of: node)
             return info
-        case "pointer_declarator":
-            var info = parseDeclarator(childDeclarator(of: node))
-            info.pointerDepth += 1
-            return info
-        case "reference_declarator", "parenthesized_declarator":
-            return parseDeclarator(childDeclarator(of: node))
+        case "pointer_declarator", "reference_declarator", "parenthesized_declarator":
+            return unwrapped(node, nodeType: nodeType)
         case "init_declarator":
             return parseDeclarator(node.child(byFieldName: "declarator"))
         default:
             return CFamilyDeclarator(name: node.text(in: context))
         }
+    }
+
+    /// A pointer written around a declarator adds indirection; a reference or parentheses do not.
+    private func unwrapped(_ node: Node, nodeType: String) -> CFamilyDeclarator {
+        var info = parseDeclarator(childDeclarator(of: node))
+        if nodeType == "pointer_declarator" { info.pointerDepth += 1 }
+        return info
     }
 
     /// A fixed extent (`char[4]`), or `nil` when the bound is absent or not a plain integer literal.

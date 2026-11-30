@@ -130,8 +130,6 @@ struct CFamilyExtractor {
             visitTopLevelDeclaration(node)
         case "type_definition":
             extractTypedef(node)
-        case "alias_declaration":
-            if let decl = aliasDeclaration(node) { declarations.types.append(decl) }
         case "function_definition":
             if let function = extractFunctionDefinition(node, defaultAccess: .public) {
                 declarations.freestandingFunctions.append(function)
@@ -150,6 +148,8 @@ struct CFamilyExtractor {
             if let decl = extractRecord(node) { declarations.types.append(decl) }
         case "enum_specifier":
             if let decl = extractEnum(node) { declarations.types.append(decl) }
+        case "alias_declaration":
+            if let decl = aliasDeclaration(node) { declarations.types.append(decl) }
         default:
             break
         }
