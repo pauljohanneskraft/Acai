@@ -119,17 +119,9 @@ struct JSMemberExtractor {
 
     // MARK: - Decorators / Annotations
 
-    func decorators(_ node: Node) -> [String] {
-        var annotations: [String] = []
-        for child in node.children() {
-            guard child.nodeType == "decorator" else { continue }
-            let fullText = child.text(in: context)
-            if let parenIdx = fullText.firstIndex(of: "(") {
-                annotations.append(String(fullText[fullText.startIndex..<parenIdx]))
-            } else {
-                annotations.append(fullText)
-            }
+    func decorators(_ node: Node) -> [Annotation] {
+        node.children().compactMap { child in
+            child.nodeType == "decorator" ? Annotation(source: child.text(in: context)) : nil
         }
-        return annotations
     }
 }
