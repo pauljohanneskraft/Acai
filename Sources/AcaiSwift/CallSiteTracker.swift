@@ -30,7 +30,7 @@ final class CallSiteTracker {
     private var ambiguousReturnTypeMethodNamesStack: [Set<String>] = []
     private var methodNameMapStack: [Set<String>] = []
     /// Mirrors `DeclarationVisitor.typeStack`: each type's `methodName → array return element type`.
-    private var methodArrayElementReturnTypeMapStack: [[String: String]] = []
+    var methodArrayElementReturnTypeMapStack: [[String: String]] = []
 
     let callSites: CallSiteCollector
     private let signatures = DeclarationSignatureExtractor()
@@ -45,7 +45,7 @@ final class CallSiteTracker {
     private var currentMethodReturnTypes: [String: String] { methodReturnTypeMapStack.last ?? [:] }
     private var currentAmbiguousReturnTypeMethodNames: Set<String> { ambiguousReturnTypeMethodNamesStack.last ?? [] }
     var currentMethodNames: Set<String> { methodNameMapStack.last ?? [] }
-    private var currentMethodArrayElementReturnTypes: [String: String] {
+    var currentMethodArrayElementReturnTypes: [String: String] {
         methodArrayElementReturnTypeMapStack.last ?? [:]
     }
 
@@ -80,19 +80,6 @@ final class CallSiteTracker {
             returnTypes.record(name, for: function.name.text)
         }
         return returnTypes
-    }
-
-    /// The `returnTypes(in:)` counterpart for `[Element]`-returning methods.
-    private func arrayElementReturnTypes(in memberBlock: MemberBlockSyntax) -> [String: String] {
-        var elementTypes = UnambiguousTypeNames()
-        for item in memberBlock.members {
-            guard let function = item.decl.as(FunctionDeclSyntax.self),
-                  let returnClause = function.signature.returnClause,
-                  let name = callSites.arrayElementTypeName(from: returnClause.type)
-            else { continue }
-            elementTypes.record(name, for: function.name.text)
-        }
-        return elementTypes.resolved
     }
 
     private func methodNames(from memberBlock: MemberBlockSyntax) -> Set<String> {
@@ -133,18 +120,6 @@ final class CallSiteTracker {
         for parameter in signatures.extractParameters(from: parameterClause) {
             if let typeName = parameter.type?.name {
                 map[parameter.internalName] = typeName
-            }
-        }
-        return map
-    }
-
-    private func arrayElementParameterMap(
-        from parameterClause: FunctionParameterClauseSyntax
-    ) -> [String: String] {
-        var map: [String: String] = [:]
-        for parameter in parameterClause.parameters {
-            if let elementType = callSites.arrayElementTypeName(from: parameter.type) {
-                map[(parameter.secondName ?? parameter.firstName).text] = elementType
             }
         }
         return map
@@ -411,13 +386,4 @@ final class CallSiteTracker {
         callSiteState.pendingCallSites.append(contentsOf: walker.collected)
     }
 
-    private func arrayElementScope(enclosingTypeName: String?) -> ArrayElementScope {
-        ArrayElementScope(
-            properties: callSiteState.arrayElementPropertyMap,
-            parameters: callSiteState.arrayElementParameterMap,
-            locals: callSiteState.arrayElementLocalMap,
-            methodReturns: currentMethodArrayElementReturnTypes,
-            enclosingTypeName: enclosingTypeName,
-            knownLocalNames: callSiteState.knownLocalNames)
-    }
 }
