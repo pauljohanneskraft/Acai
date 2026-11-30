@@ -34,7 +34,8 @@ extension AcaiCommand {
             let rendered: String
             switch format {
             case .json:
-                let payload = DependentsPayload(impact: report, health: HealthCheck(artifact: artifact).summary)
+                let payload = DependentsPayload(
+                    dependents: report, health: HealthCheck(artifact: artifact).summary)
                 rendered = try JSONReport(payload).text
             case .human:
                 rendered = humanReport(report)
@@ -51,32 +52,11 @@ extension AcaiCommand {
             return lines.joined(separator: "\n") + "\n"
         }
     }
-
-    /// Deprecated alias for `dependents`, hidden from `--help` so no existing script breaks. Remove in
-    /// the next major release.
-    struct Impact: AsyncParsableCommand {
-        static let configuration = CommandConfiguration(
-            commandName: "impact",
-            abstract: "Deprecated alias for `dependents`.",
-            shouldDisplay: false
-        )
-
-        @OptionGroup var dependents: Dependents
-
-        mutating func validate() throws {
-            try dependents.validate()
-        }
-
-        mutating func run() async throws {
-            try await dependents.run()
-        }
-    }
 }
 
 /// `health` lets a consumer of `acai dependents --format json` tell whether the blast radius rests on a
-/// trustworthy parse without a separate `acai analyze --health` round trip. The `impact` key is the
-/// published output shape, so it outlives the command's old name.
+/// trustworthy parse without a separate `acai analyze --health` round trip.
 private struct DependentsPayload: Encodable {
-    var impact: ImpactAnalysis.Report
+    var dependents: ImpactAnalysis.Report
     var health: HealthCheck.Summary
 }

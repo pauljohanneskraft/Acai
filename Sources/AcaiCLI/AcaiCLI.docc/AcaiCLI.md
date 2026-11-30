@@ -634,11 +634,7 @@ acai dependents --from myproj Playlist
 acai dependents --from myproj --depth 2 --format human MediaItem
 ```
 
-`--format json` output: `{ "impact": <ImpactAnalysis.Report>, "health": <HealthCheck.Summary> }` — the
-key keeps its original name, so the output shape is unchanged by the rename.
-
-> **`acai impact` still works.** It is a deprecated alias for `dependents` with identical behaviour and
-> identical output, hidden from `--help` and due for removal in a later major release.
+`--format json` output: `{ "dependents": <ImpactAnalysis.Report>, "health": <HealthCheck.Summary> }`.
 
 ### `diff`
 

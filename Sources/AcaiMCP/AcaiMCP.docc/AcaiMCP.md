@@ -257,9 +257,7 @@ The blast radius of a type: every type that transitively depends on it, with `fi
 
 The only tool with two required properties.
 
-Result shape: `{ "impact": <ImpactAnalysis.Report>, "health": <HealthCheck.Summary> }` — the key keeps its original name, so the result shape is unchanged by the rename.
-
-> **`acai_impact` still answers.** It is a deprecated alias for `acai_dependents`, identical in schema and result. It is left out of `tools/list`, so an agent only ever discovers the current name, and it will be removed in a later major release.
+Result shape: `{ "dependents": <ImpactAnalysis.Report>, "health": <HealthCheck.Summary> }`.
 
 ### `acai_diff`
 

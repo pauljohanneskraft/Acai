@@ -13,7 +13,7 @@ struct AcaiCommand: AsyncParsableCommand {
     private static var subcommandList: [any ParsableCommand.Type] {
         var commands: [any ParsableCommand.Type] = [
             Analyze.self, Store.self, List.self, Diagram.self, Metrics.self, Diff.self,
-            Quality.self, Rules.self, Inspect.self, CallGraph.self, Dependents.self, Impact.self
+            Quality.self, Rules.self, Inspect.self, CallGraph.self, Dependents.self
         ]
         // `image` and `atlas` render via SwiftUI's ImageRenderer (AcaiRender) and `hotspots` walks
         // git history via libgit2 (AcaiGit); all three are linked into the CLI on macOS only.

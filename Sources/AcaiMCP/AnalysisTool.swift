@@ -10,10 +10,6 @@ protocol AnalysisTool: Sendable {
     var description: String { get }
     var inputSchema: Value { get }
 
-    /// A tool kept callable under a superseded name. `tools/list` leaves these out, so an agent only
-    /// ever discovers the current name.
-    var isDeprecatedAlias: Bool { get }
-
     /// Advertised by `tools/list` as `readOnlyHint`.
     var isReadOnly: Bool { get }
 
@@ -21,7 +17,6 @@ protocol AnalysisTool: Sendable {
 }
 
 extension AnalysisTool {
-    var isDeprecatedAlias: Bool { false }
     var isReadOnly: Bool { true }
 
     func resolveArtifact(
