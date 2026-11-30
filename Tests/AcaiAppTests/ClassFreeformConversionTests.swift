@@ -24,7 +24,7 @@ struct ClassFreeformConversionTests {
     }
 
     private func type(
-        id: String, name: String, annotations: [String], sourceLanguage: CodeArtifact.SourceLanguage
+        id: String, name: String, annotations: [Annotation], sourceLanguage: CodeArtifact.SourceLanguage
     ) -> TypeDeclaration {
         TypeDeclaration(
             id: id, name: name, qualifiedName: id, kind: .class, accessLevel: .public,
@@ -190,7 +190,7 @@ struct ClassFreeformConversionTests {
             metadata: .init(sourceLanguage: .python, filePaths: ["a.py"]),
             types: [
                 type(
-                    id: "Foo", name: "Foo", annotations: ["dataclass"],
+                    id: "Foo", name: "Foo", annotations: [Annotation(name: "dataclass")],
                     sourceLanguage: .python
                 )
             ]
@@ -210,7 +210,7 @@ struct ClassFreeformConversionTests {
             metadata: .init(sourceLanguage: .python, filePaths: ["a.py"]),
             types: [
                 type(
-                    id: "Foo", name: "Foo", annotations: ["dataclass"],
+                    id: "Foo", name: "Foo", annotations: [Annotation(name: "dataclass")],
                     sourceLanguage: .python
                 )
             ]
