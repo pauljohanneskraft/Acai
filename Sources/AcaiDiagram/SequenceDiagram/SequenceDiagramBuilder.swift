@@ -222,7 +222,7 @@ private struct SequenceTraversal {
             let concrete = typeMapping[receiver] ?? receiver
             let decl = lookups.typesByName[concrete]
             let member = site.isConstruction
-                ? decl?.members.first { $0.kind == .initializer }
+                ? decl?.initializers(named: site.methodName).first
                 : lookups.membersByKey["\(concrete).\(site.methodName)"]
             return ResolvedTarget(
                 id: concrete, name: concrete, member: member, decl: decl, isFreeFunction: false

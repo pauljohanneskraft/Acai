@@ -377,4 +377,33 @@ struct SequenceDiagramTests {
         #expect(diagram.participants.map(\.name) == ["Factory", "Song"])
         #expect(diagram.messages.first?.label == "Song")
     }
+
+    /// The same name tie-break as the call graph's: a bare construction must not expand a named
+    /// constructor of the same type.
+    @Test func aConstructionExpandsTheUnnamedConstructorNotANamedOne() {
+        let art = artifact(types: [
+            type("Factory", members: [
+                method("make", calls: [
+                    CallSite(receiver: .type("Song"), methodName: "Song", isConstruction: true)
+                ])
+            ]),
+            // The named constructor is declared first, so picking the type's first initializer
+            // rather than the one the site names would expand the wrong body.
+            type("Song", members: [
+                Member(
+                    name: "fromJSON", kind: .initializer, accessLevel: .internal,
+                    callSites: [CallSite(receiver: .type("Parser"), methodName: "parse")]),
+                Member(
+                    name: "Song", kind: .initializer, accessLevel: .internal,
+                    callSites: [CallSite(receiver: .type("Tagger"), methodName: "tag")])
+            ]),
+            type("Tagger", members: [method("tag")]),
+            type("Parser", members: [method("parse")])
+        ])
+
+        let diagram = SequenceDiagramBuilder(entryPoint: ("Factory", "make")).build(from: art)
+
+        #expect(diagram.messages.first?.label == "Song")
+        #expect(diagram.participants.map(\.name) == ["Factory", "Song", "Tagger"])
+    }
 }

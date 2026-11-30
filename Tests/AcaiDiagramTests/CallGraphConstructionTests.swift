@@ -123,4 +123,17 @@ struct CallGraphConstructionTests {
         let encodedCall = try #require(String(bytes: encoder.encode(call), encoding: .utf8))
         #expect(!encodedCall.contains("isConstruction"))
     }
+
+    /// Dart and C++ name the unnamed constructor after the type and give every other constructor its
+    /// own name, so resolving a construction to *every* initializer would draw an edge to a named
+    /// constructor the call never made.
+    @Test func aConstructionDoesNotReachANamedConstructorOfTheSameType() {
+        let graph = CallGraphBuilder().build(from: artifact(
+            constructedMembers: [
+                Member(name: "B", kind: .initializer, accessLevel: .internal),
+                Member(name: "named", kind: .initializer, accessLevel: .internal)
+            ],
+            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
+        #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.B()", weight: 1)])
+    }
 }

@@ -172,7 +172,7 @@ private struct CallGraphAccumulator {
     /// its constructor differently; everything else matches the member name.
     private func members(of type: TypeDeclaration, site: CallSite, inScope: Bool) -> [CallTarget] {
         let candidates = site.isConstruction
-            ? type.members.filter { $0.kind == .initializer }
+            ? type.initializers(named: site.methodName)
             : membersByTypeID[type.id]?[site.methodName] ?? []
         return OverloadResolver(candidates: candidates)
             .targets(of: site)
