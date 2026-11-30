@@ -55,12 +55,12 @@ struct RealStoreReach {
         var found: [Site] = []
         for (offset, line) in lines.enumerated() {
             let site = { Site(file: url.lastPathComponent, line: offset + 1, source: line.trimmed) }
-            if defaultedExpressions.contains(where: line.contains) {
+            if defaultedExpressions.contains(where: { line.mentions($0) }) {
                 found.append(site())
                 continue
             }
             for initializer in injectableInitializers
-            where line.contains(initializer.callee)
+            where line.mentions(initializer.callee)
                 && !argumentList(from: lines, at: offset, callee: initializer.callee)
                     .contains(initializer.argument) {
                 found.append(site())
@@ -98,6 +98,18 @@ struct RealStoreReach {
 
 private extension String {
     var trimmed: String { trimmingCharacters(in: .whitespaces) }
+
+    /// Whether `expression` occurs other than as the tail of a longer identifier, so a test named
+    /// `derivesItsAnalysisStore()` is not read as a default-constructed `AnalysisStore()`.
+    func mentions(_ expression: String) -> Bool {
+        var searched = startIndex..<endIndex
+        while let found = range(of: expression, range: searched) {
+            let preceding = found.lowerBound == startIndex ? nil : self[index(before: found.lowerBound)]
+            if preceding.map({ !$0.isLetter && !$0.isNumber && $0 != "_" }) ?? true { return true }
+            searched = found.upperBound..<endIndex
+        }
+        return false
+    }
 }
 
 @Suite("Real-store isolation")
@@ -123,6 +135,7 @@ struct RealStoreIsolationTests {
             let store = AnalysisStore.standard
             let viewModel = ProjectStore(analysisStore: store)
             let cache = AnalysisSnapshotCache()
+            func derivesItsAnalysisStore() {}
             """.write(to: probe.appendingPathComponent("Probe.swift"), atomically: true, encoding: .utf8)
 
         let sites = RealStoreReach(directory: probe, exemptFileNames: []).sites

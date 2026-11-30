@@ -214,6 +214,25 @@ written into an export or a persisted name stays English in every language.
 `GermanLayoutJourneyTests` walks the densest screens with the app launched in German, the longest of
 the three, and fails on any label the layout truncates.
 
+## Storage
+
+Indexed analyses live in `~/.acai/analysis`, one JSON file per analysed directory, shared with the
+`acai` command line and an MCP session so indexing a codebase once serves all three. Setting
+`ACAI_HOME` moves the whole store, which is how a test run keeps its analyses out of yours.
+
+A lookup that misses scans every stored entry, so entries for directories that no longer exist
+slow every lookup down. A development machine's store can hold thousands of them, one per
+temporary directory a test run analysed. Nothing is removed automatically — to clear those entries
+and their parse caches yourself:
+
+```sh
+cd ~/.acai/analysis && grep -lE '"sourcePath":"(\\/private)?\\/(var\\/folders|tmp)\\/' ./*.json \
+    | sed 's/\.json$//' | xargs -I{} rm -f {}.json {}.filecache
+```
+
+It matches entries whose recorded source directory is under the system temp directory, which no
+analysis you asked for ever is.
+
 ## Structure
 
 Screens live under `Screens/`, one directory per feature area, each pairing a SwiftUI view with an
