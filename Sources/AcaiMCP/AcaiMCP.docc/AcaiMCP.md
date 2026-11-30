@@ -285,7 +285,7 @@ Render a diagram as DOT or Mermaid text you can embed in a reply.
 | `path` * | string | |
 | `languages`, `refresh`, `includeGenerated` | | |
 | `kind` | `class` \| `package` \| `moduleCoupling` \| `sequence` \| `state` \| `callgraph` | Default `class`. |
-| `format` | `dot` \| `mermaid` | **Default `mermaid`**, as on the CLI. |
+| `notation` | `dot` \| `mermaid` | **Default `mermaid`**, as `acai diagram --notation` is. |
 | `focus`, `focusDepth` | string, integer | Class diagram only. |
 | `scope` | string | Call graph: `type:Name` or `module:Name`. |
 | `sequenceFrom` | string | Required for `kind: sequence`. |
@@ -324,7 +324,7 @@ Result shape: `{ "churnThreshold": <median>, "complexityThreshold": <median>, "c
 
 The same diagram families rendered to a PNG the agent can actually see. Use it when a visual beats text: hairballs, layout, hot nodes.
 
-Identical to `acai_diagram`, minus `format`, plus:
+Identical to `acai_diagram`, minus `notation`, plus:
 
 | Property | Type | Notes |
 | --- | --- | --- |

@@ -47,7 +47,7 @@ echo "▸ type + member inventory (+ enum inventory)"
 "$ACAI" inspect --from "$ARTIFACT" --enums --output "$OUT_DIR/enums.json"
 
 echo "▸ package diagram (dot)"
-"$ACAI" diagram --from "$ARTIFACT" --package --format dot --output "$OUT_DIR/package.dot"
+"$ACAI" diagram --from "$ARTIFACT" --package --notation dot --output "$OUT_DIR/package.dot"
 
 # Quality gate. With a rules file it gates on that; otherwise the built-in curated smell budgets.
 # Non-zero exit is preserved so CI can gate on it.

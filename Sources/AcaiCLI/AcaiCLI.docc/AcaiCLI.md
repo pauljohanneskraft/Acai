@@ -160,7 +160,8 @@ copying it in place.
 | Flag | Values | Notes |
 | --- | --- | --- |
 | `--output <path>` | — | Writes to a file; prints to stdout if omitted. |
-| `--format` | `human`, `json` | Default is `json` for `analyze --health`, `metrics`, `inspect`, `callgraph`, `dependents`; **`human`** for `quality` and `diff`. On `diagram` it means something else — `dot` or `mermaid`, inferred from `--output`'s extension and otherwise **`mermaid`**. |
+| `--format` | `human`, `json` | Which report shape to print. **`human` everywhere by default**, on every command that reports. `analyze` without `--health` ignores it and writes the artifact JSON, because the artifact is the `--from` input rather than a report. |
+| `--notation` | `dot`, `mermaid` | Which notation a diagram is written in — `diagram` and `diff --diagram`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); **`mermaid`** for any other extension or stdout. |
 | `--include-generated` | flag | Machine-generated types are **excluded by default**; this includes them. |
 
 ### Selector facets
@@ -244,7 +245,7 @@ looking at without guessing from a decode failure; a file written before this fi
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
 | `--health` | Report parse health instead of the model. |
-| `--format` | `human` or `json` (default `json`) — health report only. |
+| `--format` | `human` (default), `json` — applies to `--health`. Without `--health` the artifact JSON is written. |
 | `--output` | file or stdout |
 | `--include-generated` | |
 
@@ -310,7 +311,7 @@ The text-output workhorse. Renders a **class** diagram by default; one flag swit
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
 | `--include-generated` | |
-| `--format` | `dot`, `mermaid`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); `mermaid` for any other extension or stdout. |
+| `--notation` | `dot`, `mermaid`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); `mermaid` for any other extension or stdout. |
 | `--theme` | `light`, `dark` |
 | `--config <yaml>` | Lock options down in a file for repeatable output. |
 | `--output` | Output file path; prints to stdout if omitted. |
@@ -330,7 +331,7 @@ The text-output workhorse. Renders a **class** diagram by default; one flag swit
 ```sh
 acai diagram --source . --output arch.mmd
 acai diagram --from myproj --output arch.dot
-acai diagram --from myproj --format dot | dot -Tsvg -o arch.svg
+acai diagram --from myproj --notation dot | dot -Tsvg -o arch.svg
 acai diagram --from myproj --focus Playlist --focus-depth 2 --output playlist.mmd
 acai diagram --from myproj --sequence-from "Checkout.placeOrder" --output checkout.mmd
 acai diagram --from myproj --state-from "Download.state" --output states.mmd
@@ -339,7 +340,7 @@ acai diagram --from myproj --module-coupling --output coupling.mmd
 ```
 
 Mermaid embeds directly in Markdown — GitHub, most documentation sites and every Markdown preview
-render it without anything installed. For Graphviz, write to a `.dot` file or pass `--format dot`,
+render it without anything installed. For Graphviz, write to a `.dot` file or pass `--notation dot`,
 which stdout needs, and render it anywhere Graphviz runs: `dot -Tpng arch.dot -o arch.png`. The
 default matches `acai_diagram`'s on the MCP server.
 
@@ -408,7 +409,7 @@ The PDF carries a format marker (`Acai Codebase Atlas — Format 1`) on the titl
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
 | `--include-generated` | |
-| `--format` | `json` (default), `human` |
+| `--format` | `human` (default), `json` |
 | `--sort <metric>` | Ranking for the human tables. Default `fanOut`. |
 | `--top <n>` | Limit the human type table. |
 | `--output` | file or stdout |
@@ -573,7 +574,7 @@ Takes all [selector facets](#Selector-facets) — `--module`, `--type`, `--kind`
 | `--public-vars` | Only publicly-settable stored properties. |
 | `--overrides` | Only members overriding an inherited member. |
 | `--enums` | List enum cases with raw and associated values instead. |
-| `--format` | `json` (default), `human` |
+| `--format` | `human` (default), `json` |
 | `--output` | file or stdout |
 
 ```sh
@@ -611,7 +612,7 @@ necessarily all of them.
 | `--include-generated` | |
 | `--mode` | `metrics` (default), `cycles`, `deadcode` |
 | `--scope` | `type:Name` or `module:Name` — metrics/cycles only. |
-| `--format` | `json` (default), `human` |
+| `--format` | `human` (default), `json` |
 | `--top <n>` | Limit the human metrics table to the hottest methods. |
 | `--no-fail` | In `cycles` mode, exit 0 even when cycles are found. |
 | `--output` | file or stdout |
@@ -641,7 +642,7 @@ acai dependents [options] <type>
 | `--from`, `--source`, `--language` | artifact source |
 | `--include-generated` | |
 | `--depth <n>` | Limit reverse reachability to *n* hops. Unlimited if omitted. |
-| `--format` | `json` (default), `human` |
+| `--format` | `human` (default), `json` |
 | `--output` | file or stdout |
 
 ```sh
@@ -664,7 +665,8 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 | `--source-old` / `--source-new` | Analyze a directory as that side. |
 | `--language` | Restrict analysis to one or more languages. Repeatable. Applied to **both** sides analysed on the fly. |
 | `--format` | `human` (default), `json` |
-| `--diagram` | `dot` or `mermaid` — render a colour-coded delta diagram instead of a report. |
+| `--diagram` | Render a colour-coded delta diagram instead of a report. Its notation comes from `--notation`. |
+| `--notation` | `dot`, `mermaid` — delta-diagram notation, inferred from `--output`'s extension when omitted. Requires `--diagram`. |
 | `--sequence-from`, `--state-from`, `--package`, `--module-coupling`, `--call-graph`, `--call-graph-scope` | Pick the diagram family for `--diagram`. |
 | `--max-depth <n>` | Sequence call depth (default `5`). |
 | `--max-states <n>` | Fail beyond this many distinct states (default `20`). |
@@ -675,7 +677,7 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 acai diff main-baseline --source-new ./                    # drift since a baseline
 acai diff --source-old ./before --source-new ./after
 acai diff old.json new.json --format json
-acai diff --source-old ./before --source-new ./after --diagram dot --output delta.dot
+acai diff --source-old ./before --source-new ./after --diagram --notation dot --output delta.dot
 ```
 
 Types are matched across the two revisions by **module plus qualified name**, not by artifact id. An id is re-scoped from `Module.Name` to `Path:Name` as soon as a second file declares the same name, and a file-private type is always path-scoped — so an untouched type stays unchanged when an unrelated file starts declaring its name, or when a private type's file is renamed. The file path enters the match only to separate two declarations of one qualified name inside one module. Relationship endpoints resolve through the same match, so neither does a re-scoped id produce a phantom relationship removal.
@@ -760,7 +762,7 @@ acai callgraph --from x --mode deadcode
 **Embed a diagram in Markdown.**
 
 ```sh
-acai diagram --from x --format mermaid --focus Playlist --output docs/playlist.mmd
+acai diagram --from x --notation mermaid --focus Playlist --output docs/playlist.mmd
 ```
 
 Mermaid renders natively on GitHub — paste the output into a ` ```mermaid ` fence.

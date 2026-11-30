@@ -13,10 +13,10 @@ struct OptionParsingTests {
         #expect(LanguageOption(argument: "cobol") == nil)
     }
 
-    @Test func formatOptionParsesAndMaps() {
-        #expect(FormatOption(argument: "dot")?.diagramFormat == .dot)
-        #expect(FormatOption(argument: "mermaid")?.diagramFormat == .mermaid)
-        #expect(FormatOption(argument: "svg") == nil)
+    @Test func notationOptionParsesAndMaps() {
+        #expect(NotationOption(argument: "dot")?.diagramFormat == .dot)
+        #expect(NotationOption(argument: "mermaid")?.diagramFormat == .mermaid)
+        #expect(NotationOption(argument: "svg") == nil)
     }
 
     @Test func directionOptionParsesAndMaps() {
@@ -70,7 +70,7 @@ struct OptionParsingTests {
 
     @Test func allEnumsRejectEmptyString() {
         #expect(LanguageOption(argument: "") == nil)
-        #expect(FormatOption(argument: "") == nil)
+        #expect(NotationOption(argument: "") == nil)
         #expect(DirectionOption(argument: "") == nil)
         #expect(ThemeOption(argument: "") == nil)
         #expect(GroupByOption(argument: "") == nil)

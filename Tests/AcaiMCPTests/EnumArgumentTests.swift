@@ -78,7 +78,7 @@ struct EnumArgumentTests {
             #endif
             let expected: Set<String> = [
                 "acai_inspect.kind", "acai_inspect.memberKind", "acai_callgraph.mode", "acai_quality.scope",
-                "acai_diagram.format", "acai_analyze.languages", "acai_diff.languages"
+                "acai_diagram.notation", "acai_analyze.languages", "acai_diff.languages"
             ]
             #expect(expected.union(platformSpecific).isSubset(of: checked))
         }
@@ -109,7 +109,7 @@ struct EnumArgumentTests {
                 "acai_callgraph", on: registry, path: directory, ["mode": .string("deadcode")])
             #expect(deadCode.objectValue?["deadCode"] != nil)
             let result = try await MCPTestSupport.callResult(
-                "acai_diagram", on: registry, path: directory, ["format": .string("dot")])
+                "acai_diagram", on: registry, path: directory, ["notation": .string("dot")])
             #expect(MCPTestSupport.firstText(result).contains("digraph"))
         }
     }

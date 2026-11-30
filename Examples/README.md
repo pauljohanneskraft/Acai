@@ -57,9 +57,9 @@ Each golden names its format and is generated with an explicit `--format`, so th
 
 ```sh
 # Class diagram — DOT + Mermaid + PNG per language (swift kotlin java typescript dart python c cpp), macOS only for images
-acai diagram --source Examples/ClassDiagram --language <lang> --format dot \
+acai diagram --source Examples/ClassDiagram --language <lang> --notation dot \
     --output Examples/ClassDiagram/Exports/<lang>.dot
-acai diagram --source Examples/ClassDiagram --language <lang> --format mermaid \
+acai diagram --source Examples/ClassDiagram --language <lang> --notation mermaid \
     --output Examples/ClassDiagram/Exports/<lang>.mmd
 acai image   --source Examples/ClassDiagram --language <lang> --grouping none \
     --output Examples/ClassDiagram/Exports/<lang>.png --scale 2
@@ -67,10 +67,10 @@ acai image   --source Examples/ClassDiagram --language <lang> --grouping none \
 # Sequence diagram (swift | kotlin | java | typescript | dart | python | cpp). The entry point is
 # "Checkout.placeOrder" for every language EXCEPT c, whose entry is the dotless free function
 # "place_order" (substitute it below when --language c).
-acai diagram --source Examples/SequenceDiagram --language <lang> --format dot \
+acai diagram --source Examples/SequenceDiagram --language <lang> --notation dot \
     --sequence-from "Checkout.placeOrder" \
     --output Examples/SequenceDiagram/Exports/<lang>.dot
-acai diagram --source Examples/SequenceDiagram --language <lang> --format mermaid \
+acai diagram --source Examples/SequenceDiagram --language <lang> --notation mermaid \
     --sequence-from "Checkout.placeOrder" \
     --output Examples/SequenceDiagram/Exports/<lang>.mmd
 acai image   --source Examples/SequenceDiagram --language <lang> \
@@ -78,10 +78,10 @@ acai image   --source Examples/SequenceDiagram --language <lang> \
     --output Examples/SequenceDiagram/Exports/<lang>.png --scale 2
 
 # State diagram — uniform variable
-acai diagram --source Examples/StateDiagram --language <lang> --format dot \
+acai diagram --source Examples/StateDiagram --language <lang> --notation dot \
     --state-from "Download.state" \
     --output Examples/StateDiagram/Exports/<lang>.dot
-acai diagram --source Examples/StateDiagram --language <lang> --format mermaid \
+acai diagram --source Examples/StateDiagram --language <lang> --notation mermaid \
     --state-from "Download.state" \
     --output Examples/StateDiagram/Exports/<lang>.mmd
 acai image   --source Examples/StateDiagram --language <lang> \
@@ -92,23 +92,23 @@ acai image   --source Examples/StateDiagram --language <lang> \
 # Core/Banking directories become modules. <Lang> is the dir name (Swift, Kotlin, Java,
 # TypeScript, Dart, Python, C, Cpp); <lang> the lower-case stem (note: TypeScript dir vs typescript
 # stem, and Cpp dir vs cpp stem).
-acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --package --format dot \
+acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --package --notation dot \
     --output Examples/PackageDiagram/Exports/<lang>.dot
-acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --package --format mermaid \
+acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --package --notation mermaid \
     --output Examples/PackageDiagram/Exports/<lang>.mmd
 acai image   --source Examples/PackageDiagram/<Lang> --language <lang> --package \
     --output Examples/PackageDiagram/Exports/<lang>.png --scale 2
 
 # Module coupling view — same sources, DOT + Mermaid only (no PNG: acai image has no --module-coupling)
-acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --module-coupling --format dot \
+acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --module-coupling --notation dot \
     --output Examples/PackageDiagram/Exports/<lang>.coupling.dot
-acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --module-coupling --format mermaid \
+acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --module-coupling --notation mermaid \
     --output Examples/PackageDiagram/Exports/<lang>.coupling.mmd
 
 # Call graph (swift kotlin java typescript dart python c cpp) — whole-codebase scope.
-acai diagram --source Examples/CallGraph/<Lang> --language <lang> --call-graph --format dot \
+acai diagram --source Examples/CallGraph/<Lang> --language <lang> --call-graph --notation dot \
     --output Examples/CallGraph/Exports/<lang>.dot
-acai diagram --source Examples/CallGraph/<Lang> --language <lang> --call-graph --format mermaid \
+acai diagram --source Examples/CallGraph/<Lang> --language <lang> --call-graph --notation mermaid \
     --output Examples/CallGraph/Exports/<lang>.mmd
 acai image   --source Examples/CallGraph/<Lang> --language <lang> --call-graph \
     --output Examples/CallGraph/Exports/<lang>.png --scale 2

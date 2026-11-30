@@ -2,7 +2,7 @@ import MCP
 import AcaiLibrary
 
 /// `acai_diagram` — one tool over every diagram kind (class/package/moduleCoupling/sequence/state/
-/// callgraph) rendered as DOT or Mermaid text (which the agent can read or embed). Mirrors
+/// callgraph) rendered in DOT or Mermaid notation (which the agent can read or embed). Mirrors
 /// `acai diagram`. Dispatches to the shared `AcaiDiagram` text exporters, so it stays in lockstep
 /// with the CLI.
 struct DiagramTool: AnalysisTool {
@@ -34,14 +34,14 @@ struct DiagramTool: AnalysisTool {
             ]
         ]
         properties.merge(EnumArgument<DiagramKind>.kind.property) { $1 }
-        properties.merge(EnumArgument<DiagramFormat>.format.property) { $1 }
+        properties.merge(EnumArgument<DiagramFormat>.notation.property) { $1 }
         properties.merge(generatedScopeProperty) { $1 }
         return objectSchema(extraProperties: properties)
     }
 
     func run(arguments: ToolArguments, cache: AnalysisSnapshotCache) async throws -> ToolOutput {
         let kind = try EnumArgument<DiagramKind>.kind.value(in: arguments, or: .class)
-        let format = try EnumArgument<DiagramFormat>.format.value(in: arguments, or: .standard)
+        let notation = try EnumArgument<DiagramFormat>.notation.value(in: arguments, or: .standard)
         let artifact = try await analysisArtifact(arguments, cache)
         do {
             let export = try export(kind, for: arguments, artifact: artifact)
@@ -49,7 +49,7 @@ struct DiagramTool: AnalysisTool {
             if let notice = HealthCheck(artifact: artifact).summary.lowTrustNotice {
                 content.append(.text(text: notice, annotations: nil, _meta: nil))
             }
-            content.append(.text(text: export.render(format), annotations: nil, _meta: nil))
+            content.append(.text(text: export.render(notation), annotations: nil, _meta: nil))
             return .content(content)
         } catch let error as DiagramRequestError {
             throw MCPError.invalidParams(error.message)

@@ -29,7 +29,7 @@ struct CallGraphCommandTests {
             let output = dir.appendingPathComponent("callgraph.json")
             // metrics is the default mode.
             var cmd = try CLITestSupport.parseCallGraph(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"coverage\""))
@@ -43,7 +43,8 @@ struct CallGraphCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("cycles.json")
             var cmd = try CLITestSupport.parseCallGraph(
-                ["--source", dir.path, "--language", "swift", "--mode", "cycles", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--mode", "cycles",
+                 "--format", "json", "--output", output.path])
             // Sample source (Service → Repository) has no call cycle, so no failure exit.
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -64,7 +65,8 @@ struct CallGraphCommandTests {
                 to: dir.appendingPathComponent("Service.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("deadcode.json")
             var cmd = try CLITestSupport.parseCallGraph(
-                ["--source", dir.path, "--language", "swift", "--mode", "deadcode", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--mode", "deadcode",
+                 "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"coverage\""))
@@ -106,7 +108,8 @@ struct CallGraphCommandTests {
             try source.write(to: dir.appendingPathComponent("linkage.c"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("deadcode.json")
             var cmd = try CLITestSupport.parseCallGraph(
-                ["--source", dir.path, "--language", "c", "--mode", "deadcode", "--output", output.path])
+                ["--source", dir.path, "--language", "c", "--mode", "deadcode",
+                 "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("unused"))
@@ -128,7 +131,8 @@ struct CallGraphCommandTests {
             try source.write(to: dir.appendingPathComponent("linkage.c"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("deadcode.json")
             var cmd = try CLITestSupport.parseCallGraph(
-                ["--source", dir.path, "--language", "c", "--mode", "deadcode", "--output", output.path])
+                ["--source", dir.path, "--language", "c", "--mode", "deadcode",
+                 "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(!contents.contains("helper"))
@@ -140,7 +144,7 @@ struct CallGraphCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("callgraph.json")
             var cmd = try CLITestSupport.parseCallGraph(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
@@ -154,7 +158,7 @@ struct CallGraphCommandTests {
             try CLITestSupport.writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("callgraph.json")
             var cmd = try CLITestSupport.parseCallGraph(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))

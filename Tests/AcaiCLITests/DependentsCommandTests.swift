@@ -20,7 +20,8 @@ struct DependentsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
             var cmd = try CLITestSupport.parseDependents(
-                ["Repository", "--source", dir.path, "--language", "swift", "--output", output.path])
+                ["Repository", "--source", dir.path, "--language", "swift",
+                 "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"found\" : true"))
@@ -34,7 +35,8 @@ struct DependentsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
             var cmd = try CLITestSupport.parseDependents(
-                ["Repository", "--source", dir.path, "--language", "swift", "--output", output.path])
+                ["Repository", "--source", dir.path, "--language", "swift",
+                 "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
@@ -48,7 +50,7 @@ struct DependentsCommandTests {
             try CLITestSupport.writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
             var cmd = try CLITestSupport.parseDependents(
-                ["Broken", "--source", dir.path, "--language", "swift", "--output", output.path])
+                ["Broken", "--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))

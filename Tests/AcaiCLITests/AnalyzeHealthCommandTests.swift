@@ -11,7 +11,7 @@ struct AnalyzeHealthCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("health.json")
             var cmd = try CLITestSupport.parseAnalyze(
-                ["--source", dir.path, "--language", "swift", "--health", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--health", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"score\" : 1"))
@@ -27,7 +27,7 @@ struct AnalyzeHealthCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("health.json")
             var cmd = try CLITestSupport.parseAnalyze(
-                ["--source", dir.path, "--language", "swift", "--health", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--health", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"discoveredRoots\""))

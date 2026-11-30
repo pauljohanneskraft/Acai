@@ -17,8 +17,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Limit reverse reachability to this many hops. Unlimited if omitted.")
         var depth: Int?
 
-        @Option(name: .long, help: "Report format: json (default) or human.")
-        var format: ReportFormatOption = .json
+        @Option(name: .long, help: "Report format: human (default) or json.")
+        var format: ReportFormatOption = .human
 
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?

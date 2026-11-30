@@ -36,8 +36,8 @@ extension AcaiCommand {
             "Scope (metrics/cycles): \"type:Name\" or \"module:Name\". Whole codebase if omitted."))
         var scope: String?
 
-        @Option(name: .long, help: "Report format: json (default) or human.")
-        var format: ReportFormatOption = .json
+        @Option(name: .long, help: "Report format: human (default) or json.")
+        var format: ReportFormatOption = .human
 
         @Option(name: .long, help: "Limit the human metrics table to the top N hottest methods.")
         var top: Int?

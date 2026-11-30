@@ -29,8 +29,8 @@ extension AcaiCommand {
             "List enum cases with their raw and associated values instead of types/members."))
         var enums = false
 
-        @Option(name: .long, help: "Report format: json (default) or human.")
-        var format: ReportFormatOption = .json
+        @Option(name: .long, help: "Report format: human (default) or json.")
+        var format: ReportFormatOption = .human
 
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?

@@ -1,7 +1,9 @@
 import ArgumentParser
 import AcaiDiagram
 
-enum FormatOption: String, ExpressibleByArgument, CaseIterable {
+/// `--notation`: which text notation a diagram is written in, as distinct from `--format`, which
+/// chooses between a human report and JSON.
+enum NotationOption: String, ExpressibleByArgument, CaseIterable {
     case dot
     case mermaid
 

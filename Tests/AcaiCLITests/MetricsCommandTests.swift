@@ -36,7 +36,7 @@ struct MetricsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.json")
             var cmd = try CLITestSupport.parseMetrics(
-                ["--source", dir.path, "--language", "swift", "--output", output.path]
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path]
             )
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -51,7 +51,7 @@ struct MetricsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.json")
             var cmd = try CLITestSupport.parseMetrics(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
@@ -65,7 +65,7 @@ struct MetricsCommandTests {
             try CLITestSupport.writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.json")
             var cmd = try CLITestSupport.parseMetrics(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
@@ -80,7 +80,7 @@ struct MetricsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.json")
             var cmd = try CLITestSupport.parseMetrics(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let root = try JSONSerialization.jsonObject(
                 with: Data(contentsOf: output)) as? [String: Any]

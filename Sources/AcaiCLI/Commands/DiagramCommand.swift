@@ -21,11 +21,11 @@ extension AcaiCommand {
         @Option(
             name: .long,
             help: """
-            Output format: dot, mermaid. If omitted, inferred from --output's extension \
+            Diagram notation: dot, mermaid. If omitted, inferred from --output's extension \
             (.dot/.gv: dot; .mmd/.md/.mermaid: mermaid); mermaid for any other extension or stdout.
             """
         )
-        var format: FormatOption?
+        var notation: NotationOption?
 
         @Option(name: .long, help: "Color theme: light, dark.")
         var theme: ThemeOption?
@@ -45,7 +45,7 @@ extension AcaiCommand {
         mutating func run() async throws {
             let artifact = try await generatedScope.applied(to: artifactSource.resolve())
 
-            let diagramFormat = format?.diagramFormat ?? DiagramFormat(inferredFromOutput: output)
+            let diagramFormat = notation?.diagramFormat ?? DiagramFormat(inferredFromOutput: output)
             let selectedTheme = theme?.diagramTheme
             let export: DiagramExport
             if let sequenceFrom = shape.sequenceFrom {

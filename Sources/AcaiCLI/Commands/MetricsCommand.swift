@@ -14,8 +14,8 @@ extension AcaiCommand {
         @OptionGroup var artifactSource: ArtifactSource
         @OptionGroup var generatedScope: GeneratedScopeOption
 
-        @Option(name: .long, help: "Report format: json (default) or human.")
-        var format: ReportFormatOption = .json
+        @Option(name: .long, help: "Report format: human (default) or json.")
+        var format: ReportFormatOption = .human
 
         @Option(name: .long, help: ArgumentHelp(
             "Per-type ranking for the human tables: "
