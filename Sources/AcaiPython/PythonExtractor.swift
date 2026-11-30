@@ -239,7 +239,7 @@ extension PythonExtractor {
             knownProperties: memberExtractor.propertyMap(from: fields),
             knownTypeNames: declaredTypeNames,
             // Python fields are frequently untyped (`self.x = …`), so the typed `propertyMap` misses
-            // them — pass every field name so field-read capture (issue #111) sees them all.
+            // them — pass every field name so field-read capture sees them all.
             knownPropertyNames: Set(fields.map(\.name)),
             knownMethodReturnTypes: memberExtractor.methodReturnTypeMap(fromMethodNodes: methodNodes)
         )

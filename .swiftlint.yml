@@ -26,6 +26,18 @@ opt_in_rules:
   - sorted_first_last
   - switch_case_on_newline
 
+# A comment describes the current code, never how it got there. `previously` and `no longer` are
+# absent deliberately: both read correctly in present-tense prose.
+custom_rules:
+  historical_comment:
+    name: "Historical comment"
+    regex: '(?i)(carved out|used to be|formerly|(before|after) #\d+)'
+    match_kinds:
+      - comment
+      - doccomment
+    message: "A comment describes the current code, not its history."
+    severity: error
+
 # Rule settings
 
 colon:
