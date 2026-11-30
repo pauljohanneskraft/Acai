@@ -21,9 +21,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 26,
+        "endLine" : 29,
         "filePath" : "shop.c",
-        "line" : 24
+        "line" : 27
       },
       "modifiers" : [
         "static"
@@ -42,7 +42,8 @@
             ],
             "isArray" : false,
             "isOptional" : false,
-            "name" : "Product"
+            "name" : "Product",
+            "pointerDepth" : 1
           }
         }
       ],
@@ -67,9 +68,9 @@
         {
           "location" : {
             "column" : 40,
-            "endLine" : 34,
+            "endLine" : 37,
             "filePath" : "shop.c",
-            "line" : 34
+            "line" : 37
           },
           "op" : "compound",
           "targetName" : "index",
@@ -81,9 +82,9 @@
         {
           "location" : {
             "column" : 9,
-            "endLine" : 35,
+            "endLine" : 38,
             "filePath" : "shop.c",
-            "line" : 35
+            "line" : 38
           },
           "op" : "compound",
           "targetName" : "discount",
@@ -107,9 +108,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 38,
+        "endLine" : 41,
         "filePath" : "shop.c",
-        "line" : 28
+        "line" : 31
       },
       "modifiers" : [
 
@@ -128,7 +129,8 @@
             ],
             "isArray" : false,
             "isOptional" : false,
-            "name" : "Product"
+            "name" : "Product",
+            "pointerDepth" : 1
           }
         },
         {
@@ -180,9 +182,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 46,
+        "endLine" : 49,
         "filePath" : "shop.c",
-        "line" : 40
+        "line" : 43
       },
       "modifiers" : [
 
@@ -201,7 +203,8 @@
             ],
             "isArray" : false,
             "isOptional" : false,
-            "name" : "char"
+            "name" : "char",
+            "pointerDepth" : 1
           }
         },
         {
@@ -229,7 +232,8 @@
         ],
         "isArray" : false,
         "isOptional" : false,
-        "name" : "Product"
+        "name" : "Product",
+        "pointerDepth" : 1
       }
     },
     {
@@ -247,9 +251,9 @@
           ],
           "location" : {
             "column" : 12,
-            "endLine" : 49,
+            "endLine" : 52,
             "filePath" : "shop.c",
-            "line" : 49
+            "line" : 52
           },
           "methodName" : "product_price",
           "receiver" : {
@@ -269,9 +273,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 50,
+        "endLine" : 53,
         "filePath" : "shop.c",
-        "line" : 48
+        "line" : 51
       },
       "modifiers" : [
 
@@ -290,7 +294,8 @@
             ],
             "isArray" : false,
             "isOptional" : false,
-            "name" : "Product"
+            "name" : "Product",
+            "pointerDepth" : 1
           }
         }
       ],
@@ -325,7 +330,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "public",
@@ -493,6 +498,7 @@
 
           ],
           "type" : {
+            "arrayExtent" : 4,
             "genericArguments" : [
 
             ],
@@ -612,7 +618,7 @@
       "kind" : "struct",
       "location" : {
         "column" : 1,
-        "endLine" : 22,
+        "endLine" : 25,
         "filePath" : "shop.c",
         "line" : 17
       },
@@ -658,7 +664,8 @@
             ],
             "isArray" : false,
             "isOptional" : false,
-            "name" : "char"
+            "name" : "char",
+            "pointerDepth" : 1
           }
         },
         {
@@ -791,6 +798,141 @@
             "isArray" : false,
             "isOptional" : false,
             "name" : "Logger"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 22,
+            "filePath" : "shop.c",
+            "line" : 22
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "trace",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Logger",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 23,
+            "filePath" : "shop.c",
+            "line" : 23
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "code",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "arrayExtent" : 8,
+            "genericArguments" : [
+
+            ],
+            "isArray" : true,
+            "isOptional" : false,
+            "name" : "char"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 24,
+            "filePath" : "shop.c",
+            "line" : 24
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "related",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Product",
+            "pointerDepth" : 2
           }
         }
       ],

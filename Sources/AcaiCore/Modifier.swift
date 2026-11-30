@@ -42,4 +42,5 @@ public enum Modifier: String, Codable, Equatable, Hashable, Sendable, CaseIterab
     case postfix
     case infix
     case isolated
+    case virtual
 }

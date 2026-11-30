@@ -23,9 +23,10 @@ import AcaiCore
 ///    layer names a kind, and it is the level at which a Swift `protocol` and a Java `interface` are
 ///    the same declaration. It still distinguishes `class` from `struct` from `enumeration`, so a
 ///    class mis-parsed as a struct is not hidden.
-/// 7. **`open` is dropped from a type's and a member's modifiers, and `abstract` from an interface
-///    and from its members.** Inheritability is spelled by *presence* in Kotlin and Swift and by the
-///    *absence* of `final` everywhere else, so the same inheritable class carries opposite markers;
+/// 7. **`open` and `virtual` are dropped from a type's and a member's modifiers, and `abstract` from
+///    an interface and from its members.** Inheritability is spelled by *presence* in Kotlin, Swift
+///    and C++ (`open`, `virtual`) and by the *absence* of `final` everywhere else, so the same
+///    overridable method carries opposite markers;
 ///    and an interface and its requirements are abstract by definition, which Dart's `abstract
 ///    interface class` and Java's implicitly-abstract interface method must say out loud and a Swift
 ///    `protocol` or a Kotlin `interface` must not. `abstract` on a *class* is kept, as it is on a
@@ -81,7 +82,7 @@ struct ContractNormalizer {
 
     private func declaration(of type: TypeDeclaration, isNested: Bool = false) -> ContractShape.Declaration {
         let isInterface = type.kind == .interface || type.kind == .protocol
-        var implied: Set<Modifier> = isInterface ? [.open, .abstract] : [.open]
+        var implied: Set<Modifier> = isInterface ? [.open, .virtual, .abstract] : [.open, .virtual]
         // `static` is implied for a nested *type* only; on a member it is a feature of its own.
         let impliedForMembers = implied
         if isNested { implied.insert(.static) }
@@ -105,7 +106,7 @@ struct ContractNormalizer {
     }
 
     private func signature(
-        of member: Member, impliedModifiers: Set<Modifier> = [.open]
+        of member: Member, impliedModifiers: Set<Modifier> = [.open, .virtual]
     ) -> ContractShape.Signature {
         // A stored property's initializer expression is per-language — `[]` in Swift, `listOf()` in
         // Kotlin, absent in Java and C++ — so the calls it makes are not a shared property. A

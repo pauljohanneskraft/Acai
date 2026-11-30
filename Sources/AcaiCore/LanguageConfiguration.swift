@@ -84,6 +84,10 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
     /// How this language spells each variance where it marks one, e.g. `[.covariant: "out"]`. A
     /// renderer looks the keyword up here so a parameter shows the source language's own wording.
     public var varianceKeywords: [Variance: String]
+    /// How a pointer reference is held, or `nil` where the language spells no pointers.
+    public var pointerOwnership: ReferenceOwnership?
+    /// Handle type names whose wrapped argument is the related type, with how that argument is held.
+    public var ownershipWrapperTypeNames: [String: ReferenceOwnership]
 
     public init(
         primitiveTypeNames: Set<String> = [],
@@ -93,7 +97,9 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
         excludedDirectories: Set<String> = [],
         entryPointMarkers: EntryPointMarkers = EntryPointMarkers(),
         deadCodeMemberKinds: Set<MemberKind> = [.method],
-        varianceKeywords: [Variance: String] = [:]
+        varianceKeywords: [Variance: String] = [:],
+        pointerOwnership: ReferenceOwnership? = nil,
+        ownershipWrapperTypeNames: [String: ReferenceOwnership] = [:]
     ) {
         self.primitiveTypeNames = primitiveTypeNames
         self.collectionTypeNames = collectionTypeNames
@@ -103,8 +109,21 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
         self.entryPointMarkers = entryPointMarkers
         self.deadCodeMemberKinds = deadCodeMemberKinds
         self.varianceKeywords = varianceKeywords
+        self.pointerOwnership = pointerOwnership
+        self.ownershipWrapperTypeNames = ownershipWrapperTypeNames
     }
 
     public func isPrimitive(_ name: String) -> Bool { primitiveTypeNames.contains(name) }
     public func isCollectionType(_ name: String) -> Bool { collectionTypeNames.contains(name) }
+    public func ownership(wrapping name: String) -> ReferenceOwnership? { ownershipWrapperTypeNames[name] }
+
+    /// How a reference is held: a wrapper, else a collection, else a pointer, else a plain scalar.
+    public func ownership(of reference: TypeReference) -> ReferenceOwnership {
+        if let wrapper = ownership(wrapping: reference.name) { return wrapper }
+        if reference.isArray || isCollectionType(reference.name) {
+            return ReferenceOwnership(kind: .aggregation, multiplicity: "*")
+        }
+        if reference.pointerDepth > 0, let pointerOwnership { return pointerOwnership }
+        return ReferenceOwnership(kind: .composition, multiplicity: reference.isOptional ? "0..1" : "1")
+    }
 }

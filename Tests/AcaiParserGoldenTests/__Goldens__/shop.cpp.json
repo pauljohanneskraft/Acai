@@ -15,9 +15,9 @@
           ],
           "location" : {
             "column" : 12,
-            "endLine" : 84,
+            "endLine" : 101,
             "filePath" : "shop.cpp",
-            "line" : 84
+            "line" : 101
           },
           "methodName" : "price",
           "receiver" : {
@@ -37,9 +37,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 85,
+        "endLine" : 102,
         "filePath" : "shop.cpp",
-        "line" : 83
+        "line" : 100
       },
       "modifiers" : [
 
@@ -102,7 +102,7 @@
       "target" : "shop.Item"
     }
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "public",
@@ -119,9 +119,9 @@
           ],
           "location" : {
             "column" : 5,
-            "endLine" : 7,
+            "endLine" : 10,
             "filePath" : "shop.cpp",
-            "line" : 7
+            "line" : 10
           },
           "name" : "Food"
         },
@@ -131,9 +131,9 @@
           ],
           "location" : {
             "column" : 5,
-            "endLine" : 8,
+            "endLine" : 11,
             "filePath" : "shop.cpp",
-            "line" : 8
+            "line" : 11
           },
           "name" : "Tool"
         }
@@ -148,9 +148,9 @@
       "kind" : "enum",
       "location" : {
         "column" : 1,
-        "endLine" : 9,
+        "endLine" : 12,
         "filePath" : "shop.cpp",
-        "line" : 6
+        "line" : 9
       },
       "members" : [
 
@@ -186,9 +186,9 @@
       "kind" : "struct",
       "location" : {
         "column" : 1,
-        "endLine" : 14,
+        "endLine" : 17,
         "filePath" : "shop.cpp",
-        "line" : 11
+        "line" : 14
       },
       "members" : [
         {
@@ -212,9 +212,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 12,
+            "endLine" : 15,
             "filePath" : "shop.cpp",
-            "line" : 12
+            "line" : 15
           },
           "modifiers" : [
 
@@ -256,9 +256,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 13,
+            "endLine" : 16,
             "filePath" : "shop.cpp",
-            "line" : 13
+            "line" : 16
           },
           "modifiers" : [
 
@@ -304,6 +304,108 @@
       "genericParameters" : [
 
       ],
+      "id" : "shop.Price",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "shop.Money"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 1,
+        "endLine" : 19,
+        "filePath" : "shop.cpp",
+        "line" : 19
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Price",
+      "namespace" : "shop",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "shop.Price"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        }
+      ],
+      "id" : "shop.Boxed",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "T"
+            }
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "std::vector"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 1,
+        "endLine" : 22,
+        "filePath" : "shop.cpp",
+        "line" : 22
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Boxed",
+      "namespace" : "shop",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "shop.Boxed"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
       "id" : "shop.Logger",
       "inheritedTypes" : [
 
@@ -311,9 +413,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 19,
+        "endLine" : 30,
         "filePath" : "shop.cpp",
-        "line" : 16
+        "line" : 24
       },
       "members" : [
         {
@@ -337,9 +439,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 18,
+            "endLine" : 28,
             "filePath" : "shop.cpp",
-            "line" : 18
+            "line" : 28
           },
           "modifiers" : [
 
@@ -373,6 +475,51 @@
             "isOptional" : false,
             "name" : "void"
           }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 29,
+            "filePath" : "shop.cpp",
+            "line" : 29
+          },
+          "modifiers" : [
+            "const"
+          ],
+          "name" : "clone",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Logger",
+            "pointerDepth" : 1
+          }
         }
       ],
       "modifiers" : [
@@ -381,7 +528,51 @@
       "name" : "Logger",
       "namespace" : "shop",
       "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
 
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "shop.Logger.Sink",
+          "inheritedTypes" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "shop.Money"
+            }
+          ],
+          "kind" : "typeAlias",
+          "location" : {
+            "column" : 5,
+            "endLine" : 26,
+            "filePath" : "shop.cpp",
+            "line" : 26
+          },
+          "members" : [
+
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Sink",
+          "namespace" : "shop.Logger",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "shop.Logger.Sink"
+        }
       ],
       "qualifiedName" : "shop.Logger"
     },
@@ -406,9 +597,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 25,
+        "endLine" : 36,
         "filePath" : "shop.cpp",
-        "line" : 21
+        "line" : 32
       },
       "members" : [
         {
@@ -432,12 +623,14 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 23,
+            "endLine" : 34,
             "filePath" : "shop.cpp",
-            "line" : 23
+            "line" : 34
           },
           "modifiers" : [
-            "abstract"
+            "virtual",
+            "abstract",
+            "const"
           ],
           "name" : "price",
           "parameters" : [
@@ -476,12 +669,12 @@
           "kind" : "deinitializer",
           "location" : {
             "column" : 5,
-            "endLine" : 24,
+            "endLine" : 35,
             "filePath" : "shop.cpp",
-            "line" : 24
+            "line" : 35
           },
           "modifiers" : [
-
+            "virtual"
           ],
           "name" : "~Priced",
           "parameters" : [
@@ -530,9 +723,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 34,
+        "endLine" : 45,
         "filePath" : "shop.cpp",
-        "line" : 27
+        "line" : 38
       },
       "members" : [
         {
@@ -556,9 +749,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 29,
+            "endLine" : 40,
             "filePath" : "shop.cpp",
-            "line" : 29
+            "line" : 40
           },
           "modifiers" : [
 
@@ -600,9 +793,9 @@
           "kind" : "initializer",
           "location" : {
             "column" : 5,
-            "endLine" : 32,
+            "endLine" : 43,
             "filePath" : "shop.cpp",
-            "line" : 32
+            "line" : 43
           },
           "modifiers" : [
 
@@ -650,12 +843,13 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 33,
+            "endLine" : 44,
             "filePath" : "shop.cpp",
-            "line" : 33
+            "line" : 44
           },
           "modifiers" : [
-
+            "virtual",
+            "const"
           ],
           "name" : "describe",
           "parameters" : [
@@ -712,9 +906,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 81,
+        "endLine" : 98,
         "filePath" : "shop.cpp",
-        "line" : 36
+        "line" : 47
       },
       "members" : [
         {
@@ -738,9 +932,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 38,
+            "endLine" : 49,
             "filePath" : "shop.cpp",
-            "line" : 38
+            "line" : 49
           },
           "modifiers" : [
 
@@ -782,9 +976,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 39,
+            "endLine" : 50,
             "filePath" : "shop.cpp",
-            "line" : 39
+            "line" : 50
           },
           "modifiers" : [
 
@@ -826,9 +1020,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 40,
+            "endLine" : 51,
             "filePath" : "shop.cpp",
-            "line" : 40
+            "line" : 51
           },
           "modifiers" : [
 
@@ -877,9 +1071,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 43,
+            "endLine" : 54,
             "filePath" : "shop.cpp",
-            "line" : 43
+            "line" : 54
           },
           "modifiers" : [
 
@@ -921,9 +1115,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 44,
+            "endLine" : 55,
             "filePath" : "shop.cpp",
-            "line" : 44
+            "line" : 55
           },
           "modifiers" : [
             "static",
@@ -963,12 +1157,314 @@
 
           ],
           "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 56,
+            "filePath" : "shop.cpp",
+            "line" : 56
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "owned",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Money"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::unique_ptr"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 57,
+            "filePath" : "shop.cpp",
+            "line" : 57
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "sharedAudit",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Logger"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::shared_ptr"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 58,
+            "filePath" : "shop.cpp",
+            "line" : 58
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "observer",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Logger"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::weak_ptr"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 59,
+            "filePath" : "shop.cpp",
+            "line" : 59
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "pricing",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "int"
+              },
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Money"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::pair"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 60,
+            "filePath" : "shop.cpp",
+            "line" : 60
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "external",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Logger",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 61,
+            "filePath" : "shop.cpp",
+            "line" : 61
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "shortCode",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "arrayExtent" : 4,
+            "genericArguments" : [
+
+            ],
+            "isArray" : true,
+            "isOptional" : false,
+            "name" : "char"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
           "kind" : "initializer",
           "location" : {
             "column" : 5,
-            "endLine" : 53,
+            "endLine" : 70,
             "filePath" : "shop.cpp",
-            "line" : 53
+            "line" : 70
           },
           "modifiers" : [
 
@@ -1026,18 +1522,18 @@
             {
               "location" : {
                 "column" : 16,
-                "endLine" : 56,
+                "endLine" : 73,
                 "filePath" : "shop.cpp",
-                "line" : 56
+                "line" : 73
               },
               "name" : "base"
             },
             {
               "location" : {
                 "column" : 23,
-                "endLine" : 56,
+                "endLine" : 73,
                 "filePath" : "shop.cpp",
-                "line" : 56
+                "line" : 73
               },
               "name" : "discount"
             }
@@ -1049,12 +1545,13 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 57,
+            "endLine" : 74,
             "filePath" : "shop.cpp",
-            "line" : 55
+            "line" : 72
           },
           "modifiers" : [
-            "override"
+            "override",
+            "const"
           ],
           "name" : "price",
           "parameters" : [
@@ -1095,12 +1592,13 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 61,
+            "endLine" : 78,
             "filePath" : "shop.cpp",
-            "line" : 59
+            "line" : 76
           },
           "modifiers" : [
-            "override"
+            "override",
+            "const"
           ],
           "name" : "describe",
           "parameters" : [
@@ -1127,9 +1625,9 @@
             {
               "location" : {
                 "column" : 44,
-                "endLine" : 71,
+                "endLine" : 88,
                 "filePath" : "shop.cpp",
-                "line" : 71
+                "line" : 88
               },
               "op" : "compound",
               "targetName" : "index",
@@ -1141,9 +1639,9 @@
             {
               "location" : {
                 "column" : 13,
-                "endLine" : 72,
+                "endLine" : 89,
                 "filePath" : "shop.cpp",
-                "line" : 72
+                "line" : 89
               },
               "op" : "compound",
               "targetName" : "discount",
@@ -1158,9 +1656,9 @@
               "isConstruction" : true,
               "location" : {
                 "column" : 9,
-                "endLine" : 64,
+                "endLine" : 81,
                 "filePath" : "shop.cpp",
-                "line" : 64
+                "line" : 81
               },
               "methodName" : "Logger",
               "receiver" : {
@@ -1175,9 +1673,9 @@
               ],
               "location" : {
                 "column" : 9,
-                "endLine" : 65,
+                "endLine" : 82,
                 "filePath" : "shop.cpp",
-                "line" : 65
+                "line" : 82
               },
               "methodName" : "log",
               "receiver" : {
@@ -1192,9 +1690,9 @@
             {
               "location" : {
                 "column" : 13,
-                "endLine" : 72,
+                "endLine" : 89,
                 "filePath" : "shop.cpp",
-                "line" : 72
+                "line" : 89
               },
               "name" : "discount"
             }
@@ -1206,9 +1704,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 75,
+            "endLine" : 92,
             "filePath" : "shop.cpp",
-            "line" : 63
+            "line" : 80
           },
           "modifiers" : [
 
@@ -1274,12 +1772,12 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 80,
+            "endLine" : 97,
             "filePath" : "shop.cpp",
-            "line" : 78
+            "line" : 95
           },
           "modifiers" : [
-
+            "const"
           ],
           "name" : "identity",
           "parameters" : [
@@ -1339,9 +1837,9 @@
           "kind" : "class",
           "location" : {
             "column" : 5,
-            "endLine" : 51,
+            "endLine" : 68,
             "filePath" : "shop.cpp",
-            "line" : 46
+            "line" : 63
           },
           "members" : [
             {
@@ -1361,9 +1859,9 @@
                   "isConstruction" : true,
                   "location" : {
                     "column" : 20,
-                    "endLine" : 49,
+                    "endLine" : 66,
                     "filePath" : "shop.cpp",
-                    "line" : 49
+                    "line" : 66
                   },
                   "methodName" : "Product",
                   "receiver" : {
@@ -1384,12 +1882,12 @@
               "kind" : "method",
               "location" : {
                 "column" : 9,
-                "endLine" : 50,
+                "endLine" : 67,
                 "filePath" : "shop.cpp",
-                "line" : 48
+                "line" : 65
               },
               "modifiers" : [
-
+                "const"
               ],
               "name" : "build",
               "parameters" : [
