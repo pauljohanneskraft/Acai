@@ -155,6 +155,20 @@ struct ProjectStoreExportTests {
         }
     }
 
+    /// The strict rules decoder rejects an unrecognised key, so a stored file holding one is dropped
+    /// and the editor opens on defaults instead of the app failing to read its own store.
+    @Test("A managed rules file the schema no longer accepts is dropped, not surfaced")
+    func managedRulesWithAnUnrecognisedKeyAreDropped() throws {
+        try withTempStoreDir { dir in
+            let codebaseID = UUID()
+            let store = ProjectStore(baseDir: dir)
+            let url = try store.saveManagedRules(QualityRules(), forCodebase: codebaseID)
+            try "includeGeneratedTypes: true\n".write(to: url, atomically: true, encoding: .utf8)
+
+            #expect(store.loadManagedRules(forCodebase: codebaseID) == nil)
+        }
+    }
+
     @Test("Managed quality rules round-trip through export/import")
     func managedQualityRulesRoundTrip() throws {
         try withTempStoreDir { sourceDir in
