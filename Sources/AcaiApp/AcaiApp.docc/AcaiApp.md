@@ -226,7 +226,7 @@ temporary directory a test run analysed. Nothing is removed automatically — to
 and their parse caches yourself:
 
 ```sh
-cd ~/.acai/analysis && grep -lE '"sourcePath":"(\\/private)?\\/(var\\/folders|tmp)\\/' ./*.json \
+cd ~/.acai/analysis && grep -lE '"sourcePath":"(/private)?/(var/folders|tmp)/' ./*.json \
     | sed 's/\.json$//' | xargs -I{} rm -f {}.json {}.filecache
 ```
 

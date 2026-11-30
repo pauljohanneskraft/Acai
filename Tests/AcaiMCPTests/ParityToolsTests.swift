@@ -12,8 +12,7 @@ import AcaiRender
 /// enums mode, diagram, (macOS) image and atlas, and `acai_quality`'s baseline / movement verification.
 @Suite("Parity Tools")
 struct ParityToolsTests {
-    /// Held because `ToolRegistry.standard` is named below: a call through it would otherwise reach
-    /// the developer's own store.
+    /// Held because `ToolRegistry.standard` is named below, and carries the production store.
     private let home = TemporaryAcaiHome.current
 
     @Test func diffReportsAddedTypes() async throws {

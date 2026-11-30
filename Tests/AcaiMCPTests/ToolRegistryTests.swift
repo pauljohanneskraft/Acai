@@ -8,8 +8,7 @@ import AcaiTestSupport
 /// self-describing schemas, and clean dispatch errors.
 @Suite("Tool Registry")
 struct ToolRegistryTests {
-    /// Held because `ToolRegistry.standard` is named below: a call through it would otherwise reach
-    /// the developer's own store.
+    /// Held because `ToolRegistry.standard` is named below, and carries the production store.
     private let home = TemporaryAcaiHome.current
 
     /// The 8 cross-platform tools; `acai_image` (SwiftUI renderer) and `acai_hotspots` (libgit2

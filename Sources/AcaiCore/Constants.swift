@@ -16,9 +16,7 @@ public struct AcaiConstants: Sendable {
         self.maximumSourceFileBytes = maximumSourceFileBytes
     }
 
-    /// Environment variable that relocates the whole store. A test run points it at a temporary
-    /// directory so nothing it analyses lands in the developer's own store, and a developer can
-    /// point it at a scratch directory to try a build without disturbing theirs.
+    /// Relocates the whole store: a test run points it at a temporary directory, a developer at a scratch one.
     public static let homeDirectoryVariable = "ACAI_HOME"
 
     public var baseDirectory: URL {

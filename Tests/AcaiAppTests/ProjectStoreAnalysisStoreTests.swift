@@ -7,9 +7,7 @@ import AcaiTestSupport
 @Suite("Where a ProjectStore keeps its analyses (issue #488)", .timeLimit(.minutes(1)))
 @MainActor
 struct ProjectStoreAnalysisStoreTests {
-    /// `AnalysisStore.standard` is named below, so the process is redirected first: the assertions
-    /// are about the shared default store, and nothing reaches the developer's own `~/.acai` even
-    /// if one of them is wrong.
+    /// `AnalysisStore.standard` is named below, so the process is redirected before any assertion.
     private let home = TemporaryAcaiHome.current
     private let baseDir = FileManager.default.temporaryDirectory
         .appendingPathComponent("acai-project-store-analysis-\(UUID().uuidString)", isDirectory: true)

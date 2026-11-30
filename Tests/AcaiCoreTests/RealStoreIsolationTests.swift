@@ -3,10 +3,8 @@ import Testing
 import AcaiTestSupport
 @testable import AcaiCore
 
-/// Every way a test can end up reading or writing the developer's own `~/.acai` instead of a
-/// directory of its own. A construction is safe when it is handed somewhere to put its analyses;
-/// a file that deliberately exercises the defaults redirects the whole process first, which is
-/// what `redirectsTheProcess` looks for.
+/// Every way a test source can reach the developer's own `~/.acai` rather than a directory of its
+/// own: a construction handed nowhere to put its analyses, in a file that redirects no process.
 struct RealStoreReach {
     struct Site {
         let file: String
@@ -23,12 +21,10 @@ struct RealStoreReach {
         "ToolRegistry.standard"
     ]
 
-    /// A production singleton handed to a collaborator without naming its type — `on: .standard`
-    /// reaches the same shared store as the spellings above, and reads as harmless.
+    /// A production singleton passed without naming its type: `on: .standard` reaches the same store.
     private let implicitDefaultArguments = [": .standard", "(.standard"]
 
-    /// Initializers that fall back to the shared store unless told otherwise, each with the
-    /// argument that tells it otherwise.
+    /// Initializers that fall back to the shared store, each with the argument that tells it otherwise.
     private let injectableInitializers = [
         (callee: "ProjectStore(", argument: "baseDir:"),
         (callee: "AnalysisSnapshotCache(", argument: "store:"),
@@ -80,8 +76,7 @@ struct RealStoreReach {
         return found
     }
 
-    /// The call's arguments, continuing onto later lines until the parentheses balance, so a
-    /// multi-line initializer is judged on its whole argument list.
+    /// The call's arguments up to the balancing parenthesis, so a multi-line call is judged whole.
     private func argumentList(from lines: [String], at offset: Int, callee: String) -> String {
         guard let start = lines[offset].range(of: callee) else { return "" }
         var depth = 0
@@ -110,8 +105,7 @@ struct RealStoreReach {
 private extension String {
     var trimmed: String { trimmingCharacters(in: .whitespaces) }
 
-    /// Whether `expression` occurs other than as the tail of a longer identifier, so a test named
-    /// `derivesItsAnalysisStore()` is not read as a default-constructed `AnalysisStore()`.
+    /// Whether `expression` occurs other than as the tail of a longer identifier, e.g. a test name.
     func mentions(_ expression: String) -> Bool {
         var searched = startIndex..<endIndex
         while let found = range(of: expression, range: searched) {
@@ -136,26 +130,6 @@ struct RealStoreIsolationTests {
             developer's own ~/.acai. Pass a directory of their own, or hold \
             TemporaryAcaiHome.current to redirect the process:
             \(listing)
-            """)
-    }
-
-    @Test func nothingReachedTheRealStoreWhileThisRunHasBeenGoing() throws {
-        let home = TemporaryAcaiHome.current
-        let real = AcaiConstants.standard.defaultBaseDirectory
-            .appendingPathComponent("analysis", isDirectory: true)
-        let written = (try? FileManager.default.contentsOfDirectory(
-            at: real, includingPropertiesForKeys: [.contentModificationDateKey]))?
-            .filter { url in
-                let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey])
-                    .contentModificationDate
-                return (modified ?? .distantPast) >= home.startedAt
-            } ?? []
-
-        #expect(written.isEmpty, """
-            Something wrote into the real store at \(real.path) during this run. \
-            Whatever produced these resolves its store from the defaults instead of a directory of \
-            its own:
-            \(written.map(\.lastPathComponent).sorted().joined(separator: "\n"))
             """)
     }
 

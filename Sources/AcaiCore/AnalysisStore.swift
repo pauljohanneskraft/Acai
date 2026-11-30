@@ -10,8 +10,7 @@ import Foundation
 /// human-chosen name as the file name, so `acai store <name> <dir>` keeps writing (and `acai list`
 /// keeps listing) exactly the files it always has.
 public struct AnalysisStore: Sendable {
-    /// Resolved on each access, so a process that sets ``AcaiConstants/homeDirectoryVariable`` after
-    /// launch still reads and writes the directory that variable names.
+    /// Resolved per access, so a process that sets `ACAI_HOME` after launch still follows it.
     public static var standard: AnalysisStore { AnalysisStore() }
 
     public let directory: URL

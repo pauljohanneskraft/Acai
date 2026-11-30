@@ -75,9 +75,8 @@ final class ProjectStore: ObservableObject {
     /// Writes generated diagrams, coalescing bursts. Injectable so a test can count writes and
     /// shorten the debounce.
     let diagramWriter: DebouncedDiagramWriter
-    /// Where an artifact is read from and written to: `AnalysisStore.standard` (`~/.acai/analysis`,
-    /// shared with the CLI and an MCP session) for the production `baseDir`, and `<baseDir>/analysis`
-    /// for any other, so a test's writes never reach the real store.
+    /// `AnalysisStore.standard` (`~/.acai/analysis`, shared with the CLI and an MCP session) for the
+    /// production `baseDir`; `<baseDir>/analysis` for any other, so a test never writes the real store.
     let analysisStore: AnalysisStore
     /// `nil` by default over an explicit `baseDir`, so a test never writes the real App Group container.
     let widgetPublisher: CodebaseWidgetPublisher?
