@@ -130,6 +130,8 @@ struct CFamilyExtractor {
             visitTopLevelDeclaration(node)
         case "type_definition":
             extractTypedef(node)
+        case "alias_declaration":
+            if let decl = aliasDeclaration(node) { declarations.types.append(decl) }
         case "function_definition":
             if let function = extractFunctionDefinition(node, defaultAccess: .public) {
                 declarations.freestandingFunctions.append(function)
@@ -204,6 +206,11 @@ struct CFamilyExtractor {
                 }
             case "declaration":
                 visitTopLevelDeclaration(child)
+            case "alias_declaration":
+                if var decl = aliasDeclaration(child) {
+                    decl.genericParameters = generics + decl.genericParameters
+                    declarations.types.append(decl)
+                }
             default:
                 break
             }
@@ -328,13 +335,28 @@ extension CFamilyExtractor {
         }
 
         let underlying = typeReferences.baseTypeReference(typeNode)
+        declarations.types.append(typeAlias(named: aliasName, of: underlying, declaredBy: node))
+    }
+
+    /// `using Alias = T;` — C++'s spelling of a typedef, and the only one that can be templated.
+    func aliasDeclaration(_ node: Node) -> TypeDeclaration? {
+        guard let nameNode = node.child(byFieldName: "name") else { return nil }
+        let aliasName = typeReferences.lastComponent(of: nameNode.text(in: context))
+        guard !aliasName.isEmpty else { return nil }
+        let underlying = node.child(byFieldName: "type").flatMap { typeReferences.baseTypeReference($0) }
+        return typeAlias(named: aliasName, of: underlying, declaredBy: node)
+    }
+
+    private func typeAlias(
+        named aliasName: String, of underlying: TypeReference?, declaredBy node: Node
+    ) -> TypeDeclaration {
         let aliasId = declarations.qualifiedName(aliasName)
-        declarations.types.append(TypeDeclaration(
+        return TypeDeclaration(
             id: aliasId, name: aliasName, qualifiedName: aliasId, kind: .typeAlias,
             accessLevel: .public,
             inheritedTypes: underlying.map { [$0] } ?? [],
             namespace: declarations.currentNamespace, location: node.location(in: context)
-        ))
+        )
     }
 
     /// Whether a bodyless `typedef struct Node Node;` would declare the id its record already carries.

@@ -11,6 +11,9 @@ struct CFamilyDeclarator {
     var isFunction = false
     var parameters: [Parameter] = []
     var isArray = false
+    /// Levels of `*` bound to the declared type; a function's own pointers belong to its return type.
+    var pointerDepth = 0
+    var arrayExtent: Int?
 }
 
 // MARK: - CFamilyTypeReferenceResolver
@@ -54,18 +57,32 @@ struct CFamilyTypeReferenceResolver {
             var info = parseDeclarator(node.child(byFieldName: "declarator"))
             info.isFunction = true
             info.parameters = parseParameterList(node.child(byFieldName: "parameters"))
+            // `int (*callback)(int)` points at the function, not at `int`; only the pointers written
+            // outside the declarator — `Engine *make()` — qualify the return type.
+            info.pointerDepth = 0
             return info
         case "array_declarator":
             var info = parseDeclarator(childDeclarator(of: node))
             info.isArray = true
+            info.arrayExtent = arrayExtent(of: node)
             return info
-        case "pointer_declarator", "reference_declarator", "parenthesized_declarator":
+        case "pointer_declarator":
+            var info = parseDeclarator(childDeclarator(of: node))
+            info.pointerDepth += 1
+            return info
+        case "reference_declarator", "parenthesized_declarator":
             return parseDeclarator(childDeclarator(of: node))
         case "init_declarator":
             return parseDeclarator(node.child(byFieldName: "declarator"))
         default:
             return CFamilyDeclarator(name: node.text(in: context))
         }
+    }
+
+    /// A fixed extent (`char[4]`), or `nil` when the bound is absent or not a plain integer literal.
+    private func arrayExtent(of node: Node) -> Int? {
+        guard let size = node.child(byFieldName: "size"), size.nodeType == "number_literal" else { return nil }
+        return Int(size.text(in: context))
     }
 
     private func childDeclarator(of node: Node) -> Node? {
@@ -102,17 +119,16 @@ struct CFamilyTypeReferenceResolver {
 
     // MARK: - Type references
 
-    /// Builds a `TypeReference` from a declaration's `type` node, folding in array-ness from the
-    /// declarator so collection edges are inferred for `Foo bar[]`.
+    /// Builds a `TypeReference` from a declaration's `type` node, folding in the indirection the
+    /// declarator spells so `Foo bar[]` relates as a collection and `Foo *bar` as a pointer.
     func typeReference(from typeNode: Node?, declarator: CFamilyDeclarator) -> TypeReference? {
-        guard let typeNode, var ref = baseTypeReference(typeNode) else { return nil }
-        if declarator.isArray {
-            ref = TypeReference(
-                name: ref.name, genericArguments: ref.genericArguments,
-                isOptional: ref.isOptional, isArray: true
-            )
-        }
-        return ref
+        guard let typeNode, let ref = baseTypeReference(typeNode) else { return nil }
+        guard declarator.isArray || declarator.pointerDepth > 0 else { return ref }
+        return TypeReference(
+            name: ref.name, genericArguments: ref.genericArguments,
+            isOptional: ref.isOptional, isArray: ref.isArray || declarator.isArray,
+            pointerDepth: declarator.pointerDepth, arrayExtent: declarator.arrayExtent
+        )
     }
 
     func baseTypeReference(_ node: Node) -> TypeReference? {

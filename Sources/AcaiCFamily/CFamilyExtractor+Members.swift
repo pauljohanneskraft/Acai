@@ -41,6 +41,8 @@ extension CFamilyExtractor {
                     members: &members, pendingBodies: &pendingBodies)
             case "struct_specifier", "union_specifier", "class_specifier", "enum_specifier":
                 appendNestedType(child, into: &nestedTypes)
+            case "alias_declaration":
+                if let decl = aliasDeclaration(child) { nestedTypes.append(decl) }
             case "template_declaration":
                 appendTemplateMember(child, ownerName: ownerName, access: access,
                                      members: &members, nestedTypes: &nestedTypes)
@@ -159,6 +161,8 @@ extension CFamilyExtractor {
                             members: &members, nestedTypes: &nestedTypes)
             case "class_specifier", "struct_specifier", "union_specifier":
                 appendNestedType(child, into: &nestedTypes)
+            case "alias_declaration":
+                if let decl = aliasDeclaration(child) { nestedTypes.append(decl) }
             default:
                 break
             }
