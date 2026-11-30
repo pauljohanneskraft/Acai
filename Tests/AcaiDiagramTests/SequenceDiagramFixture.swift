@@ -1,7 +1,6 @@
 import AcaiCore
 
-/// Synthetic artifacts for the sequence-diagram suites, which trace calls between types rather than
-/// read real sources.
+/// Synthetic artifacts for the sequence-diagram suites.
 struct SequenceDiagramFixture {
 
     func method(_ name: String, calls: [CallSite] = []) -> Member {
