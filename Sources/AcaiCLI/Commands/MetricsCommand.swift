@@ -8,17 +8,17 @@ extension MetricsSortKey: ExpressibleByArgument {}
 extension AcaiCommand {
     struct Metrics: AsyncParsableCommand {
         static let configuration = CommandConfiguration(
-            abstract: "Compute static-analysis metrics (counts, coupling, OO metrics) as JSON"
+            abstract: "Compute static-analysis metrics: counts, coupling and OO metrics per type and module"
         )
 
         @OptionGroup var artifactSource: ArtifactSource
         @OptionGroup var generatedScope: GeneratedScopeOption
 
-        @Option(name: .long, help: "Report format: json (default) or human.")
-        var format: ReportFormatOption = .json
+        @Option(name: .long, help: "Report format: human (default) or json.")
+        var format: ReportFormatOption = .human
 
         @Option(name: .long, help: ArgumentHelp(
-            "Per-type ranking for the human tables: "
+            "Per-type ranking, applied to the human tables and to --top: "
             + "fanOut (default), fanIn, weightedMethods, numberOfMethods, depthOfInheritance, "
             + "numberOfChildren, "
             + "responseForClass, publicMemberCount, publicMemberRatio, mutablePublicState, maxParameters, "
@@ -26,7 +26,8 @@ extension AcaiCommand {
             + "featureEnvyMethods, linesOfCode."))
         var sort: MetricsSortKey = .fanOut
 
-        @Option(name: .long, help: "Limit the human type table to the top N rows.")
+        @Option(name: .long, help: ArgumentHelp(
+            "Report only the top N types by --sort, in human and JSON output alike."))
         var top: Int?
 
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
@@ -42,7 +43,9 @@ extension AcaiCommand {
             let rendered: String
             switch format {
             case .json:
-                let payload = MetricsPayload(metrics: metrics, health: HealthCheck(artifact: artifact).summary)
+                let payload = MetricsPayload(
+                    metrics: metrics.boundedToTop(top, rankedBy: sort),
+                    health: HealthCheck(artifact: artifact).summary)
                 rendered = try JSONReport(payload).text
             case .human:
                 rendered = MetricsTextReport(metrics: metrics, sort: sort, top: top).render() + "\n"

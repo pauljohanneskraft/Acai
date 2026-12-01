@@ -18,9 +18,8 @@ public struct QualityRules: Codable, Equatable, Sendable {
     public var movements: [MetricMovement]
 
     /// `false` (the default) drops each language's generated types before metrics/smells/cycles are
-    /// evaluated. Mirrors the CLI's `--include-generated` / MCP `includeGenerated` for the tools that
-    /// aren't rules-file driven.
-    public var includeGeneratedTypes: Bool
+    /// evaluated. Spelled as the CLI's `--include-generated` and the MCP `includeGenerated` are.
+    public var includeGenerated: Bool
 
     public init(
         forbidden: [DependencyRule] = [],
@@ -29,7 +28,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
         layers: LayerRule? = nil,
         contracts: [StereotypeContract] = [],
         movements: [MetricMovement] = [],
-        includeGeneratedTypes: Bool = false
+        includeGenerated: Bool = false
     ) {
         self.forbidden = forbidden
         self.cycles = cycles
@@ -37,12 +36,13 @@ public struct QualityRules: Codable, Equatable, Sendable {
         self.layers = layers
         self.contracts = contracts
         self.movements = movements
-        self.includeGeneratedTypes = includeGeneratedTypes
+        self.includeGenerated = includeGenerated
     }
 
     /// A rules file may omit any section it doesn't use (an absent `forbidden`/`budgets` is empty,
-    /// not a decoding error).
+    /// not a decoding error), but a key this schema doesn't name is an error rather than a silent drop.
     public init(from decoder: any Decoder) throws {
+        try decoder.rejectingTopLevelKeys(outside: CodingKeys.self)
         let container = try decoder.container(keyedBy: CodingKeys.self)
         forbidden = try container.decodeIfPresent([DependencyRule].self, forKey: .forbidden) ?? []
         cycles = try container.decodeIfPresent(CycleRule.self, forKey: .cycles)
@@ -50,7 +50,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
         layers = try container.decodeIfPresent(LayerRule.self, forKey: .layers)
         contracts = try container.decodeIfPresent([StereotypeContract].self, forKey: .contracts) ?? []
         movements = try container.decodeIfPresent([MetricMovement].self, forKey: .movements) ?? []
-        includeGeneratedTypes = try container.decodeIfPresent(Bool.self, forKey: .includeGeneratedTypes) ?? false
+        includeGenerated = try container.decodeIfPresent(Bool.self, forKey: .includeGenerated) ?? false
     }
 
     /// The number of distinct rules evaluated — reported so a passing run still proves it checked
@@ -64,4 +64,35 @@ public struct QualityRules: Codable, Equatable, Sendable {
     /// `acai quality` still flags god classes, feature envy, long parameter lists, low cohesion, and
     /// the like out of the box.
     public static let defaultQuality = QualityRules(budgets: MetricBudget.defaultSmellBudgets)
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case forbidden, cycles, budgets, layers, contracts, movements, includeGenerated
+    }
+}
+
+private extension Decoder {
+    /// Names every key the schema doesn't, so a renamed or misspelled section fails instead of being dropped.
+    func rejectingTopLevelKeys<Key: CodingKey & CaseIterable>(outside known: Key.Type) throws {
+        let recognised = Set(Key.allCases.map(\.stringValue))
+        let unknown = try container(keyedBy: AnyRulesKey.self).allKeys
+            .map(\.stringValue)
+            .filter { !recognised.contains($0) }
+            .sorted()
+        guard unknown.isEmpty else {
+            throw DecodingError.dataCorrupted(DecodingError.Context(
+                codingPath: codingPath,
+                debugDescription: "unrecognised key(s) "
+                    + unknown.map { "'\($0)'" }.joined(separator: ", ")
+                    + ". The rules file accepts: " + recognised.sorted().joined(separator: ", ") + "."))
+        }
+    }
+}
+
+/// Reads whichever keys a container holds, so the unrecognised ones can be named back to the author.
+private struct AnyRulesKey: CodingKey {
+    let stringValue: String
+    var intValue: Int? { nil }
+
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { nil }
 }

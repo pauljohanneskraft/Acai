@@ -103,6 +103,15 @@ A stored analysis is also your **baseline** for drift checks — see [`diff`](#d
 
 These appear on nearly every command.
 
+### Root flags
+
+| Flag | Meaning |
+| --- | --- |
+| `--version` | Print the release version and exit. Accepted on `acai` and on every subcommand. |
+
+`acai --version` prints the same release version the MCP server reports to `initialize` and that
+every analysed artifact carries as its `metadata.toolVersion`.
+
 ### Artifact source
 
 | Flag | Meaning |
@@ -116,9 +125,15 @@ These appear on nearly every command.
 `--from` resolves in order: an existing `.json` file path; an existing directory, looked up in the
 shared analysis store by its resolved path (this is how the CLI picks up an analysis the app or an MCP
 session already produced for that directory, with no name needed); otherwise it's looked up as a name
-under the store. An artifact written by an older Açaí version reports that it must be regenerated
-rather than failing obscurely, and an artifact whose `schemaVersion` is newer than this build
-understands reports the found and expected version numbers rather than misreading it.
+under the store.
+
+A `.json` path that doesn't load says which of three things went wrong, rather than failing obscurely:
+
+| What it found | What it says |
+| --- | --- |
+| Not JSON, or JSON that isn't an artifact | `'<path>' is not an Açaí analysis`, naming how to write one. |
+| A `schemaVersion` this build doesn't read | `was produced by a different Açaí version`, with the found and supported numbers. |
+| Nothing at that path or name | `Could not find analysis '<name>'`. |
 
 ### What gets parsed
 
@@ -151,7 +166,8 @@ copying it in place.
 | Flag | Values | Notes |
 | --- | --- | --- |
 | `--output <path>` | — | Writes to a file; prints to stdout if omitted. |
-| `--format` | `human`, `json` | Default is `json` for `analyze --health`, `metrics`, `inspect`, `callgraph`, `dependents`; **`human`** for `quality` and `diff`. On `diagram` it means something else — `dot` or `mermaid`, inferred from `--output`'s extension and otherwise **`mermaid`**. |
+| `--format` | `human`, `json` | Which report shape to print. **`human` everywhere by default**, on every command that reports. `analyze` without `--health` ignores it and writes the artifact JSON, because the artifact is the `--from` input rather than a report. |
+| `--notation` | `dot`, `mermaid` | Which notation a diagram is written in — `diagram` and `diff --diagram`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); **`mermaid`** for any other extension or stdout. |
 | `--include-generated` | flag | Machine-generated types are **excluded by default**; this includes them. |
 
 ### Selector facets
@@ -235,7 +251,7 @@ looking at without guessing from a decode failure; a file written before this fi
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
 | `--health` | Report parse health instead of the model. |
-| `--format` | `human` or `json` (default `json`) — health report only. |
+| `--format` | `human` (default), `json` — applies to `--health`. Without `--health` the artifact JSON is written. |
 | `--output` | file or stdout |
 | `--include-generated` | |
 
@@ -300,7 +316,8 @@ The text-output workhorse. Renders a **class** diagram by default; one flag swit
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
-| `--format` | `dot`, `mermaid`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); `mermaid` for any other extension or stdout. |
+| `--include-generated` | |
+| `--notation` | `dot`, `mermaid`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); `mermaid` for any other extension or stdout. |
 | `--theme` | `light`, `dark` |
 | `--config <yaml>` | Lock options down in a file for repeatable output. |
 | `--output` | Output file path; prints to stdout if omitted. |
@@ -320,7 +337,7 @@ The text-output workhorse. Renders a **class** diagram by default; one flag swit
 ```sh
 acai diagram --source . --output arch.mmd
 acai diagram --from myproj --output arch.dot
-acai diagram --from myproj --format dot | dot -Tsvg -o arch.svg
+acai diagram --from myproj --notation dot | dot -Tsvg -o arch.svg
 acai diagram --from myproj --focus Playlist --focus-depth 2 --output playlist.mmd
 acai diagram --from myproj --sequence-from "Checkout.placeOrder" --output checkout.mmd
 acai diagram --from myproj --state-from "Download.state" --output states.mmd
@@ -329,7 +346,7 @@ acai diagram --from myproj --module-coupling --output coupling.mmd
 ```
 
 Mermaid embeds directly in Markdown — GitHub, most documentation sites and every Markdown preview
-render it without anything installed. For Graphviz, write to a `.dot` file or pass `--format dot`,
+render it without anything installed. For Graphviz, write to a `.dot` file or pass `--notation dot`,
 which stdout needs, and render it anywhere Graphviz runs: `dot -Tpng arch.dot -o arch.png`. The
 default matches `acai_diagram`'s on the MCP server.
 
@@ -350,6 +367,7 @@ Same diagram families as `diagram`, rendered natively through SwiftUI instead of
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
+| `--include-generated` | Applied to both sides of a delta image. |
 | `--output <path>` | **Required.** |
 | `--grouping` | `none`, `directory`, `product` (default `product`) — note this differs from `diagram`'s `--group-by`. |
 | `--min-access <level>` | Hides members *and whole types* below the level. |
@@ -374,6 +392,7 @@ The same document format as the app's Codebase Atlas export: a title page, one p
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
+| `--include-generated` | ORed with the rules file's own `includeGenerated`. |
 | `--output <output>` | **Required.** Output PDF file path. |
 | `--name <name>` | Name for the title page. Defaults to the analyzed directory's name. |
 | `--rules <rules>` | Path to the YAML rules file the findings section is judged by. Defaults to the built-in curated smell budgets. |
@@ -390,15 +409,15 @@ The PDF carries a format marker (`Acai Codebase Atlas — Format 1`) on the titl
 
 ### `metrics`
 
-> Compute static-analysis metrics (counts, coupling, OO metrics) as JSON.
+> Compute static-analysis metrics: counts, coupling and OO metrics per type and module.
 
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
 | `--include-generated` | |
-| `--format` | `json` (default), `human` |
+| `--format` | `human` (default), `json` |
 | `--sort <metric>` | Ranking for the human tables. Default `fanOut`. |
-| `--top <n>` | Limit the human type table. |
+| `--top <n>` | Report only the top N types by `--sort`, in human and JSON output alike. `counts` and the module table still describe the whole codebase. |
 | `--output` | file or stdout |
 
 `--sort` accepts: `fanOut`, `fanIn`, `weightedMethods`, `numberOfMethods`, `depthOfInheritance`, `numberOfChildren`, `responseForClass`, `publicMemberCount`, `publicMemberRatio`, `mutablePublicState`, `maxParameters`, `meanParameters`, `dataClassScore`, `overrideCount`, `nestingDepth`, `deepAndWide`, `lackOfCohesion`, `featureEnvyMethods`, `linesOfCode`.
@@ -451,6 +470,7 @@ acai hotspots --source . --commits 200 --format json --output hotspots.json
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
+| `--include-generated` | ORed with the rules file's own `includeGenerated`: it widens a rules file that excludes generated types, never narrows one that opted in. |
 | `--rules <yaml>` | Rules file. Defaults to the built-in smell budgets. |
 | `--explore` | Report findings but **always exit 0**, and additionally list dependency cycles. |
 | `--scope` | `modules`, `types`, `all` (default) — cycle scope in explore mode. |
@@ -474,7 +494,9 @@ acai quality --source . --rules quality.yml --baseline last-release
 | `layers` | `{layers: [{name, selector}], allowSkip: Bool}` — ordered top to bottom, `allowSkip` defaults `true` |
 | `contracts` | list of `{into: Selector, only: Selector, kinds: [Kind]?, message: String?}` |
 | `movements` | list of `{target: Selector?, metric: <name>, minImprovement: Double?, message: String?}` — only evaluated with `--baseline` |
-| `includeGeneratedTypes` | `Bool`, default `false` |
+| `includeGenerated` | `Bool`, default `false` |
+
+**A key the schema doesn't name is an error.** The rules file is rejected with the offending key quoted and the accepted keys listed, so a misspelling or a renamed key fails loudly instead of being read as "that rule isn't configured". A file still spelling the generated-type key `includeGeneratedTypes` is rejected this way; rename it to `includeGenerated`. The app drops a managed rules file it can no longer read and opens the editor on defaults.
 
 **Cycles come with their evidence.** A module cycle names one witnessing reference per hop — `source type → target type`, its relationship kind and the `file:line` to open — so `AcaiApp → AcaiGit → AcaiApp` can be broken or disproven without digging for the reference behind it. Witnesses appear in the violation message, in `detail.witnesses` for `--format json`, and in the `--explore` listing. Where an edge comes from an extension declared outside the referencing type's own file, the witness also names that file, because that provenance is what decided which module the hop leaves.
 
@@ -543,7 +565,7 @@ Review and tighten before committing.
 
 ### `inspect`
 
-> Enumerate types and members as JSON/human, filtered by a selector.
+> Enumerate types and members, filtered by a selector.
 
 Structured search — the answer to *"which public classes in module X have a method with four or more parameters?"* without grepping. Every row carries a `file:line`.
 
@@ -558,7 +580,7 @@ Takes all [selector facets](#Selector-facets) — `--module`, `--type`, `--kind`
 | `--public-vars` | Only publicly-settable stored properties. |
 | `--overrides` | Only members overriding an inherited member. |
 | `--enums` | List enum cases with raw and associated values instead. |
-| `--format` | `json` (default), `human` |
+| `--format` | `human` (default), `json` |
 | `--output` | file or stdout |
 
 ```sh
@@ -596,8 +618,8 @@ necessarily all of them.
 | `--include-generated` | |
 | `--mode` | `metrics` (default), `cycles`, `deadcode` |
 | `--scope` | `type:Name` or `module:Name` — metrics/cycles only. |
-| `--format` | `json` (default), `human` |
-| `--top <n>` | Limit the human metrics table to the hottest methods. |
+| `--format` | `human` (default), `json` |
+| `--top <n>` | `--mode metrics`: report only the top N hottest methods, in human and JSON output alike. `nodeCount`/`edgeCount` still describe the whole graph. |
 | `--no-fail` | In `cycles` mode, exit 0 even when cycles are found. |
 | `--output` | file or stdout |
 
@@ -626,7 +648,7 @@ acai dependents [options] <type>
 | `--from`, `--source`, `--language` | artifact source |
 | `--include-generated` | |
 | `--depth <n>` | Limit reverse reachability to *n* hops. Unlimited if omitted. |
-| `--format` | `json` (default), `human` |
+| `--format` | `human` (default), `json` |
 | `--output` | file or stdout |
 
 ```sh
@@ -634,11 +656,7 @@ acai dependents --from myproj Playlist
 acai dependents --from myproj --depth 2 --format human MediaItem
 ```
 
-`--format json` output: `{ "impact": <ImpactAnalysis.Report>, "health": <HealthCheck.Summary> }` — the
-key keeps its original name, so the output shape is unchanged by the rename.
-
-> **`acai impact` still works.** It is a deprecated alias for `dependents` with identical behaviour and
-> identical output, hidden from `--help` and due for removal in a later major release.
+`--format json` output: `{ "dependents": <ImpactAnalysis.Report>, "health": <HealthCheck.Summary> }`.
 
 ### `diff`
 
@@ -653,7 +671,8 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 | `--source-old` / `--source-new` | Analyze a directory as that side. |
 | `--language` | Restrict analysis to one or more languages. Repeatable. Applied to **both** sides analysed on the fly. |
 | `--format` | `human` (default), `json` |
-| `--diagram` | `dot` or `mermaid` — render a colour-coded delta diagram instead of a report. |
+| `--diagram` | Render a colour-coded delta diagram instead of a report. Its notation comes from `--notation`. |
+| `--notation` | `dot`, `mermaid` — delta-diagram notation, inferred from `--output`'s extension when omitted. Requires `--diagram`. |
 | `--sequence-from`, `--state-from`, `--package`, `--module-coupling`, `--call-graph`, `--call-graph-scope` | Pick the diagram family for `--diagram`. |
 | `--max-depth <n>` | Sequence call depth (default `5`). |
 | `--max-states <n>` | Fail beyond this many distinct states (default `20`). |
@@ -664,7 +683,7 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 acai diff main-baseline --source-new ./                    # drift since a baseline
 acai diff --source-old ./before --source-new ./after
 acai diff old.json new.json --format json
-acai diff --source-old ./before --source-new ./after --diagram dot --output delta.dot
+acai diff --source-old ./before --source-new ./after --diagram --notation dot --output delta.dot
 ```
 
 Types are matched across the two revisions by **module plus qualified name**, not by artifact id. An id is re-scoped from `Module.Name` to `Path:Name` as soon as a second file declares the same name, and a file-private type is always path-scoped — so an untouched type stays unchanged when an unrelated file starts declaring its name, or when a private type's file is renamed. The file path enters the match only to separate two declarations of one qualified name inside one module. Relationship endpoints resolve through the same match, so neither does a re-scoped id produce a phantom relationship removal.
@@ -749,7 +768,7 @@ acai callgraph --from x --mode deadcode
 **Embed a diagram in Markdown.**
 
 ```sh
-acai diagram --from x --format mermaid --focus Playlist --output docs/playlist.mmd
+acai diagram --from x --notation mermaid --focus Playlist --output docs/playlist.mmd
 ```
 
 Mermaid renders natively on GitHub — paste the output into a ` ```mermaid ` fence.

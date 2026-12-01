@@ -15,6 +15,8 @@ struct CLIDocumentationCoverageTests {
     private let subcommands = AcaiCommand.configuration.subcommands
         .filter { $0.configuration.shouldDisplay }
         .map(SubcommandHelp.init)
+    /// `--version` is the root's and shows in every subcommand's help, so no section must name it.
+    private let globalFlags = SubcommandHelp(AcaiCommand.self).flags
 
     @Test func everyDeclaredFlagAppearsInItsCommandSection() throws {
         for subcommand in subcommands {
@@ -22,7 +24,9 @@ struct CLIDocumentationCoverageTests {
             let section = try #require(
                 page.section(documenting: name),
                 Comment(rawValue: "AcaiCLI.md has no `\(name)` section."))
-            let undocumented = subcommand.flags.subtracting(section.flagsNamedInBackticks).sorted()
+            let undocumented = subcommand.flags
+                .subtracting(globalFlags)
+                .subtracting(section.flagsNamedInBackticks).sorted()
             #expect(
                 undocumented.isEmpty,
                 Comment(

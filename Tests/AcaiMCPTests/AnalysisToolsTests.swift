@@ -79,12 +79,12 @@ struct AnalysisToolsTests {
         }
     }
 
-    @Test func impactReportsBlastRadiusWithDependents() async throws {
+    @Test func dependentsReportsBlastRadiusWithDependents() async throws {
         try await MCPTestSupport.withTempDirectory { dir in
             try MCPTestSupport.writeSampleSwiftSource(in: dir)
             let value = try await MCPTestSupport.call(
                 "acai_dependents", on: .standard, path: dir, ["type": .string("Repository")])
-            let object = try #require(value.objectValue?["impact"]?.objectValue)
+            let object = try #require(value.objectValue?["dependents"]?.objectValue)
             #expect(object["found"]?.boolValue == true)
             #expect((object["blastRadius"]?.intValue ?? 0) >= 1)
             #expect(value.objectValue?["health"] != nil)
@@ -200,7 +200,7 @@ struct AnalysisToolsTests {
         }
     }
 
-    @Test func impactHealthReflectsLowTrustParse() async throws {
+    @Test func dependentsHealthReflectsLowTrustParse() async throws {
         try await MCPTestSupport.withTempDirectory { dir in
             try MCPTestSupport.writeLowTrustSwiftSource(in: dir)
             let value = try await MCPTestSupport.call(

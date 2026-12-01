@@ -108,20 +108,4 @@ struct ToolRegistryTests {
             }
         }
     }
-
-    /// `acai_impact` is the superseded name: still dispatchable so an existing agent configuration
-    /// keeps working, but absent from `tools/list` so nothing discovers it afresh.
-    @Test func deprecatedAliasIsCallableButUnlisted() async throws {
-        #expect(!ToolRegistry.standard.descriptors.map(\.name).contains("acai_impact"))
-        #expect(ToolRegistry.standard.tools.map(\.name).contains("acai_impact"))
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let result = try await MCPTestSupport.testRegistry.call(
-                name: "acai_impact",
-                arguments: ["path": .string(dir.path), "type": .string("Repository")])
-            let structured = try #require(result.structuredContent?.objectValue)
-            #expect(structured["impact"] != nil)
-            #expect(structured["health"] != nil)
-        }
-    }
 }

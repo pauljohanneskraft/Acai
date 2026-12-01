@@ -10,10 +10,6 @@ protocol AnalysisTool: Sendable {
     var description: String { get }
     var inputSchema: Value { get }
 
-    /// A tool kept callable under a superseded name. `tools/list` leaves these out, so an agent only
-    /// ever discovers the current name.
-    var isDeprecatedAlias: Bool { get }
-
     /// Advertised by `tools/list` as `readOnlyHint`.
     var isReadOnly: Bool { get }
 
@@ -21,7 +17,6 @@ protocol AnalysisTool: Sendable {
 }
 
 extension AnalysisTool {
-    var isDeprecatedAlias: Bool { false }
     var isReadOnly: Bool { true }
 
     func resolveArtifact(
@@ -34,7 +29,7 @@ extension AnalysisTool {
             refresh: try arguments.bool("refresh") ?? false)
     }
 
-    /// `QualityTool` filters via its rules' `includeGeneratedTypes`, so it uses `resolveArtifact` instead.
+    /// `QualityTool` ORs the argument into its rules' `includeGenerated`, so it uses `resolveArtifact`.
     func analysisArtifact(
         _ arguments: ToolArguments, _ cache: AnalysisSnapshotCache
     ) async throws -> CodeArtifact {
@@ -48,8 +43,14 @@ extension AnalysisTool {
         return include ? artifact : artifact.filteringGeneratedTypes(using: artifact.standardLanguageResolver)
     }
 
-    /// Absent, the built-in curated smell budgets apply.
+    /// Absent, the built-in curated smell budgets apply; `includeGenerated` only ever widens the rules' key.
     func qualityRules(_ arguments: ToolArguments) throws -> QualityRules {
+        var rules = try loadedQualityRules(arguments)
+        rules.includeGenerated = try rules.includeGenerated || (arguments.bool("includeGenerated") ?? false)
+        return rules
+    }
+
+    private func loadedQualityRules(_ arguments: ToolArguments) throws -> QualityRules {
         guard let rulesPath = try arguments.string("rules") else { return .defaultQuality }
         do {
             let yaml = try String(contentsOf: URL(fileURLWithPath: rulesPath), encoding: .utf8)
@@ -67,6 +68,11 @@ extension AnalysisTool {
                 "description": "Path to the YAML rules file. Omit for the built-in curated smell budgets."
             ]
         ]
+    }
+
+    /// The `--top` twin: a ceiling on a report's ranked rows, so a large codebase answers compactly.
+    func topProperty(_ description: String) -> [String: Value] {
+        ["top": ["type": "integer", "description": .string(description)]]
     }
 
     var generatedScopeProperty: [String: Value] {

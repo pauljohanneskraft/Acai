@@ -155,6 +155,20 @@ struct ProjectStoreExportTests {
         }
     }
 
+    /// The strict rules decoder rejects an unrecognised key, so a stored file holding one is dropped
+    /// and the editor opens on defaults instead of the app failing to read its own store.
+    @Test("A managed rules file the schema no longer accepts is dropped, not surfaced")
+    func managedRulesWithAnUnrecognisedKeyAreDropped() throws {
+        try withTempStoreDir { dir in
+            let codebaseID = UUID()
+            let store = ProjectStore(baseDir: dir)
+            let url = try store.saveManagedRules(QualityRules(), forCodebase: codebaseID)
+            try "includeGeneratedTypes: true\n".write(to: url, atomically: true, encoding: .utf8)
+
+            #expect(store.loadManagedRules(forCodebase: codebaseID) == nil)
+        }
+    }
+
     @Test("Managed quality rules round-trip through export/import")
     func managedQualityRulesRoundTrip() throws {
         try withTempStoreDir { sourceDir in
@@ -162,7 +176,7 @@ struct ProjectStoreExportTests {
                 let codebaseID = UUID()
                 let source = ProjectStore(baseDir: sourceDir)
                 let rulesURL = try source.saveManagedRules(
-                    QualityRules(includeGeneratedTypes: true), forCodebase: codebaseID
+                    QualityRules(includeGenerated: true), forCodebase: codebaseID
                 )
                 var codebase = Codebase(name: "Demo", directoryPath: "/tmp/demo")
                 codebase.id = codebaseID
@@ -173,11 +187,11 @@ struct ProjectStoreExportTests {
                 source.saveProject(project)
 
                 let export = source.exportAllData()
-                #expect(export.managedQualityRules[codebaseID]?.includeGeneratedTypes == true)
+                #expect(export.managedQualityRules[codebaseID]?.includeGenerated == true)
 
                 let target = ProjectStore(baseDir: targetDir)
                 try target.importAllData(export, mode: .merge)
-                #expect(target.loadManagedRules(forCodebase: codebaseID)?.includeGeneratedTypes == true)
+                #expect(target.loadManagedRules(forCodebase: codebaseID)?.includeGenerated == true)
             }
         }
     }
@@ -191,7 +205,7 @@ struct ProjectStoreExportTests {
 
                 let source = ProjectStore(baseDir: sourceDir)
                 let importedRulesURL = try source.saveManagedRules(
-                    QualityRules(includeGeneratedTypes: true), forCodebase: codebaseID
+                    QualityRules(includeGenerated: true), forCodebase: codebaseID
                 )
                 var sourceCodebase = Codebase(name: "Demo", directoryPath: "/tmp/demo")
                 sourceCodebase.id = codebaseID
@@ -205,7 +219,7 @@ struct ProjectStoreExportTests {
                 // The target already has a project with the *same id*, and its own codebase (same
                 // codebase id, since a real collision reuses both) has different local rules.
                 let target = ProjectStore(baseDir: targetDir)
-                try target.saveManagedRules(QualityRules(includeGeneratedTypes: false), forCodebase: codebaseID)
+                try target.saveManagedRules(QualityRules(includeGenerated: false), forCodebase: codebaseID)
                 var localCodebase = Codebase(name: "Demo (local)", directoryPath: "/tmp/demo-local")
                 localCodebase.id = codebaseID
                 var localProject = Project(id: sharedProjectID, title: "Local Edit", subtitle: "")
@@ -216,7 +230,7 @@ struct ProjectStoreExportTests {
                 try target.importAllData(export, mode: .merge)
 
                 #expect(target.projects.map(\.title) == ["Local Edit"])
-                #expect(target.loadManagedRules(forCodebase: codebaseID)?.includeGeneratedTypes == false)
+                #expect(target.loadManagedRules(forCodebase: codebaseID)?.includeGenerated == false)
             }
         }
     }
