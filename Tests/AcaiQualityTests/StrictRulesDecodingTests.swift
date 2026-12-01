@@ -2,8 +2,7 @@ import Foundation
 import Testing
 import AcaiQuality
 
-/// A rules file's keys are its whole interface, so one the schema doesn't name is an error rather
-/// than a silently dropped rule — including `includeGeneratedTypes`, the key's earlier spelling.
+/// A rules file's keys are its whole interface, so one the schema doesn't name is an error.
 @Suite("Quality: strict rules decoding")
 struct StrictRulesDecodingTests {
 
