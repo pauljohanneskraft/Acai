@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import Testing
 import AcaiCore
+import AcaiDiagram
 import AcaiRender
 @testable import AcaiApp
 
@@ -102,5 +103,33 @@ struct AppScreenSnapshotTests {
         try Self.comparator.validate("freeformTypeNodeExplicitSize\(theme.suffix)") {
             try render(view, theme: theme, size: explicitSize)
         }
+    }
+
+    /// Both scopes in one golden per theme: the palette fills and the dash that carries scope.
+    @Test(
+        "Call graph node, in and out of scope",
+        .disabled("No golden committed yet; the capture can only be rendered on macOS"),
+        arguments: themes
+    )
+    @MainActor func callGraphNode(_ theme: Theme) throws {
+        let size = CGSize(width: 240, height: 108)
+        let view = VStack(spacing: .spacingS) {
+            CallGraphNodeView(node: node(inScope: true), isSelected: false)
+            CallGraphNodeView(node: node(inScope: false), isSelected: false)
+        }
+        .frame(width: size.width, height: size.height)
+        .background(theme.palette.canvasInk.background)
+        try Self.comparator.validate("callGraphNode\(theme.suffix)") {
+            try render(view, theme: theme, size: size)
+        }
+    }
+
+    private func node(inScope: Bool) -> CallGraph.Node {
+        CallGraph.Node(
+            id: inScope ? "AuthService.signIn" : "URLSession.data",
+            typeName: inScope ? "AuthService" : "URLSession",
+            methodName: inScope ? "signIn" : "data",
+            inScope: inScope
+        )
     }
 }
