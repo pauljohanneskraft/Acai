@@ -3,8 +3,7 @@ import Testing
 import AcaiCore
 @testable import AcaiCLI
 
-/// `--top` bounds the ranked rows in human *and* JSON output, so a large codebase answers without
-/// the caller paging through its tail — and bounds them by the same ranking on both.
+/// `--top` bounds the ranked rows in human *and* JSON output, by the same ranking on both.
 @Suite("Top bound", .timeLimit(.minutes(2)))
 struct TopBoundTests {
 
@@ -43,8 +42,7 @@ struct TopBoundTests {
         }
     }
 
-    /// `Type1` depends on every leaf, `Leaf1` is depended on by every type, so the two rankings have
-    /// different winners and a bounded JSON report has to honour `--sort`.
+    /// Fan-out and fan-in have different winners here, so a bounded report has to honour `--sort`.
     @Test func metricsJSONRespectsTheSortKeyItIsBoundedBy() async throws {
         try await CLITestSupport.withTempDirectory { dir in
             try writeFiveTypes(in: dir)

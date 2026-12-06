@@ -4,8 +4,7 @@ import Testing
 import AcaiLibrary
 @testable import AcaiMCP
 
-/// `acai_metrics` and `acai_callgraph` take `top`, the `--top` twin, so a large codebase answers
-/// without filling the context with the tail of a ranking.
+/// `top` is the `--top` twin, so a large codebase answers without the tail of a ranking.
 @Suite("MCP: top bound", .timeLimit(.minutes(2)))
 struct TopBoundTests {
 

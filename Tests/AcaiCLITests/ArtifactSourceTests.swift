@@ -23,8 +23,7 @@ struct ArtifactSourceTests {
         try body(url)
     }
 
-    /// Three ways `--from <file>.json` can fail, each reported as itself: not an artifact, a schema
-    /// this build doesn't read, and nothing there.
+    /// Each assertion also denies the other two messages, so the three stay distinguishable.
     @Test func aFileThatIsNotJSONIsReportedAsNotAnAnalysis() throws {
         try withTempFile(Data("not json at all".utf8)) { url in
             let message = thrownMessage(loading: url.path)
@@ -48,8 +47,6 @@ struct ArtifactSourceTests {
         #expect(!message.contains("schema version"))
     }
 
-    /// An artifact whose `schemaVersion` this build doesn't cover names both versions, rather than
-    /// being misread or failing some unrelated way downstream.
     @Test func artifactFromANewerSchemaVersionNamesBothVersions() throws {
         let artifact = CodeArtifact(metadata: .init(sourceLanguage: .swift))
         var json = try #require(

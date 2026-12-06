@@ -20,8 +20,7 @@ public enum MetricsSortKey: String, CaseIterable, Sendable {
     case featureEnvyMethods
     case linesOfCode
 
-    // `Double` so ratio/mean/score metrics sort alongside integer ones. A lookup table keeps this
-    // within the cyclomatic-complexity budget instead of a case-per-metric switch.
+    // `Double` so ratio and score metrics sort alongside integer ones.
     public func value(of metric: CodeMetrics.TypeMetric) -> Double {
         Self.accessors[self]?(metric) ?? 0
     }

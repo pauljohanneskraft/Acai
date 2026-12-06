@@ -48,8 +48,7 @@ struct StrictRulesDecodingTests {
         #expect(message.contains("'alpha', 'zebra'"))
     }
 
-    /// Guards the strict decoder itself: a property added without its key would otherwise be dropped
-    /// on encode and then rejected on read.
+    /// A property added without its key would be dropped on encode and rejected on read.
     @Test func everyEncodedKeyIsOneTheDecoderAccepts() throws {
         let populated = QualityRules(
             forbidden: [DependencyRule(from: Selector(module: "A"), to: Selector(module: "B"))],

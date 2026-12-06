@@ -155,8 +155,7 @@ struct ProjectStoreExportTests {
         }
     }
 
-    /// The strict rules decoder rejects an unrecognised key, so a stored file holding one is dropped
-    /// and the editor opens on defaults instead of the app failing to read its own store.
+    /// Dropping it opens the editor on defaults instead of failing the whole store read.
     @Test("A managed rules file the schema no longer accepts is dropped, not surfaced")
     func managedRulesWithAnUnrecognisedKeyAreDropped() throws {
         try withTempStoreDir { dir in

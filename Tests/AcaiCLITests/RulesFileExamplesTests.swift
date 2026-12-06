@@ -3,9 +3,7 @@ import Testing
 import AcaiLibrary
 @testable import AcaiCLI
 
-/// The strict decoder makes an unrecognised key an error, so every rules file this repository ships
-/// or documents has to decode under it: the DocC examples, the checked-in `quality.yml` files, and
-/// whatever `acai rules` writes for a project to start from.
+/// Every rules file this repository ships, documents or generates has to decode strictly.
 @Suite("Rules file examples", .timeLimit(.minutes(2)))
 struct RulesFileExamplesTests {
 
@@ -20,8 +18,7 @@ struct RulesFileExamplesTests {
             .deletingLastPathComponent()
     }
 
-    /// A rules example always opens on a top-level key, which is what tells it apart from the
-    /// workflow YAML on the same pages.
+    /// A leading top-level key is what tells a rules example from the workflow YAML beside it.
     private func rulesExamples(in markdown: String) -> [String] {
         var examples: [String] = []
         var block: [Substring]?

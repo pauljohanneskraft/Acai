@@ -3,9 +3,7 @@ import Foundation
 import Testing
 @testable import AcaiCLI
 
-/// `--include-generated` is spelled once and accepted by every command that analyses a source tree,
-/// `diagram`, `image`, `atlas` and `quality` among them. Dart is the fixture language because its
-/// `LanguageConfiguration` carries a `generatedCodeFilter` (`.g.dart`); Swift's does not.
+/// Dart is the fixture language because its `LanguageConfiguration` carries a `generatedCodeFilter`.
 @Suite("Generated scope surface", .timeLimit(.minutes(2)))
 struct GeneratedScopeSurfaceTests {
 
@@ -20,8 +18,7 @@ struct GeneratedScopeSurfaceTests {
             to: directory.appendingPathComponent("model.g.dart"), atomically: true, encoding: .utf8)
     }
 
-    /// `commandName` is nil for a subcommand that takes its name from its type, so the name comes
-    /// from the generated help's USAGE line, as `CLIDocumentationCoverageTests` reads it.
+    /// `commandName` is nil for a subcommand named after its type, so the name comes from USAGE.
     private func help(forCommandNamed name: String) -> String? {
         AcaiCommand.configuration.subcommands
             .map { AcaiCommand.helpMessage(for: $0, columns: 200) }

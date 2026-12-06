@@ -22,9 +22,7 @@ public struct QualityEvaluator: Sendable {
     /// expected metric movement, plus a guard against a hidden regression on the same target. Omitted
     /// (or when `rules.movements` is empty), movements are skipped entirely.
     public func evaluate(_ rawArtifact: CodeArtifact, baseline: CodeArtifact? = nil) -> QualityReport {
-        // Machine-generated types are dropped before evaluation unless the rules opt in — so budgets
-        // and cycles reflect only hand-written code. Idempotent, so a pre-filtered artifact is fine.
-        // Idempotent, so a pre-filtered artifact is fine.
+        // Dropping generated types is idempotent, so a pre-filtered artifact is fine.
         let artifact = rules.includeGenerated
             ? rawArtifact
             : rawArtifact.filteringGeneratedTypes(using: languageResolver)

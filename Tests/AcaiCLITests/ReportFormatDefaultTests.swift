@@ -3,9 +3,7 @@ import Foundation
 import Testing
 @testable import AcaiCLI
 
-/// `--format` means one thing on every command that reports — `human` or `json`, defaulting to
-/// `human` — while a diagram's notation is `--notation`. `analyze` is the one command whose default
-/// output is neither: without `--health` it writes the artifact JSON, which is the `--from` input.
+/// `analyze` is the one command whose default output is neither: it writes the `--from` input.
 @Suite("Report format defaults", .timeLimit(.minutes(2)))
 struct ReportFormatDefaultTests {
 
@@ -37,8 +35,7 @@ struct ReportFormatDefaultTests {
         }
     }
 
-    /// The artifact is the `--from` input rather than a report, so the default has nothing to do with
-    /// `--format`: only `--health` reads it.
+    /// The artifact is the `--from` input rather than a report, so only `--health` reads `--format`.
     @Test func analyzeWithoutHealthWritesTheArtifactJSONWhateverTheFormat() async throws {
         try await CLITestSupport.withTempDirectory { dir in
             try CLITestSupport.writeSampleSwiftSource(in: dir)

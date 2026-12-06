@@ -56,8 +56,7 @@ struct ArtifactSource: ParsableArguments {
         return artifact
     }
 
-    /// Resolves `--from` as a `.json` path, then a source directory with a stored entry, then a stored
-    /// name — reporting each way of failing as itself rather than as a raw decode dump.
+    /// Tries `--from` as a `.json` path, then a source directory with a stored entry, then a stored name.
     static func loadStored(_ value: String) throws -> CodeArtifact {
         let directURL = URL(fileURLWithPath: value)
         var isDirectory: ObjCBool = false

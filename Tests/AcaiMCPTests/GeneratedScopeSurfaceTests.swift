@@ -4,9 +4,7 @@ import Testing
 import AcaiLibrary
 @testable import AcaiMCP
 
-/// Every tool that analyses a source tree takes `includeGenerated`, spelled as the CLI's
-/// `--include-generated` is. Dart is the fixture language because its `LanguageConfiguration` carries
-/// a `generatedCodeFilter` (`.g.dart`); Swift's does not.
+/// Dart is the fixture language because its `LanguageConfiguration` carries a `generatedCodeFilter`.
 @Suite("MCP: generated scope surface", .timeLimit(.minutes(2)))
 struct GeneratedScopeSurfaceTests {
 

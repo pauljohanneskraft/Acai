@@ -5,9 +5,7 @@ import Testing
 @testable import AcaiCLI
 @testable import AcaiMCP
 
-/// A CLI command and the MCP tool that mirrors it have to spell the same concept the same way, so a
-/// flag added to one can't silently go missing from the other. The table below is the whole contract:
-/// a new flag either maps onto a tool argument or is declared here as one surface's own.
+/// A new flag either maps onto a tool argument or is declared below as one surface's own.
 @Suite("Option surface parity", .timeLimit(.minutes(1)))
 struct OptionSurfaceParityTests {
 
@@ -23,8 +21,7 @@ struct OptionSurfaceParityTests {
         var toolOnly: Set<String> = []
     }
 
-    /// `--format` and `--output` have no tool twin where a tool answers in the response itself;
-    /// `--version` is the root's; the rest are process-shaped things a server never does.
+    /// A tool answers in its response, so these are process-shaped things a server never does.
     private let flagsNoToolTakes: Set<String> = [
         "--version", "--format", "--output", "--cache", "--no-fail", "--pretty"
     ]
@@ -75,8 +72,7 @@ struct OptionSurfaceParityTests {
         return pairs
     }
 
-    /// `--from`/`--source` are one `path` on a server that always analyses a tree it is given, and
-    /// `--language` repeats where `languages` is a list.
+    /// `--from`/`--source` are one `path` on a server that always analyses a tree it is given.
     private func argumentName(for flag: String, folded: [String: String]) -> String {
         if let folded = folded[flag] { return folded }
         switch flag {
