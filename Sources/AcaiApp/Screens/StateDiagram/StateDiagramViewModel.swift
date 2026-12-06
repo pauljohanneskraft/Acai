@@ -59,11 +59,19 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     /// `nil` while the diagram has no state-variable spec chosen yet.
     @Published private(set) var result: Result<StateDiagram, StateDiagramAnalysisError>? {
-        didSet { rotorPlanCache.invalidate() }
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
     }
     @Published private(set) var isEmpty = false
     @Published private(set) var emptyReason: DiagramEmptyReason = .codebase
-    @Published var positionOverrides: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
+    @Published var positionOverrides: [String: CGPoint] = [:] {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
+    }
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
     /// The selected transition, keyed by its position in `diagram.transitions` (also
@@ -84,6 +92,7 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
+    let layoutStore = DiagramLayoutStore<StateLayoutModel>()
 
     // MARK: - Init
 
@@ -220,7 +229,9 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     // MARK: - Layout
 
     var layout: StateLayoutModel {
-        StateLayoutModel(diagram: diagram ?? StateDiagram(), positionOverrides: positionOverrides)
+        layoutStore.layout {
+            StateLayoutModel(diagram: diagram ?? StateDiagram(), positionOverrides: positionOverrides)
+        }
     }
 
     // MARK: - LayoutBackedCanvas

@@ -17,18 +17,25 @@ final class CallGraphViewModel: ObservableObject, LayoutBackedCanvas {
         didSet {
             callCounts = CallGraphCallCounts(graph: graph)
             rotorPlanCache.invalidate()
+            layoutStore.invalidate()
         }
     }
     private(set) var callCounts = CallGraphCallCounts(graph: CallGraph())
     @Published private(set) var filter: AcaiQuality.Selector?
     @Published private(set) var emptyReason: DiagramEmptyReason = .codebase
 
-    @Published var positionOverrides: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
+    @Published var positionOverrides: [String: CGPoint] = [:] {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
+    }
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
+    let layoutStore = DiagramLayoutStore<CallGraphLayoutModel>()
 
     private var diff: CallGraphDiff?
     private var configLookups: CallGraphConfigModel
@@ -133,7 +140,9 @@ final class CallGraphViewModel: ObservableObject, LayoutBackedCanvas {
     // MARK: - Layout
 
     var layout: CallGraphLayoutModel {
-        CallGraphLayoutModel(graph: graph, positionOverrides: positionOverrides)
+        layoutStore.layout {
+            CallGraphLayoutModel(graph: graph, positionOverrides: positionOverrides)
+        }
     }
 
     // MARK: - LayoutBackedCanvas
