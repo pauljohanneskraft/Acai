@@ -49,6 +49,8 @@ struct PythonMemberExtractor {
             isComputed = true
         }
         if decoratorTails.contains("staticmethod") { modifiers.append(.static) }
+        // A class method receives `cls` rather than an instance.
+        if decoratorTails.contains("classmethod") { modifiers.append(.class) }
         if decoratorTails.contains("abstractmethod") { modifiers.append(.abstract) }
         if decoratorTails.contains("final") { modifiers.append(.final) }
         // Catches `@override`, `@typing.override` and `@typing_extensions.override` alike, since

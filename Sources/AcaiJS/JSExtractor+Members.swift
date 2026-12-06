@@ -23,6 +23,7 @@ extension JSExtractor {
                 typeDecl.members.append(member)
             }
         }
+        typeDecl.members = typeDecl.members.collapsingAccessorPairs
     }
 
     private func extractClassBodyMember(
