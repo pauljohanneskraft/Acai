@@ -46,8 +46,7 @@ extension DartExtractor {
 
     mutating func extractClassBody(
         _ node: Node,
-        members: inout [Member],
-        nestedTypes: inout [TypeDeclaration],
+        body: inout TypeBodyContext,
         parentName: String
     ) {
         // Nested types are qualified against the enclosing type's own id, so `Outer.Inner` cannot
@@ -71,39 +70,37 @@ extension DartExtractor {
             if nodeType == "function_body" {
                 attachFunctionBody(
                     child, previousChildAddedMember: previousChildAddedMember,
-                    members: &members, pendingBodies: &pendingBodies
+                    members: &body.members, pendingBodies: &pendingBodies
                 )
                 previousChildAddedMember = false
                 continue
             }
-            let countBefore = members.count
-            let nestedBefore = nestedTypes.count
+            let mark = body.mark
+            let countBefore = body.members.count
             if nodeType == "declaration" {
                 extractClassMemberDeclaration(
-                    child, members: &members, nestedTypes: &nestedTypes, parentName: parentName
+                    child, members: &body.members, nestedTypes: &body.nestedTypes, parentName: parentName
                 )
             } else {
                 processClassMemberNode(
-                    child, nodeType: nodeType, members: &members,
-                    nestedTypes: &nestedTypes, parentName: parentName
+                    child, nodeType: nodeType, members: &body.members,
+                    nestedTypes: &body.nestedTypes, parentName: parentName
                 )
             }
-            annotations.assign(pendingAnnotations, toMembersFrom: countBefore, in: &members)
+            annotations.assign(pendingAnnotations, toMembersFrom: countBefore, in: &body.members)
             pendingAnnotations = []
-            attachDocumentation(
-                above: child, members: &members, from: countBefore,
-                nestedTypes: &nestedTypes, from: nestedBefore)
-            previousChildAddedMember = members.count == countBefore + 1
+            body.attachDocumentation(since: mark) { documentation.documentation(above: child, in: context) }
+            previousChildAddedMember = body.members.count == countBefore + 1
             // A constructor's initializer list (`: x = compute()`) lives inside `method_signature`;
             // walk it so its calls aren't lost. Runs before `this`, so file-level type names resolve
             // its static/top-level receivers.
             if previousChildAddedMember, let initializers = child.firstChild(withType: "initializers") {
-                appendInitializerListCallSites(initializers, to: &members)
+                appendInitializerListCallSites(initializers, to: &body.members)
             }
         }
-        attachCallSites(pendingBodies, to: &members)
-        markBodylessMethodsAbstract(&members, bodiedIndices: Set(pendingBodies.map(\.index)))
-        resolveFieldFormalParameterTypes(in: &members)
+        attachCallSites(pendingBodies, to: &body)
+        markBodylessMethodsAbstract(&body.members, bodiedIndices: Set(pendingBodies.map(\.index)))
+        resolveFieldFormalParameterTypes(in: &body.members)
     }
 
     /// Handles `declaration` nodes inside class bodies: `[modifiers] [type] [nullable_type?]
@@ -152,33 +149,15 @@ extension DartExtractor {
         pendingBodies.append((index, node))
     }
 
-    /// Documents whatever this one body child produced: a member, several (one `declaration` can
-    /// list more than one field), or a nested type.
-    private func attachDocumentation(
-        above child: Node,
-        members: inout [Member],
-        from memberIndex: Int,
-        nestedTypes: inout [TypeDeclaration],
-        from nestedIndex: Int
-    ) {
-        guard memberIndex < members.count || nestedIndex < nestedTypes.count,
-              let prose = documentation.documentation(above: child, in: context) else { return }
-        for index in memberIndex..<members.count where members[index].documentation == nil {
-            members[index].documentation = prose
-        }
-        for index in nestedIndex..<nestedTypes.count {
-            nestedTypes[index].documentation = prose
-        }
-    }
-
     // MARK: - Enum Body
 
     mutating func extractEnumBody(
         _ node: Node,
-        enumCases: inout [EnumCase],
-        members: inout [Member],
+        body: inout TypeBodyContext,
         parentName: String
     ) {
+        // An enum body may syntactically hold a nested type; Dart enums do not carry one, so the
+        // walk still needs somewhere to put it.
         var ignored: [TypeDeclaration] = []
         // Same signature/body sibling pairing as `extractClassBody`.
         var previousChildAddedMember = false
@@ -190,43 +169,40 @@ extension DartExtractor {
                 pendingAnnotations.append(annotations.text(child))
                 continue
             }
-            let countBefore = members.count
-            let ignoredBefore = ignored.count
+            let mark = body.mark
+            let countBefore = body.members.count
             switch nodeType {
             case "enum_constant":
-                if var enumCase = memberExtractor.enumConstant(child) {
-                    enumCase.documentation = documentation.documentation(above: child, in: context)
-                    enumCases.append(enumCase)
+                if let enumCase = memberExtractor.enumConstant(child) {
+                    body.enumCases.append(enumCase)
                 }
             case "function_body":
                 attachFunctionBody(
                     child, previousChildAddedMember: previousChildAddedMember,
-                    members: &members, pendingBodies: &pendingBodies
+                    members: &body.members, pendingBodies: &pendingBodies
                 )
             case "declaration":
                 extractClassMemberDeclaration(
-                    child, members: &members, nestedTypes: &ignored, parentName: parentName
+                    child, members: &body.members, nestedTypes: &ignored, parentName: parentName
                 )
             default:
                 processClassMemberNode(
-                    child, nodeType: nodeType, members: &members,
+                    child, nodeType: nodeType, members: &body.members,
                     nestedTypes: &ignored, parentName: parentName
                 )
             }
-            annotations.assign(pendingAnnotations, toMembersFrom: countBefore, in: &members)
+            annotations.assign(pendingAnnotations, toMembersFrom: countBefore, in: &body.members)
             pendingAnnotations = []
-            attachDocumentation(
-                above: child, members: &members, from: countBefore,
-                nestedTypes: &ignored, from: ignoredBefore)
-            previousChildAddedMember = members.count == countBefore + 1
+            body.attachDocumentation(since: mark) { documentation.documentation(above: child, in: context) }
+            previousChildAddedMember = body.members.count == countBefore + 1
             // A constructor's initializer list (`: x = compute()`) lives inside `method_signature`;
             // walk it so its calls aren't lost. Runs before `this`, so file-level type names resolve
             // its static/top-level receivers.
             if previousChildAddedMember, let initializers = child.firstChild(withType: "initializers") {
-                appendInitializerListCallSites(initializers, to: &members)
+                appendInitializerListCallSites(initializers, to: &body.members)
             }
         }
-        attachCallSites(pendingBodies, to: &members)
+        attachCallSites(pendingBodies, to: &body)
     }
 
     // MARK: - Body References
@@ -244,21 +220,16 @@ extension DartExtractor {
     /// Resolves and attaches call sites for the recorded method bodies, using a scope built
     /// from the type's fully-extracted members (so all stored properties are known) plus the
     /// current file's known type names.
-    private func attachCallSites(_ pendingBodies: [(index: Int, body: Node)], to members: inout [Member]) {
+    private func attachCallSites(_ pendingBodies: [(index: Int, body: Node)], to body: inout TypeBodyContext) {
         guard !pendingBodies.isEmpty else { return }
-        let index = MemberIndex(members: members)
-        let scope = CallSiteScope(
-            knownProperties: index.propertyTypes,
-            knownTypeNames: declarations.declaredTypeNames,
-            knownMethodReturnTypes: index.methodReturnTypes
-        )
-        for pending in pendingBodies where pending.index < members.count {
+        let scope = body.callSiteScope(knownTypeNames: declarations.declaredTypeNames)
+        for pending in pendingBodies where pending.index < body.members.count {
             // `+=`: a constructor may already carry initializer-list call sites from the body walk.
-            members[pending.index].callSites += callSites.callSites(
-                in: pending.body, scope: scope.merging(parameters: members[pending.index].parameters))
-            members[pending.index].fieldReads = fieldReads.reads(in: pending.body, scope: scope)
-            members[pending.index].referencedTypeNames = pending.body.referencedTypeNames(in: context)
-            members[pending.index].cyclomaticComplexity =
+            body.members[pending.index].callSites += callSites.callSites(
+                in: pending.body, scope: scope.merging(parameters: body.members[pending.index].parameters))
+            body.members[pending.index].fieldReads = fieldReads.reads(in: pending.body, scope: scope)
+            body.members[pending.index].referencedTypeNames = pending.body.referencedTypeNames(in: context)
+            body.members[pending.index].cyclomaticComplexity =
                 pending.body.cyclomaticComplexity(branchKinds: Self.branchNodeKinds)
         }
     }
