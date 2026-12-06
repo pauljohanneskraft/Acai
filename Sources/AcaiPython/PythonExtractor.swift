@@ -248,6 +248,7 @@ extension PythonExtractor {
         for method in methodNodes {
             decl.members.append(extractCallable(method.node, decorators: method.decorators, scope: scope))
         }
+        decl.members = decl.members.collapsingAccessorPairs
     }
 
     private func collectMethodNodes(_ body: Node) -> [(node: Node, decorators: [String])] {
