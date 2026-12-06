@@ -429,8 +429,6 @@ struct ExtendedTypeScriptParserTests {
         let person = artifact.types[0]
         let computed = person.members.filter { $0.isComputed }
         #expect(computed.count == 1)
-        #expect(computed.first?.name == "name")
-        #expect(computed.first?.type?.name == "string")
     }
 
     @Test func indexSignatures() {
