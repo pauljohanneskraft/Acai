@@ -135,9 +135,7 @@ extension JavaExtractor {
     }
 
     struct BodyExtractionContext {
-        var members: [Member] = []
-        var nestedTypes: [TypeDeclaration] = []
-        var enumCases: [EnumCase] = []
+        var body = TypeBodyContext()
         let parentQualifiedName: String
         var scope: CallSiteScope = CallSiteScope()
         var memberDefaults: JavaMemberDefaults = .classBody
@@ -160,23 +158,10 @@ extension JavaExtractor {
         nodeType: String,
         context: inout BodyExtractionContext
     ) {
-        let before = (
-            members: context.members.count,
-            nestedTypes: context.nestedTypes.count,
-            enumCases: context.enumCases.count
-        )
+        let mark = context.body.mark
         appendBodyChild(role, child: child, nodeType: nodeType, context: &context)
-        guard context.members.count > before.members || context.nestedTypes.count > before.nestedTypes
-            || context.enumCases.count > before.enumCases,
-            let prose = documentation.documentation(above: child, in: self.context) else { return }
-        for index in before.members..<context.members.count {
-            context.members[index].documentation = prose
-        }
-        for index in before.nestedTypes..<context.nestedTypes.count {
-            context.nestedTypes[index].documentation = prose
-        }
-        for index in before.enumCases..<context.enumCases.count {
-            context.enumCases[index].documentation = prose
+        context.body.attachDocumentation(since: mark) {
+            documentation.documentation(above: child, in: self.context)
         }
     }
 
@@ -190,18 +175,18 @@ extension JavaExtractor {
         case .method:
             appendIfPresent(
                 extractMethodDeclaration(child, scope: context.scope, defaults: context.memberDefaults),
-                to: &context.members
+                to: &context.body.members
             )
         case .constructor:
-            context.members.append(extractConstructorDeclaration(child, scope: context.scope))
+            context.body.members.append(extractConstructorDeclaration(child, scope: context.scope))
         case .field:
-            context.members.append(
+            context.body.members.append(
                 contentsOf: fieldMembers(from: child, scope: context.scope, defaults: context.memberDefaults)
             )
         case .initializerBlock:
             // A `static { … }` / instance `{ … }` initializer block. Its calls run during
             // construction, so record them on an `.initializer` member, never a dead-code candidate.
-            context.members.append(
+            context.body.members.append(
                 Member(
                     name: "init", kind: .initializer, accessLevel: .internal,
                     location: child.location(in: self.context),
@@ -214,16 +199,16 @@ extension JavaExtractor {
                     child, nodeType: nodeType,
                     parentQualifiedName: context.parentQualifiedName
                 ).map { context.memberDefaults.nestedType($0) },
-                to: &context.nestedTypes
+                to: &context.body.nestedTypes
             )
         case .enumConstant:
-            appendIfPresent(extractEnumConstant(child), to: &context.enumCases)
+            appendIfPresent(extractEnumConstant(child), to: &context.body.enumCases)
         case .enumBodyDeclarations:
             extractClassBody(child, context: &context)
         case .annotationTypeElement:
             appendIfPresent(
                 extractAnnotationTypeElement(child, defaults: context.memberDefaults),
-                to: &context.members
+                to: &context.body.members
             )
         }
     }
@@ -267,7 +252,7 @@ extension JavaExtractor {
         defaults: JavaMemberDefaults
     ) {
         context.scope = CallSiteScope(
-            knownProperties: propertyMap(existingMembers: context.members, fromBody: node),
+            knownProperties: propertyMap(existingMembers: context.body.members, fromBody: node),
             knownTypeNames: declarations.declaredTypeNames,
             knownMethodReturnTypes: methodReturnTypeMap(fromBody: node)
         )
