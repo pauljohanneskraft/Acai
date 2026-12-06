@@ -44,6 +44,10 @@ extension Array where Element == Member {
         }
 
         for (name, position) in positions {
+            // Still carrying parameters means no getter was found: the incoming value is the type.
+            if !result[position].parameters.isEmpty {
+                result[position].type = result[position].parameters.first?.type
+            }
             result[position].parameters = []
             if settable.contains(name) {
                 result[position].modifiers.removeAll { $0 == .readonly }
