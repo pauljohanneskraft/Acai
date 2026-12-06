@@ -1,0 +1,12 @@
+{
+  "types": [
+    {
+      "name": "Session",
+      "kind": "class",
+      "access": "+",
+      "members": [
+        { "name": "token", "role": "property", "access": "+", "modifiers": ["late"], "type": "#primitive" }
+      ]
+    }
+  ]
+}
