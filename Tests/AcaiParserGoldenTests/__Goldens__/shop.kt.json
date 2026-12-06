@@ -15,9 +15,9 @@
           ],
           "location" : {
             "column" : 50,
-            "endLine" : 66,
+            "endLine" : 68,
             "filePath" : "shop.kt",
-            "line" : 66
+            "line" : 68
           },
           "methodName" : "price",
           "receiver" : {
@@ -38,9 +38,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 66,
+        "endLine" : 68,
         "filePath" : "shop.kt",
-        "line" : 66
+        "line" : 68
       },
       "modifiers" : [
 
@@ -103,9 +103,9 @@
       "kind" : "property",
       "location" : {
         "column" : 1,
-        "endLine" : 68,
+        "endLine" : 70,
         "filePath" : "shop.kt",
-        "line" : 68
+        "line" : 70
       },
       "modifiers" : [
         "readonly"
@@ -722,7 +722,7 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 55,
+        "endLine" : 57,
         "filePath" : "shop.kt",
         "line" : 19
       },
@@ -946,15 +946,104 @@
 
           ],
           "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 23,
+            "filePath" : "shop.kt",
+            "line" : 23
+          },
+          "modifiers" : [
+            "late"
+          ],
+          "name" : "shelf",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Sink"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 24,
+            "filePath" : "shop.kt",
+            "line" : 24
+          },
+          "modifiers" : [
+            "readonly",
+            "lazy"
+          ],
+          "name" : "tag",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
             {
               "arguments" : [
                 null
               ],
               "location" : {
                 "column" : 9,
-                "endLine" : 34,
+                "endLine" : 36,
                 "filePath" : "shop.kt",
-                "line" : 34
+                "line" : 36
               },
               "methodName" : "log",
               "receiver" : {
@@ -969,9 +1058,9 @@
               ],
               "location" : {
                 "column" : 9,
-                "endLine" : 35,
+                "endLine" : 37,
                 "filePath" : "shop.kt",
-                "line" : 35
+                "line" : 37
               },
               "methodName" : "write",
               "receiver" : {
@@ -989,36 +1078,36 @@
             {
               "location" : {
                 "column" : 9,
-                "endLine" : 34,
+                "endLine" : 36,
                 "filePath" : "shop.kt",
-                "line" : 34
+                "line" : 36
               },
               "name" : "audit"
             },
             {
               "location" : {
                 "column" : 9,
-                "endLine" : 35,
+                "endLine" : 37,
                 "filePath" : "shop.kt",
-                "line" : 35
+                "line" : 37
               },
               "name" : "audit"
             },
             {
               "location" : {
                 "column" : 16,
-                "endLine" : 36,
+                "endLine" : 38,
                 "filePath" : "shop.kt",
-                "line" : 36
+                "line" : 38
               },
               "name" : "base"
             },
             {
               "location" : {
                 "column" : 23,
-                "endLine" : 36,
+                "endLine" : 38,
                 "filePath" : "shop.kt",
-                "line" : 36
+                "line" : 38
               },
               "name" : "discount"
             }
@@ -1030,9 +1119,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 37,
+            "endLine" : 39,
             "filePath" : "shop.kt",
-            "line" : 33
+            "line" : 35
           },
           "modifiers" : [
             "override"
@@ -1075,9 +1164,9 @@
               "isConstruction" : true,
               "location" : {
                 "column" : 21,
-                "endLine" : 40,
+                "endLine" : 42,
                 "filePath" : "shop.kt",
-                "line" : 40
+                "line" : 42
               },
               "methodName" : "init",
               "receiver" : {
@@ -1092,9 +1181,9 @@
               ],
               "location" : {
                 "column" : 27,
-                "endLine" : 40,
+                "endLine" : 42,
                 "filePath" : "shop.kt",
-                "line" : 40
+                "line" : 42
               },
               "methodName" : "price",
               "receiver" : {
@@ -1115,9 +1204,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 42,
+            "endLine" : 44,
             "filePath" : "shop.kt",
-            "line" : 39
+            "line" : 41
           },
           "modifiers" : [
             "override"
@@ -1151,9 +1240,9 @@
             {
               "location" : {
                 "column" : 13,
-                "endLine" : 51,
+                "endLine" : 53,
                 "filePath" : "shop.kt",
-                "line" : 51
+                "line" : 53
               },
               "op" : "compound",
               "targetName" : "discount",
@@ -1171,9 +1260,9 @@
             {
               "location" : {
                 "column" : 13,
-                "endLine" : 51,
+                "endLine" : 53,
                 "filePath" : "shop.kt",
-                "line" : 51
+                "line" : 53
               },
               "name" : "discount"
             }
@@ -1185,9 +1274,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 54,
+            "endLine" : 56,
             "filePath" : "shop.kt",
-            "line" : 44
+            "line" : 46
           },
           "modifiers" : [
 
@@ -1256,9 +1345,9 @@
           "kind" : "class",
           "location" : {
             "column" : 5,
-            "endLine" : 27,
+            "endLine" : 29,
             "filePath" : "shop.kt",
-            "line" : 24
+            "line" : 26
           },
           "members" : [
             {
@@ -1286,9 +1375,9 @@
               "kind" : "property",
               "location" : {
                 "column" : 9,
-                "endLine" : 25,
+                "endLine" : 27,
                 "filePath" : "shop.kt",
-                "line" : 25
+                "line" : 27
               },
               "modifiers" : [
 
@@ -1326,9 +1415,9 @@
                   "isConstruction" : true,
                   "location" : {
                     "column" : 32,
-                    "endLine" : 26,
+                    "endLine" : 28,
                     "filePath" : "shop.kt",
-                    "line" : 26
+                    "line" : 28
                   },
                   "methodName" : "init",
                   "receiver" : {
@@ -1343,9 +1432,9 @@
                 {
                   "location" : {
                     "column" : 40,
-                    "endLine" : 26,
+                    "endLine" : 28,
                     "filePath" : "shop.kt",
-                    "line" : 26
+                    "line" : 28
                   },
                   "name" : "name"
                 }
@@ -1357,9 +1446,9 @@
               "kind" : "method",
               "location" : {
                 "column" : 9,
-                "endLine" : 26,
+                "endLine" : 28,
                 "filePath" : "shop.kt",
-                "line" : 26
+                "line" : 28
               },
               "modifiers" : [
 
@@ -1413,9 +1502,9 @@
           "kind" : "object",
           "location" : {
             "column" : 5,
-            "endLine" : 31,
+            "endLine" : 33,
             "filePath" : "shop.kt",
-            "line" : 29
+            "line" : 31
           },
           "members" : [
             {
@@ -1435,9 +1524,9 @@
                   "isConstruction" : true,
                   "location" : {
                     "column" : 32,
-                    "endLine" : 30,
+                    "endLine" : 32,
                     "filePath" : "shop.kt",
-                    "line" : 30
+                    "line" : 32
                   },
                   "methodName" : "init",
                   "receiver" : {
@@ -1458,9 +1547,9 @@
               "kind" : "method",
               "location" : {
                 "column" : 9,
-                "endLine" : 30,
+                "endLine" : 32,
                 "filePath" : "shop.kt",
-                "line" : 30
+                "line" : 32
               },
               "modifiers" : [
 
@@ -1516,9 +1605,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 60,
+        "endLine" : 62,
         "filePath" : "shop.kt",
-        "line" : 57
+        "line" : 59
       },
       "members" : [
         {
@@ -1537,9 +1626,9 @@
               "isConstruction" : true,
               "location" : {
                 "column" : 22,
-                "endLine" : 58,
+                "endLine" : 60,
                 "filePath" : "shop.kt",
-                "line" : 58
+                "line" : 60
               },
               "methodName" : "init",
               "receiver" : {
@@ -1563,9 +1652,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 58,
+            "endLine" : 60,
             "filePath" : "shop.kt",
-            "line" : 58
+            "line" : 60
           },
           "modifiers" : [
             "readonly"
@@ -1608,9 +1697,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 59,
+            "endLine" : 61,
             "filePath" : "shop.kt",
-            "line" : 59
+            "line" : 61
           },
           "modifiers" : [
 
@@ -1669,9 +1758,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 64,
+        "endLine" : 66,
         "filePath" : "shop.kt",
-        "line" : 62
+        "line" : 64
       },
       "members" : [
         {
@@ -1696,9 +1785,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 63,
+            "endLine" : 65,
             "filePath" : "shop.kt",
-            "line" : 63
+            "line" : 65
           },
           "modifiers" : [
 

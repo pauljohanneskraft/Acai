@@ -1,0 +1,1 @@
+Java has no deferred-initialisation modifier; a field left out of every constructor is simply null-initialised, and nothing in its declaration marks it as assigned later.

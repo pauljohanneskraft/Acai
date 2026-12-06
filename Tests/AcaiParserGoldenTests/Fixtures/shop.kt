@@ -20,6 +20,8 @@ class Product(name: String, private val base: Double) : Item(name) {
 
     var discount: Double = 0.0
     private val audit: Logger = Logger()
+    lateinit var shelf: Sink
+    private val tag: String by lazy { "$name-$base" }
 
     class Builder {
         var name: String = ""

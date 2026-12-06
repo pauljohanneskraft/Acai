@@ -1,0 +1,1 @@
+TypeScript has no deferred-initialisation modifier; `token!: string` is a definite-assignment assertion that only silences the compiler's initialisation check and erases at emit, where `lateinit`/`late` declare an initialisation the runtime checks.

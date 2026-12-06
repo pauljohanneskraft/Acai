@@ -20,7 +20,7 @@ struct KotlinModifiers {
             "inner": .inner, "value": .inline
         ],
         "member_modifier": [
-            "override": .override, "lateinit": .lazy, "const": .const
+            "override": .override, "lateinit": .late, "const": .const
         ],
         "property_modifier": [
             "const": .const
@@ -54,6 +54,20 @@ struct KotlinModifiers {
     /// Reads the declaration's own `modifiers` child, if any.
     func info(fromParentOf node: Node) -> ModifierInfo {
         info(for: node.firstChild(withType: "modifiers"))
+    }
+
+    /// `by lazy { … }` is a property computed on first access; any other delegate is not.
+    func isLazyDelegated(_ node: Node) -> Bool {
+        guard let delegate = node.firstChild(withType: "property_delegate") else { return false }
+        return delegate.namedChildren().contains { calledName(of: $0) == "lazy" }
+    }
+
+    /// Unwraps the nested `call_expression` a second call suffix makes, so `lazy(mode) { … }` reads as `lazy`.
+    private func calledName(of node: Node) -> String? {
+        guard node.nodeType == "call_expression", let callee = node.namedChildren().first else { return nil }
+        if callee.nodeType == "call_expression" { return calledName(of: callee) }
+        guard callee.nodeType == "simple_identifier" else { return nil }
+        return callee.text(in: context)
     }
 
     /// Returns whether the node declares `val` or `var` via a `binding_pattern_kind` child.
