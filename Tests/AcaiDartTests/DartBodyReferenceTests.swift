@@ -34,4 +34,3 @@ struct DartBodyReferenceTests {
         #expect(Set(bump?.fieldReads.map(\.name) ?? []) == ["tally", "typed"])
     }
 }
-
