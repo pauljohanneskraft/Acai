@@ -82,6 +82,29 @@ struct SwiftPackageManifestConditionTests {
         #expect(parsed.targets.isEmpty)
     }
 
+    /// A parsed `a = b + c` is flat — a name, an operator and two more operands — so the whole
+    /// right-hand side has to be folded, not just its first element.
+    @Test func followsAnAssignmentOfAConcatenation() {
+        let parsed = manifest(assembling: """
+        let core: [Target] = [.target(name: "UI")]
+        extras = core + [.target(name: "Widgets")] + [.testTarget(name: "UITests")]
+        extras += core + [.target(name: "Extra")]
+        """)
+        #expect(parsed.incompleteReason == nil)
+        #expect(parsed.targets.map(\.name) == ["Core", "UI", "Widgets", "UITests", "UI", "Extra"])
+    }
+
+    @Test(arguments: ["[Target]()", "Array<Target>()", "[]"])
+    func followsAListStartedEmpty(initializer: String) {
+        let parsed = SwiftPackageManifest(source: """
+        var extras = \(initializer)
+        extras.append(.target(name: "UI"))
+        let package = Package(name: "Demo", targets: [.target(name: "Core")] + extras)
+        """)
+        #expect(parsed.incompleteReason == nil)
+        #expect(parsed.targets.map(\.name) == ["Core", "UI"])
+    }
+
     @Test func anAppendOfSomethingOtherThanATargetCallIsIncomplete() {
         #expect(manifest(assembling: "extras.append(makeTarget())").incompleteReason != nil)
         #expect(manifest(assembling: "extras += namedTargets").incompleteReason != nil)

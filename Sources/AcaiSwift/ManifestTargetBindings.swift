@@ -30,14 +30,18 @@ struct ManifestTargetBindings {
         }
     }
 
-    /// The target expressions an argument stands for: a literal array, a `+` chain of them, or a
-    /// binding holding either. Nil when any link is something the reader cannot follow.
+    /// The target expressions an argument stands for: a literal array, an empty-array initializer,
+    /// a `+` chain of either, or a binding holding one. Nil when any link is something the reader
+    /// cannot follow.
     func elements(of expression: ExprSyntax) -> [ExprSyntax]? {
         if let array = expression.as(ArrayExprSyntax.self) {
             return array.elements.map(\.expression)
         }
         if let sequence = expression.as(SequenceExprSyntax.self) {
             return concatenation(of: sequence)
+        }
+        if let call = expression.as(FunctionCallExprSyntax.self) {
+            return call.isEmptyArrayInitializer ? [] : nil
         }
         guard let name = expression.as(DeclReferenceExprSyntax.self)?.baseName.text,
               case .elements(let bound) = values[name] else { return nil }
@@ -46,7 +50,7 @@ struct ManifestTargetBindings {
 
     /// An unfolded `a + b + c`: operands at the even positions, `+` at the odd ones.
     private func concatenation(of sequence: SequenceExprSyntax) -> [ExprSyntax]? {
-        guard sequence.elements.count.isMultiple(of: 2) == false else { return nil }
+        guard !sequence.elements.count.isMultiple(of: 2) else { return nil }
         var resolved: [ExprSyntax] = []
         for (index, element) in sequence.elements.enumerated() {
             guard index.isMultiple(of: 2) else {
@@ -92,11 +96,11 @@ struct ManifestTargetBindings {
         interpreted: inout Set<SyntaxIdentifier>
     ) {
         let parts = Array(sequence.elements)
-        guard parts.count == 3, let name = parts[0].as(DeclReferenceExprSyntax.self)?.baseName.text else { return }
+        guard parts.count >= 3, let name = parts[0].as(DeclReferenceExprSyntax.self)?.baseName.text else { return }
         let appends = parts[1].as(BinaryOperatorExprSyntax.self)?.operator.text == "+="
         guard appends || parts[1].is(AssignmentExprSyntax.self) else { return }
         interpreted.insert(Syntax(sequence).id)
-        guard let added = elements(of: parts[2]) else {
+        guard let added = elements(ofRightHandSide: parts[2...]) else {
             values[name] = .unresolvable
             return
         }
@@ -109,6 +113,13 @@ struct ManifestTargetBindings {
             return
         }
         values[name] = .elements(existing + added)
+    }
+
+    /// The operands after an assignment operator, which a parsed sequence leaves flat: `a = b + c`
+    /// arrives as five elements rather than a name, an operator and one nested sequence.
+    private func elements(ofRightHandSide operands: ArraySlice<ExprSyntax>) -> [ExprSyntax]? {
+        guard operands.count > 1 else { return operands.first.flatMap(elements(of:)) }
+        return concatenation(of: SequenceExprSyntax(elements: ExprListSyntax(operands)))
     }
 
     /// `name.append(element)` and `name.append(contentsOf: others)` at file scope.
@@ -134,6 +145,17 @@ struct ManifestTargetBindings {
         default:
             values[name] = .unresolvable
         }
+    }
+}
+
+extension FunctionCallExprSyntax {
+    /// `[Target]()` or `Array<Target>()`, the two spellings of an empty list a manifest appends to.
+    fileprivate var isEmptyArrayInitializer: Bool {
+        guard arguments.isEmpty, trailingClosure == nil else { return false }
+        if calledExpression.is(ArrayExprSyntax.self) { return true }
+        let specialization = calledExpression.as(GenericSpecializationExprSyntax.self)?.expression
+        let callee = specialization ?? calledExpression
+        return callee.as(DeclReferenceExprSyntax.self)?.baseName.text == "Array"
     }
 }
 
