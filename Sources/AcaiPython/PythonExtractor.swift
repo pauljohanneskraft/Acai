@@ -235,14 +235,8 @@ extension PythonExtractor {
             accessLevel: { PythonName($0).accessLevel }
         ))
 
-        let scope = CallSiteScope(
-            knownProperties: memberExtractor.propertyMap(from: fields),
-            knownTypeNames: declaredTypeNames,
-            // Python fields are frequently untyped (`self.x = …`), so the typed `propertyMap` misses
-            // them — pass every field name so field-read capture (issue #111) sees them all.
-            knownPropertyNames: Set(fields.map(\.name)),
-            knownMethodReturnTypes: memberExtractor.methodReturnTypeMap(fromMethodNodes: methodNodes)
-        )
+        var scope = TypeBodyContext(members: fields).callSiteScope(knownTypeNames: declaredTypeNames)
+        scope.knownMethodReturnTypes = memberExtractor.methodReturnTypeMap(fromMethodNodes: methodNodes)
 
         decl.members.append(contentsOf: fields)
         for method in methodNodes {
