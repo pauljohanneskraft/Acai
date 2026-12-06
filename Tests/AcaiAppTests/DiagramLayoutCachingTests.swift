@@ -10,8 +10,7 @@ import AcaiRender
 @MainActor
 struct DiagramLayoutCachingTests {
 
-    /// A marquee over the whole canvas, a fit, and one frame lookup per node — the three readers
-    /// that each used to cost a layout of their own.
+    /// The three readers of a layout: a marquee over the whole canvas, a fit, and every frame.
     private func readEveryFrame<Model: LayoutBackedCanvas>(of model: Model) {
         model.selectNodes(in: CGRect(x: -100_000, y: -100_000, width: 200_000, height: 200_000))
         _ = FitToView(nodeIDs: model.allNodeIDs, rect: { model.nodeRect($0) }).transform

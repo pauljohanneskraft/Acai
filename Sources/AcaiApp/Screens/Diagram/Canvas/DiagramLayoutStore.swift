@@ -1,5 +1,4 @@
-/// A canvas's diagram layout, kept until its graph, diagram or position overrides change, so a
-/// fit, a marquee and n frame lookups cost one layout rather than one each.
+/// A canvas's diagram layout, kept until its graph, diagram or position overrides change.
 @MainActor
 final class DiagramLayoutStore<Layout> {
     private var cached: Layout?
