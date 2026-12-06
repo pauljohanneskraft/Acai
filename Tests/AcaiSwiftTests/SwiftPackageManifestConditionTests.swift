@@ -74,7 +74,7 @@ struct SwiftPackageManifestConditionTests {
         "extras.sort { $0.name < $1.name }",
         "extras.removeAll()",
         "collect(&extras)",
-        "let build = { extras.append(.target(name: \"UI\")) }",
+        "let build = { extras.append(.target(name: \"UI\")) }"
     ])
     func aMutationTheReaderCannotFollowIsIncomplete(statement: String) {
         let parsed = manifest(assembling: statement)

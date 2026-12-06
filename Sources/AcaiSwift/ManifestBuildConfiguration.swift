@@ -16,7 +16,7 @@ struct ManifestBuildConfiguration: BuildConfiguration {
         [
             "PackageDescription", "Foundation", "AppKit", "UIKit", "SwiftUI", "Combine",
             "Observation", "CoreGraphics", "Darwin", "ObjectiveC", "Glibc", "Musl",
-            "WinSDK", "Android", "XCTest", "Testing", "Compression", "CryptoKit",
+            "WinSDK", "Android", "XCTest", "Testing", "Compression", "CryptoKit"
         ]
     }
 

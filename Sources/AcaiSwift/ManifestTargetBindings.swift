@@ -173,7 +173,8 @@ private final class BindingMutationScanner: SyntaxVisitor {
 
     private let mutatingMethods: Set<String> = [
         "append", "insert", "remove", "removeAll", "removeFirst", "removeLast", "removeSubrange",
-        "replaceSubrange", "popLast", "sort", "reverse", "shuffle", "swapAt", "withUnsafeMutableBufferPointer",
+        "replaceSubrange", "popLast", "sort", "reverse", "shuffle", "swapAt",
+        "withUnsafeMutableBufferPointer"
     ]
 
     init(viewMode: SyntaxTreeViewMode, boundary: AbsolutePosition) {
