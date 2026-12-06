@@ -48,19 +48,20 @@ extension KotlinExtractor {
         let namedChildren = node.namedChildren()
         var bodyContext = BodyChildContext(
             siblings: namedChildren,
-            typeDecl: typeDecl,
+            body: TypeBodyContext(members: typeDecl.members, nestedTypes: typeDecl.nestedTypes),
             scope: scope,
             skipEnumEntries: skipEnumEntries
         )
         for (index, child) in namedChildren.enumerated() {
             handleBodyChild(child, at: index, context: &bodyContext)
         }
-        typeDecl = bodyContext.typeDecl
+        typeDecl.members = bodyContext.body.members
+        typeDecl.nestedTypes = bodyContext.body.nestedTypes
     }
 
     private struct BodyChildContext {
         let siblings: [Node]
-        var typeDecl: TypeDeclaration
+        var body: TypeBodyContext
         let scope: CallSiteScope
         let skipEnumEntries: Bool
     }
@@ -70,16 +71,10 @@ extension KotlinExtractor {
         at index: Int,
         context: inout BodyChildContext
     ) {
-        let before = (members: context.typeDecl.members.count, nestedTypes: context.typeDecl.nestedTypes.count)
+        let mark = context.body.mark
         appendBodyChild(child, at: index, context: &context)
-        guard context.typeDecl.members.count > before.members
-                || context.typeDecl.nestedTypes.count > before.nestedTypes,
-            let prose = documentation.documentation(above: child, in: self.context) else { return }
-        for index in before.members..<context.typeDecl.members.count {
-            context.typeDecl.members[index].documentation = prose
-        }
-        for index in before.nestedTypes..<context.typeDecl.nestedTypes.count {
-            context.typeDecl.nestedTypes[index].documentation = prose
+        context.body.attachDocumentation(since: mark) {
+            documentation.documentation(above: child, in: self.context)
         }
     }
 
@@ -92,33 +87,33 @@ extension KotlinExtractor {
         case "enum_entry" where context.skipEnumEntries:
             return
         case "function_declaration":
-            context.typeDecl.members.append(extractFunctionDeclaration(child, scope: context.scope))
+            context.body.members.append(extractFunctionDeclaration(child, scope: context.scope))
         case "property_declaration":
             let hasGetterOrSetter = nextSiblingIsAccessor(at: index, in: context.siblings)
-            context.typeDecl.members.append(
+            context.body.members.append(
                 memberExtractor.propertyDeclaration(child, isComputed: hasGetterOrSetter, scope: context.scope)
             )
         case "anonymous_initializer":
             // An `init { … }` block — Kotlin's real constructor body. Record its calls on an
             // `.initializer` member so they're never a dead-code false positive.
-            context.typeDecl.members.append(memberExtractor.anonymousInitializer(child, scope: context.scope))
+            context.body.members.append(memberExtractor.anonymousInitializer(child, scope: context.scope))
         case "secondary_constructor":
-            context.typeDecl.members.append(memberExtractor.secondaryConstructor(child, scope: context.scope))
+            context.body.members.append(memberExtractor.secondaryConstructor(child, scope: context.scope))
         case "companion_object", "class_declaration", "object_declaration":
-            handleNestedTypeChild(child, into: &context.typeDecl)
+            handleNestedTypeChild(child, into: &context.body.nestedTypes)
         default:
             break
         }
     }
 
-    private mutating func handleNestedTypeChild(_ child: Node, into typeDecl: inout TypeDeclaration) {
+    private mutating func handleNestedTypeChild(_ child: Node, into nestedTypes: inout [TypeDeclaration]) {
         switch child.nodeType {
         case "companion_object":
-            if let obj = extractCompanionObject(child) { typeDecl.nestedTypes.append(obj) }
+            if let obj = extractCompanionObject(child) { nestedTypes.append(obj) }
         case "object_declaration":
-            if let nestedType = extractObjectDeclaration(child) { typeDecl.nestedTypes.append(nestedType) }
+            if let nestedType = extractObjectDeclaration(child) { nestedTypes.append(nestedType) }
         default:
-            handleNestedClassDeclaration(child, into: &typeDecl)
+            handleNestedClassDeclaration(child, into: &nestedTypes)
         }
     }
 
@@ -132,14 +127,14 @@ extension KotlinExtractor {
     }
 
     private mutating func handleNestedClassDeclaration(
-        _ child: Node, into typeDecl: inout TypeDeclaration
+        _ child: Node, into nestedTypes: inout [TypeDeclaration]
     ) {
         if child.hasDirectChildText("interface", in: context) {
             if let nestedType = extractInterfaceDeclaration(child) {
-                typeDecl.nestedTypes.append(nestedType)
+                nestedTypes.append(nestedType)
             }
         } else if let nestedType = extractClassDeclaration(child) {
-            typeDecl.nestedTypes.append(nestedType)
+            nestedTypes.append(nestedType)
         }
     }
 }

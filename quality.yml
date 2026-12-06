@@ -53,13 +53,16 @@ budgets:
 #    already factored into composable, config-driven seams in `AcaiTreeSitter` — `TreeSitterExtracting`
 #    (traversal skeleton, artifact assembly, `recordSupertypeRelationships`, `normalizedAnnotation`,
 #    referenced-type / parse-diagnostic collection), `CallSiteResolving` + `CallSiteScope` +
-#    `MemberCallGrammar`, and `AssignmentResolving` + `LiteralNodeTypes`. What remains per language is
-#    essential grammar-specific complexity: the six grammars diverge in node vocabulary *and* assembly
-#    strategy (e.g. Java's `switch`-over-node-types type-reference builder vs Kotlin's name-part
-#    assembly; node-type-keyed vs text-keyed modifier maps; keyword vs positional-label vs
-#    naming-convention access levels). Forcing these through one shared member-extraction mold would be
-#    over-engineering — a template-method base that each grammar only partially fits — so it is
-#    deliberately not done (issue #91).
+#    `MemberCallGrammar`, `AssignmentResolving` + `LiteralNodeTypes`, and `TypeBodyContext`, which owns
+#    what one walk of a type's body accumulates — the `CallSiteScope` over those members, and the
+#    documentation above a body child attached to whatever that child produced. What remains per
+#    language is essential grammar-specific complexity: the six grammars diverge in node vocabulary
+#    *and* assembly strategy (e.g. Java's `switch`-over-node-types type-reference builder vs Kotlin's
+#    name-part assembly; node-type-keyed vs text-keyed modifier maps; keyword vs positional-label vs
+#    naming-convention access levels), and a scope that must see members declared further down the
+#    body than the walk has reached is built from the tree per grammar. Forcing member extraction
+#    itself through one shared mold would be over-engineering — a template-method base that each
+#    grammar only partially fits — so it is deliberately not done (issue #91).
 #
 # 2. `DeclarationVisitor` (AcaiSwift) is a `SwiftSyntax.SyntaxVisitor`: it must declare one
 #    `visit`/`visitPost` override per syntax node kind it handles (~17 declaration/expression types),

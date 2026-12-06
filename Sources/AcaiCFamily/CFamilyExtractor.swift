@@ -235,27 +235,25 @@ extension CFamilyExtractor {
         let inheritedTypes = baseClasses(of: node)
         declarations.recordSupertypeRelationships(from: typeId, to: inheritedTypes, kind: .inheritance)
 
-        var members: [Member] = []
-        var nestedTypes: [TypeDeclaration] = []
-        if let body = node.child(byFieldName: "body") {
+        var body = TypeBodyContext()
+        if let bodyNode = node.child(byFieldName: "body") {
             // Qualify nested records/enums against this record's id so `struct Inner` nested in
             // `Outer` becomes `Outer.Inner` rather than colliding with a top-level `Inner`.
             let outer = declarations.enter(namespace: typeId)
             defer { declarations.leave(outer) }
-            extractRecordBody(body, ownerName: name, defaultAccess: defaultAccess,
-                              members: &members, nestedTypes: &nestedTypes)
+            extractRecordBody(bodyNode, ownerName: name, defaultAccess: defaultAccess, body: &body)
         }
 
         // A C++ record with a pure-virtual member (`… = 0;`, recorded as an `.abstract` method) is
         // an abstract base class — the C++ idiom for an interface/protocol. Lift that onto the type
         // so the agnostic abstractness metric counts it like a Java interface.
-        let isAbstract = members.contains { $0.modifiers.contains(.abstract) }
+        let isAbstract = body.members.contains { $0.modifiers.contains(.abstract) }
 
         return TypeDeclaration(
             id: typeId, name: name, qualifiedName: typeId, kind: kind,
             accessLevel: .public, modifiers: isAbstract ? [.abstract] : [],
             inheritedTypes: inheritedTypes,
-            members: members, nestedTypes: nestedTypes,
+            members: body.members, nestedTypes: body.nestedTypes,
             namespace: declarations.currentNamespace, location: node.location(in: context)
         )
     }

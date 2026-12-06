@@ -113,14 +113,6 @@ struct PythonMemberExtractor {
         return returnTypes.resolved
     }
 
-    func propertyMap(from fields: [Member]) -> [String: String] {
-        var map: [String: String] = [:]
-        for field in fields {
-            if let typeName = field.type?.name { map[field.name] = typeName }
-        }
-        return map
-    }
-
     /// `self.x = …` inside methods is the only place idiomatic Python declares instance attributes,
     /// so this synthesises properties from those assignments, skipping ones already in `existing`.
     func synthesizeSelfFields(
