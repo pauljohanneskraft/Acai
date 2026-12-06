@@ -3,8 +3,8 @@ import Foundation
 import Testing
 @testable import AcaiCLI
 
-@Suite("Diagram Format Resolution")
-struct DiagramFormatResolutionTests {
+@Suite("Diagram Notation Resolution")
+struct DiagramNotationResolutionTests {
 
     private static let shapes: [[String]] = [
         [],
@@ -45,11 +45,11 @@ struct DiagramFormatResolutionTests {
     }
 
     @Test(arguments: shapes)
-    func omittingTheFormatRendersMermaidForEveryShape(_ shape: [String]) async throws {
+    func omittingTheNotationRendersMermaidForEveryShape(_ shape: [String]) async throws {
         try await CLITestSupport.withTempDirectory { dir in
             try writeSource(in: dir)
             let inferred = try await render(shape, in: dir, to: "diagram.txt")
-            let mermaid = try await render(shape + ["--format", "mermaid"], in: dir, to: "explicit.txt")
+            let mermaid = try await render(shape + ["--notation", "mermaid"], in: dir, to: "explicit.txt")
             #expect(inferred == mermaid)
             #expect(!inferred.contains("digraph"))
         }
@@ -73,10 +73,10 @@ struct DiagramFormatResolutionTests {
         }
     }
 
-    @Test func anExplicitFormatWinsOverTheExtension() async throws {
+    @Test func anExplicitNotationWinsOverTheExtension() async throws {
         try await CLITestSupport.withTempDirectory { dir in
             try writeSource(in: dir)
-            let contents = try await render(["--format", "mermaid"], in: dir, to: "diagram.dot")
+            let contents = try await render(["--notation", "mermaid"], in: dir, to: "diagram.dot")
             #expect(contents.contains("classDiagram"))
             #expect(!contents.contains("digraph"))
         }

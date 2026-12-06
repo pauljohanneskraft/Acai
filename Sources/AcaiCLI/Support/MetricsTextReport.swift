@@ -1,55 +1,5 @@
 import AcaiCore
 
-enum MetricsSortKey: String, CaseIterable {
-    case fanOut
-    case fanIn
-    case weightedMethods
-    case numberOfMethods
-    case depthOfInheritance
-    case numberOfChildren
-    case responseForClass
-    case publicMemberCount
-    case publicMemberRatio
-    case mutablePublicState
-    case maxParameters
-    case meanParameters
-    case dataClassScore
-    case overrideCount
-    case nestingDepth
-    case deepAndWide
-    case lackOfCohesion
-    case featureEnvyMethods
-    case linesOfCode
-
-    // `Double` so ratio/mean/score metrics sort alongside integer ones. A lookup table keeps this
-    // within the cyclomatic-complexity budget instead of a case-per-metric switch.
-    fileprivate func value(_ metric: CodeMetrics.TypeMetric) -> Double {
-        Self.accessors[self]?(metric) ?? 0
-    }
-
-    private static let accessors: [MetricsSortKey: @Sendable (CodeMetrics.TypeMetric) -> Double] = [
-        .fanOut: { Double($0.fanOut) },
-        .fanIn: { Double($0.fanIn) },
-        .weightedMethods: { Double($0.weightedMethods) },
-        .numberOfMethods: { Double($0.numberOfMethods) },
-        .depthOfInheritance: { Double($0.depthOfInheritance) },
-        .numberOfChildren: { Double($0.numberOfChildren) },
-        .responseForClass: { Double($0.responseForClass) },
-        .publicMemberCount: { Double($0.publicMemberCount) },
-        .publicMemberRatio: { $0.publicMemberRatio },
-        .mutablePublicState: { Double($0.mutablePublicState) },
-        .maxParameters: { Double($0.maxParameters) },
-        .meanParameters: { $0.meanParameters },
-        .dataClassScore: { $0.dataClassScore },
-        .overrideCount: { Double($0.overrideCount) },
-        .nestingDepth: { Double($0.nestingDepth) },
-        .deepAndWide: { Double($0.deepAndWide) },
-        .lackOfCohesion: { Double($0.lackOfCohesion) },
-        .featureEnvyMethods: { Double($0.featureEnvyMethods) },
-        .linesOfCode: { Double($0.linesOfCode) }
-    ]
-}
-
 struct MetricsTextReport {
     let metrics: CodeMetrics
     let sort: MetricsSortKey
@@ -87,8 +37,7 @@ struct MetricsTextReport {
     }
 
     private var rankedTypes: [CodeMetrics.TypeMetric] {
-        let ranked = metrics.types.sorted { sort.value($0) > sort.value($1) }
-        return top.map { Array(ranked.prefix($0)) } ?? ranked
+        metrics.rankedTypes(by: sort, top: top)
     }
 
     /// Classic OO metrics per type: fan-out/in, weighted methods (`wmc`), method count (`nom`), DIT, NOC.

@@ -34,7 +34,9 @@ struct AtlasTool: AnalysisTool {
                     "type": "integer",
                     "description": .string(maxNodesDescription)
                 ]
-            ]) { _, new in new }.merging(EnumArgument<ThemeOption>.theme.property) { $1 },
+            ]) { _, new in new }
+                .merging(EnumArgument<ThemeOption>.theme.property) { $1 }
+                .merging(generatedScopeProperty) { $1 },
             required: ["path", "output"])
     }
 
