@@ -18,17 +18,28 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     private var artifact: CodeArtifact
     private var comparisonArtifact: CodeArtifact?
 
-    @Published private(set) var diagram: PackageDiagram { didSet { rotorPlanCache.invalidate() } }
+    @Published private(set) var diagram: PackageDiagram {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
+    }
     @Published private(set) var filter: AcaiQuality.Selector?
     @Published private(set) var emptyReason: DiagramEmptyReason = .codebase
 
     /// Per-module centre overrides, keyed by module id.
-    @Published var positionOverrides: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
+    @Published var positionOverrides: [String: CGPoint] = [:] {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
+    }
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
+    let layoutStore = DiagramLayoutStore<PackageLayoutModel>()
 
     private var diff: PackageDiagramDiff?
 
@@ -114,7 +125,9 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     // MARK: - Layout
 
     var layout: PackageLayoutModel {
-        PackageLayoutModel(diagram: diagram, positionOverrides: positionOverrides)
+        layoutStore.layout {
+            PackageLayoutModel(diagram: diagram, positionOverrides: positionOverrides)
+        }
     }
 
     // MARK: - LayoutBackedCanvas

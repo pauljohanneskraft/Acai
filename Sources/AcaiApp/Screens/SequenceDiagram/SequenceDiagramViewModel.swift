@@ -63,11 +63,21 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     private(set) var artifact: CodeArtifact
     private var comparisonArtifact: CodeArtifact?
 
-    @Published private(set) var diagram: SequenceDiagram { didSet { rotorPlanCache.invalidate() } }
+    @Published private(set) var diagram: SequenceDiagram {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
+    }
     @Published private(set) var isEmpty = false
     @Published private(set) var emptyReason: DiagramEmptyReason = .codebase
     /// Per-participant centre overrides, keyed by `Participant.id`. Only `x` is honoured.
-    @Published var positionOverrides: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
+    @Published var positionOverrides: [String: CGPoint] = [:] {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
+    }
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
     /// The selected message, keyed by its `SequenceLayoutModel.MessageLayout.id` (a positional index
@@ -89,6 +99,7 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
+    let layoutStore = DiagramLayoutStore<SequenceParticipantLayout>()
 
     // MARK: - Init
 
@@ -204,13 +215,16 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     // MARK: - Layout
 
-    var layout: SequenceLayoutModel {
-        SequenceLayoutModel(diagram: diagram, positionOverrides: positionOverrides.mapValues(\.x))
+    var layout: SequenceLayoutModel { participantLayout.layout }
+
+    private var participantLayout: SequenceParticipantLayout {
+        layoutStore.layout {
+            SequenceParticipantLayout(layout: SequenceLayoutModel(
+                diagram: diagram, positionOverrides: positionOverrides.mapValues(\.x)))
+        }
     }
 
-    private var frameByID: [String: SequenceLayoutModel.ParticipantFrame] {
-        Dictionary(layout.participants.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    }
+    private var frameByID: [String: SequenceLayoutModel.ParticipantFrame] { participantLayout.framesByID }
 
     /// The time-ordered messages, in the same order `SequenceLayoutModel.MessageLayout.id` indexes
     /// into — the source-of-truth lookup the Inspector tab resolves a selected message against.
@@ -244,5 +258,17 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
             positionOverrides: positionOverrides.mapValues(\.x),
             context: RenderingContext(scale: scale)
         )
+    }
+}
+
+/// A sequence layout with its participant frames indexed, so a frame lookup is a dictionary read.
+struct SequenceParticipantLayout {
+    let layout: SequenceLayoutModel
+    let framesByID: [String: SequenceLayoutModel.ParticipantFrame]
+
+    init(layout: SequenceLayoutModel) {
+        self.layout = layout
+        framesByID = Dictionary(
+            layout.participants.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }
