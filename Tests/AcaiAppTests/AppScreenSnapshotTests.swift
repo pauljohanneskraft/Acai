@@ -1,12 +1,17 @@
+#if os(macOS)
 import Foundation
 import SwiftUI
 import Testing
 import AcaiCore
+import AcaiDiagram
 import AcaiRender
 @testable import AcaiApp
 
 /// Render snapshot tests: perceptually diff a real `AcaiApp` view against a committed golden,
 /// light and dark.
+///
+/// macOS only: the goldens are rasterized there, and the iOS simulator's text rendering moves them
+/// far past the comparator's tolerance.
 ///
 /// **Scoped to flat, self-contained component views only** — not full interactive screens.
 /// `ImageRenderer`'s single off-screen pass has no real window server, so it can't resolve
@@ -103,4 +108,29 @@ struct AppScreenSnapshotTests {
             try render(view, theme: theme, size: explicitSize)
         }
     }
+
+    /// Both scopes in one golden per theme: the palette fills and the dash that carries scope.
+    @Test("Call graph node, in and out of scope", arguments: themes)
+    @MainActor func callGraphNode(_ theme: Theme) throws {
+        let size = CGSize(width: 240, height: 108)
+        let view = VStack(spacing: .spacingS) {
+            CallGraphNodeView(node: node(inScope: true), isSelected: false)
+            CallGraphNodeView(node: node(inScope: false), isSelected: false)
+        }
+        .frame(width: size.width, height: size.height)
+        .background(theme.palette.canvasInk.background)
+        try Self.comparator.validate("callGraphNode\(theme.suffix)") {
+            try render(view, theme: theme, size: size)
+        }
+    }
+
+    private func node(inScope: Bool) -> CallGraph.Node {
+        CallGraph.Node(
+            id: inScope ? "AuthService.signIn" : "URLSession.data",
+            typeName: inScope ? "AuthService" : "URLSession",
+            methodName: inScope ? "signIn" : "data",
+            inScope: inScope
+        )
+    }
 }
+#endif
