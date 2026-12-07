@@ -2,7 +2,6 @@ import SwiftUI
 import AcaiDiagram
 import AcaiRender
 
-/// The palette-resolved colours and stroke of one call-graph node.
 struct CallGraphNodeStyle {
     let palette: DiagramPalette
     let isInScope: Bool
@@ -26,7 +25,6 @@ struct CallGraphNodeStyle {
     var strokeStyle: StrokeStyle { StrokeStyle(lineWidth: lineWidth, dash: dash) }
 }
 
-/// A rounded monospaced box for one call-graph method, themed from the diagram palette.
 struct CallGraphNodeView: View {
     let node: CallGraph.Node
     let isSelected: Bool
