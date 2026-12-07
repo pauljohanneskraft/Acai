@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import SwiftUI
 import Testing
@@ -8,6 +9,9 @@ import AcaiRender
 
 /// Render snapshot tests: perceptually diff a real `AcaiApp` view against a committed golden,
 /// light and dark.
+///
+/// macOS only: the goldens are rasterized there, and the iOS simulator's text rendering moves them
+/// far past the comparator's tolerance.
 ///
 /// **Scoped to flat, self-contained component views only** — not full interactive screens.
 /// `ImageRenderer`'s single off-screen pass has no real window server, so it can't resolve
@@ -129,3 +133,4 @@ struct AppScreenSnapshotTests {
         )
     }
 }
+#endif
