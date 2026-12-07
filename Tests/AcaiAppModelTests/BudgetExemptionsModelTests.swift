@@ -7,6 +7,9 @@ import AcaiAppModel
 @Suite("Budget Exemptions Model")
 struct BudgetExemptionsModelTests {
 
+    /// Foundation's `ObjectiveC.Selector` makes the bare name ambiguous on Apple platforms.
+    private typealias Selector = AcaiQuality.Selector
+
     private func budget(exclude: [Selector]? = nil) -> MetricBudget {
         MetricBudget(target: Selector(module: "App", exclude: exclude), metric: .weightedMethods, max: 40)
     }

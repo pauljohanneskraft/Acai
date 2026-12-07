@@ -19,9 +19,9 @@ public struct BudgetExemptions: Sendable, Equatable {
     /// Bounds a pattern so a pasted file or a runaway paste cannot be stored as a selector.
     public static let maximumPatternLength = 200
 
-    public var selectors: [Selector]
+    public var selectors: [AcaiQuality.Selector]
 
-    public init(_ selectors: [Selector] = []) {
+    public init(_ selectors: [AcaiQuality.Selector] = []) {
         self.selectors = selectors
     }
 
@@ -31,7 +31,7 @@ public struct BudgetExemptions: Sendable, Equatable {
 
     /// Appends an entry with no facet set, which reads as `exemptsEverything` until it is filled in.
     public mutating func add() {
-        selectors.append(Selector())
+        selectors.append(AcaiQuality.Selector())
     }
 
     public mutating func remove(at index: Int) {
@@ -39,7 +39,7 @@ public struct BudgetExemptions: Sendable, Equatable {
         selectors.remove(at: index)
     }
 
-    public mutating func update(_ selector: Selector, at index: Int) {
+    public mutating func update(_ selector: AcaiQuality.Selector, at index: Int) {
         guard selectors.indices.contains(index) else { return }
         selectors[index] = selector
     }
@@ -54,7 +54,7 @@ public struct BudgetExemptions: Sendable, Equatable {
     }
 
     /// An emptied list goes back to absent, so a budget without exemptions gains no `exclude` key.
-    public var stored: [Selector]? {
+    public var stored: [AcaiQuality.Selector]? {
         selectors.isEmpty ? nil : selectors
     }
 
@@ -67,7 +67,7 @@ public struct BudgetExemptions: Sendable, Equatable {
 
 /// One exemption's validity, facet by facet.
 private struct ExemptionCheck {
-    let selector: Selector
+    let selector: AcaiQuality.Selector
 
     var problem: BudgetExemptions.Problem? {
         for pattern in [selector.module, selector.typeGlob].compactMap({ $0 }) {
