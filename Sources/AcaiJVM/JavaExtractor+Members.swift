@@ -305,8 +305,7 @@ extension JavaExtractor {
         )
     }
 
-    /// A constant that overrides behaviour (`ADD { … }`) declares an implicitly `static final`
-    /// subclass of the enum, which this reports as a nested class named after the constant.
+    /// A constant with a body (`ADD { … }`) declares an implicitly `static final` subclass of the enum.
     private mutating func extractEnumConstantBody(
         _ node: Node,
         enumName: String,

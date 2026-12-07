@@ -336,11 +336,12 @@ extension KotlinExtractor {
                 let prose = documentation.documentation(above: child, in: context)
                 enumCase.documentation = prose
                 typeDecl.enumCases.append(enumCase)
-                guard var entryType = extractEnumEntryBody(
+                if var entryType = extractEnumEntryBody(
                     child, enumName: name, enumQualifiedName: qualifiedTypeName
-                ) else { continue }
-                entryType.documentation = prose
-                typeDecl.nestedTypes.append(entryType)
+                ) {
+                    entryType.documentation = prose
+                    typeDecl.nestedTypes.append(entryType)
+                }
             }
             extractBody(body, into: &typeDecl, skipEnumEntries: true)
         } else if let body = node.firstChild(withType: "class_body") {
@@ -349,8 +350,7 @@ extension KotlinExtractor {
         return typeDecl
     }
 
-    /// An entry with a body (`ADD { … }`) declares an anonymous subclass of the enum, which this
-    /// reports as a nested class named after the entry.
+    /// An entry with a body (`ADD { … }`) declares an anonymous subclass of the enum.
     private mutating func extractEnumEntryBody(
         _ node: Node,
         enumName: String,
