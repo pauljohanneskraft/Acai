@@ -48,8 +48,7 @@ public struct AcaiRootScene: Scene {
                 #if os(iOS)
                 // The clock, date and battery would otherwise differ in every UI-test screenshot.
                 .statusBarHidden(UITestFixtureResolver().resolveBaseDir() != nil)
-                // Only iOS suspends a backgrounded app, so only iOS has to ask for the time to
-                // finish what the user already started.
+                // Only iOS suspends a backgrounded app, so only iOS asks for time to finish started work.
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
                     case .background:

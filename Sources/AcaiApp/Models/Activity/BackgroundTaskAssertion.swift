@@ -3,8 +3,7 @@ import Foundation
 import UIKit
 #endif
 
-/// Extra time for work the user already started, so leaving the app does not throw it away.
-/// `onExpiry` runs when the system is about to take that time back.
+/// Extra time for work the user already started; `onExpiry` runs when the system takes that time back.
 @MainActor
 protocol BackgroundTaskAsserting: AnyObject {
     func begin(onExpiry: @escaping @Sendable @MainActor () -> Void)
@@ -12,8 +11,7 @@ protocol BackgroundTaskAsserting: AnyObject {
 }
 
 #if os(iOS)
-/// `beginBackgroundTask` only extends an operation already in flight, so it needs neither an
-/// entitlement nor a `UIBackgroundModes` key — unlike the scheduled-refresh APIs this app does not use.
+/// `beginBackgroundTask` extends work already in flight, so it needs no entitlement and no `UIBackgroundModes` key.
 @MainActor
 final class UIKitBackgroundTaskAssertion: BackgroundTaskAsserting {
     private var identifier = UIBackgroundTaskIdentifier.invalid

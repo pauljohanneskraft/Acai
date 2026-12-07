@@ -16,12 +16,13 @@ final class ActivityCenter: ObservableObject {
 
     private let store: InterruptedOperationStore?
     private let backgroundTask: (any BackgroundTaskAsserting)?
+    /// The system took these operations' background time back, so `end` marks them interrupted rather than drops them.
+    private var reclaimed: Set<ActivityOperation.ID> = []
     private var ledger = ActivityLedger()
     /// Each write awaits the one before it, so an older snapshot never lands last.
     private var lastWrite: Task<Void, Never>?
 
-    /// A `nil` store keeps the ledger in memory only; a `nil` `backgroundTask` means the platform
-    /// suspends nothing, so there is no time to ask for.
+    /// A `nil` store keeps the ledger in memory only; a `nil` `backgroundTask` means nothing suspends the app.
     init(store: InterruptedOperationStore? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil) {
         self.store = store
         self.backgroundTask = backgroundTask
@@ -126,8 +127,7 @@ final class ActivityCenter: ObservableObject {
 
     // MARK: - Background Continuation
 
-    /// Lets work the user already started keep running once the app leaves the screen. Nothing is
-    /// started here, and with nothing in flight no time is asked for.
+    /// Lets work the user already started keep running once the app leaves the screen; nothing starts here.
     func continueInBackground() {
         guard !operations.isEmpty else { return }
         backgroundTask?.begin { [weak self] in self?.interruptForReclaimedBackgroundTime() }
@@ -137,15 +137,9 @@ final class ActivityCenter: ObservableObject {
         backgroundTask?.end()
     }
 
-    /// The system is taking the time back: what is still running is recorded as unfinished before it
-    /// is cancelled, so this launch and the next one report it rather than the pre-operation state.
+    /// The system is taking the time back: cancelling discards the result, so the work is reported unfinished.
     func interruptForReclaimedBackgroundTime() {
-        if !ledger.inFlight.isEmpty {
-            ledger.interrupted = withoutSuperseded(ledger.interrupted + ledger.inFlight)
-            ledger.inFlight = []
-            interruptedOperations = ledger.interrupted
-            persist()
-        }
+        reclaimed.formUnion(ledger.inFlight.map(\.id))
         for operation in operations {
             operation.requestCancel()
         }
@@ -221,10 +215,14 @@ final class ActivityCenter: ObservableObject {
 
     /// Finishing also clears the unfinished records it leaves consistent again.
     private func end(_ id: ActivityOperation.ID, succeeded: Bool) {
+        let wasReclaimed = reclaimed.remove(id) != nil
         guard let record = ledger.inFlight.first(where: { $0.id == id }) else { return }
         ledger.inFlight.removeAll { $0.id == id }
         if succeeded {
             ledger.interrupted.removeAll { record.resumption.resolves($0.resumption) }
+            interruptedOperations = ledger.interrupted
+        } else if wasReclaimed {
+            ledger.interrupted = withoutSuperseded(ledger.interrupted + [record])
             interruptedOperations = ledger.interrupted
         }
         persist()
