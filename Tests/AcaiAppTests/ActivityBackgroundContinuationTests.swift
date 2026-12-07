@@ -6,7 +6,7 @@ import Testing
 /// Drives the `BackgroundTaskAsserting` seam directly: no unit test gets a real expiration from the system.
 @Suite("Background continuation", .timeLimit(.minutes(1)))
 @MainActor
-struct ActivityCenterBackgroundContinuationTests {
+struct ActivityBackgroundContinuationTests {
     @MainActor
     private final class AssertionSpy: BackgroundTaskAsserting {
         private(set) var beginCount = 0

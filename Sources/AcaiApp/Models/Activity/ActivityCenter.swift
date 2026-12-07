@@ -16,7 +16,7 @@ final class ActivityCenter: ObservableObject {
 
     private let store: InterruptedOperationStore?
     private let backgroundTask: (any BackgroundTaskAsserting)?
-    /// The system took these operations' background time back, so `end` marks them interrupted rather than drops them.
+    /// Operations the system took background time back from: `end` marks these interrupted, not dropped.
     private var reclaimed: Set<ActivityOperation.ID> = []
     private var ledger = ActivityLedger()
     /// Each write awaits the one before it, so an older snapshot never lands last.
@@ -138,7 +138,7 @@ final class ActivityCenter: ObservableObject {
     }
 
     /// The system is taking the time back: cancelling discards the result, so the work is reported unfinished.
-    func interruptForReclaimedBackgroundTime() {
+    private func interruptForReclaimedBackgroundTime() {
         reclaimed.formUnion(ledger.inFlight.map(\.id))
         for operation in operations {
             operation.requestCancel()
