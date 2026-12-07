@@ -1,12 +1,16 @@
+import SwiftDiagnostics
+import SwiftIfConfig
 import SwiftSyntax
 import SwiftParser
 
 /// The part of a `Package.swift` that source discovery needs: every source target's declared name,
-/// kind and path arguments, read from literal syntax only.
+/// kind and path arguments.
 ///
-/// A manifest that computes any of that — a path built from a variable, targets assembled by a
-/// helper or behind an `#if` — leaves ``incompleteReason`` set. Reading half a manifest is worse
-/// than not reading it: a target silently missing its sources looks exactly like a small package.
+/// `#if` is evaluated for the host, and `let`/`var` bindings assembled with `=`, `+=` and
+/// `.append` are followed. A manifest that computes any of the rest — a path built from a variable,
+/// targets returned by a helper, a condition no host answer settles — leaves ``incompleteReason``
+/// set. Reading half a manifest is worse than not reading it: a target silently missing its sources
+/// looks exactly like a small package.
 struct SwiftPackageManifest: Sendable {
 
     struct Target: Equatable, Sendable {
@@ -52,7 +56,16 @@ struct SwiftPackageManifest: Sendable {
         read(Parser.parse(source: source))
     }
 
-    private mutating func read(_ file: SourceFileSyntax) {
+    private mutating func read(_ parsed: SourceFileSyntax) {
+        let (stripped, diagnostics) = parsed.removingInactive(in: ManifestBuildConfiguration())
+        if let failure = diagnostics.first(where: { $0.diagMessage.severity == .error }) {
+            incompleteReason = "a `#if` condition could not be evaluated: \(failure.diagMessage.message)"
+            return
+        }
+        guard let file = stripped.as(SourceFileSyntax.self) else {
+            incompleteReason = "the manifest is not a source file once its inactive `#if` branches are removed"
+            return
+        }
         let finder = PackageCallFinder(viewMode: .sourceAccurate)
         finder.walk(file)
         guard !finder.changesLayoutAfterInitializer else {
@@ -65,11 +78,12 @@ struct SwiftPackageManifest: Sendable {
                 : "more than one Package(...) initializer"
             return
         }
-        guard let argument = finder.targetsArgument else {
+        guard let argument = finder.targetsArgument, let boundary = finder.packageCallPosition else {
             incompleteReason = "the Package(...) initializer declares no targets"
             return
         }
-        guard let elements = finder.targetElements(of: argument) else {
+        let bindings = ManifestTargetBindings(file, before: boundary)
+        guard let elements = bindings.elements(of: argument) else {
             incompleteReason = "`targets:` is not a literal array"
             return
         }
@@ -202,26 +216,14 @@ extension StringLiteralExprSyntax {
 
 private final class PackageCallFinder: SyntaxVisitor {
     private(set) var targetsArgument: ExprSyntax?
+    private(set) var packageCallPosition: AbsolutePosition?
     private(set) var callCount = 0
-    /// Immutable file-scope bindings, so `targets: base + extras` can be followed to `let extras = […]`.
-    /// `let` only: a `var` may be appended to out of sight of ``changesLayoutAfterInitializer``.
-    private(set) var constants: [String: ExprSyntax] = [:]
     /// Set by `package.targets += […]`, `package.targets.append(…)`, `target.path = …` and the like —
     /// but not by `target.swiftSettings = …`, which leaves the layout alone.
     private(set) var changesLayoutAfterInitializer = false
 
     private let layoutMembers: Set<String> = ["targets", "path", "exclude", "sources"]
     private let mutatingCalls: Set<String> = ["append", "insert", "remove", "removeAll", "removeFirst", "removeLast"]
-
-    override func visit(_ node: VariableDeclSyntax) -> SyntaxVisitorContinueKind {
-        guard node.bindingSpecifier.tokenKind == .keyword(.let) else { return .visitChildren }
-        for binding in node.bindings {
-            guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text,
-                  let value = binding.initializer?.value else { continue }
-            constants[name] = value
-        }
-        return .visitChildren
-    }
 
     override func visit(_ node: SequenceExprSyntax) -> SyntaxVisitorContinueKind {
         let elements = Array(node.elements)
@@ -241,42 +243,12 @@ private final class PackageCallFinder: SyntaxVisitor {
             return .visitChildren
         }
         callCount += 1
+        packageCallPosition = node.position
         targetsArgument = node.arguments.first { $0.label?.text == "targets" }?.expression
         return .skipChildren
     }
-}
 
-extension PackageCallFinder {
-    /// The target expressions a `targets:` argument stands for: a literal array, a `+` chain of
-    /// them, or a same-file `let` bound to either. Nil when any link in the chain is something else,
-    /// which leaves the manifest incomplete rather than half-read.
-    fileprivate func targetElements(of expression: ExprSyntax, resolved: Set<String> = []) -> [ExprSyntax]? {
-        if let array = expression.as(ArrayExprSyntax.self) {
-            return array.elements.map(\.expression)
-        }
-        if let sequence = expression.as(SequenceExprSyntax.self) {
-            return concatenation(of: sequence, resolved: resolved)
-        }
-        guard let name = expression.as(DeclReferenceExprSyntax.self)?.baseName.text,
-              !resolved.contains(name), let bound = constants[name] else { return nil }
-        return targetElements(of: bound, resolved: resolved.union([name]))
-    }
-
-    /// An unfolded `a + b + c`: operands at the even positions, `+` at the odd ones.
-    private func concatenation(of sequence: SequenceExprSyntax, resolved: Set<String>) -> [ExprSyntax]? {
-        var elements: [ExprSyntax] = []
-        for (index, element) in sequence.elements.enumerated() {
-            guard index.isMultiple(of: 2) else {
-                guard element.as(BinaryOperatorExprSyntax.self)?.operator.text == "+" else { return nil }
-                continue
-            }
-            guard let operand = targetElements(of: element, resolved: resolved) else { return nil }
-            elements.append(contentsOf: operand)
-        }
-        return sequence.elements.count.isMultiple(of: 2) ? nil : elements
-    }
-
-    fileprivate func isLayoutMember(_ expression: ExprSyntax) -> Bool {
+    private func isLayoutMember(_ expression: ExprSyntax) -> Bool {
         guard let access = expression.as(MemberAccessExprSyntax.self), access.base != nil else { return false }
         return layoutMembers.contains(access.declName.baseName.text)
     }
@@ -284,7 +256,7 @@ extension PackageCallFinder {
 
 extension ExprSyntax {
     /// `=` or a compound assignment such as `+=`, as it appears in an unfolded sequence expression.
-    fileprivate var isAssignment: Bool {
+    var isAssignment: Bool {
         if self.is(AssignmentExprSyntax.self) { return true }
         guard let text = self.as(BinaryOperatorExprSyntax.self)?.operator.text else { return false }
         return text.hasSuffix("=") && !["==", "!=", "<=", ">=", "==="].contains(text)

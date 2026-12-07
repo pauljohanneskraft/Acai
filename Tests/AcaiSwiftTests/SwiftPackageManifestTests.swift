@@ -119,13 +119,13 @@ struct SwiftPackageManifestTests {
         #expect(parsed.targets.map(\.name) == ["Core", "UI"])
     }
 
-    @Test func aVarBoundTargetListIsIncomplete() {
+    @Test func followsAVarBoundTargetList() {
         let parsed = SwiftPackageManifest(source: """
         var extras: [Target] = [.target(name: "UI")]
         let package = Package(name: "Demo", targets: [.target(name: "Core")] + extras)
         """)
-        #expect(parsed.incompleteReason != nil)
-        #expect(parsed.targets.isEmpty)
+        #expect(parsed.incompleteReason == nil)
+        #expect(parsed.targets.map(\.name) == ["Core", "UI"])
     }
 
     @Test func aCyclicBindingTerminatesAsIncomplete() {
@@ -146,6 +146,15 @@ struct SwiftPackageManifestTests {
     }
 
     // MARK: - Refusing a Manifest It Cannot Fully Read
+
+    @Test func aBindingWithoutAnInitializerIsIncomplete() {
+        let parsed = SwiftPackageManifest(source: """
+        var extras: [Target]
+        let package = Package(name: "Demo", targets: [.target(name: "Core")] + extras)
+        """)
+        #expect(parsed.incompleteReason != nil)
+        #expect(parsed.targets.isEmpty)
+    }
 
     /// Nothing in the file binds `extraTargets`, so there is no layout to read.
     @Test func computedTargetListIsIncomplete() {
@@ -171,18 +180,6 @@ struct SwiftPackageManifestTests {
         #expect(manifest(#".target(name: "Core", exclude: fixtures)"#).incompleteReason != nil)
         #expect(manifest(#".target(name: "Core", sources: ["A", dynamic])"#).incompleteReason != nil)
         #expect(manifest(".target(name: nameVariable)").incompleteReason != nil)
-    }
-
-    @Test func conditionalCompilationAroundTargetsIsIncomplete() {
-        let parsed = SwiftPackageManifest(source: """
-        var targets: [Target] = [.target(name: "Core")]
-        #if canImport(SwiftUI)
-        targets.append(.target(name: "UI"))
-        #endif
-        let package = Package(name: "Demo", targets: targets)
-        """)
-        #expect(parsed.incompleteReason != nil)
-        #expect(parsed.targets.isEmpty)
     }
 
     @Test(arguments: [

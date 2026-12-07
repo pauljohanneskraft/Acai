@@ -11,6 +11,16 @@ struct SelfAnalysisTests {
         .deletingLastPathComponent()
         .deletingLastPathComponent()
 
+    /// `AcaiRender`, `AcaiGit`, `AcaiWidget` and `AcaiApp` sit behind `#if canImport(SwiftUI)` in
+    /// the manifest, so a host without SwiftUI analyses a smaller package.
+    private var smallestPackage: (types: Int, modules: Int) {
+        #if canImport(SwiftUI)
+        (1_000, 18)
+        #else
+        (600, 16)
+        #endif
+    }
+
     private func analyzeAcai() async throws -> CodeArtifact {
         try await AnalysisService.standard.analyzeProject(
             at: packageRoot, allowedLanguages: [.swift]
@@ -26,8 +36,8 @@ struct SelfAnalysisTests {
 
         let duplicates = Dictionary(grouping: types, by: \.id).filter { $0.value.count > 1 }.keys.sorted()
         #expect(duplicates.isEmpty, "duplicate type ids: \(duplicates.prefix(20))")
-        #expect(types.count > 1_000)
-        #expect(Set(types.map(\.idScope.module)).count >= 18)
+        #expect(types.count > smallestPackage.types)
+        #expect(Set(types.map(\.idScope.module)).count >= smallestPackage.modules)
         // A generated `App/Acai.xcodeproj` is a second project root, which project-qualifies every module.
         let modules = ModuleMap(artifact: artifact)
         let themeOptions = types.filter { $0.name == "ThemeOption" }
