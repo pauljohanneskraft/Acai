@@ -116,7 +116,10 @@ struct ExemptionsEditor: View {
     /// Goes through `BudgetExemptions`, so an emptied list goes back to absent by one stated rule.
     private func selector(_ index: Int) -> Binding<AcaiQuality.Selector> {
         Binding(
-            get: { exemptions.selectors.indices.contains(index) ? exemptions.selectors[index] : .init() },
+            get: {
+                let selectors = exemptions.selectors
+                return selectors.indices.contains(index) ? selectors[index] : AcaiQuality.Selector()
+            },
             set: { newValue in
                 var updated = exemptions
                 updated.update(newValue, at: index)
@@ -140,9 +143,12 @@ struct ExemptionsEditor: View {
 extension BudgetExemptions.Problem {
     var explanation: LocalizedStringResource {
         switch self {
-        case .exemptsEverything: .app("BudgetExemptions.Problem.ExemptsEverything")
-        case .blankPattern: .app("BudgetExemptions.Problem.BlankPattern")
-        case .paddedPattern: .app("BudgetExemptions.Problem.PaddedPattern")
+        case .exemptsEverything:
+            .app("BudgetExemptions.Problem.ExemptsEverything")
+        case .blankPattern:
+            .app("BudgetExemptions.Problem.BlankPattern")
+        case .paddedPattern:
+            .app("BudgetExemptions.Problem.PaddedPattern")
         case .patternTooLong:
             .app("BudgetExemptions.Problem.PatternTooLong \(BudgetExemptions.maximumPatternLength)")
         }

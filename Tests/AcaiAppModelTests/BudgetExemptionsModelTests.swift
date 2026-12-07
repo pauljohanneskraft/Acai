@@ -93,7 +93,8 @@ struct BudgetExemptionsModelTests {
         #expect(BudgetExemptions([Selector(stereotype: "entity")]).problem(at: 0) == nil)
         #expect(BudgetExemptions([Selector(kind: .enum)]).problem(at: 0) == nil)
         #expect(BudgetExemptions([Selector(minimumAccess: .public)]).problem(at: 0) == nil)
-        #expect(BudgetExemptions([Selector(language: .init(rawValue: "swift"))]).problem(at: 0) == nil)
+        let swift = CodeArtifact.SourceLanguage(rawValue: "swift")
+        #expect(BudgetExemptions([Selector(language: swift)]).problem(at: 0) == nil)
         #expect(BudgetExemptions([Selector(explicitIDs: ["Loader"])]).problem(at: 0) == nil)
         #expect(BudgetExemptions([Selector(explicitModules: ["App"])]).problem(at: 0) == nil)
     }
@@ -106,7 +107,7 @@ struct BudgetExemptionsModelTests {
         #expect(BudgetExemptions([Selector(minMembers: 1)]).problem(at: 0) == nil)
     }
 
-    @Test func itReportsEveryEntrySeparatelyAndBlocksSavingOnAnyOne() {
+    @Test func itReportsEachEntryAndBlocksSavingOnAnyOne() {
         let exemptions = BudgetExemptions([Selector(typeGlob: "*Visitor"), Selector()])
         #expect(exemptions.problem(at: 0) == nil)
         #expect(exemptions.problem(at: 1) == .exemptsEverything)
@@ -115,7 +116,7 @@ struct BudgetExemptionsModelTests {
 
     // MARK: - Writing back to the budget
 
-    @Test func itWritesTheListBackOntoTheBudgetAndKeepsTheOtherFacets() {
+    @Test func itWritesBackAndKeepsTheBudgetsOtherFacets() {
         var exemptions = BudgetExemptions(of: budget())
         exemptions.update(Selector(typeGlob: "*Visitor"), at: 0)
         exemptions.add()
@@ -127,7 +128,7 @@ struct BudgetExemptionsModelTests {
         #expect(updated.target.exclude?.first?.module == "Generated")
     }
 
-    @Test func itClearsAnEmptiedListBackToAbsentRatherThanAnEmptyKey() {
+    @Test func itClearsAnEmptiedListBackToAbsent() {
         var exemptions = BudgetExemptions(of: budget(exclude: [Selector(typeGlob: "*Visitor")]))
         exemptions.remove(at: 0)
         #expect(exemptions.stored == nil)
@@ -165,7 +166,7 @@ struct BudgetExemptionsModelTests {
         #expect(BudgetExemptions(of: try #require(decoded.budgets.first)).selectors.isEmpty)
     }
 
-    @Test func anExemptionAuthoredByHandIsStillMatchedAfterARoundTrip() throws {
+    @Test func aHandAuthoredExemptionStillMatchesAfterDecoding() throws {
         let yaml = """
             budgets:
               - metric: weightedMethods

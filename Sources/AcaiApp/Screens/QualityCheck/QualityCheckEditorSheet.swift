@@ -151,8 +151,10 @@ struct QualityCheckEditorSheet: View {
     /// A carve-out matching every node reads as a passing budget while checking nothing.
     private var canSave: Bool {
         switch source {
-        case .definedHere: return rules.budgetExemptionsAreValid
-        case .externalFile: return !externalPath.isEmpty
+        case .definedHere:
+            return rules.budgetExemptionsAreValid
+        case .externalFile:
+            return !externalPath.isEmpty
         }
     }
 
