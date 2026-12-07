@@ -1,10 +1,8 @@
 import Foundation
 
-/// Work the user started that is worth telling them about once it ends, named as the notification
-/// will name it.
+/// Work the user started that is worth telling them about once it ends.
 public struct NotifiableOperation: Equatable, Sendable {
-    /// Only work the user plausibly leaves the app during — a pull or a ref switch is over before
-    /// they could.
+    /// Only work the user plausibly leaves the app during; a pull or a ref switch is over first.
     public enum Work: String, Equatable, Sendable, CaseIterable {
         case reindex
         case clone
@@ -33,8 +31,7 @@ public struct OperationCompletionNotice: Equatable, Sendable {
     public var operation: NotifiableOperation
     public var outcome: Outcome
 
-    /// Where acting on the notification lands: the codebase the work was for, never the app's front
-    /// door. A failed clone addresses the codebase it would have added.
+    /// Where acting on it lands; a failed clone addresses the codebase it would have added.
     public var address: AppAddress { .codebase(operation.codebaseID) }
 
     public init(operation: NotifiableOperation, outcome: Outcome) {

@@ -1,11 +1,6 @@
 import Foundation
 
-/// Announces work the user started that finished while they were elsewhere. Work that ends with the
-/// app in front of them says nothing — the activity list already shows it.
-///
-/// **Permission:** the first notifiable operation to start is what asks, so nothing is requested at
-/// launch or before the user has done anything that could produce a notification. Each completion
-/// awaits that one answer, so an operation shorter than the prompt is still announced.
+/// Announces work finished while the user was elsewhere; the first one to start asks for permission.
 @MainActor
 public final class OperationNotifier {
     private let scheduler: any OperationNotificationScheduling
@@ -41,8 +36,7 @@ public final class OperationNotifier {
         }
     }
 
-    /// Awaits the permission answer and every notice handed over so far; tests read the scheduler
-    /// only after this.
+    /// Awaits the permission answer and the notices handed over; tests read the scheduler after this.
     public func flushPending() async {
         _ = await authorization?.value
         await lastPost?.value
