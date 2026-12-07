@@ -6,6 +6,8 @@ import Testing
 @MainActor
 private final class RecordingScheduler: OperationNotificationScheduling {
     var grants: Bool
+    /// Recorded only after yielding, so a notice posted without waiting for it overtakes it.
+    var slowWork: NotifiableOperation.Work?
     private(set) var authorizationRequests = 0
     private(set) var posted: [OperationCompletionNotice] = []
 
@@ -19,6 +21,9 @@ private final class RecordingScheduler: OperationNotificationScheduling {
     }
 
     func post(_ notice: OperationCompletionNotice) async {
+        if notice.operation.work == slowWork {
+            for _ in 0..<50 { await Task.yield() }
+        }
         posted.append(notice)
     }
 }
@@ -36,9 +41,10 @@ struct OperationNotifierTests {
         OperationNotifier(scheduler: scheduler, isFrontmost: { frontmost })
     }
 
-    @Test func nothingIsRequestedUntilAnOperationStarts() {
+    @Test func nothingIsRequestedUntilAnOperationStarts() async {
         let scheduler = RecordingScheduler()
-        _ = notifier(scheduler, frontmost: false)
+        let notifier = notifier(scheduler, frontmost: false)
+        await notifier.flushPending()
         #expect(scheduler.authorizationRequests == 0)
         #expect(scheduler.posted.isEmpty)
     }
@@ -105,6 +111,7 @@ struct OperationNotifierTests {
 
     @Test func noticesArriveInTheOrderTheyFinished() async {
         let scheduler = RecordingScheduler()
+        scheduler.slowWork = .reindex
         let notifier = notifier(scheduler, frontmost: false)
         notifier.started(operation())
         notifier.finished(operation(.reindex), outcome: .succeeded)

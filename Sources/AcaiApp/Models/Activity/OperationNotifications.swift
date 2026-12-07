@@ -21,7 +21,8 @@ struct AppForeground {
 
 /// Posts a finished operation as a local notification, with its address along in `userInfo`.
 struct UserNotificationScheduler: OperationNotificationScheduling {
-    static let addressKey = "de.kraftsoftware.Acai.address"
+    /// `nonisolated`: conforming to a `@MainActor` protocol isolates the type, and the delegate is not.
+    nonisolated static let addressKey = "de.kraftsoftware.Acai.address"
 
     func requestAuthorization() async -> Bool {
         do {
