@@ -15,13 +15,16 @@ final class ActivityCenter: ObservableObject {
     var onPersistenceFailure: (@MainActor (any Error) -> Void)?
 
     private let store: InterruptedOperationStore?
+    private let backgroundTask: (any BackgroundTaskAsserting)?
     private var ledger = ActivityLedger()
     /// Each write awaits the one before it, so an older snapshot never lands last.
     private var lastWrite: Task<Void, Never>?
 
-    /// A `nil` store keeps the ledger in memory only.
-    init(store: InterruptedOperationStore? = nil) {
+    /// A `nil` store keeps the ledger in memory only; a `nil` `backgroundTask` means the platform
+    /// suspends nothing, so there is no time to ask for.
+    init(store: InterruptedOperationStore? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil) {
         self.store = store
+        self.backgroundTask = backgroundTask
         guard let store else { return }
         let loaded = store.load()
         ledger = reconciled(loaded)
@@ -90,6 +93,7 @@ final class ActivityCenter: ObservableObject {
         defer {
             operations.removeAll { $0.id == id }
             end(id, succeeded: succeeded)
+            if operations.isEmpty { backgroundTask?.end() }
         }
         let result = try await awaitCancellable(task)
         succeeded = result != nil
@@ -118,6 +122,33 @@ final class ActivityCenter: ObservableObject {
     /// Awaits the ledger writes already scheduled; tests read the file only after this.
     func flushPersistence() async {
         await lastWrite?.value
+    }
+
+    // MARK: - Background Continuation
+
+    /// Lets work the user already started keep running once the app leaves the screen. Nothing is
+    /// started here, and with nothing in flight no time is asked for.
+    func continueInBackground() {
+        guard !operations.isEmpty else { return }
+        backgroundTask?.begin { [weak self] in self?.interruptForReclaimedBackgroundTime() }
+    }
+
+    func stopContinuingInBackground() {
+        backgroundTask?.end()
+    }
+
+    /// The system is taking the time back: what is still running is recorded as unfinished before it
+    /// is cancelled, so this launch and the next one report it rather than the pre-operation state.
+    func interruptForReclaimedBackgroundTime() {
+        if !ledger.inFlight.isEmpty {
+            ledger.interrupted = withoutSuperseded(ledger.interrupted + ledger.inFlight)
+            ledger.inFlight = []
+            interruptedOperations = ledger.interrupted
+            persist()
+        }
+        for operation in operations {
+            operation.requestCancel()
+        }
     }
 
     // MARK: - Interruption Ledger

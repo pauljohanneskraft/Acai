@@ -20,6 +20,9 @@ public struct AcaiRootScene: Scene {
     // The one scene's Quick Open — see `QuickOpenPresenter` for why macOS's is per window instead.
     @StateObject private var quickOpenPresenter = QuickOpenPresenter()
     #endif
+    #if os(iOS)
+    @Environment(\.scenePhase) private var scenePhase
+    #endif
 
     public init() {
         #if os(iOS)
@@ -45,6 +48,18 @@ public struct AcaiRootScene: Scene {
                 #if os(iOS)
                 // The clock, date and battery would otherwise differ in every UI-test screenshot.
                 .statusBarHidden(UITestFixtureResolver().resolveBaseDir() != nil)
+                // Only iOS suspends a backgrounded app, so only iOS has to ask for the time to
+                // finish what the user already started.
+                .onChange(of: scenePhase) { _, phase in
+                    switch phase {
+                    case .background:
+                        projectStore.activityCenter.continueInBackground()
+                    case .active:
+                        projectStore.activityCenter.stopContinuingInBackground()
+                    default:
+                        break
+                    }
+                }
                 #endif
         }
         // A shortcut bound only in a macOS-only command is silently missing from an iPad's hardware
