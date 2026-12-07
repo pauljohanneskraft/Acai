@@ -27234,6 +27234,248 @@
           }
         }
       }
+    },
+    "View.ExemptionsEditor.Exemptions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausnahmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemptions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemptions"
+          }
+        }
+      }
+    },
+    "View.ExemptionsEditor.NoExemptions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ausnahmen – dieses Budget gilt für alles, was es erfasst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exemptions — this budget applies to everything it matches."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune exemption – ce budget s’applique à tout ce qu’il sélectionne."
+          }
+        }
+      }
+    },
+    "View.ExemptionsEditor.AddExemption" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausnahme hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add exemption"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une exemption"
+          }
+        }
+      }
+    },
+    "View.ExemptionsEditor.Delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        }
+      }
+    },
+    "View.ExemptionsEditor.Exemption %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausnahme %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemption %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemption %lld"
+          }
+        }
+      }
+    },
+    "View.ExemptionsEditor.DeleteExemption %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausnahme %lld löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete exemption %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’exemption %lld"
+          }
+        }
+      }
+    },
+    "View.ExemptionsEditor.ExemptWhereAllMatch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typen ausnehmen, auf die alles davon zutrifft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exempt types where all of these match"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exempter les types auxquels tout ceci s’applique"
+          }
+        }
+      }
+    },
+    "BudgetExemptions.Problem.ExemptsEverything" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Ausnahme trifft auf jeden Typ zu, sodass das Budget nie etwas melden würde. Schränke sie ein oder lösche sie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This exemption matches every type, so the budget would never report anything. Narrow it or delete it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette exemption correspond à tous les types, donc le budget ne signalerait jamais rien. Restreignez-la ou supprimez-la."
+          }
+        }
+      }
+    },
+    "BudgetExemptions.Problem.BlankPattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Muster darf nicht leer sein – gib einen Namen oder einen Glob ein oder leere das Feld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pattern cannot be blank — enter a name or a glob, or clear the field."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un motif ne peut pas être vide – saisissez un nom ou un glob, ou videz le champ."
+          }
+        }
+      }
+    },
+    "BudgetExemptions.Problem.PaddedPattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Muster darf nicht mit einem Leerzeichen beginnen oder enden – kein Typ- oder Modulname hat eines."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pattern cannot start or end with a space — no type or module name has one."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un motif ne peut pas commencer ou finir par une espace – aucun nom de type ou de module n’en comporte."
+          }
+        }
+      }
+    },
+    "BudgetExemptions.Problem.PatternTooLong %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Muster ist auf %lld Zeichen begrenzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pattern is limited to %lld characters."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un motif est limité à %lld caractères."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
