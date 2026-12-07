@@ -20,8 +20,7 @@ struct SelectorAnnotationFacetTests {
         return graph.nodes.filter(selector.matches).map(\GraphView.Node.id).sorted()
     }
 
-    /// Java writes `@Entity(name = "x")`, Dart `@Entity('x')`, Python a bare `entity` — one selector
-    /// has to reach all of them, which is the whole point of storing the bare name.
+    /// One selector has to reach Java's `@Entity(name = "x")`, Dart's `@Entity('x')` and Python's bare `entity`.
     @Test("One selector reaches the same marker whatever spelling the source used")
     func oneSelectorReachesEverySourceSpelling() {
         let types = [

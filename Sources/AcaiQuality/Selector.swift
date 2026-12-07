@@ -11,8 +11,7 @@ public struct Selector: Codable, Hashable, Sendable {
     public var typeGlob: String?
     /// Required UML stereotype (e.g. `entity`, `repository`), resolved from annotations + kind.
     public var stereotype: String?
-    /// Required annotation marker, named as the model stores it — the bare name, without a leading
-    /// `@` or an argument list (`Entity`). Compared case-insensitively.
+    /// Required annotation marker as the model stores it: the bare name (`Entity`), matched case-insensitively.
     public var annotation: String?
     /// Minimum visibility the type must have (e.g. `public`).
     public var minimumAccess: AccessLevel?

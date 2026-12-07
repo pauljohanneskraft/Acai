@@ -1,12 +1,8 @@
-/// One annotation, attribute or decorator as the model stores it: the bare marker name, with any
-/// argument text kept beside it. Every parser reduces its language's spelling (`@Entity(name = "x")`,
-/// `@JsonKey(name: 'id')`, `dataclass`) to this one shape, so the same marker reads the same in
-/// every output whatever language it came from.
+/// One annotation, attribute or decorator in the one shape every parser reduces its language's spelling to.
 public struct Annotation: Codable, Equatable, Hashable, Sendable {
     /// The marker's simple name: no leading `@`, no argument list, no package qualifier.
     public var name: String
-    /// The argument list as written, without its enclosing parentheses. `nil` when the source
-    /// writes none, or writes an empty pair.
+    /// The argument list as written, without its parentheses; `nil` when the source writes none or an empty pair.
     public var arguments: String?
 
     public init(name: String, arguments: String? = nil) {
@@ -14,8 +10,7 @@ public struct Annotation: Codable, Equatable, Hashable, Sendable {
         self.arguments = arguments
     }
 
-    /// Reduces one annotation as the source spells it — the single place a raw spelling becomes a
-    /// stored annotation.
+    /// The one place a raw spelling becomes a stored annotation.
     public init(source: String) {
         var text = source.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix("@") { text.removeFirst() }
@@ -36,7 +31,6 @@ public struct Annotation: Codable, Equatable, Hashable, Sendable {
         self.arguments = arguments
     }
 
-    /// The form ``EntryPointMarkers``, ``LanguageConfiguration/annotationStereotypes`` and a quality
-    /// selector's annotation facet are keyed on.
+    /// The form entry-point markers, annotation stereotypes and a selector's annotation facet are keyed on.
     public var matchKey: String { name.lowercased() }
 }
