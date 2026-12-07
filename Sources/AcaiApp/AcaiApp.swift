@@ -22,6 +22,10 @@ public struct AcaiRootScene: Scene {
     #endif
 
     public init() {
+        // A journey keeps the app frontmost, and a permission prompt would interrupt it.
+        if UITestFixtureResolver().resolveBaseDir() == nil {
+            ProjectStore.app.activityCenter.announceFinishedOperations(namingCodebasesFrom: .app)
+        }
         #if os(iOS)
         // A text cursor blinks, so any capture of a focused field alternates forever and never
         // settles — the caret is per-run content in the same way a clock is. Hidden for a UI-test
