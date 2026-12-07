@@ -29,12 +29,14 @@ struct CFamilyMemberExtractor {
     ) -> Member {
         let simpleName = typeReferences.lastComponent(of: info.name)
         let returnType = typeReferences.typeReference(
-            from: node.child(byFieldName: "type"), declarator: CFamilyDeclarator())
+            from: node.child(byFieldName: "type"),
+            declarator: CFamilyDeclarator(pointerDepth: info.pointerDepth))
         let kind = memberKind(name: simpleName, ownerName: ownerName, hasReturnType: returnType != nil)
         // `int rank() override;` hangs the virtual specifier off the declarator, not the declaration,
         // so an override that is declared rather than defined inline needs it read from there too.
         let functionModifiers = (modifiers(from: node)
-            + virtualSpecifiers(in: node.child(byFieldName: "declarator"))).uniqued()
+            + virtualSpecifiers(in: node.child(byFieldName: "declarator"))
+            + trailingQualifiers(in: node.child(byFieldName: "declarator"))).uniqued()
         return Member(
             name: simpleName, kind: kind,
             accessLevel: freeFunctionAccessLevel(
@@ -114,11 +116,12 @@ struct CFamilyMemberExtractor {
                 isVirtual = true
             }
         }
-        // No plain `virtual` modifier exists in the closed `Modifier` enum; a pure virtual (`= 0`)
-        // maps to `.abstract`, an ordinary virtual is left unmarked.
-        if isVirtual, let defaultValue = node.child(byFieldName: "default_value"),
-           defaultValue.text(in: context) == "0" {
-            modifiers.append(.abstract)
+        if isVirtual {
+            modifiers.append(.virtual)
+            // A pure virtual (`= 0`) is abstract as well: there is no implementation to inherit.
+            if node.child(byFieldName: "default_value")?.text(in: context) == "0" {
+                modifiers.append(.abstract)
+            }
         }
         return modifiers
     }
@@ -165,6 +168,29 @@ struct CFamilyMemberExtractor {
         return node.children()
             .filter { $0.nodeType == "virtual_specifier" }
             .compactMap { virtualSpecifierModifier($0.text(in: context)) }
+    }
+
+    /// A trailing `const` qualifies the function, so it hangs off the declarator, not the type.
+    private func trailingQualifiers(in node: Node?) -> [Modifier] {
+        guard let declarator = functionDeclarator(in: node) else { return [] }
+        return declarator.children()
+            .filter { $0.nodeType == "type_qualifier" }
+            .compactMap { typeQualifierModifier($0.text(in: context)) }
+    }
+
+    private static let declaratorWrapperTypes: Set<String> = [
+        "pointer_declarator", "reference_declarator", "parenthesized_declarator"
+    ]
+
+    /// Descends the pointer/reference layers of `Engine *make() const` to the function itself.
+    private func functionDeclarator(in node: Node?) -> Node? {
+        var current = node
+        while let candidate = current {
+            if candidate.nodeType == "function_declarator" { return candidate }
+            guard Self.declaratorWrapperTypes.contains(candidate.nodeType ?? "") else { return nil }
+            current = candidate.child(byFieldName: "declarator")
+        }
+        return nil
     }
 
     private func virtualSpecifierModifier(_ text: String) -> Modifier? {

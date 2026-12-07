@@ -39,7 +39,8 @@ extension CFamilyExtractor {
                 appendMethodDefinition(
                     child, ownerName: ownerName, access: access,
                     members: &members, pendingBodies: &pendingBodies)
-            case "struct_specifier", "union_specifier", "class_specifier", "enum_specifier":
+            case "struct_specifier", "union_specifier", "class_specifier", "enum_specifier",
+                 "alias_declaration":
                 appendNestedType(child, into: &nestedTypes)
             case "template_declaration":
                 appendTemplateMember(child, ownerName: ownerName, access: access,
@@ -132,6 +133,11 @@ extension CFamilyExtractor {
 
     @discardableResult
     private mutating func appendNestedType(_ node: Node, into nestedTypes: inout [TypeDeclaration]) -> Bool {
+        if node.nodeType == "alias_declaration" {
+            guard let decl = aliasDeclaration(node) else { return false }
+            nestedTypes.append(decl)
+            return true
+        }
         guard node.child(byFieldName: "body") != nil else { return false }
         switch node.nodeType {
         case "struct_specifier", "union_specifier", "class_specifier":
@@ -157,7 +163,7 @@ extension CFamilyExtractor {
             case "field_declaration":
                 appendField(child, ownerName: ownerName, access: access,
                             members: &members, nestedTypes: &nestedTypes)
-            case "class_specifier", "struct_specifier", "union_specifier":
+            case "class_specifier", "struct_specifier", "union_specifier", "alias_declaration":
                 appendNestedType(child, into: &nestedTypes)
             default:
                 break

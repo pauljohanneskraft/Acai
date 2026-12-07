@@ -19,6 +19,9 @@ struct Product {
     double base;
     double discount;
     struct Logger audit;
+    struct Logger *trace;
+    char code[8];
+    struct Product **related;
 };
 
 static double product_price(struct Product *product) {

@@ -5,7 +5,7 @@ classDiagram
         +review() void
     }
     class root_OrderService["OrderService"] {
-        +gateway PaymentGateway
+        +gateway PaymentGateway *
         +place() void
     }
     class root_PaymentGateway["PaymentGateway"]
@@ -21,5 +21,5 @@ classDiagram
     style root_Receipt stroke:#2e7d32,stroke-width:3px
     style root_User stroke:#f9a825,stroke-width:3px
     root_User <|-- root_AdminUser
-    root_OrderService *-- "1" root_PaymentGateway : gateway
+    root_OrderService o-- "0..1" root_PaymentGateway : gateway
     root_Account <|-- root_User
