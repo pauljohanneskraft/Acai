@@ -137,7 +137,7 @@ final class ProjectStore: ObservableObject {
                 .appendingPathComponent("AcaiApp", isDirectory: true)
             #endif
         }
-        self.activityCenter = ActivityCenter(store: InterruptedOperationStore(baseDir: self.baseDir))
+        self.activityCenter = ActivityCenter(baseDir: self.baseDir)
         try? fileManager.createDirectory(at: self.baseDir, withIntermediateDirectories: true)
         try? fileManager.createDirectory(at: projectsDir, withIntermediateDirectories: true)
         try? fileManager.createDirectory(at: diagramsDir, withIntermediateDirectories: true)

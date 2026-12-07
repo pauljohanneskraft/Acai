@@ -15,18 +15,31 @@ final class ActivityCenter: ObservableObject {
     var onPersistenceFailure: (@MainActor (any Error) -> Void)?
 
     private let store: InterruptedOperationStore?
+    private let backgroundTask: (any BackgroundTaskAsserting)?
+    /// Operations the system took background time back from: `end` marks these interrupted, not dropped.
+    private var reclaimed: Set<ActivityOperation.ID> = []
     private var ledger = ActivityLedger()
     /// Each write awaits the one before it, so an older snapshot never lands last.
     private var lastWrite: Task<Void, Never>?
 
-    /// A `nil` store keeps the ledger in memory only.
-    init(store: InterruptedOperationStore? = nil) {
+    /// A `nil` store keeps the ledger in memory only; a `nil` `backgroundTask` means nothing suspends the app.
+    init(store: InterruptedOperationStore? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil) {
         self.store = store
+        self.backgroundTask = backgroundTask
         guard let store else { return }
         let loaded = store.load()
         ledger = reconciled(loaded)
         interruptedOperations = ledger.interrupted
         if ledger != loaded { persist() }
+    }
+
+    /// The running app's center: its ledger under `baseDir` and whatever assertion the platform offers.
+    convenience init(baseDir: URL) {
+        #if os(iOS)
+        self.init(store: InterruptedOperationStore(baseDir: baseDir), backgroundTask: UIKitBackgroundTaskAssertion())
+        #else
+        self.init(store: InterruptedOperationStore(baseDir: baseDir))
+        #endif
     }
 
     func isBusy(_ subject: ActivityOperation.Subject) -> Bool {
@@ -90,6 +103,7 @@ final class ActivityCenter: ObservableObject {
         defer {
             operations.removeAll { $0.id == id }
             end(id, succeeded: succeeded)
+            if operations.isEmpty { backgroundTask?.end() }
         }
         let result = try await awaitCancellable(task)
         succeeded = result != nil
@@ -118,6 +132,26 @@ final class ActivityCenter: ObservableObject {
     /// Awaits the ledger writes already scheduled; tests read the file only after this.
     func flushPersistence() async {
         await lastWrite?.value
+    }
+
+    // MARK: - Background Continuation
+
+    /// Lets work the user already started keep running once the app leaves the screen; nothing starts here.
+    func continueInBackground() {
+        guard !operations.isEmpty else { return }
+        backgroundTask?.begin { [weak self] in self?.interruptForReclaimedBackgroundTime() }
+    }
+
+    func stopContinuingInBackground() {
+        backgroundTask?.end()
+    }
+
+    /// The system is taking the time back: cancelling discards the result, so the work is reported unfinished.
+    private func interruptForReclaimedBackgroundTime() {
+        reclaimed.formUnion(ledger.inFlight.map(\.id))
+        for operation in operations {
+            operation.requestCancel()
+        }
     }
 
     // MARK: - Interruption Ledger
@@ -190,10 +224,14 @@ final class ActivityCenter: ObservableObject {
 
     /// Finishing also clears the unfinished records it leaves consistent again.
     private func end(_ id: ActivityOperation.ID, succeeded: Bool) {
+        let wasReclaimed = reclaimed.remove(id) != nil
         guard let record = ledger.inFlight.first(where: { $0.id == id }) else { return }
         ledger.inFlight.removeAll { $0.id == id }
         if succeeded {
             ledger.interrupted.removeAll { record.resumption.resolves($0.resumption) }
+            interruptedOperations = ledger.interrupted
+        } else if wasReclaimed {
+            ledger.interrupted = withoutSuperseded(ledger.interrupted + [record])
             interruptedOperations = ledger.interrupted
         }
         persist()
