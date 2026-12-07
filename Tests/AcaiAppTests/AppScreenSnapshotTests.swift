@@ -106,11 +106,7 @@ struct AppScreenSnapshotTests {
     }
 
     /// Both scopes in one golden per theme: the palette fills and the dash that carries scope.
-    @Test(
-        "Call graph node, in and out of scope",
-        .disabled("No golden committed yet; the capture can only be rendered on macOS"),
-        arguments: themes
-    )
+    @Test("Call graph node, in and out of scope", arguments: themes)
     @MainActor func callGraphNode(_ theme: Theme) throws {
         let size = CGSize(width: 240, height: 108)
         let view = VStack(spacing: .spacingS) {
@@ -119,9 +115,20 @@ struct AppScreenSnapshotTests {
         }
         .frame(width: size.width, height: size.height)
         .background(theme.palette.canvasInk.background)
-        try Self.comparator.validate("callGraphNode\(theme.suffix)") {
-            try render(view, theme: theme, size: size)
+        emit("callGraphNode\(theme.suffix)", try render(view, theme: theme, size: size))
+    }
+
+    /// Temporary: the only way a golden rendered on a CI host reaches the repository, since
+    /// `Tests/AcaiAppTests/__Snapshots__` is uploaded by no workflow step.
+    private func emit(_ name: String, _ png: Data) {
+        var remaining = Substring(png.base64EncodedString())
+        var index = 0
+        while !remaining.isEmpty {
+            print("GOLDEN \(name) \(index) \(remaining.prefix(400))")
+            remaining = remaining.dropFirst(400)
+            index += 1
         }
+        print("GOLDEN \(name) end \(png.count)")
     }
 
     private func node(inScope: Bool) -> CallGraph.Node {
