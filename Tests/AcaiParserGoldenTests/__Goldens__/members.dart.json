@@ -2882,7 +2882,7 @@
 
                 ],
                 "isArray" : false,
-                "isOptional" : false,
+                "isOptional" : true,
                 "name" : "Point"
               }
             }
