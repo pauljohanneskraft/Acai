@@ -2,9 +2,7 @@ import SwiftUI
 import AcaiAppModel
 import AcaiQuality
 
-/// Editor for a budget's exemptions — the `exclude` carve-outs that hold a type or module outside an
-/// otherwise matching budget. An entry that would exempt everything, or whose glob is malformed,
-/// shows its reason inline and blocks saving the rules.
+/// Editor for a budget's `exclude` carve-outs: the types an otherwise matching budget skips.
 struct ExemptionsEditor: View {
     @Binding var budget: MetricBudget
     let identifierPrefix: String
@@ -21,8 +19,10 @@ struct ExemptionsEditor: View {
                     identifier: "\(identifierPrefix).emptyState",
                     fillsContainer: false,
                     actions: {
-                        Button(.app("View.ExemptionsEditor.AddExemption"), systemImage: "plus", action: add)
-                            .accessibilityIdentifier("\(identifierPrefix).emptyState.add")
+                        Button(action: add) {
+                            Label(.app("View.ExemptionsEditor.AddExemption"), systemImage: "plus")
+                        }
+                        .accessibilityIdentifier("\(identifierPrefix).emptyState.add")
                     })
             } else {
                 ForEach(exemptions.selectors.indices, id: \.self) { index in
@@ -43,14 +43,13 @@ struct ExemptionsEditor: View {
             Button(action: add) {
                 Label(.app("View.ExemptionsEditor.AddExemption"), systemImage: "plus.circle.fill")
                     .labelStyle(.iconOnly)
+                    .padding(.spacingS)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.spacingS)
-            .contentShape(Rectangle())
             .help(.app("View.ExemptionsEditor.AddExemption"))
             .accessibilityLabel(.app("View.ExemptionsEditor.AddExemption"))
             .accessibilityIdentifier("\(identifierPrefix).add")
-            .keyboardShortcut("e", modifiers: [.command, .shift])
         }
     }
 
@@ -61,14 +60,16 @@ struct ExemptionsEditor: View {
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button(role: .destructive, action: { remove(index) }) {
+                Button(role: .destructive) {
+                    remove(index)
+                } label: {
                     Label(.app("View.ExemptionsEditor.Delete"), systemImage: "minus.circle.fill")
                         .labelStyle(.iconOnly)
                         .foregroundStyle(.red)
+                        .padding(.spacingS)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.spacingS)
-                .contentShape(Rectangle())
                 .help(.app("View.ExemptionsEditor.Delete"))
                 .accessibilityLabel(.app("View.ExemptionsEditor.DeleteExemption \(index + 1)"))
                 .accessibilityIdentifier("\(identifierPrefix).\(index).delete")
@@ -85,9 +86,13 @@ struct ExemptionsEditor: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("\(identifierPrefix).\(index)")
         .contextMenu {
-            Button(.app("View.ExemptionsEditor.AddExemption"), systemImage: "plus", action: add)
-            Button(.app("View.ExemptionsEditor.Delete"), systemImage: "trash", role: .destructive) {
+            Button(action: add) {
+                Label(.app("View.ExemptionsEditor.AddExemption"), systemImage: "plus")
+            }
+            Button(role: .destructive) {
                 remove(index)
+            } label: {
+                Label(.app("View.ExemptionsEditor.Delete"), systemImage: "trash")
             }
         }
     }
@@ -108,8 +113,7 @@ struct ExemptionsEditor: View {
 
     // MARK: - Mutation
 
-    /// Reads and writes through `BudgetExemptions` rather than `budget.target.exclude` directly, so
-    /// an emptied list goes back to absent by the one rule the model states.
+    /// Goes through `BudgetExemptions`, so an emptied list goes back to absent by one stated rule.
     private func selector(_ index: Int) -> Binding<AcaiQuality.Selector> {
         Binding(
             get: { exemptions.selectors.indices.contains(index) ? exemptions.selectors[index] : .init() },

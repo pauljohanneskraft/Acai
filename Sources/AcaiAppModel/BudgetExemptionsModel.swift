@@ -1,15 +1,12 @@
 import Foundation
 import AcaiQuality
 
-/// A metric budget's `exclude` carve-outs as the editor works with them: the list a form shows, the
-/// problem that stops an entry being saved, and the `[Selector]?` a rules file stores.
+/// A metric budget's `exclude` carve-outs, as the editor shows, validates and stores them.
 public struct BudgetExemptions: Sendable, Equatable {
 
-    /// Why an exemption cannot be saved. Spelled as cases rather than text because `AcaiAppModel` is
-    /// shared with the widget and holds no localized strings.
+    /// Why an exemption cannot be saved — cases, not text: `AcaiAppModel` holds no localized strings.
     public enum Problem: Sendable, Equatable, CaseIterable {
-        /// Every facet is absent or matches everything, so the carve-out removes every node from the
-        /// budget and the budget stops reporting — indistinguishable from deleting it.
+        /// Nothing narrows the carve-out, so it removes every node and its budget stops reporting.
         case exemptsEverything
         /// A pattern holding only whitespace: it names nothing and matches nothing.
         case blankPattern
@@ -32,8 +29,7 @@ public struct BudgetExemptions: Sendable, Equatable {
         self.init(budget.target.exclude ?? [])
     }
 
-    /// Appends an entry with no facet set. It reads as `exemptsEverything` until the user fills one
-    /// in, which is what keeps a half-written row from being saved.
+    /// Appends an entry with no facet set, which reads as `exemptsEverything` until it is filled in.
     public mutating func add() {
         selectors.append(Selector())
     }
@@ -57,8 +53,7 @@ public struct BudgetExemptions: Sendable, Equatable {
         selectors.indices.allSatisfy { problem(at: $0) == nil }
     }
 
-    /// What the rules file stores: an emptied list goes back to absent, so a budget that never had
-    /// exemptions round-trips without gaining an empty `exclude` key.
+    /// An emptied list goes back to absent, so a budget without exemptions gains no `exclude` key.
     public var stored: [Selector]? {
         selectors.isEmpty ? nil : selectors
     }
@@ -89,8 +84,7 @@ private struct ExemptionCheck {
         return nil
     }
 
-    /// Whether any facet actually narrows the carve-out. An all-`*` glob, a blank name, a zero
-    /// minimum and an absent facet all match every node, so none of them narrows anything.
+    /// An all-`*` glob, a blank name, a zero minimum and an absent facet all match every node.
     private var narrows: Bool {
         narrowingPattern(selector.module) || narrowingPattern(selector.typeGlob)
             || narrowingName(selector.stereotype) || narrowingName(selector.annotation)
@@ -111,8 +105,7 @@ private struct ExemptionCheck {
 }
 
 extension QualityRules {
-    /// The editor's save gate: a half-written or everything-matching carve-out must be fixed or
-    /// deleted before the rules can be written, rather than silently disabling its budget.
+    /// The editor's save gate: an everything-matching carve-out must be fixed or deleted first.
     public var budgetExemptionsAreValid: Bool {
         budgets.allSatisfy { BudgetExemptions(of: $0).isValid }
     }
