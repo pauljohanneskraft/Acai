@@ -33,6 +33,15 @@ final class ActivityCenter: ObservableObject {
         if ledger != loaded { persist() }
     }
 
+    /// The running app's center: its ledger under `baseDir` and whatever assertion the platform offers.
+    convenience init(baseDir: URL) {
+        #if os(iOS)
+        self.init(store: InterruptedOperationStore(baseDir: baseDir), backgroundTask: UIKitBackgroundTaskAssertion())
+        #else
+        self.init(store: InterruptedOperationStore(baseDir: baseDir))
+        #endif
+    }
+
     func isBusy(_ subject: ActivityOperation.Subject) -> Bool {
         guard subject != .none else { return false }
         return operations.contains { $0.subject == subject }
