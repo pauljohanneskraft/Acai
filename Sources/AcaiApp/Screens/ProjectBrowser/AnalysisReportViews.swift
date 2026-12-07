@@ -151,8 +151,27 @@ struct HealthReportView: View {
             if !report.discoveredRoots.isEmpty {
                 DiscoveredRootsView(roots: report.discoveredRoots, isFallbackOnly: report.isFallbackOnly)
             }
+            resolution
             diagnostics
         }
+    }
+
+    /// Scored and shown apart from the parse score: an ambiguous name means an edge may be missing,
+    /// not that the file failed to parse.
+    private var resolution: some View {
+        let percent = Int((report.resolutionScore * 100).rounded())
+        let ambiguous = report.resolutionDiagnostics.count
+        return Label {
+            Text(.app("View.HealthReportView.NameResolution \(percent) \(ambiguous)"))
+        } icon: {
+            Image(systemName: "arrow.triangle.branch")
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("healthReport.resolutionScore")
+        .accessibilityLabel(
+            Text(.app("View.HealthReportView.NameResolutionLabel \(percent) \(ambiguous)")))
     }
 
     @ViewBuilder private var diagnostics: some View {

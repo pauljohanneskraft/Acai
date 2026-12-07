@@ -27,19 +27,73 @@ struct HealthCheckTests {
         let diagnostics = [
             ParseDiagnostic(
                 location: SourceLocation(filePath: "B.swift", line: 9, column: 1),
-                kind: .unresolvedReference, message: "unresolved Foo"),
+                kind: .error, message: "could not parse"),
             ParseDiagnostic(
                 location: SourceLocation(filePath: "A.swift", line: 3, column: 1),
-                kind: .unresolvedReference, message: "unresolved Bar")
+                kind: .missing, message: "missing '}'")
         ]
         let report = HealthCheck(
             artifact: artifact([type("A"), type("B")], diagnostics: diagnostics)).report
-        // 2 diagnostics / 2 types → penalty 1.0 → score 0.
+        // 2 scored diagnostics / 2 types → penalty 1.0 → score 0.
         #expect(report.score == 0)
         #expect(report.diagnosticCount == 2)
-        #expect(report.countsByKind["unresolvedReference"] == 2)
+        #expect(report.countsByKind["error"] == 1)
+        #expect(report.countsByKind["missing"] == 1)
         // Sorted by file path then line.
         #expect(report.diagnostics.map(\.location.filePath) == ["A.swift", "B.swift"])
+    }
+
+    /// The whole point of the split: an ambiguous name and a half-read manifest mean an edge may be
+    /// missing, not that the source failed to parse, so neither may touch the trust score.
+    @Test func ambiguityAndIncompleteDiscoveryLeaveTrustUntouched() {
+        let diagnostics = [
+            ParseDiagnostic(
+                location: SourceLocation(filePath: "A.swift", line: 3, column: 1),
+                kind: .unresolvedReference, message: "ambiguous Bar"),
+            ParseDiagnostic(
+                location: SourceLocation(filePath: "B.swift", line: 9, column: 1),
+                kind: .unresolvedReference, message: "ambiguous Foo"),
+            ParseDiagnostic(
+                location: SourceLocation(filePath: "Package.swift", line: 1, column: 1),
+                kind: .incompleteDiscovery, message: "manifest not fully read")
+        ]
+        let report = HealthCheck(
+            artifact: artifact([type("A"), type("B")], diagnostics: diagnostics)).report
+        #expect(report.score == 1)
+        #expect(report.diagnosticCount == 3)
+        // 2 ambiguous names / 2 types → the resolution penalty is total, and lands only there.
+        #expect(report.resolutionScore == 0)
+        #expect(report.resolutionDiagnostics.map(\.location.filePath) == ["A.swift", "B.swift"])
+    }
+
+    /// `invalidPattern` is a `.gitignore` rule that could not be read: the files that were found
+    /// parsed fine, so it scores on neither axis.
+    @Test func anUnreadableIgnoreRuleScoresOnNeitherAxis() {
+        let report = HealthCheck(artifact: artifact([type("A")], diagnostics: [
+            ParseDiagnostic(
+                location: SourceLocation(filePath: ".gitignore", line: 2, column: 1),
+                kind: .invalidPattern, message: "unreadable rule")
+        ])).report
+        #expect(report.score == 1)
+        #expect(report.resolutionScore == 1)
+        #expect(report.diagnosticCount == 1)
+    }
+
+    @Test func summaryAgreesWithTheFullReport() {
+        let diagnostics = [
+            ParseDiagnostic(
+                location: SourceLocation(filePath: "A.swift", line: 3, column: 1),
+                kind: .error, message: "could not parse"),
+            ParseDiagnostic(
+                location: SourceLocation(filePath: "B.swift", line: 9, column: 1),
+                kind: .unresolvedReference, message: "ambiguous Foo")
+        ]
+        let check = HealthCheck(artifact: artifact([type("A"), type("B")], diagnostics: diagnostics))
+        let summary = check.summary
+        let report = check.report
+        #expect(summary.score == report.score)
+        #expect(summary.diagnosticCount == report.diagnosticCount)
+        #expect(summary.countsByKind == report.countsByKind)
     }
 
     // MARK: - The scope the parse ran over
@@ -89,15 +143,16 @@ struct HealthCheckTests {
         #expect(!report.isFallbackOnly)
     }
 
-    /// `AcaiRender`'s `AtlasFindings` builds a `Report` through the memberwise initializer with no
-    /// roots to hand it. That target is macOS-only, so a field added here without a default breaks a
-    /// build Linux never sees — pinned here, where it does.
+    /// The memberwise initializer stays callable with the scores and counts alone, so a field added
+    /// to `Report` without a default cannot break a caller — including one in a macOS-only target
+    /// that Linux never compiles.
     @Test func aReportCanBeBuiltWithoutAnyRoots() {
         let report = HealthCheck.Report(
             score: 1, typeCount: 1, diagnosticCount: 0, countsByKind: [:], diagnostics: [])
 
         #expect(report.discoveredRoots.isEmpty)
         #expect(!report.isFallbackOnly)
+        #expect(report.resolutionScore == 1)
     }
 
     @Test func incompleteDiscoveryIsReportedButNotScored() {

@@ -12,9 +12,12 @@ struct HealthTextReport {
 
     private var scoreLines: [String] {
         let percent = Int((report.score * 100).rounded())
+        let resolutionPercent = Int((report.resolutionScore * 100).rounded())
+        let ambiguous = report.resolutionDiagnostics.count
         return [
             "Parse health: \(percent)% "
-            + "(\(report.diagnosticCount) diagnostic(s) across \(report.typeCount) type(s))"
+            + "(\(report.diagnosticCount) diagnostic(s) across \(report.typeCount) type(s))",
+            "Name resolution: \(resolutionPercent)% (\(ambiguous) ambiguous name(s))"
         ]
     }
 

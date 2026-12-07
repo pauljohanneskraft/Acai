@@ -239,12 +239,19 @@ looking at without guessing from a decode failure; a file written before this fi
 | `--output` | file or stdout |
 | `--include-generated` | |
 
-`--health`'s diagnostics include `skipped` (a file over the size ceiling) and `invalidPattern` (a
-`.gitignore` line no rule could be read from) alongside the parser's own `error`, `missing`,
-`unresolvedReference` and `unreadable` — see [What gets parsed](#What-gets-parsed). Two more kinds are
-reported but don't lower the score: `incompleteDiscovery` (a build manifest that couldn't be read or
-fully interpreted, so discovery fell back to probing the filesystem) and `lossyDecoding` (a source
-that isn't valid UTF-8, analysed with each invalid byte replaced by U+FFFD).
+`--health` reports **two** scores. `score` is parse trust, and only a diagnostic that means the
+source could not be read as written lowers it: `error`, `missing`, `unreadable` and `skipped` (a file
+over the size ceiling). `resolutionScore` is scored the same way over `unresolvedReference` alone — a
+name several declared types share, so an edge may be missing even though every file parsed. The two
+are reported side by side rather than folded together, because an ambiguous name is not a parse
+failure; `--format human` prints them as *Parse health* and *Name resolution*.
+
+An ambiguous name is reported **once per file that references it**, at that file's own `file:line`,
+however many edges mention it. The remaining kinds are reported but lower neither score:
+`invalidPattern` (a `.gitignore` line no rule could be read from), `incompleteDiscovery` (a build
+manifest that couldn't be read or fully interpreted, so discovery fell back to probing the
+filesystem) and `lossyDecoding` (a source that isn't valid UTF-8, analysed with each invalid byte
+replaced by U+FFFD). See [What gets parsed](#What-gets-parsed).
 
 The report also carries the scope the parse ran over, under `discoveredRoots`: one entry per project
 root discovery claimed, each with its `path` (relative to the analysed folder, `"."` for the folder

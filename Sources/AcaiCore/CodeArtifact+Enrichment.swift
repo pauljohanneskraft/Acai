@@ -45,77 +45,39 @@ extension CodeArtifact {
         let resolver = TypeIdentityResolver(types: types)
         // `source` is already the referencing type's own id/qualified name, so its module locates
         // the reference for both endpoints — `target` is what that type's own file/module wrote.
-        let moduleByID = Dictionary(
-            types.flattenedTree(counting: counter).map { ($0.id, $0.idScope.module) },
+        // Its declaration site also locates both: an edge carries no line of its own.
+        let scopeByID = Dictionary(
+            types.flattenedTree(counting: counter).map { ($0.id, (module: $0.idScope.module, location: $0.location)) },
             uniquingKeysWith: { first, _ in first })
         var copy = self
-        var diagnostics: [ParseDiagnostic] = []
+        var reporter = AmbiguityReporter()
 
         copy.relationships = relationships.map { rel in
             var resolved = rel
-            let module = moduleByID[rel.source]
-            let source = resolver.resolve(rel.source, referencingModule: module)
-            let target = resolver.resolve(rel.target, referencingModule: module)
+            let scope = scopeByID[rel.source]
+            let source = resolver.resolve(rel.source, referencingModule: scope?.module)
+            let target = resolver.resolve(rel.target, referencingModule: scope?.module)
             resolved.source = source.canonicalName
             resolved.target = target.canonicalName
             // Only ambiguous names (shared by several declared types, left unresolved) are flagged;
             // genuinely external references (`.external`) are the normal case.
-            for (endpoint, kind) in [(source, "source"), (target, "target")] {
+            let location = scope?.location ?? rel.origin.map { SourceLocation(filePath: $0, line: 0, column: 0) }
+            for endpoint in [source, target] {
                 if case .ambiguous(let name) = endpoint {
-                    diagnostics.append(ParseDiagnostic(
-                        location: SourceLocation(filePath: rel.origin ?? "", line: 0, column: 0),
-                        kind: .unresolvedReference,
-                        message: "Ambiguous type reference '\(name)' (\(kind) of a \(rel.kind.rawValue) "
-                            + "relationship): several declared types share this simple name, so the edge "
-                            + "was left unresolved. Qualify the name to disambiguate."))
+                    reporter.record(name, at: location)
                 }
             }
             return resolved
         }
-        let (resolvedTypes, inheritedDiagnostics) = Self.resolvingInheritedTypeNames(types, using: resolver)
-        copy.types = resolvedTypes
-        diagnostics.append(contentsOf: inheritedDiagnostics)
+        copy.types = types.resolvingInheritedTypeNames(using: resolver, reporting: &reporter)
         // Only diagnostics this pass hasn't already recorded: enrichment is documented as idempotent
-        // and re-running it must not grow the list. Duplicates *within* one pass are kept, since two
-        // edges sharing an ambiguous name are two findings.
+        // and re-running it must not grow the list. `reporter` has already collapsed each ambiguous
+        // name to one finding per file, and its message names only that name, so the second pass
+        // reproduces the first pass's diagnostics exactly and every one of them is filtered here.
         let alreadyRecorded = Set(metadata.parseDiagnostics)
         copy.metadata.parseDiagnostics.append(
-            contentsOf: diagnostics.filter { !alreadyRecorded.contains($0) })
+            contentsOf: reporter.diagnostics.filter { !alreadyRecorded.contains($0) })
         return copy
-    }
-
-    /// Rewrites each type's `inheritedTypes[].name` to its canonical id where known, recursing
-    /// into `nestedTypes`. Names with no mapping (external supertypes) are left untouched; a name
-    /// shared by several declared types is left as-is and reported, matching the relationship
-    /// endpoint diagnostic below — an ambiguous supertype is worse than an ambiguous relationship
-    /// endpoint since it silently breaks depth-of-inheritance/number-of-children for the type.
-    private static func resolvingInheritedTypeNames(
-        _ types: [TypeDeclaration], using resolver: TypeIdentityResolver
-    ) -> (types: [TypeDeclaration], diagnostics: [ParseDiagnostic]) {
-        var diagnostics: [ParseDiagnostic] = []
-        let resolvedTypes = types.map { type -> TypeDeclaration in
-            var copy = type
-            let module = type.idScope.module
-            copy.inheritedTypes = type.inheritedTypes.map { ref in
-                var resolved = ref
-                let identity = resolver.resolve(ref.name, referencingModule: module)
-                resolved.name = identity.canonicalName
-                if case .ambiguous(let name) = identity {
-                    diagnostics.append(ParseDiagnostic(
-                        location: type.location ?? SourceLocation(filePath: "", line: 0, column: 0),
-                        kind: .unresolvedReference,
-                        message: "Ambiguous type reference '\(name)' (supertype of '\(type.name)'): "
-                            + "several declared types share this simple name, so the edge was left "
-                            + "unresolved. Qualify the name to disambiguate."))
-                }
-                return resolved
-            }
-            let (nested, nestedDiagnostics) = resolvingInheritedTypeNames(type.nestedTypes, using: resolver)
-            copy.nestedTypes = nested
-            diagnostics.append(contentsOf: nestedDiagnostics)
-            return copy
-        }
-        return (resolvedTypes, diagnostics)
     }
 
     // MARK: - Inheritance vs conformance (in-codebase only)
@@ -324,5 +286,31 @@ private struct CallSiteReceiverResolver {
         }
         guard case .resolved = identity.resolve(currentTypeName) else { return nil }
         return currentTypeName
+    }
+}
+
+extension Array where Element == TypeDeclaration {
+    /// Rewrites each type's `inheritedTypes[].name` to its canonical id where known, recursing into
+    /// `nestedTypes`. Names with no mapping (external supertypes) are left untouched; a name shared
+    /// by several declared types is left as-is and reported at the subtype's own declaration site.
+    func resolvingInheritedTypeNames(
+        using resolver: TypeIdentityResolver, reporting reporter: inout AmbiguityReporter
+    ) -> [TypeDeclaration] {
+        map { type -> TypeDeclaration in
+            var copy = type
+            let module = type.idScope.module
+            copy.inheritedTypes = type.inheritedTypes.map { ref in
+                var resolved = ref
+                let identity = resolver.resolve(ref.name, referencingModule: module)
+                resolved.name = identity.canonicalName
+                if case .ambiguous(let name) = identity {
+                    reporter.record(name, at: type.location)
+                }
+                return resolved
+            }
+            copy.nestedTypes = type.nestedTypes.resolvingInheritedTypeNames(
+                using: resolver, reporting: &reporter)
+            return copy
+        }
     }
 }

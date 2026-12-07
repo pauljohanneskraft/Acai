@@ -125,6 +125,12 @@ Index a codebase and return a summary: languages, type and relationship counts, 
 | `includeGenerated` | boolean | |
 | `health` | boolean | Return the full parse-health report (trust score + diagnostics with `file:line`) instead of the summary. |
 
+The report carries two scores. `score` is parse trust, lowered only by `error`, `missing`,
+`unreadable` and `skipped`; `resolutionScore` is scored the same way over `unresolvedReference`
+alone, so a name several declared types share shows up as a resolution problem rather than dragging
+parse trust down. An ambiguous name is reported once per file that references it, at that file's own
+`file:line`.
+
 The `health: true` report also says which scope the parse ran over, under `discoveredRoots`: one
 entry per project root discovery claimed, each with its `path` (relative to the analysed folder,
 `"."` for the folder itself), the `detector` that claimed it, its `languages`, the `sourceDirs` it
