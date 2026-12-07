@@ -2,9 +2,7 @@ import Testing
 @testable import AcaiDart
 @testable import AcaiCore
 
-/// `tree-sitter-dart` writes the `?` of a nullable type as a childless `nullable_type` sibling that
-/// follows the name and its `type_arguments`, so a reader that folds the arguments and stops there
-/// reports the type as non-optional.
+/// `tree-sitter-dart` writes the `?` of a nullable type as a childless `nullable_type` sibling.
 @Suite("Dart: Nullable Types")
 struct DartNullableTypeTests {
     let parser = DartCodeParser()

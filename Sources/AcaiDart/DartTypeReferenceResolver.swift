@@ -76,9 +76,7 @@ struct DartTypeReferenceResolver {
         )
     }
 
-    /// Folds a `nullable_type` child onto the type read so far: the grammar emits the `?` of
-    /// `List<User>?` as a childless sibling of the name it follows, and wraps the type itself where
-    /// the `?` nests inside type arguments.
+    /// Folds a `nullable_type` child — a childless `?` sibling, or a wrapping parent — onto the type so far.
     func applyNullable(_ node: Node, to type: inout TypeReference?) {
         if node.namedChildren().isEmpty {
             type?.isOptional = true

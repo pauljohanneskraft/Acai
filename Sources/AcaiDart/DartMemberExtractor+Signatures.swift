@@ -131,10 +131,6 @@ extension DartMemberExtractor {
             info.genericParameters = typeReferences.typeParameterList(child)
         case "formal_parameter_list":
             info.parameters = parameterExtractor.parameters(child)
-        case "type_identifier", "void_type", "function_type":
-            if info.returnType == nil {
-                info.returnType = typeReferences.typeReference(child)
-            }
         case "type_arguments":
             if let base = info.returnType {
                 info.returnType = typeReferences.applying(child, to: base)

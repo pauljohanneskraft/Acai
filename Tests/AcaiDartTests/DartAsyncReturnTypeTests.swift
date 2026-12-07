@@ -142,8 +142,7 @@ struct DartAsyncReturnTypeTests {
         #expect(find?.type?.genericArguments.map(\.name) == ["User"])
     }
 
-    /// A member that may return no future at all is not describable as returning the payload, so
-    /// `AsyncReturnUnwrapper` leaves an optional wrapper alone even on an `async` body.
+    /// A member that may return no future at all is not describable as returning the payload.
     @Test func asyncNullableFutureKeepsItsWrapper() {
         let find = member(
             """
