@@ -2,9 +2,9 @@ classDiagram
     %% The user's whole collection: every playlist in one place.
     class Dart_Library["Library"] {
         +playlists List~Playlist~
-        +Library(playlists List)
+        +Library(playlists List?)
         +addPlaylist(playlist Playlist) void
-        +playlist(named String) Playlist
+        +playlist(named String) Playlist?
     }
     %% Shared base for every item in the library.
     class Dart_MediaItem["MediaItem"] {
@@ -43,7 +43,7 @@ classDiagram
         +name String
         +items List~MediaItem~
         +totalDuration double
-        +Playlist(name String, items List)
+        +Playlist(name String, items List?)
         +add(item MediaItem) void
     }
     %% One episode of a podcast.
