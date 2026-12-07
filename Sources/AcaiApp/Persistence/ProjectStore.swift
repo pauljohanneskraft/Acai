@@ -112,8 +112,6 @@ final class ProjectStore: ObservableObject {
         self.analysisStore = analysisStore
         self.diagramWriter = diagramWriter
         let fileManager = FileManager.default
-        // Only the running app's own store reaches the system notification centre.
-        var isAppStore = false
         if let baseDir {
             self.baseDir = baseDir
             self.widgetPublisher = widgetPublisher
@@ -122,7 +120,6 @@ final class ProjectStore: ObservableObject {
             self.widgetPublisher = CodebaseWidgetPublisher(
                 store: CodebaseWidgetSnapshotStore(containerURL: fixtureBaseDir.appendingPathComponent("widget")))
         } else {
-            isAppStore = true
             self.widgetPublisher = widgetPublisher ?? CodebaseWidgetPublisher()
             #if os(macOS)
             let appSupport = try? fileManager.url(
@@ -149,11 +146,6 @@ final class ProjectStore: ObservableObject {
         try? fileManager.createDirectory(at: gitWorktreesDir, withIntermediateDirectories: true)
         activityCenter.onPersistenceFailure = { @MainActor [weak self] error in
             self?.report(.app("Error.ActivityCenter.LedgerWriteFailed \(error.localizedDescription)"))
-        }
-        if isAppStore {
-            activityCenter.announceFinishedOperations { @MainActor [weak self] codebaseID in
-                self?.projects.flatMap(\.codebases).first { $0.id == codebaseID }?.name
-            }
         }
         load()
         activityCenter.pruneInterruptedOperations(

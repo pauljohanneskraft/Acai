@@ -67,10 +67,12 @@ final class OperationNotificationDelegate: NSObject, UNUserNotificationCenterDel
 }
 
 extension ActivityCenter {
-    /// Only the running app's own store calls this: a test process has no notification centre.
-    func announceFinishedOperations(codebaseName: @escaping @MainActor (UUID) -> String?) {
+    /// Only the shipping app calls this: a test process has no notification centre to reach.
+    func announceFinishedOperations(namingCodebasesFrom store: ProjectStore) {
         UNUserNotificationCenter.current().delegate = OperationNotificationDelegate.standard
-        self.codebaseName = codebaseName
+        codebaseName = { @MainActor [weak store] codebaseID in
+            store?.projects.flatMap(\.codebases).first { $0.id == codebaseID }?.name
+        }
         notifier = OperationNotifier(
             scheduler: UserNotificationScheduler(),
             isFrontmost: { AppForeground().isFrontmost })
