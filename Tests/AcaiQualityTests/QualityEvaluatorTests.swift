@@ -8,7 +8,7 @@ struct QualityEvaluatorTests {
 
     private func type(
         _ name: String, kind: TypeKind = .class, module: String = "App",
-        access: AccessLevel = .internal, annotations: [String] = [], members: [Member] = []
+        access: AccessLevel = .internal, annotations: [Annotation] = [], members: [Member] = []
     ) -> TypeDeclaration {
         TypeDeclaration(
             id: name, name: name, qualifiedName: name, kind: kind, accessLevel: access,
@@ -60,7 +60,7 @@ struct QualityEvaluatorTests {
 
     @Test func stereotypeSelectorMatchesAnnotation() {
         let art = artifact(
-            [type("UserRepo", module: "Data", annotations: ["@Repository"]),
+            [type("UserRepo", module: "Data", annotations: [Annotation(name: "Repository")]),
              type("Logger", module: "Core")],
             [Relationship(kind: .dependency, source: "Logger", target: "UserRepo")])
         let rules = QualityRules(forbidden: [

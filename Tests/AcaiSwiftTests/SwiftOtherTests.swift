@@ -105,8 +105,8 @@ struct SwiftOtherTests {
         let artifact = parser.parse(source: source, fileName: "User.swift")
         let user = artifact.types[0]
         #expect(user.members.count == 3)
-        #expect(user.members[0].annotations.contains("@Published"))
-        #expect(user.members[1].annotations.contains("@State"))
+        #expect(user.members[0].annotations.contains(Annotation(name: "Published")))
+        #expect(user.members[1].annotations.contains(Annotation(name: "State")))
     }
 
     @Test func tupleTypes() {
@@ -218,7 +218,7 @@ struct SwiftOtherTests {
         let artifact = parser.parse(source: source, fileName: "Wrapper.swift")
         #expect(artifact.types.count == 1)
         let clamped = artifact.types[0]
-        #expect(clamped.annotations.contains("@propertyWrapper"))
+        #expect(clamped.annotations.contains(Annotation(name: "propertyWrapper")))
     }
 
     @Test func deinitializer() {

@@ -100,7 +100,9 @@ public struct ArtifactGenerator: Sendable {
             enumCases: kind == .enum ? makeEnumCases(random: &random, namer: &namer) : [],
             nestedTypes: nested,
             annotations: random.picks(
-                random.int(in: 0...2), from: ["@Observable", "@Entity", "@MainActor", "@objc"], uniqueBy: \.self),
+                random.int(in: 0...2),
+                from: ["Observable", "Entity", "MainActor", "objc"].map { Annotation(name: $0) },
+                uniqueBy: \.name),
             extensionOf: extensionOf,
             namespace: namespace,
             location: SourceLocation(
@@ -146,7 +148,8 @@ public struct ArtifactGenerator: Sendable {
                 )
             },
             isComputed: random.bool(probability: 0.3),
-            annotations: random.picks(random.int(in: 0...1), from: ["@Published", "@objc"], uniqueBy: \.self),
+            annotations: random.picks(
+                random.int(in: 0...1), from: ["Published", "objc"].map { Annotation(name: $0) }, uniqueBy: \.name),
             location: SourceLocation(
                 filePath: "Sources/Generated/Member.swift", line: random.int(in: 1...400), column: 1),
             callSites: (0..<random.int(in: 0...3)).map { index in

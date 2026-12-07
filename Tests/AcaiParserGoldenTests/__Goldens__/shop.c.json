@@ -325,7 +325,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "public",

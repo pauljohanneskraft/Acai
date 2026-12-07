@@ -116,7 +116,7 @@ struct MermaidRendererTests {
     @Test func classDiagramEmitsAnnotationStereotype() {
         var entity = TypeDeclaration(id: "User", name: "User", qualifiedName: "User", kind: .class,
             accessLevel: .public)
-        entity.annotations = ["@Entity"]
+        entity.annotations = [Annotation(name: "Entity")]
         let artifact = CodeArtifact(metadata: .init(sourceLanguage: .java, filePaths: ["U.java"]), types: [entity])
 
         #expect(ClassDiagramMermaidRenderer().generate(from: artifact).contains("<<entity>>"))

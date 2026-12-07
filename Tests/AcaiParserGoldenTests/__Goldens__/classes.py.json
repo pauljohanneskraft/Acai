@@ -165,7 +165,7 @@
       "target" : "Drawable"
     }
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "public",
@@ -307,7 +307,9 @@
     {
       "accessLevel" : "public",
       "annotations" : [
-        "dataclass"
+        {
+          "name" : "dataclass"
+        }
       ],
       "associatedTypes" : [
 
@@ -544,7 +546,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "abstractmethod"
+            {
+              "name" : "abstractmethod"
+            }
           ],
           "assignments" : [
 
@@ -589,7 +593,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "abstractmethod"
+            {
+              "name" : "abstractmethod"
+            }
           ],
           "assignments" : [
 
@@ -1067,7 +1073,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "property"
+            {
+              "name" : "property"
+            }
           ],
           "assignments" : [
 
@@ -1131,7 +1139,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "staticmethod"
+            {
+              "name" : "staticmethod"
+            }
           ],
           "assignments" : [
 
@@ -1194,7 +1204,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "classmethod"
+            {
+              "name" : "classmethod"
+            }
           ],
           "assignments" : [
 

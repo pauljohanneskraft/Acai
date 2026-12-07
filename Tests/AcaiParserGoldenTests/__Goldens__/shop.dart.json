@@ -139,7 +139,7 @@
       "target" : "Auditable"
     }
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "public",
@@ -768,7 +768,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 
@@ -1193,7 +1195,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 
@@ -1340,7 +1344,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 

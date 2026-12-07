@@ -18,7 +18,7 @@ struct KotlinParameterExtractor {
         let isReadOnly: Bool
         let accessLevel: AccessLevel
         let modifiers: [Modifier]
-        let annotations: [String]
+        let annotations: [Annotation]
     }
 
     func primaryConstructorParams(_ node: Node?) -> [ClassParam] {

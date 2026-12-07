@@ -21,8 +21,7 @@ public struct ModifierClassifier: Sendable {
     /// - Parameters:
     ///   - defaultAccessLevel: Used when no child classifies as an access level (a language's implicit
     ///     visibility, e.g. Java's package-private or Kotlin's public).
-    ///   - annotationNodeTypes: Child node types collected verbatim as annotations (normalized with a
-    ///     leading `@`) rather than passed to `classify`.
+    ///   - annotationNodeTypes: Child node types read as annotations rather than passed to `classify`.
     ///   - classify: Maps a non-annotation child's node type and text to an access level or modifier;
     ///     `nil` for anything else (punctuation, unrelated children).
     ///   - postProcess: Applied after the walk, for a rule that depends on the assembled result rather
@@ -46,14 +45,14 @@ public struct ModifierClassifier: Sendable {
 
         var accessLevel: AccessLevel?
         var modifiers: [Modifier] = []
-        var annotations: [String] = []
+        var annotations: [Annotation] = []
 
         for child in node.children() {
             guard let nodeType = child.nodeType else { continue }
             let childText = child.text(in: context)
 
             if annotationNodeTypes.contains(nodeType) {
-                annotations.append(childText.hasPrefix("@") ? childText : "@\(childText)")
+                annotations.append(Annotation(source: childText))
                 continue
             }
 

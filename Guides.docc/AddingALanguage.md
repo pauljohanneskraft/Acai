@@ -103,7 +103,10 @@ Two more shared collaborators cover the rest of a declaration's syntax:
 - `ModifierClassifier(defaultAccessLevel:annotationNodeTypes:classify:postProcess:)` builds a
   declaration's access level, modifiers and annotations from its `modifiers` node in one call to
   `.modifierInfo(for:in:)` — `AcaiJVM`'s `JavaExtractor` and `KotlinExtractor` each hold their own
-  instance with a different lookup table.
+  instance with a different lookup table. Where your grammar puts annotations somewhere else, reduce
+  each one with [Annotation(source:)](/documentation/acaicore/annotation) rather than storing the
+  source text: the model holds the bare name and its argument text apart, so one marker reads the
+  same whichever language it came from, and matching keys on that name.
 - `DocumentationReader(convention:commentNodeTypes:transparentParentTypes:skippedSiblingTypes:)`
   finds the comment run directly above a declaration (a blank line ends it) and hands it to a
   [DocumentationComment](/documentation/acaicore/documentationcomment) — your language's convention

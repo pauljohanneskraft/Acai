@@ -286,7 +286,9 @@
     {
       "accessLevel" : "public",
       "annotations" : [
-        "decorated_target"
+        {
+          "name" : "decorated_target"
+        }
       ],
       "assignments" : [
 
@@ -732,7 +734,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "public",

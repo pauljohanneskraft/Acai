@@ -20,14 +20,15 @@ struct DartAnnotationTests {
         """
         let artifact = parser.parse(source: source, fileName: "Foo.dart")
         let foo = artifact.types.first { $0.name == "Foo" }
-        // Full annotation text is kept (leading `@` + arguments), matching Kotlin/Java.
-        #expect(foo?.annotations == ["@deprecated", "@Deprecated('use Bar')"])
+        #expect(foo?.annotations == [
+            Annotation(name: "deprecated"), Annotation(name: "Deprecated", arguments: "'use Bar'")
+        ])
 
         let name = foo?.members.first { $0.name == "name" }
-        #expect(name?.annotations == ["@override"])
+        #expect(name?.annotations == [Annotation(name: "override")])
 
         let doThing = foo?.members.first { $0.name == "doThing" }
-        #expect(doThing?.annotations == ["@pragma('vm:prefer-inline')"])
+        #expect(doThing?.annotations == [Annotation(name: "pragma", arguments: "'vm:prefer-inline'")])
     }
 
     @Test func unannotatedMembersStayEmpty() {
@@ -55,8 +56,8 @@ struct DartAnnotationTests {
         """
         let artifact = parser.parse(source: source, fileName: "Color.dart")
         let color = artifact.types.first { $0.name == "Color" }
-        #expect(color?.annotations == ["@deprecated"])
+        #expect(color?.annotations == [Annotation(name: "deprecated")])
         let toString = color?.members.first { $0.name == "toString" }
-        #expect(toString?.annotations == ["@override"])
+        #expect(toString?.annotations == [Annotation(name: "override")])
     }
 }
