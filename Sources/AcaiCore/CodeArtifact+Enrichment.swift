@@ -45,7 +45,7 @@ extension CodeArtifact {
         let resolver = TypeIdentityResolver(types: types)
         // `source` is already the referencing type's own id/qualified name, so its module locates
         // the reference for both endpoints — `target` is what that type's own file/module wrote.
-        // Its declaration site also locates both: an edge carries no line of its own.
+        // Its declaration site locates both: an edge carries no line of its own.
         let scopeByID = Dictionary(
             types.flattenedTree(counting: counter).map { ($0.id, (module: $0.idScope.module, location: $0.location)) },
             uniquingKeysWith: { first, _ in first })
@@ -71,9 +71,8 @@ extension CodeArtifact {
         }
         copy.types = types.resolvingInheritedTypeNames(using: resolver, reporting: &reporter)
         // Only diagnostics this pass hasn't already recorded: enrichment is documented as idempotent
-        // and re-running it must not grow the list. `reporter` has already collapsed each ambiguous
-        // name to one finding per file, and its message names only that name, so the second pass
-        // reproduces the first pass's diagnostics exactly and every one of them is filtered here.
+        // and re-running it must not grow the list. `reporter` collapses each ambiguous name to one
+        // finding per file under a message naming only that name, so a second pass is filtered whole.
         let alreadyRecorded = Set(metadata.parseDiagnostics)
         copy.metadata.parseDiagnostics.append(
             contentsOf: reporter.diagnostics.filter { !alreadyRecorded.contains($0) })

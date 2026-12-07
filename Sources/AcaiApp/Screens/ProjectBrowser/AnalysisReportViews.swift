@@ -156,8 +156,7 @@ struct HealthReportView: View {
         }
     }
 
-    /// Scored and shown apart from the parse score: an ambiguous name means an edge may be missing,
-    /// not that the file failed to parse.
+    /// Apart from the parse score: an ambiguous name means an edge may be missing, not a bad parse.
     private var resolution: some View {
         let percent = Int((report.resolutionScore * 100).rounded())
         let ambiguous = report.resolutionDiagnostics.count

@@ -28,8 +28,8 @@ public struct ParseDiagnostic: Codable, Equatable, Hashable, Sendable {
         /// The file was not valid UTF-8 and was analysed with each invalid byte replaced by U+FFFD.
         case lossyDecoding
 
-        /// Whether a diagnostic of this kind lowers ``HealthCheck/Report/score``: the source could
-        /// not be read as written. A kind that leaves the parse intact is reported but not scored.
+        /// Whether this kind lowers ``HealthCheck/Report/score``: the source could not be read as
+        /// written. A kind that leaves the parse intact is reported but not scored.
         public var lowersTrust: Bool {
             switch self {
             case .error, .missing, .unreadable, .skipped:
@@ -39,8 +39,8 @@ public struct ParseDiagnostic: Codable, Equatable, Hashable, Sendable {
             }
         }
 
-        /// Whether a diagnostic of this kind lowers ``HealthCheck/Report/resolutionScore``: the
-        /// source parsed, but a name in it could not be bound to one declared type.
+        /// Whether this kind lowers ``HealthCheck/Report/resolutionScore``: the source parsed, but a
+        /// name in it could not be bound to one declared type.
         public var lowersResolution: Bool {
             switch self {
             case .unresolvedReference:

@@ -43,8 +43,7 @@ struct HealthCheckTests {
         #expect(report.diagnostics.map(\.location.filePath) == ["A.swift", "B.swift"])
     }
 
-    /// The whole point of the split: an ambiguous name and a half-read manifest mean an edge may be
-    /// missing, not that the source failed to parse, so neither may touch the trust score.
+    /// An ambiguous name and a half-read manifest both leave the parse intact, so neither scores.
     @Test func ambiguityAndIncompleteDiscoveryLeaveTrustUntouched() {
         let diagnostics = [
             ParseDiagnostic(
@@ -66,8 +65,7 @@ struct HealthCheckTests {
         #expect(report.resolutionDiagnostics.map(\.location.filePath) == ["A.swift", "B.swift"])
     }
 
-    /// `invalidPattern` is a `.gitignore` rule that could not be read: the files that were found
-    /// parsed fine, so it scores on neither axis.
+    /// An unreadable `.gitignore` rule leaves the files that were found parsed fine.
     @Test func anUnreadableIgnoreRuleScoresOnNeitherAxis() {
         let report = HealthCheck(artifact: artifact([type("A")], diagnostics: [
             ParseDiagnostic(
@@ -144,8 +142,7 @@ struct HealthCheckTests {
     }
 
     /// The memberwise initializer stays callable with the scores and counts alone, so a field added
-    /// to `Report` without a default cannot break a caller — including one in a macOS-only target
-    /// that Linux never compiles.
+    /// without a default cannot break a caller in a macOS-only target Linux never compiles.
     @Test func aReportCanBeBuiltWithoutAnyRoots() {
         let report = HealthCheck.Report(
             score: 1, typeCount: 1, diagnosticCount: 0, countsByKind: [:], diagnostics: [])

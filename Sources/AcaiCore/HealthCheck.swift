@@ -7,9 +7,8 @@ public struct HealthCheck: Sendable {
         /// `1 - min(1, diagnostics / max(1, types))`: one diagnostic per type drives it to 0.
         /// Only a kind whose ``ParseDiagnostic/Kind/lowersTrust`` is true is scored here.
         public var score: Double
-        /// Name-resolution score in `0...1`, scored the same way over the kinds whose
-        /// ``ParseDiagnostic/Kind/lowersResolution`` is true. Reported beside ``score`` rather than
-        /// folded into it: an ambiguous name means an edge may be missing, not that the parse failed.
+        /// Name-resolution score in `0...1`, scored like ``score`` over the kinds whose
+        /// ``ParseDiagnostic/Kind/lowersResolution`` is true: an edge may be missing, not the parse.
         public var resolutionScore: Double = 1
         public var typeCount: Int
         public var diagnosticCount: Int
@@ -69,8 +68,8 @@ public struct HealthCheck: Sendable {
             discoveredRoots: artifact.metadata.discoveredRoots)
     }
 
-    /// Reads its three fields off ``scores`` directly, so an embedded summary costs neither the
-    /// diagnostic sort nor the discovered-root copy ``report`` pays for.
+    /// Reads ``scores`` directly, so an embedded summary pays for neither the diagnostic sort nor
+    /// the discovered-root copy.
     public var summary: Summary {
         let scores = scores
         return Summary(

@@ -60,9 +60,7 @@ struct AmbiguityDiagnosticTests {
         #expect(paths.sorted() == ["Catalog.swift", "Invoice.swift"])
     }
 
-    /// An edge carries no line of its own, so the referencing type's declaration supplies one. The
-    /// old reading took `origin` and line 0, which is what made 85 of this repo's diagnostics
-    /// unjumpable.
+    /// An edge carries no line of its own, so the referencing type's declaration supplies one.
     @Test func anEndpointIsReportedAtTheReferencingDeclarationsOwnLine() {
         let catalog = type("Catalog", "Catalog", file: "Catalog.swift", line: 12)
         let enriched = artifact(
@@ -90,7 +88,7 @@ struct AmbiguityDiagnosticTests {
         #expect(diagnostic?.location.line == 12)
     }
 
-    /// Reported at the subtype's own declaration, not at line 0 of an empty path.
+    /// Reported at the subtype's own declaration site.
     @Test func anAmbiguousSupertypeIsReportedAtTheSubtypeSite() {
         let shipment = type("Shipment", "Shipment", file: "Shipment.swift", line: 30, inherits: ["Order"])
         let enriched = artifact(relationships: [], extraTypes: [shipment])
