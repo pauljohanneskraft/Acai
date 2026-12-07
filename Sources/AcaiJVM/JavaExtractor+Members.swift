@@ -141,6 +141,10 @@ extension JavaExtractor {
         let parentQualifiedName: String
         var scope: CallSiteScope = CallSiteScope()
         var memberDefaults: JavaMemberDefaults = .classBody
+
+        var parentSimpleName: String {
+            parentQualifiedName.split(separator: ".").last.map(String.init) ?? parentQualifiedName
+        }
     }
 
     private mutating func extractBodyMembers(
@@ -218,6 +222,12 @@ extension JavaExtractor {
             )
         case .enumConstant:
             appendIfPresent(extractEnumConstant(child), to: &context.enumCases)
+            let enumName = context.parentSimpleName
+            let enumQualifiedName = context.parentQualifiedName
+            appendIfPresent(
+                extractEnumConstantBody(child, enumName: enumName, enumQualifiedName: enumQualifiedName),
+                to: &context.nestedTypes
+            )
         case .enumBodyDeclarations:
             extractClassBody(child, context: &context)
         case .annotationTypeElement:
@@ -292,6 +302,39 @@ extension JavaExtractor {
             name: name,
             rawValue: node.child(byFieldName: "arguments")?.argumentListText(in: context),
             location: node.location(in: context)
+        )
+    }
+
+    /// A constant with a body (`ADD { … }`) declares an implicitly `static final` subclass of the enum.
+    private mutating func extractEnumConstantBody(
+        _ node: Node,
+        enumName: String,
+        enumQualifiedName: String
+    ) -> TypeDeclaration? {
+        guard let bodyNode = node.child(byFieldName: "body"),
+              let nameNode = node.child(byFieldName: "name")
+        else { return nil }
+        let name = nameNode.text(in: context)
+        guard !name.isEmpty else { return nil }
+
+        let outer = declarations.enter(namespace: enumQualifiedName)
+        defer { declarations.leave(outer) }
+
+        let qualifiedTypeName = declarations.qualifiedName(name)
+        let superType = TypeReference(name: enumName)
+        declarations.recordSupertypeRelationships(
+            from: qualifiedTypeName, to: [superType], kind: .inheritance
+        )
+
+        var bodyContext = BodyExtractionContext(parentQualifiedName: qualifiedTypeName)
+        extractClassBody(bodyNode, context: &bodyContext)
+
+        return TypeDeclaration(
+            id: qualifiedTypeName, name: name, qualifiedName: qualifiedTypeName, kind: .class,
+            accessLevel: .public, modifiers: [.static, .final], inheritedTypes: [superType],
+            members: bodyContext.members, enumCases: bodyContext.enumCases,
+            nestedTypes: bodyContext.nestedTypes,
+            namespace: declarations.currentNamespace, location: node.location(in: context)
         )
     }
 
