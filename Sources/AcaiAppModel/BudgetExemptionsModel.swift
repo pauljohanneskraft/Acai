@@ -12,7 +12,6 @@ public struct BudgetExemptions: Sendable, Equatable {
         case blankPattern
         /// A pattern padded with whitespace, which no type or module name carries.
         case paddedPattern
-        /// A pattern longer than ``BudgetExemptions/maximumPatternLength``.
         case patternTooLong
     }
 
@@ -65,7 +64,6 @@ public struct BudgetExemptions: Sendable, Equatable {
     }
 }
 
-/// One exemption's validity, facet by facet.
 private struct ExemptionCheck {
     let selector: AcaiQuality.Selector
 
