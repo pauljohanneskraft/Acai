@@ -111,6 +111,61 @@ struct KotlinParserTests {
         #expect(category.enumCases.allSatisfy { $0.associatedValues.isEmpty })
     }
 
+    @Test func enumEntryBodyBecomesANestedClassInheritingTheEnum() throws {
+        let source = """
+        package com.example
+
+        enum class Op {
+            ADD {
+                private val bias: Int = 1
+
+                fun apply(a: Int, b: Int): Int = Util.helper(a + b + bias)
+            };
+
+            fun describe(): String = "op"
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Op.kt")
+        let op = artifact.types[0]
+        #expect(op.kind == .enum)
+        #expect(op.enumCases.map(\.name) == ["ADD"])
+
+        let add = try #require(op.nestedTypes.first)
+        #expect(op.nestedTypes.count == 1)
+        #expect(add.name == "ADD")
+        #expect(add.kind == .class)
+        #expect(add.qualifiedName == "com.example.Op.ADD")
+        #expect(add.inheritedTypes.map(\.name) == ["com.example.Op"])
+
+        #expect(add.members.map(\.name).sorted() == ["apply", "bias"])
+        let apply = try #require(add.members.first { $0.name == "apply" })
+        #expect(apply.kind == .method)
+        #expect(apply.callSites.map(\.methodName) == ["helper"])
+        #expect(apply.callSites.first?.receiver == .unresolvedTypeName("Util"))
+
+        let bias = try #require(add.members.first { $0.name == "bias" })
+        #expect(bias.kind == .property)
+        #expect(bias.type?.name == "Int")
+
+        let inheritance = artifact.relationships.filter { $0.kind == .inheritance }
+        #expect(inheritance.map(\.source) == ["com.example.Op.ADD"])
+        #expect(inheritance.map(\.target) == ["com.example.Op"])
+    }
+
+    @Test func enumEntryWithoutABodyAddsNoNestedType() {
+        let source = """
+        enum class Op {
+            ADD, SUBTRACT;
+
+            fun describe(): String = "op"
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Op.kt")
+        #expect(artifact.types[0].enumCases.map(\.name) == ["ADD", "SUBTRACT"])
+        #expect(artifact.types[0].nestedTypes.isEmpty)
+        #expect(artifact.relationships.isEmpty)
+    }
+
     @Test func genericClass() {
         let source = """
         class Box<T : Comparable<T>>(val value: T) {
