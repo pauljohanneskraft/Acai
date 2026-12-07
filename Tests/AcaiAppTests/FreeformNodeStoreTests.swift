@@ -122,6 +122,17 @@ struct FreeformNodeStoreTests {
         #expect(viewModel.node("n2") != nil)
     }
 
+    /// Removing an earlier node shifts every later offset, so a stale map answers with the wrong node.
+    @Test("A node still resolves to itself after an earlier node is removed")
+    func removingAnEarlierNodeDoesNotShiftLaterLookups() {
+        let viewModel = FreeformDiagramViewModel()
+        viewModel.nodes = makeNodes(3)
+        #expect(viewModel.node("n2")?.name == "N2")
+        viewModel.removeNode("n0")
+        #expect(viewModel.node("n1")?.name == "N1")
+        #expect(viewModel.nodePosition("n1") == CGPoint(x: 10, y: 20))
+    }
+
     @Test("An unknown node still rects to the default size centred on the origin")
     func unknownNodeKeepsTheDefaultRect() {
         let viewModel = FreeformDiagramViewModel()
