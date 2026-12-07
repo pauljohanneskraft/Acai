@@ -424,7 +424,10 @@ let package = Package(
         .testTarget(name: "AcaiMCPTests", dependencies: mcpTestDependencies),
         .testTarget(
             name: "AcaiAppModelTests",
-            dependencies: ["AcaiAppModel", "AcaiCore", "AcaiDiagram", "AcaiTestSupport"]
+            dependencies: [
+                "AcaiAppModel", "AcaiCore", "AcaiDiagram", "AcaiTestSupport",
+                .product(name: "Yams", package: "Yams"),
+            ]
         ),
 
         // MARK: Characterization goldens pinning every parser's whole encoded `CodeArtifact`.

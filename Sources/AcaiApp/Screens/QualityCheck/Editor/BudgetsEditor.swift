@@ -35,7 +35,13 @@ struct BudgetsEditor: View {
                 }
             }
             .textFieldStyle(.roundedBorder)
-            SelectorEditor(title: .app("View.BudgetsEditor.AppliesToOptional"), selector: $budgets[index].target)
+            SelectorEditor(
+                title: .app("View.BudgetsEditor.AppliesToOptional"),
+                selector: $budgets[index].target,
+                identifierPrefix: "qualityEditor.budget.\(index).target")
+            ExemptionsEditor(
+                budget: $budgets[index],
+                identifierPrefix: "qualityEditor.budget.\(index).exemptions")
             TextField(text: $budgets[index].message.orEmpty) {
                 Text(.app("View.BudgetsEditor.CustomMessageOptional"))
             }

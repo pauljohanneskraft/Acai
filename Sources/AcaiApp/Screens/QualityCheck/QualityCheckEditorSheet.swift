@@ -1,5 +1,6 @@
 import SwiftUI
 import AcaiQuality
+import AcaiAppModel
 import AcaiCore
 import UniformTypeIdentifiers
 
@@ -49,7 +50,7 @@ struct QualityCheckEditorSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(.app("View.QualityCheckEditorSheet.Save"), action: save)
                         .keyboardShortcut(.confirmDialog)
-                        .disabled(source == .externalFile && externalPath.isEmpty)
+                        .disabled(!canSave)
                 }
             }
             .onAppear(perform: loadInitialState)
@@ -144,6 +145,16 @@ struct QualityCheckEditorSheet: View {
         } else {
             source = .definedHere
             rules = model.editing.loadEditableRules(codebaseID: codebaseID)
+        }
+    }
+
+    /// A carve-out matching every node reads as a passing budget while checking nothing.
+    private var canSave: Bool {
+        switch source {
+        case .definedHere:
+            return rules.budgetExemptionsAreValid
+        case .externalFile:
+            return !externalPath.isEmpty
         }
     }
 
