@@ -21,9 +21,9 @@ and leaving plain-C headers on the C grammar — so a mixed codebase classifies 
 
 > **C is modeled with `struct`s.** C has no classes, so its domain shows up as structs related by
 > value (composition) or by pointer (aggregation, `0..1`), and method-receiver analysis maps free
-> functions back to the type they mutate by pointer (`d->state = …`). It's faithful, but it reads differently from the OO languages — C's
-> abstractions are concrete structs (e.g. a struct of function pointers), so they don't count toward
-> abstractness the way a C++ pure-virtual class does.
+> functions back to the type they mutate by pointer (`d->state = …`). It's faithful, but it reads
+> differently from the OO languages — C's abstractions are concrete structs (e.g. a struct of
+> function pointers), so they don't count toward abstractness the way a C++ pure-virtual class does.
 
 ## Topics
 

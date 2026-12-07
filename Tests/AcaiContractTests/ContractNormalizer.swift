@@ -23,17 +23,16 @@ import AcaiCore
 ///    layer names a kind, and it is the level at which a Swift `protocol` and a Java `interface` are
 ///    the same declaration. It still distinguishes `class` from `struct` from `enumeration`, so a
 ///    class mis-parsed as a struct is not hidden.
-/// 7. **`open` and `virtual` are dropped from a type's and a member's modifiers, and `abstract` from
-///    an interface and from its members.** Inheritability is spelled by *presence* in Kotlin, Swift
-///    and C++ (`open`, `virtual`) and by the *absence* of `final` everywhere else, so the same
-///    overridable method carries opposite markers;
-///    and an interface and its requirements are abstract by definition, which Dart's `abstract
-///    interface class` and Java's implicitly-abstract interface method must say out loud and a Swift
-///    `protocol` or a Kotlin `interface` must not. `abstract` on a *class* is kept, as it is on a
-///    *class*'s member — there it is a real choice the author made. `static` is dropped
-///    from a *nested type* for the same reason: a nested type that does not capture its enclosing
-///    instance is `static class` in Java and an unmarked `class` in Kotlin, C++, Python and Swift.
-///    `static` on a *member* is kept — that is a feature of its own.
+/// 7. **`open` and `virtual` are dropped from a type's and a member's modifiers, and `abstract` from an
+///    interface and from its members.** Inheritability is spelled by *presence* in Kotlin, Swift and
+///    C++ (`open`, `virtual`) and by the *absence* of `final` everywhere else, so the same overridable
+///    method carries opposite markers; and an interface and its requirements are abstract by
+///    definition, which Dart's `abstract interface class` and Java's implicitly-abstract interface
+///    method must say out loud and a Swift `protocol` or a Kotlin `interface` must not. `abstract` on a
+///    *class* is kept, as it is on a *class*'s member — there it is a real choice the author made.
+///    `static` is dropped from a *nested type* for the same reason: a nested type that does not capture
+///    its enclosing instance is `static class` in Java and an unmarked `class` in Kotlin, C++, Python
+///    and Swift. `static` on a *member* is kept — that is a feature of its own.
 /// 8. **An annotation that restates a modifier already present is dropped.** Java and Dart spell
 ///    override as `@override` *and* Kotlin/Swift/C++ as a keyword; Python spells abstract and static
 ///    as `@abstractmethod`/`@staticmethod`. The modifier is the shared fact, so the duplicate
