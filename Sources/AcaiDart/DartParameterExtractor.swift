@@ -73,6 +73,8 @@ struct DartParameterExtractor {
             }
         case "type_identifier", "generic_type", "function_type", "void_type":
             paramType = typeReferences.typeReference(child)
+        case "nullable_type":
+            typeReferences.applyNullable(child, to: &paramType)
         case "final_builtin":
             modifiers.append(.final)
         case "covariant":

@@ -139,6 +139,8 @@ extension DartMemberExtractor {
             if let base = info.returnType {
                 info.returnType = typeReferences.applying(child, to: base)
             }
+        case "nullable_type":
+            typeReferences.applyNullable(child, to: &info.returnType)
         default:
             if info.returnType == nil, let ref = typeReferences.typeReference(child) {
                 info.returnType = ref
@@ -228,6 +230,8 @@ extension DartMemberExtractor {
                 returnType = typeReferences.typeReference(child)
             case "type_arguments":
                 if let base = returnType { returnType = typeReferences.applying(child, to: base) }
+            case "nullable_type":
+                typeReferences.applyNullable(child, to: &returnType)
             default:
                 break
             }
@@ -287,6 +291,8 @@ extension DartMemberExtractor {
                 if returnType == nil { returnType = typeReferences.typeReference(child) }
             case "type_arguments":
                 if let base = returnType { returnType = typeReferences.applying(child, to: base) }
+            case "nullable_type":
+                typeReferences.applyNullable(child, to: &returnType)
             case "binary_operator", "unary_prefix_operator", "unary_postfix_operator",
                  "tilde_operator", "minus_operator", "negation_operator":
                 operatorName = child.text(in: context).trimmingCharacters(in: .whitespacesAndNewlines)

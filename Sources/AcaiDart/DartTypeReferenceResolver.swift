@@ -76,6 +76,17 @@ struct DartTypeReferenceResolver {
         )
     }
 
+    /// Folds a `nullable_type` child onto the type read so far: the grammar emits the `?` of
+    /// `List<User>?` as a childless sibling of the name it follows, and wraps the type itself where
+    /// the `?` nests inside type arguments.
+    func applyNullable(_ node: Node, to type: inout TypeReference?) {
+        if node.namedChildren().isEmpty {
+            type?.isOptional = true
+        } else if type == nil {
+            type = typeReference(node)
+        }
+    }
+
     func awaitedReturnType(_ reference: TypeReference?, isAsync: Bool) -> TypeReference? {
         isAsync ? Self.asyncReturn.unwrapped(reference) : reference
     }
