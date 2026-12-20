@@ -117,6 +117,7 @@ extension AcaiCommand {
             var configuration = ClassDiagramConfiguration()
             configuration.grouping = grouping
             configuration.minimumAccessLevel = minAccess
+            configuration.hideGeneratedTypes = !generatedScope.includeGenerated
             if hideMembers {
                 configuration.showProperties = false
                 configuration.showMethods = false

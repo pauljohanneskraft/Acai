@@ -289,9 +289,10 @@ acai store <name> <source-dir> [--language <language> ...]
 | `--language` | Restrict analysis to one or more languages. Repeatable. |
 
 Both arguments are positional. Writes `<name>.json` into the shared analysis store and prints the path.
-The store also records the source directory's resolved path, so the same analysis is found — no
-re-parsing needed — by an MCP session or the app pointed at that directory, and by `--from <source-dir>`
-below. The stored `CodeArtifact` carries its `schemaVersion`, checked on every read.
+The store also records the source directory's resolved path, so `--from <source-dir>` below and the app
+pointed at that directory read the stored analysis as it is. An MCP session reuses an entry only when the
+same executable wrote it, so its first call over that directory after `acai store` analyzes again and
+overwrites the entry. The stored `CodeArtifact` carries its `schemaVersion`, checked on every read.
 
 ```sh
 acai store main-baseline ./MyProject
@@ -392,7 +393,7 @@ The same document format as the app's Codebase Atlas export: a title page, one p
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
-| `--include-generated` | ORed with the rules file's own `includeGenerated`. |
+| `--include-generated` | ORed with the rules file's own `includeGenerated`; the result governs every section, diagram pages included. |
 | `--output <output>` | **Required.** Output PDF file path. |
 | `--name <name>` | Name for the title page. Defaults to the analyzed directory's name. |
 | `--rules <rules>` | Path to the YAML rules file the findings section is judged by. Defaults to the built-in curated smell budgets. |
@@ -555,6 +556,7 @@ Seeds budgets from your current worst-case metrics, so adopting `quality` is "re
 | Flag | Notes |
 | --- | --- |
 | `--from`, `--source`, `--language` | artifact source |
+| `--include-generated` | Seeds the budgets from generated types too, and writes `includeGenerated: true` so `quality` judges the same types. |
 | `--output` | file or stdout |
 
 ```sh

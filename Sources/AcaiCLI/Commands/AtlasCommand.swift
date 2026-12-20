@@ -57,6 +57,21 @@ extension AcaiCommand {
 
         mutating func run() async throws {
             let artifact = try await artifactSource.resolve()
+            let ruleSet = try resolvedRules()
+            let languages = artifact.standardLanguageResolver
+
+            let analysis = AtlasAnalysis(artifact: artifact, rules: ruleSet, languages: languages)
+            let diagrams = await diagramPages(for: artifact, rules: ruleSet)
+            warnAboutUnrenderedDiagrams(in: diagrams)
+
+            let document = AtlasDocument(
+                codebaseName: codebaseName, diagrams: diagrams,
+                metrics: analysis.metrics, findings: analysis.findings)
+            try document.pdfData().write(to: URL(fileURLWithPath: output), options: .atomic)
+            print("Wrote atlas to \(output)")
+        }
+
+        func resolvedRules() throws -> QualityRules {
             var ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) } ?? QualityRules.defaultQuality
             ruleSet.includeGenerated = ruleSet.includeGenerated || generatedScope.includeGenerated
             guard ruleSet.movements.isEmpty else {
@@ -65,20 +80,15 @@ extension AcaiCommand {
                     + " cannot evaluate without a baseline. Use `acai quality --baseline` for those."
                 )
             }
-            let languages = artifact.standardLanguageResolver
+            return ruleSet
+        }
 
-            let analysis = AtlasAnalysis(artifact: artifact, rules: ruleSet, languages: languages)
-            let diagrams = await AtlasDiagramSet(
+        func diagramPages(for artifact: CodeArtifact, rules: QualityRules) async -> [AtlasDiagramPage] {
+            await AtlasDiagramSet(
                 scale: scale, palette: theme == .dark ? .dark : .light,
-                languages: languages, maxNodes: maxNodes
+                languages: artifact.standardLanguageResolver, maxNodes: maxNodes,
+                includeGenerated: rules.includeGenerated
             ).pages(for: artifact)
-            warnAboutUnrenderedDiagrams(in: diagrams)
-
-            let document = AtlasDocument(
-                codebaseName: codebaseName, diagrams: diagrams,
-                metrics: analysis.metrics, findings: analysis.findings)
-            try document.pdfData().write(to: URL(fileURLWithPath: output), options: .atomic)
-            print("Wrote atlas to \(output)")
         }
 
         /// Otherwise the reason appears only inside the PDF.

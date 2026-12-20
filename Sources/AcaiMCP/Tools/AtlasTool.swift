@@ -73,7 +73,8 @@ struct AtlasTool: AnalysisTool {
             scale: scale,
             palette: theme.palette,
             languages: languages,
-            maxNodes: maxNodes
+            maxNodes: maxNodes,
+            includeGenerated: rules.includeGenerated
         ).pages(for: artifact)
 
         let document = AtlasDocument(

@@ -11,14 +11,22 @@ import AcaiCore
 public struct StarterQualityRules {
     private let graph: GraphView
     private let moduleCycles: [CycleFinder.Cycle]
+    /// Must match whether `graph` kept the generated types, so `quality` judges the budgets by what seeded them.
+    private let includeGenerated: Bool
 
-    public init(graph: GraphView) {
+    public init(graph: GraphView, includeGenerated: Bool) {
         self.graph = graph
         self.moduleCycles = CycleFinder(graph: graph).cycles(scope: .modules)
+        self.includeGenerated = includeGenerated
     }
 
     public var yaml: String {
-        (header + cyclesSection + budgetsSection + smellHints).joined(separator: "\n") + "\n"
+        (header + scopeSection + cyclesSection + budgetsSection + smellHints).joined(separator: "\n") + "\n"
+    }
+
+    private var scopeSection: [String] {
+        guard includeGenerated else { return [] }
+        return ["# Budgets below were seeded with machine-generated types included.", "includeGenerated: true", ""]
     }
 
     private var header: [String] {

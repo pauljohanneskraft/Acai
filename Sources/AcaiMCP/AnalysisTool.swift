@@ -55,6 +55,8 @@ extension AnalysisTool {
         do {
             let yaml = try String(contentsOf: URL(fileURLWithPath: rulesPath), encoding: .utf8)
             return try YAMLDecoder().decode(QualityRules.self, from: yaml)
+        } catch let error as DecodingError {
+            throw MCPError.invalidParams("Invalid quality rules in \(rulesPath): \(error.readableDescription)")
         } catch {
             throw MCPError.invalidParams(
                 "Could not read quality rules from \(rulesPath): \(error.localizedDescription)")
@@ -70,7 +72,6 @@ extension AnalysisTool {
         ]
     }
 
-    /// The `--top` twin: a ceiling on a report's ranked rows, so a large codebase answers compactly.
     func topProperty(_ description: String) -> [String: Value] {
         ["top": ["type": "integer", "description": .string(description)]]
     }

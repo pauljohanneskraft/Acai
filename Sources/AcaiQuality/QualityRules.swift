@@ -17,8 +17,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
     /// `QualityEvaluator.evaluate(_:baseline:)`.
     public var movements: [MetricMovement]
 
-    /// `false` (the default) drops each language's generated types before metrics/smells/cycles are
-    /// evaluated. Spelled as the CLI's `--include-generated` and the MCP `includeGenerated` are.
+    /// `false` (the default) drops each language's generated types before metrics, smells and cycles are evaluated.
     public var includeGenerated: Bool
 
     public init(
@@ -71,7 +70,6 @@ public struct QualityRules: Codable, Equatable, Sendable {
 }
 
 private extension Decoder {
-    /// Names every key the schema doesn't, so a renamed or misspelled section fails instead of being dropped.
     func rejectingTopLevelKeys<Key: CodingKey & CaseIterable>(outside known: Key.Type) throws {
         let recognised = Set(Key.allCases.map(\.stringValue))
         let unknown = try container(keyedBy: AnyRulesKey.self).allKeys
@@ -88,7 +86,6 @@ private extension Decoder {
     }
 }
 
-/// Reads whichever keys a container holds, so the unrecognised ones can be named back to the author.
 private struct AnyRulesKey: CodingKey {
     let stringValue: String
     var intValue: Int? { nil }

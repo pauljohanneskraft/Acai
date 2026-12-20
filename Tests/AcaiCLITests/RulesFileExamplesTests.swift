@@ -75,10 +75,13 @@ struct RulesFileExamplesTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let artifact = try await AnalysisService.standard.analyzeProject(at: dir, allowedLanguages: [])
             let graph = GraphView(artifact: artifact, languageResolver: artifact.standardLanguageResolver)
-            let yaml = StarterQualityRules(graph: graph).yaml
+            for includeGenerated in [false, true] {
+                let yaml = StarterQualityRules(graph: graph, includeGenerated: includeGenerated).yaml
 
-            let rules = try QualityRules.load(yaml: yaml)
-            #expect(rules.ruleCount > 0)
+                let rules = try QualityRules.load(yaml: yaml)
+                #expect(rules.ruleCount > 0)
+                #expect(rules.includeGenerated == includeGenerated)
+            }
         }
     }
 }

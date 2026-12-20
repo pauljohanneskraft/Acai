@@ -3,7 +3,6 @@ import Testing
 import AcaiCore
 @testable import AcaiCLI
 
-/// `--top` bounds the ranked rows in human *and* JSON output, by the same ranking on both.
 @Suite("Top bound", .timeLimit(.minutes(2)))
 struct TopBoundTests {
 
@@ -84,7 +83,6 @@ struct TopBoundTests {
         return try #require(callGraph["nodes"] as? [[String: Any]]).compactMap { $0["id"] as? String }
     }
 
-    /// `nodeCount` describes the whole graph, so a bounded report still says how big it was.
     @Test func aBoundedCallGraphStillReportsTheWholeGraphsSize() async throws {
         try await CLITestSupport.withTempDirectory { dir in
             try CLITestSupport.writeSampleSwiftSource(in: dir)

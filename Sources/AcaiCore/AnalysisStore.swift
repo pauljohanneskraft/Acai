@@ -57,7 +57,6 @@ public struct AnalysisStore: Sendable {
             self.build = build
         }
 
-        /// Usable as-is only when the path, the fingerprint and the writing build all match.
         public func isCurrent(sourcePath: String, fingerprint: CodeStateFingerprint) -> Bool {
             self.sourcePath == sourcePath
                 && self.fingerprint == fingerprint

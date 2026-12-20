@@ -3,6 +3,7 @@
 import ArgumentParser
 import Foundation
 import Testing
+import AcaiTestSupport
 @testable import AcaiCLI
 
 @Suite("Hotspots Command")
@@ -16,7 +17,7 @@ struct HotspotsCommandTests {
         let directory: URL
 
         func build() throws {
-            try git(["init", "-q", "--initial-branch=main"])
+            try git.initialize()
             try write("Seed.md", "seed\n")
             try commit("seed")
 
@@ -50,32 +51,14 @@ struct HotspotsCommandTests {
             """
         }
 
+        private var git: GitRepositoryFixture { GitRepositoryFixture(directory: directory) }
+
         private func write(_ name: String, _ contents: String) throws {
-            try contents.write(to: directory.appendingPathComponent(name), atomically: true, encoding: .utf8)
+            try git.write(name, contents)
         }
 
         private func commit(_ message: String) throws {
-            try git(["add", "-A"])
-            try git(["commit", "-q", "-m", message])
-        }
-
-        private func git(_ arguments: [String]) throws {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-            process.arguments = arguments
-            process.currentDirectoryURL = directory
-            // The runner carries a global git config CI rewrites remotes in; a fixture must not
-            // inherit it.
-            process.environment = [
-                "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.com",
-                "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.com",
-                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"
-            ]
-            process.standardOutput = Pipe()
-            process.standardError = Pipe()
-            try process.run()
-            process.waitUntilExit()
-            #expect(process.terminationStatus == 0, "git \(arguments.joined(separator: " "))")
+            try git.commitAll(message)
         }
     }
 

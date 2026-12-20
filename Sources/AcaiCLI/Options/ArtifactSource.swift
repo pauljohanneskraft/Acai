@@ -64,17 +64,20 @@ struct ArtifactSource: ParsableArguments {
         let description = "Stored analysis '\(value)'"
 
         if exists, !isDirectory.boolValue {
-            let artifact: CodeArtifact
+            let data = try Data(contentsOf: directURL)
+            let header = try? JSONDecoder().decode(StoredSchemaVersion.self, from: data)
+            try header?.validate(describedAs: description)
             do {
-                artifact = try JSONDecoder().decode(CodeArtifact.self, from: Data(contentsOf: directURL))
+                return try JSONDecoder().decode(CodeArtifact.self, from: data)
             } catch is DecodingError {
+                if let header, header.schemaVersion != CodeArtifact.currentSchemaVersion {
+                    throw header.mismatch(describedAs: description)
+                }
                 throw ValidationError(
                     "'\(value)' is not an Açaí analysis. Pass a .json file written by "
                     + "`acai analyze --output <file>.json`, or the name of a stored analysis."
                 )
             }
-            try artifact.validatingSchemaVersion(describedAs: description)
-            return artifact
         }
 
         let store = AnalysisStore.standard
@@ -124,12 +127,25 @@ extension CodeArtifact {
     /// Rejects a stored analysis this build's schema doesn't cover, naming both versions rather than
     /// letting the mismatch surface later as some unrelated decode or usage failure.
     fileprivate func validatingSchemaVersion(describedAs description: String) throws {
-        guard schemaVersion <= Self.currentSchemaVersion else {
-            throw ValidationError(
-                "\(description) was produced by a different Açaí version: it has schema version "
-                + "\(schemaVersion) and this build reads up to \(Self.currentSchemaVersion). "
-                + "Update Açaí to read it, or regenerate it with this build."
-            )
+        try StoredSchemaVersion(schemaVersion: schemaVersion).validate(describedAs: description)
+    }
+}
+
+/// Read before the whole artifact, so a newer build's changed shape is reported as a version mismatch.
+private struct StoredSchemaVersion: Decodable {
+    let schemaVersion: Int
+
+    func validate(describedAs description: String) throws {
+        guard schemaVersion <= CodeArtifact.currentSchemaVersion else {
+            throw mismatch(describedAs: description)
         }
+    }
+
+    func mismatch(describedAs description: String) -> ValidationError {
+        ValidationError(
+            "\(description) was produced by a different Açaí version: it has schema version "
+            + "\(schemaVersion) and this build reads up to \(CodeArtifact.currentSchemaVersion). "
+            + "Update Açaí to read it, or regenerate it with this build."
+        )
     }
 }

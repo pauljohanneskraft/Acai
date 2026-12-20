@@ -1,5 +1,6 @@
 import ArgumentParser
 import Foundation
+import AcaiCore
 import AcaiQuality
 import Yams
 
@@ -19,22 +20,5 @@ extension QualityRules {
     static func load(contentsOf path: String) throws -> QualityRules {
         let yaml = try String(contentsOf: URL(fileURLWithPath: path), encoding: .utf8)
         return try load(yaml: yaml)
-    }
-}
-
-extension DecodingError {
-    /// A concise one-line description: the decoder's explanation plus the coding path to the
-    /// offending key, instead of the multi-line `Context(...)` dump of interpolating the error directly.
-    var readableDescription: String {
-        switch self {
-        case let .typeMismatch(_, context),
-             let .valueNotFound(_, context),
-             let .keyNotFound(_, context),
-             let .dataCorrupted(context):
-            let path = context.codingPath.map(\.stringValue).joined(separator: ".")
-            return path.isEmpty ? context.debugDescription : "\(context.debugDescription) (at '\(path)')"
-        @unknown default:
-            return localizedDescription
-        }
     }
 }

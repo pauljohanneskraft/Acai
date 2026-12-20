@@ -89,6 +89,7 @@ struct ImageTool: AnalysisTool {
 
     private func classConfiguration(_ arguments: ToolArguments) throws -> ClassDiagramConfiguration {
         var configuration = ClassDiagramConfiguration()
+        configuration.hideGeneratedTypes = !(try arguments.bool("includeGenerated") ?? false)
         if let focus = try arguments.string("focus") {
             configuration.focus = FocusConfiguration(
                 rootTypeName: focus, maxDepth: try arguments.int("focusDepth"), direction: .both)

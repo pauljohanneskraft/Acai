@@ -42,7 +42,7 @@ extension CodebaseAnalysis {
             } catch {
                 rules = QualityRules.defaultQuality
                 self.usesConfiguredRules = false
-                self.qualityError = error.localizedDescription
+                self.qualityError = (error as? DecodingError)?.readableDescription ?? error.localizedDescription
             }
         } else {
             rules = QualityRules.defaultQuality

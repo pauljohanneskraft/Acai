@@ -4,7 +4,6 @@ import Testing
 import AcaiLibrary
 @testable import AcaiMCP
 
-/// `top` is the `--top` twin, so a large codebase answers without the tail of a ranking.
 @Suite("MCP: top bound", .timeLimit(.minutes(2)))
 struct TopBoundTests {
 

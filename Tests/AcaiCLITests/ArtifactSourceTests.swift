@@ -69,4 +69,19 @@ struct ArtifactSourceTests {
         #expect(message.contains("999"))
         #expect(message.contains("\(CodeArtifact.currentSchemaVersion)"))
     }
+
+    @Test func aNewerArtifactWhoseShapeChangedIsAVersionMismatchNotAForeignFile() throws {
+        let artifact = CodeArtifact(metadata: .init(sourceLanguage: .swift))
+        var json = try #require(
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(artifact)) as? [String: Any]
+        )
+        json["schemaVersion"] = 999
+        json["renamedTypes"] = json.removeValue(forKey: "types")
+        try withTempFile(try JSONSerialization.data(withJSONObject: json)) { url in
+            let message = thrownMessage(loading: url.path)
+            #expect(message.contains("was produced by a different Açaí version"))
+            #expect(message.contains("999"))
+            #expect(!message.contains("is not an Açaí analysis"))
+        }
+    }
 }

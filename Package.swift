@@ -141,7 +141,7 @@ optionalTargets.append(
 // Hoisted out of the `Package(...)` literal below: concatenating there leaves that one expression
 // too large for the manifest to type-check in reasonable time.
 let mcpTestDependencies: [Target.Dependency] =
-    ["AcaiMCP", "AcaiLibrary", "AcaiCore"] + mcpOptionalDependencies
+    ["AcaiMCP", "AcaiLibrary", "AcaiCore", "AcaiTestSupport"] + mcpOptionalDependencies
 
 let package = Package(
     name: "Acai",
@@ -374,7 +374,7 @@ let package = Package(
         ),
 
         // MARK: Tests
-        // Async waiting primitives shared by every test target that drives concurrent code. A pure
+        // Async waiting primitives and filesystem/git fixtures shared by the test targets. A pure
         // leaf — no swift-testing/XCTest dependency, so it stays usable from both.
         .target(name: "AcaiTestSupport", dependencies: []),
         // MARK: Seeded generator of random-but-valid `CodeArtifact`s, for the property-based
@@ -420,7 +420,9 @@ let package = Package(
             exclude: ["Fixtures"]
         ),
         // `AcaiMCP` is here for `LanguageSurfaceParityTests`, which compares the CLI and MCP language lists.
-        .testTarget(name: "AcaiCLITests", dependencies: ["AcaiCLI", "AcaiCore", "AcaiLibrary", "AcaiMCP"]),
+        .testTarget(
+            name: "AcaiCLITests", dependencies: ["AcaiCLI", "AcaiCore", "AcaiLibrary", "AcaiMCP", "AcaiTestSupport"]
+        ),
         .testTarget(name: "AcaiMCPTests", dependencies: mcpTestDependencies),
         .testTarget(
             name: "AcaiAppModelTests",

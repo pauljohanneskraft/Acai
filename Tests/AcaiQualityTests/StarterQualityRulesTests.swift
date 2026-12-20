@@ -41,7 +41,7 @@ struct StarterQualityRulesTests {
         let types = [
             type("Config", language: .swift, members: [publicStoredProperty("a"), publicStoredProperty("b")])
         ]
-        let yaml = StarterQualityRules(graph: graph(types)).yaml
+        let yaml = StarterQualityRules(graph: graph(types), includeGenerated: false).yaml
         #expect(yaml.contains("#  - metric: mutablePublicState   # publicly settable stored properties"))
         #expect(yaml.contains("#    max: 2   # max seen: 2"))
         #expect(!yaml.contains("target: { language:"))
@@ -57,7 +57,7 @@ struct StarterQualityRulesTests {
             ]),
             type("Service", language: .swift, members: [publicStoredProperty("leak")])
         ]
-        let yaml = StarterQualityRules(graph: graph(types)).yaml
+        let yaml = StarterQualityRules(graph: graph(types), includeGenerated: false).yaml
 
         #expect(yaml.contains("#    target: { language: c }"))
         #expect(yaml.contains("#    target: { language: swift }"))

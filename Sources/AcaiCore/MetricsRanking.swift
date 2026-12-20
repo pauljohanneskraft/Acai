@@ -1,4 +1,3 @@
-/// Which per-type metric a bounded report ranks by, so `top` names the worst offenders.
 public enum MetricsSortKey: String, CaseIterable, Sendable {
     case fanOut
     case fanIn
@@ -59,7 +58,6 @@ extension CodeMetrics {
         return Array(ranked.prefix(max(top, 0)))
     }
 
-    /// The whole metric set with its types ranked and bounded; unchanged when `top` is absent.
     public func boundedToTop(_ top: Int?, rankedBy sort: MetricsSortKey) -> CodeMetrics {
         guard top != nil else { return self }
         var bounded = self
