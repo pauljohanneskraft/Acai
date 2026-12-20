@@ -1,6 +1,5 @@
 import AcaiCore
 
-/// Holds one parsed artifact to the source it came from: locations, type identity and type spelling.
 struct SourceFidelityCheck {
     let text: SourceText
     let artifact: CodeArtifact
@@ -15,7 +14,9 @@ struct SourceFidelityCheck {
     // MARK: - Locations
 
     func locationViolations(of declaration: LocatedDeclaration) -> [FidelityViolation] {
-        guard let location = declaration.location else { return [] }
+        guard let location = declaration.location else {
+            return [violation(.location, declaration, "has no location")]
+        }
         guard location.line >= 1, location.line <= text.lineCount else {
             let detail = "line \(location.line) is outside the \(text.lineCount)-line file"
             return [violation(.location, declaration, detail)]
@@ -100,9 +101,7 @@ struct SourceFidelityCheck {
         in search: WhitespaceInsensitiveSearch,
         declaration: LocatedDeclaration
     ) -> FidelityViolation? {
-        let spelling = TypeSpelling(
-            reference: spelled.reference, sugarsGenericCollections: difference.sugarsGenericCollections
-        )
+        let spelling = TypeSpelling(reference: spelled.reference, difference: difference)
         let found = spelling.candidates.lazy
             .map { (candidate: String) in (candidate, self.matches(of: candidate, in: search)) }
             .first { !$0.1.isEmpty }
@@ -121,32 +120,24 @@ struct SourceFidelityCheck {
         )
     }
 
-    /// Whether the language lets a constructor parameter take an unwritten type from its field.
     private func takesTypeFromField(_ spelled: SpelledType) -> Bool {
         difference.forwardsFieldTypesToConstructorParameters && spelled.mayTakeTypeFromField
     }
 
-    /// Drops a match that is only a longer word's tail, so `Item` is not found inside `LineItem`.
+    /// Drops a match inside a longer word, so `Item` is not found in `LineItem` and `doubl` not in `double`.
     private func matches(
         of candidate: String, in search: WhitespaceInsensitiveSearch
     ) -> [WhitespaceInsensitiveSearch.Match] {
         let startsWithWord = candidate.first?.continuesIdentifier == true
-        return search.matches(of: candidate).filter { !(startsWithWord && $0.isPrecededByWord) }
+        let endsWithWord = candidate.last?.continuesIdentifier == true
+        return search.matches(of: candidate).filter {
+            !(startsWithWord && $0.isPrecededByWord) && !(endsWithWord && $0.isFollowedByWord)
+        }
     }
 
-    /// Whether what follows a matched spelling leaves the type complete.
     private func accepts(_ following: Character?, of reference: TypeReference) -> Bool {
-        guard let following else { return true }
-        switch following {
-        case "?":
-            return reference.isOptional
-        case "<":
-            return !reference.genericArguments.isEmpty
-        case "[":
-            return reference.isArray || !reference.genericArguments.isEmpty
-        default:
-            return !following.continuesType || difference.unmodelledTypeSuffixes[following] != nil
-        }
+        guard let following, following.continuesType else { return true }
+        return (following == "[" && reference.isArray) || difference.allowsUnmodelledSuffix(following)
     }
 
     private func violation(

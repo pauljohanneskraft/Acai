@@ -85,6 +85,32 @@ struct SourceFidelityCheckTests {
         expect(.type, "'Number' does not occur in its own source span", in: artifact)
     }
 
+    @Test("a declaration with no location is caught")
+    func missingLocation() {
+        var artifact = baseline
+        artifact.types[0].members[0].location = nil
+        expect(.location, "has no location", in: artifact)
+    }
+
+    @Test("a type the artifact renders wrongly is caught", arguments: [
+        ("Text<Int>", TypeReference(name: "Text", genericArguments: [TypeReference(name: "String")]), "Text<String>"),
+        ("Text", TypeReference(name: "Text", isOptional: true), "Text?"),
+        ("Text", TypeReference(name: "Tex"), "Tex")
+    ])
+    func typeRenderedWrongly(written: String, reported: TypeReference, rendered: String) {
+        var artifact = baseline
+        artifact.types[0].members[0].type = reported
+        let violations = SourceFidelityCheck(
+            text: SourceText(source.replacingOccurrences(of: "Text", with: written)),
+            artifact: artifact,
+            difference: DeclaredLanguageDifference()
+        ).violations
+        #expect(
+            violations.contains { $0.rule == .type && $0.detail.contains("'\(rendered)' does not occur") },
+            "`\(written)` was accepted as `\(rendered)`: \(violations)"
+        )
+    }
+
     @Test("a type cut short in the artifact is caught", arguments: [
         ("Text?", "'?'"), ("Text*", "'*'"), ("Text<Int>", "'<'"), ("Text[4]", "'['")
     ])

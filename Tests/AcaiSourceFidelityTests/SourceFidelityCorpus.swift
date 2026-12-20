@@ -5,7 +5,6 @@ import AcaiLibrary
 /// Every parser input the checks run on: the golden fixtures and the contract snippets, by `#filePath`.
 struct SourceFidelityCorpus {
 
-    /// One source file and the parser the engine routes its extension to.
     struct Subject: Sendable, CustomStringConvertible {
         let label: String
         let url: URL

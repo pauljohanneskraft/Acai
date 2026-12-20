@@ -1,6 +1,5 @@
 import AcaiCore
 
-/// A type reference as the artifact carries it, with the role that names it in a failure.
 struct SpelledType: Sendable {
     let role: String
     let reference: TypeReference
@@ -8,7 +7,6 @@ struct SpelledType: Sendable {
     var mayTakeTypeFromField = false
 }
 
-/// One declaration held to its own source span.
 struct LocatedDeclaration: Sendable {
     let label: String
     let name: String
@@ -20,10 +18,14 @@ struct LocatedDeclaration: Sendable {
 struct ArtifactDeclarations {
     let artifact: CodeArtifact
 
+    /// The engine's pseudo-member gathering module-level calls, which no source span declares.
+    private let synthesizedMemberNames: Set<String> = ["<top-level>"]
+
     var all: [LocatedDeclaration] {
         artifact.types.flatMap { declarations(of: $0) }
-            + artifact.freestandingFunctions.map { declaration(of: $0, in: nil) }
-            + artifact.globalVariables.map { declaration(of: $0, in: nil) }
+            + (artifact.freestandingFunctions + artifact.globalVariables)
+                .filter { !synthesizedMemberNames.contains($0.name) }
+                .map { declaration(of: $0, in: nil) }
     }
 
     var allTypes: [TypeDeclaration] {
@@ -36,7 +38,9 @@ struct ArtifactDeclarations {
 
     private func declarations(of type: TypeDeclaration) -> [LocatedDeclaration] {
         [LocatedDeclaration(label: "type \(type.id)", name: type.name, location: type.location)]
-            + type.members.map { declaration(of: $0, in: type) }
+            + type.members
+                .filter { !synthesizedMemberNames.contains($0.name) }
+                .map { declaration(of: $0, in: type) }
             + type.enumCases.map { enumCase in
                 LocatedDeclaration(
                     label: "case \(type.name).\(enumCase.name)",
@@ -70,7 +74,6 @@ struct ArtifactDeclarations {
         }
     }
 
-    /// Whether the owning type declares a member this parameter could be initializing directly.
     private func initializes(_ parameter: Parameter, of type: TypeDeclaration?) -> Bool {
         guard let type else { return false }
         return type.members.contains { $0.name == parameter.internalName && $0.type == parameter.type }

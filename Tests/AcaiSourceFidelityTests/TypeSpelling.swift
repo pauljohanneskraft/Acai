@@ -1,47 +1,54 @@
 import AcaiCore
 
-/// How a `TypeReference` could have been written, richest spelling first.
 struct TypeSpelling {
     let reference: TypeReference
-    let sugarsGenericCollections: Bool
+    let difference: DeclaredLanguageDifference
 
-    /// The preferred spelling, used when this reference is a generic argument of another.
     var preferred: String { candidates.first ?? reference.name }
 
     var candidates: [String] {
-        bases.flatMap { base in
-            reference.isOptional ? ["\(base)?", base] : [base]
+        guard reference.isOptional else { return bases }
+        return difference.optionalSpellings.flatMap { spelling in
+            bases.map { "\(spelling.prefix)\($0)\(spelling.suffix)" }
         }
     }
 
     private var bases: [String] {
-        sugared + generic + [reference.name]
-    }
-
-    private var arguments: [String] {
-        reference.genericArguments.map {
-            TypeSpelling(reference: $0, sugarsGenericCollections: sugarsGenericCollections).preferred
+        let unwrapped = reference.genericArguments.isEmpty
+            ? [reference.name]
+            : argumentLists.flatMap { sugared($0) + generic($0) + union($0) }
+        return unwrapped + difference.referenceWrappers.flatMap { wrapper in
+            unwrapped.map { "\(wrapper.prefix)\($0)\(wrapper.suffix)" }
         }
     }
 
-    /// `[T]` and `[K: V]`, the spellings a sugaring language uses in place of the generic form.
-    private var sugared: [String] {
-        guard sugarsGenericCollections else { return [] }
-        let arguments = self.arguments
-        if reference.isArray, arguments.count == 1 {
-            return ["[\(arguments[0])]"]
+    private var argumentLists: [[String]] {
+        reference.genericArguments.reduce([[]]) { lists, argument in
+            let spellings = TypeSpelling(reference: argument, difference: difference).candidates
+            return lists.flatMap { list in spellings.map { list + [$0] } }
         }
-        if arguments.count == 2 {
-            return ["[\(arguments[0]):\(arguments[1])]"]
-        }
-        return []
     }
 
-    /// Both bracket styles: angle brackets everywhere, square brackets in Python's subscript form.
-    private var generic: [String] {
-        let arguments = self.arguments
-        guard !arguments.isEmpty else { return [] }
+    private func sugared(_ arguments: [String]) -> [String] {
+        difference.sugaredCollections.compactMap { collection in
+            if reference.name == collection.array, arguments.count == 1 {
+                return "[\(arguments[0])]"
+            }
+            if reference.name == collection.dictionary, arguments.count == 2 {
+                return "[\(arguments[0]):\(arguments[1])]"
+            }
+            return nil
+        }
+    }
+
+    private func generic(_ arguments: [String]) -> [String] {
         let joined = arguments.joined(separator: ",")
-        return ["\(reference.name)<\(joined)>", "\(reference.name)[\(joined)]"]
+        return difference.genericArgumentBrackets.map { "\(reference.name)\($0.open)\(joined)\($0.close)" }
+    }
+
+    private func union(_ arguments: [String]) -> [String] {
+        difference.unionSpellings.map { spelling in
+            spelling.open + ([reference.name] + arguments).joined(separator: spelling.separator) + spelling.close
+        }
     }
 }

@@ -3,44 +3,77 @@ import AcaiLibrary
 
 /// What each language may differ on, and why; a parser that loses information belongs in `KnownParserIssues`.
 struct SourceFidelityDifferences {
-    private let byLanguage: [CodeArtifact.SourceLanguage: DeclaredLanguageDifference]
-
-    init() {
-        // `CFamilyTypeReferenceResolver.parseDeclarator` unwraps these, so `char *` reaches the model as `char`.
-        let cFamily = DeclaredLanguageDifference(unmodelledTypeSuffixes: [
-            "*": "pointer declarators are stripped, so a pointer carries the pointee's type",
-            "&": "reference declarators are stripped, so a reference carries the referent's type"
-        ])
-        byLanguage = [
-            .swift: DeclaredLanguageDifference(sugarsGenericCollections: true),
-            .kotlin: DeclaredLanguageDifference(substitutedNames: [
-                .init(
-                    suffix: "Companion",
-                    keyword: "companion",
-                    reason: "an unnamed `companion object` is reported under Kotlin's own default name"
-                ),
-                .init(
-                    suffix: "init",
-                    keyword: "constructor",
-                    reason: "a `constructor` is reported as `init`, the name the JVM parsers share"
-                )
-            ]),
-            .dart: DeclaredLanguageDifference(
-                substitutedNames: [
-                    .init(
-                        suffix: "Extension",
-                        keyword: "extension",
-                        reason: "an unnamed `extension on T` is reported as `TExtension`"
-                    )
-                ],
-                forwardsFieldTypesToConstructorParameters: true
+    let byLanguage: [CodeArtifact.SourceLanguage: DeclaredLanguageDifference] = [
+        .swift: DeclaredLanguageDifference(allowances: [
+            .init(
+                kind: .sugaredGenericCollections(array: "Array", dictionary: "Dictionary"),
+                reason: "`Array<T>` is written `[T]`, `Dictionary<K, V>` `[K: V]`"
+            )
+        ]),
+        .kotlin: DeclaredLanguageDifference(allowances: [
+            .init(
+                kind: .substitutedName(suffix: "Companion", keyword: "companion"),
+                reason: "an unnamed `companion object` is reported under Kotlin's own default name"
             ),
-            .c: cFamily,
-            .cpp: cFamily
-        ]
-    }
+            .init(
+                kind: .substitutedName(suffix: "init", keyword: "constructor"),
+                reason: "a `constructor` is reported as `init`, the name the JVM parsers share"
+            )
+        ]),
+        .dart: DeclaredLanguageDifference(allowances: [
+            .init(
+                kind: .substitutedName(suffix: "Extension", keyword: "extension"),
+                reason: "an unnamed `extension on T` is reported as `TExtension`"
+            ),
+            .init(
+                kind: .fieldTypeForwardedToConstructorParameter,
+                reason: "a `this.x` formal takes its type from the field it initializes"
+            )
+        ]),
+        .python: DeclaredLanguageDifference(allowances: [
+            .init(kind: .genericArgumentBrackets(open: "[", close: "]"), reason: "generics are subscripts: `List[T]`"),
+            .init(
+                kind: .optionalSpelling(prefix: "Optional[", suffix: "]"),
+                reason: "`Optional[T]` is reported as an optional `T`"
+            ),
+            .init(kind: .optionalSpelling(prefix: "", suffix: "|None"), reason: "`T | None` is an optional `T`"),
+            .init(
+                kind: .unionSpelling(open: "Union[", separator: ",", close: "]"),
+                reason: "`Union[A, B]` is reported as `A` with `B` as its argument"
+            ),
+            .init(
+                kind: .unionSpelling(open: "", separator: "|", close: ""),
+                reason: "`A | B` is reported as `A` with `B` as its argument"
+            ),
+            .init(
+                kind: .referenceWrapper(prefix: "\"", suffix: "\""),
+                reason: "a forward reference is quoted: `\"Engine\"`"
+            )
+        ]),
+        .typeScript: DeclaredLanguageDifference(allowances: [
+            .init(
+                kind: .optionalSpelling(prefix: "?:", suffix: ""),
+                reason: "an optional property or parameter carries its `?` on the name, before the annotation"
+            )
+        ]),
+        .c: DeclaredLanguageDifference(allowances: [
+            .init(
+                kind: .unmodelledTypeSuffix("*"),
+                reason: "pointer declarators are stripped, so a pointer carries the pointee's type"
+            )
+        ]),
+        .cpp: DeclaredLanguageDifference(allowances: [
+            .init(
+                kind: .unmodelledTypeSuffix("&"),
+                reason: "reference declarators are stripped, so a reference carries the referent's type"
+            ),
+            .init(
+                kind: .optionalSpelling(prefix: "std::optional<", suffix: ">"),
+                reason: "`std::optional<T>` is reported as an optional `T`"
+            )
+        ])
+    ]
 
-    /// A language with nothing declared is held to the strict reading, which is where it should be.
     func difference(for language: CodeArtifact.SourceLanguage) -> DeclaredLanguageDifference {
         byLanguage[language] ?? DeclaredLanguageDifference()
     }

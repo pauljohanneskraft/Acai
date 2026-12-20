@@ -39,15 +39,14 @@ struct WhitespaceInsensitiveSearch {
         characters = Array(haystack)
     }
 
-    /// Where one match sits in the haystack, and what follows it.
     struct Match: Sendable {
         let start: Int
         /// One past the last matched character.
         let end: Int
         /// The first non-whitespace character after the match, `nil` at the end of the haystack.
         let following: Character?
-        /// Whether the character before the match continues an identifier, making this a word's tail.
         let isPrecededByWord: Bool
+        let isFollowedByWord: Bool
     }
 
     func matches(of needle: String) -> [Match] {
@@ -60,7 +59,8 @@ struct WhitespaceInsensitiveSearch {
                 start: start,
                 end: end,
                 following: characters[end...].first { !$0.isWhitespace },
-                isPrecededByWord: start > 0 && characters[start - 1].continuesIdentifier
+                isPrecededByWord: start > 0 && characters[start - 1].continuesIdentifier,
+                isFollowedByWord: end < characters.count && characters[end].continuesIdentifier
             )
         }
     }
@@ -79,7 +79,6 @@ struct WhitespaceInsensitiveSearch {
 }
 
 extension Character {
-    /// Whether this character can appear inside an identifier in any language the suite covers.
     var continuesIdentifier: Bool {
         isLetter || isNumber || self == "_" || self == "$"
     }
