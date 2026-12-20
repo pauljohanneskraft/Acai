@@ -1,4 +1,3 @@
-/// What `PythonExtractor` does with each node kind the Python corpus produces.
 struct PythonNodeKinds {
 
     var inventory: NodeKindInventory {
@@ -12,16 +11,15 @@ struct PythonNodeKinds {
         [
             "class_definition": .init(name: NamePath(.field("name"))),
             "function_definition": .init(name: NamePath(.field("name"))),
-            // At module scope a global, in a class body an attribute or an enum case.
+            // At module scope a global, in a class body an attribute or an enum case, `self.x` an attribute.
             "assignment": .init(
                 name: NamePath(.field("left")),
                 ignoredInside: [
-                    "function_definition": "Inside a body only `self.x = …` declares an attribute and a "
-                        + "plain binding declares a local, and the grammar spells both `assignment`, so "
-                        + "the two cannot be told apart here.",
+                    "function_definition": "Inside a body a plain binding declares a local.",
                     "if_statement": "A module-level `if` contributes only its call sites, so a binding "
                         + "made under one is not recorded as a global."
-                ]
+                ],
+                memberReceiver: "self"
             )
         ]
     }

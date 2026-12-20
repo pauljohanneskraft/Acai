@@ -1,4 +1,3 @@
-/// What `KotlinExtractor` does with each node kind the Kotlin corpus produces.
 struct KotlinNodeKinds {
 
     var inventory: NodeKindInventory {
@@ -55,8 +54,8 @@ struct KotlinNodeKinds {
             "jump_expression", "member_modifier", "modifiers", "multiline_comment", "navigation_expression",
             "navigation_suffix", "nullable_type", "real_literal", "simple_identifier", "source_file",
             "statements", "string_content", "string_literal", "type_arguments", "type_constraint",
-            "type_constraints", "type_identifier", "type_parameters", "type_projection", "user_type",
-            "value_argument", "value_arguments", "visibility_modifier"
+            "this_expression", "type_constraints", "type_identifier", "type_parameters", "type_projection",
+            "user_type", "value_argument", "value_arguments", "visibility_modifier"
         ]
     }
 }

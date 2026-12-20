@@ -1,6 +1,5 @@
 package shop;
 
-/// Each constant overrides the enum's abstract member in its own body — syntax #610 drops.
 enum Shipping {
     STANDARD {
         @Override

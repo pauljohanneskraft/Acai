@@ -14,7 +14,7 @@ struct NodeKindWalk {
                 facts.hasParseError = true
             }
             guard let extracted = inventory.extracted[kind] else { return }
-            guard extracted.requiredChildren.allSatisfy(node.hasNamedChild(ofKind:)),
+            guard extracted.requiredChildren.allSatisfy(node.hasChild(withType:)),
                   extracted.requiredFields.allSatisfy({ !node.children(boundTo: $0).isEmpty }) else { return }
             let names = extracted.name.names(of: node, in: context)
             guard !names.isEmpty else {
@@ -51,12 +51,5 @@ struct NodeKindWalk {
             ancestor = candidate.parent
         }
         return nil
-    }
-}
-
-extension Node {
-
-    func hasNamedChild(ofKind kind: String) -> Bool {
-        children().contains { $0.nodeType == kind }
     }
 }

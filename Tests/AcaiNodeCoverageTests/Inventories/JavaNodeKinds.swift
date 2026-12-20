@@ -1,4 +1,3 @@
-/// What `JavaExtractor` does with each node kind the Java corpus produces.
 struct JavaNodeKinds {
 
     var inventory: NodeKindInventory {

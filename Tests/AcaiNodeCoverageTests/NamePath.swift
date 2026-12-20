@@ -4,7 +4,6 @@ import AcaiTreeSitter
 struct NamePath: Sendable {
 
     enum Step: Sendable {
-        /// Every child bound to this field.
         case field(String)
         /// Every direct child of this kind, for a grammar that names no fields.
         case kind(String)

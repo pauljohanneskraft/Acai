@@ -1,6 +1,5 @@
 /// One plugin's classification of every Tree-sitter node kind its corpus produces.
 struct NodeKindInventory: Sendable {
-    /// Kinds the extractor must turn into a declaration.
     let extracted: [String: ExtractedKind]
     /// Kinds that could carry a declaration but are deliberately skipped, each with the reason.
     let ignored: [String: String]
@@ -39,6 +38,8 @@ struct ExtractedKind: Sendable {
     let ignoredInside: [String: String]
     /// Enclosing kinds inside which extraction is broken, keyed to the issue.
     let knownIssueInside: [String: String]
+    /// A `receiver.x` name declares member `x` in any scope; only its first write is recorded, so any line counts.
+    let memberReceiver: String?
 
     init(
         name: NamePath,
@@ -46,7 +47,8 @@ struct ExtractedKind: Sendable {
         requiredFields: [String] = [],
         knownIssue: String? = nil,
         ignoredInside: [String: String] = [:],
-        knownIssueInside: [String: String] = [:]
+        knownIssueInside: [String: String] = [:],
+        memberReceiver: String? = nil
     ) {
         self.name = name
         self.requiredChildren = requiredChildren
@@ -54,10 +56,14 @@ struct ExtractedKind: Sendable {
         self.knownIssue = knownIssue
         self.ignoredInside = ignoredInside
         self.knownIssueInside = knownIssueInside
+        self.memberReceiver = memberReceiver
     }
 
-    /// How an occurrence of this kind directly inside `enclosing` must be treated.
-    func expectation(inside enclosing: String?) -> Expectation {
+    func expectation(of name: String, inside enclosing: String?) -> Expectation {
+        if let memberReceiver, name.hasPrefix("\(memberReceiver)."),
+           name.dropFirst(memberReceiver.count + 1).allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" }) {
+            return .declaredAnywhere
+        }
         if let enclosing, let reason = ignoredInside[enclosing] {
             return .ignored(reason)
         }
@@ -69,6 +75,7 @@ struct ExtractedKind: Sendable {
 
     enum Expectation: Sendable, Equatable {
         case declared
+        case declaredAnywhere
         case knownGap(String)
         case ignored(String)
     }

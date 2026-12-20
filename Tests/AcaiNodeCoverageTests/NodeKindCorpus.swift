@@ -6,7 +6,6 @@ import AcaiTreeSitter
 /// The parser goldens' fixtures, the contract matrix's snippets and this target's own, by `#filePath`.
 struct NodeKindCorpus {
 
-    /// One plugin: its contract-snippet stem, a grammar per extension, its parser and its inventory.
     struct Plugin: Sendable, CustomStringConvertible {
         let stem: String
         let grammars: [String: TreeSitterGrammar]

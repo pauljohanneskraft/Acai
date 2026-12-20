@@ -17,7 +17,9 @@ struct DeclarationIndex: Sendable {
         linesByName[name.simpleNameComponent].map { $0.contains(where: lines.contains) } ?? false
     }
 
-    var names: Set<String> { Set(linesByName.keys) }
+    func declaresName(_ name: String) -> Bool {
+        linesByName[name.simpleNameComponent] != nil
+    }
 
     private mutating func add(_ type: TypeDeclaration) {
         add(name: type.name, location: type.location)

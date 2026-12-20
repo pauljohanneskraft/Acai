@@ -1,4 +1,3 @@
-/// What `DartExtractor` does with each node kind the Dart corpus produces.
 struct DartNodeKinds {
 
     var inventory: NodeKindInventory {

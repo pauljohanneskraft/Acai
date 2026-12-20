@@ -1,4 +1,3 @@
-/// What `CFamilyExtractor` does, in its C++ dialect, with each node kind the C++ corpus produces.
 struct CppNodeKinds {
 
     var inventory: NodeKindInventory {

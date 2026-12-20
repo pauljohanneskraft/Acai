@@ -1,4 +1,3 @@
-/// What `CFamilyExtractor` does, in its C dialect, with each node kind the C corpus produces.
 struct CNodeKinds {
 
     var inventory: NodeKindInventory {
@@ -19,7 +18,14 @@ struct CNodeKinds {
             "type_definition": .init(name: NamePath(.chain("declarator"))),
             "enumerator": .init(name: NamePath(.field("name"))),
             "field_declaration": .init(name: NamePath(.chain("declarator")), requiredFields: ["declarator"]),
-            "function_definition": .init(name: NamePath(.chain("declarator")))
+            "function_definition": .init(name: NamePath(.chain("declarator"))),
+            "declaration": .init(
+                name: NamePath(.chain("declarator")),
+                requiredFields: ["declarator"],
+                ignoredInside: [
+                    "function_definition": "A local is not a member; its writes and calls are read instead."
+                ]
+            )
         ]
     }
 
@@ -27,8 +33,6 @@ struct CNodeKinds {
         [
             "preproc_include": "Module attribution works from file paths, so includes are read for nothing.",
             "system_lib_string": "The header named by an `#include`, which is read for nothing.",
-            "declaration": "At file scope a prototype or a global, inside a body a local. The C corpus "
-                + "reaches only the body form, so no occurrence can be held to the file-scope rule.",
             "init_declarator": "A declarator's name site, reached through the `declaration` that holds it.",
             "parameter_declaration": "A parameter belongs to its function's signature.",
             "array_declarator": "Part of a declarator chain, reached through the declaration it names.",

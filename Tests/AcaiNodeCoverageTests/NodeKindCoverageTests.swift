@@ -1,8 +1,24 @@
+import AcaiLibrary
 import Testing
 
 /// Holds each plugin to a checked-in classification of the node kinds its corpus produces.
 @Suite("Extractor node-kind coverage")
 struct NodeKindCoverageTests {
+
+    @Test("every registered Tree-sitter language has an inventory")
+    func everyRegisteredLanguageIsCovered() {
+        let covered = Set(NodeKindCorpus().plugins.map(\.parser.language))
+        let uncovered = Set(AnalysisService.standardParsers.map(\.language))
+            .subtracting(covered)
+            .subtracting([.swift])
+        #expect(
+            uncovered.isEmpty,
+            """
+            No node-kind inventory covers \(uncovered.map(\.rawValue).sorted().joined(separator: ", ")). \
+            Add one to `NodeKindPlugins`.
+            """
+        )
+    }
 
     @Test("every node kind the corpus produces is classified", arguments: NodeKindCorpus().plugins)
     func everyKindIsClassified(plugin: NodeKindCorpus.Plugin) throws {
@@ -10,20 +26,23 @@ struct NodeKindCoverageTests {
         let sources = corpus.sources(for: plugin)
         try #require(!sources.isEmpty, "the corpus holds no \(plugin.stem) source")
 
-        var unclassified: Set<String> = []
+        var unclassified: [String: [String]] = [:]
         var unreadableNames: Set<String> = []
         for source in sources {
             let facts = try corpus.facts(of: source, plugin: plugin)
             #expect(!facts.hasParseError, "\(source) does not parse cleanly, so its kinds say nothing")
-            unclassified.formUnion(facts.kinds.filter { !plugin.inventory.classifies($0) })
+            for kind in facts.kinds where !plugin.inventory.classifies(kind) {
+                unclassified[kind, default: []].append(source.description)
+            }
             unreadableNames.formUnion(facts.unreadableNames)
         }
 
+        let listing = unclassified.sorted { $0.key < $1.key }
+            .map { kind, files in "\(kind) (in \(files.joined(separator: ", ")))" }
         #expect(
             unclassified.isEmpty,
             """
-            \(plugin.stem) produces node kinds no inventory entry covers: \
-            \(unclassified.sorted().joined(separator: ", ")).
+            \(plugin.stem) produces node kinds no inventory entry covers: \(listing.joined(separator: "; ")).
             Classify each in \(plugin.stem)'s inventory as extracted, ignored with a reason, \
             or not a declaration.
             """
@@ -44,8 +63,8 @@ struct NodeKindCoverageTests {
             let declarations = try corpus.declarations(of: source, plugin: plugin)
             for occurrence in try corpus.facts(of: source, plugin: plugin).occurrences {
                 guard let kind = plugin.inventory.extracted[occurrence.kind] else { continue }
-                check(occurrence, against: declarations, expecting: kind.expectation(inside: occurrence.enclosing),
-                      in: source)
+                let expectation = kind.expectation(of: occurrence.name, inside: occurrence.enclosing)
+                check(occurrence, against: declarations, expecting: expectation, in: source)
             }
         }
     }
@@ -85,6 +104,14 @@ struct NodeKindCoverageTests {
             break
         case .declared:
             #expect(found, Comment(rawValue: detail))
+        case .declaredAnywhere:
+            #expect(
+                declarations.declaresName(occurrence.name),
+                """
+                \(source) writes '\(occurrence.name)' on line \(occurrence.headerLines.lowerBound), and the \
+                parser extracted no member by that name anywhere in the file.
+                """
+            )
         case .knownGap(let issue):
             withKnownIssue("\(occurrence.kind) is not extracted on its own line — \(issue)") {
                 #expect(found, Comment(rawValue: detail))

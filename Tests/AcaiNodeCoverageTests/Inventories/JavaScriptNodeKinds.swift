@@ -1,4 +1,3 @@
-/// What `JSExtractor` does, with `isTypeScript` false, with each kind the JavaScript corpus produces.
 struct JavaScriptNodeKinds {
 
     var inventory: NodeKindInventory {
