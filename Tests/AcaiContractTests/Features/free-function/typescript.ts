@@ -1,1 +1,1 @@
-export function compute(): number { return 0 }
+export function compute(): number { return <number>0 }

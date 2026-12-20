@@ -6,6 +6,7 @@ struct ContractSnippet {
     let language: ContractFeatureCorpus.Language
     let source: String
     let fileName: String
+    var parser: any CodeParser
 
     var stem: String { fileName.components(separatedBy: ".").first ?? language.stem }
 }
@@ -13,18 +14,16 @@ struct ContractSnippet {
 struct ContractVariedSource {
     var source: String
     var fileName: String
-    /// Non-empty only where the variation appends another snippet, whose artifact the varied source
-    /// then has to account for as well as the original's.
+    /// The partner artifacts a joined snippet has to yield besides the original's.
     var appended: [CodeArtifact] = []
 }
 
-/// A rewrite of a snippet that must not change the model, beyond what its ``tolerance`` excuses.
 protocol ContractSourceVariation: Sendable, CustomStringConvertible {
     var name: String { get }
-    /// The variation this is one case of, so a guardrail can take one case per kind.
     var kind: String { get }
     var tolerance: ContractEquivalenceTolerance { get }
 
+    func original(of snippet: ContractSnippet) -> ContractSnippet
     func varied(_ snippet: ContractSnippet) -> ContractVariedSource
 }
 
@@ -32,24 +31,30 @@ extension ContractSourceVariation {
     var description: String { name }
     var kind: String { name }
     var tolerance: ContractEquivalenceTolerance { .init() }
+
+    func original(of snippet: ContractSnippet) -> ContractSnippet { snippet }
 }
 
-/// The same bytes under a shouted extension. A parser that compares `fileName` case-sensitively routes
-/// the file to the wrong grammar, or to none (#609).
+/// Both sides use the same parser and extension, so only the case of the name differs.
 struct ContractUppercaseExtension: ContractSourceVariation {
-    let fileExtension: String
+    let route: ContractFeatureCorpus.Route
 
     let kind = "uppercase extension"
 
-    var name: String { "uppercase .\(fileExtension.uppercased())" }
+    var name: String { "uppercase .\(route.fileExtension.uppercased()) via \(type(of: route.parser))" }
+
+    func original(of snippet: ContractSnippet) -> ContractSnippet {
+        ContractSnippet(
+            feature: snippet.feature, language: snippet.language, source: snippet.source,
+            fileName: "\(snippet.stem).\(route.fileExtension)", parser: route.parser)
+    }
 
     func varied(_ snippet: ContractSnippet) -> ContractVariedSource {
-        ContractVariedSource(source: snippet.source, fileName: "\(snippet.stem).\(fileExtension.uppercased())")
+        ContractVariedSource(
+            source: snippet.source, fileName: "\(snippet.stem).\(route.fileExtension.uppercased())")
     }
 }
 
-/// Windows line endings. The locations are compared too: a `\r` counted as a column, or a line offset
-/// measured in UTF-8 bytes, shows up here and nowhere else.
 struct ContractCarriageReturnLineEndings: ContractSourceVariation {
     let name = "CRLF line endings"
 
@@ -60,9 +65,6 @@ struct ContractCarriageReturnLineEndings: ContractSourceVariation {
     }
 }
 
-/// One comment line above everything, holding a non-ASCII letter and an emoji. Every declaration moves
-/// down exactly one line and none of them moves sideways, so a line counted from a byte offset rather
-/// than from a newline drifts here, and a column rebased on the new first line fails outright.
 struct ContractLeadingComment: ContractSourceVariation {
     let name = "a leading comment holding é and 🧪"
     var tolerance: ContractEquivalenceTolerance { .init(lineOffset: 1) }
@@ -73,89 +75,33 @@ struct ContractLeadingComment: ContractSourceVariation {
     }
 }
 
-/// Trailing whitespace on every line, and a blank line after every line that can take one.
-///
-/// Neither is content, so the snippet still declares exactly what it declared. A blank line is not
-/// added after a comment: a doc comment belongs to the declaration directly below it, so a blank line
-/// between them detaches it, which is a change of meaning rather than of formatting. Lines inside a
-/// literal or a block comment are left exactly as they are, where the added bytes would be text.
+/// No blank line after a comment, where it would detach a doc comment from its declaration.
 struct ContractBlankLinesAndTrailingWhitespace: ContractSourceVariation {
     let name = "extra blank lines and trailing whitespace"
     var tolerance: ContractEquivalenceTolerance { .init(ignoresLocations: true) }
 
     func varied(_ snippet: ContractSnippet) -> ContractVariedSource {
-        var state = ContractSourceLineState()
         var lines: [String] = []
         for line in snippet.source.components(separatedBy: "\n") {
-            let classified = state.advanced(over: line, lineComment: snippet.language.lineComment)
-            guard classified.isPlainCode else {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty else {
                 lines.append(line)
                 continue
             }
             lines.append("\(line)  ")
-            if classified.takesABlankLineAfter { lines.append("") }
+            let isComment = ["/*", "*", "//", snippet.language.lineComment].contains { trimmed.hasPrefix($0) }
+            if !isComment { lines.append("") }
         }
         return ContractVariedSource(source: lines.joined(separator: "\n"), fileName: snippet.fileName)
     }
 }
 
-/// Walks a snippet line by line, saying for each what reformatting it can take.
-struct ContractSourceLineState {
-    private var inLiteral = false
-    private var inBlockComment = false
-
-    struct Line {
-        /// Outside every multi-line literal and block comment, so trailing whitespace is formatting.
-        let isPlainCode: Bool
-        /// Also not a comment, so a blank line after it detaches nothing.
-        let takesABlankLineAfter: Bool
-    }
-
-    mutating func advanced(over line: String, lineComment: String) -> Line {
-        let wasInLiteral = inLiteral
-        let wasInBlockComment = inBlockComment
-        let literal = ContractMultilineLiteral(line: line)
-        if !literal.delimiterCount.isMultiple(of: 2) { inLiteral.toggle() }
-        if !wasInLiteral, !inLiteral {
-            inBlockComment = literal.leavesABlockCommentOpen(whenAlreadyOpen: wasInBlockComment)
-        }
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
-        let isPlainCode =
-            !wasInLiteral && !inLiteral && !wasInBlockComment && !inBlockComment && !trimmed.isEmpty
-        let startsAComment = ["/*", "*", "//", lineComment].contains { trimmed.hasPrefix($0) }
-        return Line(isPlainCode: isPlainCode, takesABlankLineAfter: isPlainCode && !startsAComment)
-    }
-}
-
-/// What a line carries of the constructs that run past its end, so a line that opens or closes one can
-/// be left untouched.
-struct ContractMultilineLiteral {
-    let line: String
-    let delimiters = ["\"\"\"", "'''", "R\"(", ")\""]
-
-    var delimiterCount: Int {
-        delimiters.reduce(0) { count, delimiter in
-            count + line.components(separatedBy: delimiter).count - 1
-        }
-    }
-
-    func leavesABlockCommentOpen(whenAlreadyOpen open: Bool) -> Bool {
-        let opened = line.components(separatedBy: "/*").count - 1
-        let closed = line.components(separatedBy: "*/").count - 1
-        return open ? closed == 0 || opened > closed : opened > closed
-    }
-}
-
-/// Another feature's snippet, chosen so the two models cannot interfere.
 struct ContractJoinPartner: Sendable {
     let feature: String
     let source: String
     let artifact: CodeArtifact
 }
 
-/// A second snippet appended to the first, or prepended to it. The two declare no name in common and
-/// neither mentions a name the other declares, so the joined file's model has to be exactly the two
-/// models together — unrelated code next door changes nothing.
 struct ContractJoinedSnippet: ContractSourceVariation {
     let partner: ContractJoinPartner
     let partnerComesFirst: Bool
@@ -201,9 +147,7 @@ struct ContractDisjointPartner {
         throw ContractEquivalenceFailure.noDisjointPartner(feature: feature, language: language.stem)
     }
 
-    /// Every name the artifact declares, at any depth, plus every endpoint it points at — an
-    /// unresolved supertype or a called method the other snippet happens to declare would make the
-    /// two models interfere.
+    /// Relationship endpoints count too, so a name one snippet merely references is not declared by the other.
     private func names(in artifact: CodeArtifact) -> Set<String> {
         var names = Set(artifact.freestandingFunctions.map(\.name) + artifact.globalVariables.map(\.name))
         names.formUnion(artifact.relationships.flatMap { [$0.source, $0.target] })

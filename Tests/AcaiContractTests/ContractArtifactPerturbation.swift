@@ -2,11 +2,9 @@ import Foundation
 import AcaiCore
 import AcaiLibrary
 
-/// A way a parser could mishandle a variation, applied to the artifact the variation really produced.
 protocol ContractArtifactPerturbation: Sendable, CustomStringConvertible {
     var name: String { get }
-    /// `false` where the tolerance deliberately excuses this difference, so the check is not expected
-    /// to catch it.
+    /// `false` where the tolerance deliberately excuses this difference.
     func isCaught(under tolerance: ContractEquivalenceTolerance) -> Bool
     func perturbed(_ artifact: CodeArtifact) -> CodeArtifact
 }
@@ -16,7 +14,6 @@ extension ContractArtifactPerturbation {
     func isCaught(under tolerance: ContractEquivalenceTolerance) -> Bool { true }
 }
 
-/// What a variation that routed the file to no grammar at all looks like (#609).
 struct ContractDroppedDeclarations: ContractArtifactPerturbation {
     let name = "every declaration dropped"
 
@@ -30,7 +27,6 @@ struct ContractDroppedDeclarations: ContractArtifactPerturbation {
     }
 }
 
-/// What a line ending left in the source looks like once it reaches a name.
 struct ContractRenamedFirstDeclaration: ContractArtifactPerturbation {
     let name = "a stray character left on the first name"
 
@@ -57,7 +53,6 @@ struct ContractShiftedLines: ContractArtifactPerturbation {
     }
 }
 
-/// What a column measured in UTF-8 bytes rather than characters looks like (#607).
 struct ContractShiftedColumns: ContractArtifactPerturbation {
     let name = "every location one column further right"
 
@@ -68,7 +63,6 @@ struct ContractShiftedColumns: ContractArtifactPerturbation {
     }
 }
 
-/// Moves every location in an artifact, so a perturbation does not have to know where they all are.
 struct ContractLocationShift {
     let lines: Int
     let columns: Int

@@ -3,9 +3,7 @@ import Testing
 import AcaiCore
 import AcaiLibrary
 
-/// Every snippet the feature matrix holds, paired with every variation it has to survive, with the
-/// joined snippet's partner already chosen so the suite parses the corpus once rather than once per
-/// case.
+/// Join partners are chosen here so the corpus is parsed once, not once per case.
 struct ContractEquivalencePlan {
     struct Case: Sendable, CustomStringConvertible {
         let feature: String
@@ -16,8 +14,6 @@ struct ContractEquivalencePlan {
     }
 
     let cases: [Case]
-    /// Snippets the join variation cannot reach, because no other snippet in that language declares
-    /// names disjoint from theirs.
     let unjoinable: [String]
 
     init(corpus: ContractFeatureCorpus) {
@@ -28,20 +24,21 @@ struct ContractEquivalencePlan {
                 guard (try? corpus.waiver(feature: feature, language: language)) == nil,
                       (try? corpus.snippet(feature: feature, language: language)) != nil else { continue }
                 var variations: [any ContractSourceVariation] =
-                    language.parser.fileExtensions.map { ContractUppercaseExtension(fileExtension: $0) }
+                    language.routes.map { ContractUppercaseExtension(route: $0) }
                 variations += [
                     ContractCarriageReturnLineEndings(),
                     ContractLeadingComment(),
                     ContractBlankLinesAndTrailingWhitespace()
                 ]
-                let partner = ContractDisjointPartner(feature: feature, language: language, corpus: corpus)
-                if let partner = try? partner.resolved() {
+                do {
+                    let partner = try ContractDisjointPartner(feature: feature, language: language, corpus: corpus)
+                        .resolved()
                     variations += [
                         ContractJoinedSnippet(partner: partner, partnerComesFirst: false),
                         ContractJoinedSnippet(partner: partner, partnerComesFirst: true)
                     ]
-                } else {
-                    unjoinable.append("\(feature)/\(language.stem)")
+                } catch {
+                    unjoinable.append("\(feature)/\(language.stem): \(error)")
                 }
                 cases += variations.map { Case(feature: feature, language: language, variation: $0) }
             }
@@ -51,38 +48,42 @@ struct ContractEquivalencePlan {
     }
 }
 
-/// The matrix next door pins that the same construct gives the same *shape* in every language. It says
-/// nothing about the same construct written the same way twice: `Widget.H` produced no types where
-/// `Widget.h` produced a class (#609) and every snippet stayed green, because no snippet was ever
-/// re-read under a different file name, line ending or neighbour.
-///
-/// Each case takes one snippet, rewrites it in a way that cannot change what it declares, and compares
-/// the whole `CodeArtifact` — not the matrix's projection, so a lost end line or call site fails here
-/// too. Only the file it was read from is erased, plus what the variation's tolerance names.
 @Suite("Equivalent source, equivalent model")
 struct ContractEquivalenceTests {
 
     static let corpus = ContractFeatureCorpus()
     static let plan = ContractEquivalencePlan(corpus: corpus)
 
+    /// Case description → issue; an entry whose case passes again fails the suite.
+    static let knownIssues: [String: String] = [:]
+
     @Test("a rewrite that cannot change what a snippet declares does not change its model",
           arguments: plan.cases)
     func variationPreservesTheArtifact(testCase: ContractEquivalencePlan.Case) throws {
+        guard let issue = Self.knownIssues[testCase.description] else {
+            return try expectEquivalence(testCase)
+        }
+        try withKnownIssue(Comment(rawValue: issue)) { try expectEquivalence(testCase) }
+    }
+
+    private func expectEquivalence(_ testCase: ContractEquivalencePlan.Case) throws {
         let corpus = Self.corpus
         let language = testCase.language
-        let snippet = try corpus.snippet(feature: testCase.feature, language: language)
-        let original = corpus.artifact(
-            source: snippet.source, fileName: snippet.fileName, language: language)
-        let varied = testCase.variation.varied(
-            ContractSnippet(
-                feature: testCase.feature, language: language,
-                source: snippet.source, fileName: snippet.fileName))
+        let original = testCase.variation.original(
+            of: try corpus.contractSnippet(feature: testCase.feature, language: language))
+        let varied = testCase.variation.varied(original)
         let tolerance = testCase.variation.tolerance
         let actual = try ContractArtifactProjection(
-            artifact: corpus.artifact(source: varied.source, fileName: varied.fileName, language: language),
+            artifact: corpus.artifact(
+                source: varied.source, fileName: varied.fileName, language: language, parser: original.parser),
             tolerance: tolerance.variedSide)
         let expected = try ContractArtifactProjection(
-            union: [original] + varied.appended, tolerance: tolerance)
+            union: [
+                corpus.artifact(
+                    source: original.source, fileName: original.fileName, language: language,
+                    parser: original.parser)
+            ] + varied.appended,
+            tolerance: tolerance)
         #expect(
             actual == expected,
             """
@@ -123,24 +124,22 @@ struct ContractEquivalenceTests {
                 no \(language.stem) snippet has a neighbour whose names are disjoint from its own, so \
                 the join variation never runs for it
                 """)
-            for fileExtension in language.parser.fileExtensions {
+            for route in language.routes {
                 #expect(
-                    names.contains("uppercase .\(fileExtension.uppercased())"),
-                    "\(language.stem) never parses a snippet as .\(fileExtension.uppercased())")
+                    names.contains(ContractUppercaseExtension(route: route).name),
+                    "\(language.stem) never parses a snippet as .\(route.fileExtension.uppercased())")
             }
         }
     }
 
-    /// A snippet whose every neighbour shares a name with it is silently skipped by the join
-    /// variation, so the corpus has to keep at least one disjoint neighbour for each.
     @Test("every snippet has a neighbour the join variation can append")
     func everySnippetIsJoinable() {
         #expect(
             Self.plan.unjoinable.isEmpty,
             """
-            no other snippet in the same language declares names disjoint from these, so the join \
-            variation never runs for them: \(Self.plan.unjoinable.sorted().joined(separator: ", ")). \
-            Rename a declaration in one of them, or give the language another feature to pair with.
+            the join variation never runs for these snippets; rename a declaration in one of them, or \
+            give the language another feature to pair with:
+            \(Self.plan.unjoinable.sorted().joined(separator: "\n"))
             """)
     }
 }

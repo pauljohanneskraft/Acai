@@ -1,18 +1,13 @@
 import Foundation
 import AcaiCore
 
-/// What a source variation is allowed to change about an artifact besides the file it came from.
 struct ContractEquivalenceTolerance: Equatable {
     /// Lines the variation moves every declaration by; columns always have to stay put.
     var lineOffset = 0
-    /// Set when the variation moves declarations by an amount that is not uniform.
     var ignoresLocations = false
-    /// Set when the variation changes the order declarations appear in, but not the set of them.
     var ignoresDeclarationOrder = false
 
-    /// The same tolerance as the varied artifact is held to. ``lineOffset`` says how far the variation
-    /// moved the original's declarations, so it is added to the original's side alone — adding it to
-    /// both would cancel out and compare nothing.
+    /// ``lineOffset`` applies to the original's side alone, where it would otherwise cancel out.
     var variedSide: ContractEquivalenceTolerance {
         var tolerance = self
         tolerance.lineOffset = 0
@@ -20,22 +15,14 @@ struct ContractEquivalenceTolerance: Equatable {
     }
 }
 
-/// Rewrites an encoded artifact into the form one tolerance compares.
-///
-/// Every field naming the file is erased, because a variation has to rename the file to change its
-/// extension and because the corpus parses from `#filePath`, which differs per checkout. A
-/// `SourceLocation` — the one object carrying `filePath`, `line` and `column` together — is then
-/// shifted or dropped as the tolerance says.
 struct ContractJSONRewriter {
     let tolerance: ContractEquivalenceTolerance
     let erasedPath = "<path>"
 
-    /// The fields holding a file rather than a model fact. `Relationship.origin` is the file that
-    /// declared the edge, which the model itself leaves out of its `==`.
+    /// `Relationship.origin` is the declaring file, which `Relationship`'s own `==` ignores.
     let pathKeys: Set<String> = ["filePath", "origin"]
 
-    /// The arrays a second snippet appends to. Nothing else is sorted: a type's members and a
-    /// declaration's modifiers keep their source order, which is part of what is being checked.
+    /// Members and modifiers are not listed: their source order is part of what is checked.
     let unorderedKeys: Set<String> = [
         "types", "relationships", "freestandingFunctions", "globalVariables", "parseDiagnostics"
     ]
@@ -79,8 +66,6 @@ struct ContractJSONRewriter {
     }
 }
 
-/// A `CodeArtifact` reduced to what an equivalence check compares: everything except the file it was
-/// read from, plus whatever the variation's tolerance excuses.
 struct ContractArtifactProjection: Equatable, CustomStringConvertible {
     let json: ContractJSON
 
@@ -92,7 +77,6 @@ struct ContractArtifactProjection: Equatable, CustomStringConvertible {
         json = ContractJSONRewriter(tolerance: tolerance).rewritten(tree)
     }
 
-    /// The artifacts a joined snippet has to add up to, as one value.
     init(union artifacts: [CodeArtifact], tolerance: ContractEquivalenceTolerance) throws {
         guard var merged = artifacts.first else { throw ContractEquivalenceFailure.emptyUnion }
         for artifact in artifacts.dropFirst() {

@@ -1,11 +1,5 @@
 import Foundation
 
-/// A decoded JSON tree the equivalence suite can rewrite and compare.
-///
-/// The suite compares whole `CodeArtifact`s rather than `ContractShape`s, so a field the projection
-/// has never heard of — a modifier, a call site, an end line — still has to survive a variation. A
-/// tree walk is exhaustive by construction, which a hand-written traversal of the model would stop
-/// being the next time a field is added.
 indirect enum ContractJSON: Equatable, Decodable {
     case null
     case bool(Bool)
@@ -31,7 +25,6 @@ indirect enum ContractJSON: Equatable, Decodable {
         }
     }
 
-    /// Key order fixed and indentation dropped, so two trees sort and print the same way.
     var canonicalText: String {
         switch self {
         case .null:
