@@ -168,8 +168,6 @@ private struct CallGraphAccumulator {
         }
     }
 
-    /// A construction targets the type's initializers by ``MemberKind``, since each language spells
-    /// its constructor differently; everything else matches the member name.
     private func members(of type: TypeDeclaration, site: CallSite, inScope: Bool) -> [CallTarget] {
         let candidates = site.isConstruction
             ? type.initializers(named: site.methodName)

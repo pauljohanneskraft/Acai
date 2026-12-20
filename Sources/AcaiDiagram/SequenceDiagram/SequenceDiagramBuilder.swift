@@ -182,12 +182,9 @@ private struct SequenceTraversal {
             guard let target = resolveTarget(site: site, callerId: callerId) else { continue }
             addParticipant(id: target.id, name: target.name, decl: target.decl, isFreeFunction: target.isFreeFunction)
 
-            // A construction's site names the constructed type; the message reads better as the
-            // constructor the language actually declares (`init`, `__init__`, `constructor`).
-            let label = site.isConstruction ? target.member?.name ?? site.methodName : site.methodName
             messages.append(SequenceDiagram.Message(
                 from: callerId, to: target.id,
-                label: label, kind: .synchronous, order: messageOrder
+                label: site.methodName, kind: .synchronous, order: messageOrder
             ))
             messageOrder += 1
 
@@ -207,8 +204,7 @@ private struct SequenceTraversal {
     /// free function, keyed on the call's ``CallReceiver``:
     ///
     /// - **`.type`** always yields a participant, even when its body isn't in the artifact — the
-    ///   message still shows the call, just without expansion. A construction picks the type's
-    ///   initializer by kind, since each language spells its constructor differently.
+    ///   message still shows the call, just without expansion.
     /// - **`.selfDispatch`** resolves to a same-type method, falling back to a free function of that
     ///   name (a bare `foo()` is recorded as `.selfDispatch`); matching neither (e.g. a method that
     ///   lives only on a base class) drops the call rather than drawing a dead-end self-message.
@@ -222,7 +218,7 @@ private struct SequenceTraversal {
             let concrete = typeMapping[receiver] ?? receiver
             let decl = lookups.typesByName[concrete]
             let member = site.isConstruction
-                ? decl?.initializers(named: site.methodName).first
+                ? OverloadResolver(candidates: decl?.initializers(named: site.methodName) ?? []).targets(of: site).first
                 : lookups.membersByKey["\(concrete).\(site.methodName)"]
             return ResolvedTarget(
                 id: concrete, name: concrete, member: member, decl: decl, isFreeFunction: false

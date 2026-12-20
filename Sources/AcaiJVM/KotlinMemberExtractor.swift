@@ -179,12 +179,6 @@ struct KotlinMemberExtractor {
         )
     }
 
-    /// An `init { … }` block's calls, which belong to the primary constructor rather than to a
-    /// member of their own, so calls made only during construction aren't lost.
-    func initBlockCallSites(_ node: Node, scope: CallSiteScope) -> [CallSite] {
-        callSites.callSites(in: node, scope: scope)
-    }
-
     /// The property's initializer expression node (the node after the anonymous `=`), if present.
     private func initializerNode(of node: Node) -> Node? {
         var foundEq = false

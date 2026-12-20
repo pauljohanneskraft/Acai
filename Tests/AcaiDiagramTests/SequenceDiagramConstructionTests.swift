@@ -7,8 +7,6 @@ struct SequenceDiagramConstructionTests {
 
     private let fixture = SequenceDiagramFixture()
 
-    /// A construction is traced to the target's initializer by kind, and labelled with the
-    /// constructor the language declares rather than with the type.
     @Test func tracesAConstructionToTheInitializerWhateverTheSiteNames() {
         for siteName in ["Song", "init", "__init__", "constructor"] {
             let art = fixture.artifact(types: [
@@ -27,15 +25,13 @@ struct SequenceDiagramConstructionTests {
 
             let diagram = SequenceDiagramBuilder(entryPoint: ("Factory", "make")).build(from: art)
 
-            #expect(diagram.messages.first?.label == "init", "\(siteName) was labelled wrongly")
+            #expect(diagram.messages.first?.label == siteName, "\(siteName) was labelled wrongly")
             #expect(
                 diagram.participants.map(\.name) == ["Factory", "Song", "Tagger"],
                 "\(siteName) did not expand the initializer's body")
         }
     }
 
-    /// Resolution by kind is confined to constructions: an ordinary call naming the type matches no
-    /// member, so the participant appears without its body being expanded.
     @Test func anOrdinaryCallNamingTheTypeDoesNotExpandItsInitializer() {
         let art = fixture.artifact(types: [
             fixture.type("Factory", members: [
@@ -53,8 +49,6 @@ struct SequenceDiagramConstructionTests {
         #expect(diagram.messages.first?.label == "Song")
     }
 
-    /// The same name tie-break as the call graph's: a bare construction must not expand a named
-    /// constructor of the same type.
     @Test func aConstructionExpandsTheUnnamedConstructorNotANamedOne() {
         let art = fixture.artifact(types: [
             fixture.type("Factory", members: [
@@ -78,5 +72,27 @@ struct SequenceDiagramConstructionTests {
 
         #expect(diagram.messages.first?.label == "Song")
         #expect(diagram.participants.map(\.name) == ["Factory", "Song", "Tagger"])
+    }
+
+    @Test func aConstructionExpandsTheInitializerOverloadMatchingItsArity() {
+        let art = fixture.artifact(types: [
+            fixture.type("Factory", members: [
+                fixture.method("make", calls: [
+                    CallSite(receiver: .type("Song"), methodName: "Song", isConstruction: true, arguments: [nil, nil])
+                ])
+            ]),
+            fixture.type("Song", members: [
+                fixture.initializer(
+                    "init", parameterCount: 1, calls: [CallSite(receiver: .type("Tagger"), methodName: "tag")]),
+                fixture.initializer(
+                    "init", parameterCount: 2, calls: [CallSite(receiver: .type("Parser"), methodName: "parse")])
+            ]),
+            fixture.type("Tagger", members: [fixture.method("tag")]),
+            fixture.type("Parser", members: [fixture.method("parse")])
+        ])
+
+        let diagram = SequenceDiagramBuilder(entryPoint: ("Factory", "make")).build(from: art)
+
+        #expect(diagram.participants.map(\.name) == ["Factory", "Song", "Parser"])
     }
 }

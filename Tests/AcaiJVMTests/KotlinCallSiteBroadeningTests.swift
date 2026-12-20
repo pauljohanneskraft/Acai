@@ -203,8 +203,6 @@ struct KotlinCallSiteBroadeningTests {
         })
     }
 
-    /// An `init { }` block is the primary constructor's body, so two `.initializer` members would
-    /// make the real constructor and its body look like separate constructors.
     @Test func initBlockCallsBelongToThePrimaryConstructor() {
         let source = """
         class Worker(val name: String) {
@@ -220,8 +218,6 @@ struct KotlinCallSiteBroadeningTests {
         #expect(initializers.first?.callSites.contains { $0.methodName == "wire" } == true)
     }
 
-    /// With no primary-constructor parameters there is no initializer to fold into, so one is emitted
-    /// parameterless rather than the block's calls being dropped.
     @Test func anInitBlockWithoutConstructorParametersStillGetsOneInitializer() {
         let source = """
         class Worker {
@@ -237,8 +233,6 @@ struct KotlinCallSiteBroadeningTests {
         #expect(initializers.first?.callSites.contains { $0.methodName == "wire" } == true)
     }
 
-    /// Several `init { }` blocks are one constructor body split up, so every block's calls land on
-    /// the same member.
     @Test func everyInitBlockFoldsIntoTheSamePrimaryConstructor() {
         let source = """
         class Worker(val name: String) {
@@ -257,8 +251,6 @@ struct KotlinCallSiteBroadeningTests {
         #expect(names.contains("second"))
     }
 
-    /// A secondary constructor stays its own member: only the `init { }` block is the primary
-    /// constructor's body.
     @Test func aSecondaryConstructorStaysSeparateFromTheFoldedInitBlock() {
         let source = """
         class Worker(val name: String) {
@@ -277,5 +269,35 @@ struct KotlinCallSiteBroadeningTests {
         #expect(primary?.callSites.contains { $0.methodName == "wire" } == true)
         #expect(secondary?.callSites.contains { $0.methodName == "fallback" } == true)
         #expect(secondary?.callSites.contains { $0.methodName == "wire" } == false)
+    }
+
+    @Test func anInitBlockWithoutCallsStillGetsAPrimaryConstructor() {
+        let source = """
+        class Quiet {
+            var x = 0
+            init { x = 1 }
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Quiet.kt")
+        let quiet = artifact.types.first { $0.name == "Quiet" }
+        let initializers = quiet?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 1)
+        #expect(initializers.first?.parameters.isEmpty == true)
+    }
+
+    @Test func aSynthesizedPrimaryConstructorKeepsTheHeadersLocationAndAccess() {
+        let source = """
+        package demo
+
+        class Priv private constructor() {
+            init { wire() }
+            fun wire() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "a.kt")
+        let priv = artifact.types.first { $0.name == "Priv" }
+        let initializer = priv?.members.first { $0.kind == .initializer }
+        #expect(initializer?.accessLevel == .private)
+        #expect(initializer?.location?.line == 3)
     }
 }

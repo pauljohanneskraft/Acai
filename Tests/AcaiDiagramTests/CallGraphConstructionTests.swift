@@ -38,8 +38,6 @@ struct CallGraphConstructionTests {
         #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init()", weight: 1)])
     }
 
-    /// A construction is resolved by ``MemberKind/initializer``, not by the name the site carries, so
-    /// a site naming the type (Java, Dart, C++) reaches an initializer the parser recorded as `init`.
     @Test func aConstructionResolvesToTheInitializerWhateverTheSiteNames() {
         for siteName in ["B", "init", "__init__", "constructor"] {
             let graph = CallGraphBuilder().build(from: artifact(
@@ -50,8 +48,6 @@ struct CallGraphConstructionTests {
         }
     }
 
-    /// Resolution by kind is confined to constructions: an ordinary call still has to match a member
-    /// name, so naming the type does not reach its initializer.
     @Test func anOrdinaryCallNamingTheTypeDoesNotReachItsInitializer() {
         let graph = CallGraphBuilder().build(from: artifact(
             constructedMembers: [Member(name: "init", kind: .initializer, accessLevel: .internal)],
@@ -60,8 +56,6 @@ struct CallGraphConstructionTests {
         #expect(graph.edges.isEmpty)
     }
 
-    /// Overload choice among initializers stays the shared arity matching: a one-argument
-    /// construction picks the one-parameter initializer, not every initializer.
     @Test func aConstructionPicksTheInitializerOverloadMatchingItsArity() {
         let graph = CallGraphBuilder().build(from: artifact(
             constructedMembers: [
@@ -124,9 +118,6 @@ struct CallGraphConstructionTests {
         #expect(!encodedCall.contains("isConstruction"))
     }
 
-    /// Dart and C++ name the unnamed constructor after the type and give every other constructor its
-    /// own name, so resolving a construction to *every* initializer would draw an edge to a named
-    /// constructor the call never made.
     @Test func aConstructionDoesNotReachANamedConstructorOfTheSameType() {
         let graph = CallGraphBuilder().build(from: artifact(
             constructedMembers: [
@@ -135,5 +126,24 @@ struct CallGraphConstructionTests {
             ],
             site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
         #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.B()", weight: 1)])
+    }
+
+    @Test func aConstructionDoesNotFallBackToANamedConstructor() {
+        let graph = CallGraphBuilder().build(from: artifact(
+            constructedMembers: [
+                Member(name: "_internal", kind: .initializer, accessLevel: .private, isNamedConstructor: true)
+            ],
+            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
+        #expect(graph.edges.isEmpty)
+    }
+
+    @Test func aConstructionFallsBackToTheUnnamedConstructorBesideANamedOne() {
+        let graph = CallGraphBuilder().build(from: artifact(
+            constructedMembers: [
+                Member(name: "init", kind: .initializer, accessLevel: .internal),
+                Member(name: "named", kind: .initializer, accessLevel: .internal, isNamedConstructor: true)
+            ],
+            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
+        #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init()", weight: 1)])
     }
 }

@@ -70,9 +70,6 @@ public struct CallSiteScope: Sendable {
     /// An explicit construction of `typeName` (`new Thing()`). A capitalised name not declared in-file is
     /// deferred like ``resolvedCallSite(receiverName:methodName:location:)``'s, and speculative: it may
     /// be a library type, which then stays out of coverage rather than counting as unresolved.
-    ///
-    /// `methodName` is the constructed type's own name in every language; a consumer resolves on
-    /// `isConstruction`, against the target's ``MemberKind/initializer`` members.
     public func constructionCallSite(
         typeName: String,
         location: SourceLocation?
@@ -104,12 +101,7 @@ public struct CallSiteScope: Sendable {
         return merging(locals: map)
     }
 
-    /// Resolves a bare `foo()` with no explicit receiver. When `name` is a known type, it's a
-    /// construction rather than a call: dropped unless the calling language sets `constructs`, since
-    /// `Foo()` builds a `Foo` in Kotlin, Dart, Python and C++ but is not a construction in Java or
-    /// JS, which spell it `new Foo()`. `implicitSelf` tags a non-construction bare call
-    /// `.selfDispatch` for languages with an implicit receiver — resolved against the enclosing type
-    /// first, then a free function; otherwise `.free` (e.g. JS, which has no implicit `this`).
+    /// A bare known type name constructs only if `constructs`, else it's dropped; `implicitSelf` picks `.selfDispatch`.
     public func bareCall(
         named name: String,
         implicitSelf: Bool,

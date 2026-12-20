@@ -324,6 +324,12 @@
           ],
           "isComputed" : false,
           "kind" : "initializer",
+          "location" : {
+            "column" : 20,
+            "endLine" : 7,
+            "filePath" : "shop.kt",
+            "line" : 7
+          },
           "modifiers" : [
 
           ],
@@ -642,6 +648,12 @@
           ],
           "isComputed" : false,
           "kind" : "initializer",
+          "location" : {
+            "column" : 17,
+            "endLine" : 17,
+            "filePath" : "shop.kt",
+            "line" : 17
+          },
           "modifiers" : [
 
           ],
@@ -784,6 +796,12 @@
           ],
           "isComputed" : false,
           "kind" : "initializer",
+          "location" : {
+            "column" : 14,
+            "endLine" : 19,
+            "filePath" : "shop.kt",
+            "line" : 19
+          },
           "modifiers" : [
 
           ],

@@ -202,29 +202,26 @@ struct ContractNormalizer {
         "\(parameter.internalName): \(parameter.type.map { typeName(of: $0) } ?? "?")"
     }
 
-    /// Rule 3 again, for a call: a construction names the constructor whatever the language spells
-    /// it, so the call reads `Song.<init>` in all nine.
     private func call(of site: CallSite) -> String {
-        let methodName = site.isConstruction ? Self.constructorName : site.methodName
         switch site.receiver {
         case .selfDispatch:
-            return ".\(methodName)"
+            return ".\(site.methodName)"
         case .type(let name):
-            return "\(simpleName(name)).\(methodName)"
+            return "\(simpleName(name)).\(site.methodName)"
         case .unresolvedTypeName(let name):
-            return "?\(simpleName(name)).\(methodName)"
+            return "?\(simpleName(name)).\(site.methodName)"
         case .free:
-            return "\(methodName)()"
+            return "\(site.methodName)()"
         case .propertyChain(let head, let hops):
-            return ([simpleName(head)] + hops + [methodName]).joined(separator: ".")
+            return ([simpleName(head)] + hops + [site.methodName]).joined(separator: ".")
         case .ownProperty(let property, let hops):
-            return (["self", property] + hops + [methodName]).joined(separator: ".")
+            return (["self", property] + hops + [site.methodName]).joined(separator: ".")
         case .ownPropertyElement(let property):
-            return "self.\(property)[].\(methodName)"
+            return "self.\(property)[].\(site.methodName)"
         case .ownMethodReturn(let method, let hops):
-            return (["self", "\(method)()"] + hops + [methodName]).joined(separator: ".")
+            return (["self", "\(method)()"] + hops + [site.methodName]).joined(separator: ".")
         case .unknown:
-            return "?.\(methodName)"
+            return "?.\(site.methodName)"
         }
     }
 

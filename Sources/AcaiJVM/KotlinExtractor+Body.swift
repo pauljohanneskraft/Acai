@@ -10,6 +10,7 @@ extension KotlinExtractor {
     mutating func extractBody(
         _ node: Node,
         into typeDecl: inout TypeDeclaration,
+        primaryConstructor: Member? = nil,
         skipEnumEntries: Bool = false
     ) {
         // Parent type's qualified ID as namespace, so nested types get correctly-qualified IDs.
@@ -46,9 +47,8 @@ extension KotlinExtractor {
         )
 
         let namedChildren = node.namedChildren()
-        // The primary constructor is the only initializer present before the body is walked, so its
-        // position here is what an `init { }` block's calls fold into.
-        let primaryConstructor = typeDecl.members.firstIndex { $0.kind == .initializer }
+        // Secondary constructors are appended by the walk, so any initializer present now is the primary one.
+        let declaredPrimaryConstructor = typeDecl.members.firstIndex { $0.kind == .initializer }
         var bodyContext = BodyChildContext(
             siblings: namedChildren,
             typeDecl: typeDecl,
@@ -59,21 +59,18 @@ extension KotlinExtractor {
             handleBodyChild(child, at: index, context: &bodyContext)
         }
         typeDecl = bodyContext.typeDecl
-        attach(initBlockCallSites: bodyContext.initBlockCallSites, to: primaryConstructor, in: &typeDecl)
-    }
-
-    /// An `init { }` block is the primary constructor's body, not a constructor of its own, so the
-    /// member is emitted parameterless when the class declares no constructor parameters.
-    private func attach(
-        initBlockCallSites: [CallSite], to primaryConstructor: Int?, in typeDecl: inout TypeDeclaration
-    ) {
-        guard !initBlockCallSites.isEmpty else { return }
-        guard let primaryConstructor else {
-            typeDecl.members.append(Member(
-                name: "init", kind: .initializer, accessLevel: .internal, callSites: initBlockCallSites))
-            return
+        guard let initBlockCallSites = bodyContext.initBlockCallSites else { return }
+        if let declaredPrimaryConstructor {
+            typeDecl.members[declaredPrimaryConstructor].callSites += initBlockCallSites
+        } else {
+            let header = typeDecl.location.map {
+                SourceLocation(filePath: $0.filePath, line: $0.line, column: $0.column)
+            }
+            var constructor = primaryConstructor ?? Member(
+                name: "init", kind: .initializer, accessLevel: typeDecl.accessLevel, location: header)
+            constructor.callSites = initBlockCallSites
+            typeDecl.members.append(constructor)
         }
-        typeDecl.members[primaryConstructor].callSites += initBlockCallSites
     }
 
     private struct BodyChildContext {
@@ -81,7 +78,8 @@ extension KotlinExtractor {
         var typeDecl: TypeDeclaration
         let scope: CallSiteScope
         let skipEnumEntries: Bool
-        var initBlockCallSites: [CallSite] = []
+        /// `nil` when the body has no `init { }` block.
+        var initBlockCallSites: [CallSite]?
     }
 
     private mutating func handleBodyChild(
@@ -118,7 +116,8 @@ extension KotlinExtractor {
                 memberExtractor.propertyDeclaration(child, isComputed: hasGetterOrSetter, scope: context.scope)
             )
         case "anonymous_initializer":
-            context.initBlockCallSites += memberExtractor.initBlockCallSites(child, scope: context.scope)
+            context.initBlockCallSites = (context.initBlockCallSites ?? [])
+                + memberExtractor.callSites.callSites(in: child, scope: context.scope)
         case "secondary_constructor":
             context.typeDecl.members.append(memberExtractor.secondaryConstructor(child, scope: context.scope))
         case "companion_object", "class_declaration", "object_declaration":
