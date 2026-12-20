@@ -226,12 +226,14 @@ temporary directory a test run analysed. Nothing is removed automatically — to
 and their parse caches yourself:
 
 ```sh
-cd ~/.acai/analysis && grep -lE '"sourcePath":"(/private)?/(var/folders|tmp)/' ./*.json \
+cd "${ACAI_HOME:-$HOME/.acai}/analysis" \
+    && grep -lE '"sourcePath":"(\\?/private)?\\?/(var\\?/folders|tmp)\\?/' ./*.json \
     | sed 's/\.json$//' | xargs -I{} rm -f {}.json {}.filecache
 ```
 
-It matches entries whose recorded source directory is under the system temp directory, which no
-analysis you asked for ever is.
+It removes every entry whose recorded source directory is under `/tmp` or the system temp
+directory (`/var/folders`). That includes any project you analysed there yourself; reindex it
+afterwards.
 
 ## Structure
 

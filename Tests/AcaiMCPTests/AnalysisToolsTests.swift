@@ -8,7 +8,6 @@ import Testing
 /// carry `file:line` jump targets. The fixture is Service→Repository, with a deliberately wide method.
 @Suite("Analysis Tools")
 struct AnalysisToolsTests {
-    /// Fresh per test (a suite is instantiated per test), each over its own temporary store.
     private let registry = MCPTestSupport.testRegistry
 
     private func engineArtifact(_ dir: URL) async throws -> CodeArtifact {

@@ -1,6 +1,7 @@
 import Foundation
 import MCP
 import Testing
+import AcaiCore
 import AcaiTestSupport
 @testable import AcaiMCP
 
@@ -8,9 +9,6 @@ import AcaiTestSupport
 /// self-describing schemas, and clean dispatch errors.
 @Suite("Tool Registry")
 struct ToolRegistryTests {
-    /// Held because `ToolRegistry.standard` is named below, and carries the production store.
-    private let home = TemporaryAcaiHome.current
-
     /// The 8 cross-platform tools; `acai_image` (SwiftUI renderer) and `acai_hotspots` (libgit2
     /// history walk) are added on macOS.
     private var expectedNames: [String] {
@@ -125,6 +123,18 @@ struct ToolRegistryTests {
             let structured = try #require(result.structuredContent?.objectValue)
             #expect(structured["impact"] != nil)
             #expect(structured["health"] != nil)
+        }
+    }
+
+    @Test func theProductionRegistryStoresUnderTheTemporaryHome() async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+            _ = try await ToolRegistry.standard.call(name: "acai_analyze", arguments: ["path": .string(dir.path)])
+
+            let resolved = dir.standardizedFileURL.resolvingSymlinksInPath().path
+            let home = AnalysisStore(directory: TemporaryAcaiHome.current.analysisDirectory)
+            #expect(home.lookup(forResolvedPath: resolved) != .absent)
+            try home.removeEntry(forResolvedPath: resolved)
         }
     }
 }

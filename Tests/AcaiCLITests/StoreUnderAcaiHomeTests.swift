@@ -7,7 +7,6 @@ import AcaiTestSupport
 
 @Suite("`acai store` under ACAI_HOME", .timeLimit(.minutes(2)))
 struct StoreUnderAcaiHomeTests {
-    /// Read first, so `AnalysisStore.standard` inside `store` resolves under the temporary home.
     private let home = TemporaryAcaiHome.current
 
     @Test func storeWritesUnderTheRedirectedHomeAndListReadsItBack() async throws {

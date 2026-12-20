@@ -4,13 +4,17 @@ import AcaiCore
 import AcaiTestSupport
 @testable import AcaiApp
 
-@Suite("Where a ProjectStore keeps its analyses (issue #488)", .timeLimit(.minutes(1)))
+@Suite("Where a ProjectStore keeps its analyses", .timeLimit(.minutes(1)))
 @MainActor
 struct ProjectStoreAnalysisStoreTests {
-    /// `AnalysisStore.standard` is named below, so the process is redirected before any assertion.
-    private let home = TemporaryAcaiHome.current
     private let baseDir = FileManager.default.temporaryDirectory
         .appendingPathComponent("acai-project-store-analysis-\(UUID().uuidString)", isDirectory: true)
+
+    @Test("The production store is the test process's temporary home")
+    func productionStoreIsTheTemporaryHome() {
+        #expect(AnalysisStore.standard.directory.standardizedFileURL.path
+            == TemporaryAcaiHome.current.analysisDirectory.standardizedFileURL.path)
+    }
 
     @Test("An explicit base directory keeps its analyses under itself")
     func explicitBaseDirDerivesItsAnalysisStore() {

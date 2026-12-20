@@ -24,7 +24,7 @@ enum MCPTestSupport {
             .appendingPathComponent("AcaiMCPTests-store-\(UUID().uuidString)", isDirectory: true))
     }
 
-    /// A registry over a fresh temporary store, not the production one `ToolRegistry.standard` holds.
+    /// `ToolRegistry.standard`'s tools over a store of the test's own.
     static var testRegistry: ToolRegistry {
         ToolRegistry(tools: ToolRegistry.standard.tools, cache: AnalysisSnapshotCache(store: freshStore()))
     }

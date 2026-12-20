@@ -2,7 +2,6 @@ import Foundation
 import MCP
 import Testing
 import AcaiLibrary
-import AcaiTestSupport
 @testable import AcaiMCP
 #if os(macOS)
 import AcaiRender
@@ -12,9 +11,6 @@ import AcaiRender
 /// enums mode, diagram, (macOS) image and atlas, and `acai_quality`'s baseline / movement verification.
 @Suite("Parity Tools")
 struct ParityToolsTests {
-    /// Held because `ToolRegistry.standard` is named below, and carries the production store.
-    private let home = TemporaryAcaiHome.current
-
     @Test func diffReportsAddedTypes() async throws {
         try await MCPTestSupport.withTempDirectory { old in
             try await MCPTestSupport.withTempDirectory { new in

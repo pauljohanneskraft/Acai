@@ -10,10 +10,6 @@ struct AcaiHomeTests {
     private let fingerprint = CodeStateFingerprint.fileSystem(
         latestModification: Date(timeIntervalSince1970: 1000), fileCount: 1, contentDigest: 42)
 
-    @Test func acaiTestSupportAndAcaiCoreAgreeOnTheVariableName() {
-        #expect(TemporaryAcaiHome.environmentVariable == AcaiConstants.homeDirectoryVariable)
-    }
-
     @Test func theStoreResolvesUnderTheVariableRatherThanTheRealHome() {
         let constants = AcaiConstants.standard
         #expect(constants.baseDirectory.standardizedFileURL.path == home.directory.standardizedFileURL.path)
