@@ -9,7 +9,6 @@ import Foundation
 /// smells), ordered layers, stereotype contracts, and — given a `--baseline` — expected metric
 /// movements.
 public struct QualityRules: Codable, Equatable, Sendable {
-    /// The rules-file format this build writes and understands.
     public static let currentVersion = 1
 
     /// Absent from a file this reads as a fixed `1`, never `currentVersion`: a rules file is hand-written.
@@ -27,6 +26,10 @@ public struct QualityRules: Codable, Equatable, Sendable {
     /// evaluated. Mirrors the CLI's `--include-generated` / MCP `includeGenerated` for the tools that
     /// aren't rules-file driven.
     public var includeGeneratedTypes: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case version, forbidden, cycles, budgets, layers, contracts, movements, includeGeneratedTypes
+    }
 
     public init(
         version: Int = QualityRules.currentVersion,
@@ -53,7 +56,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
-        guard version <= QualityRules.currentVersion else {
+        guard (1...QualityRules.currentVersion).contains(version) else {
             throw UnsupportedRulesVersion(found: version, supported: QualityRules.currentVersion)
         }
         forbidden = try container.decodeIfPresent([DependencyRule].self, forKey: .forbidden) ?? []
@@ -63,6 +66,19 @@ public struct QualityRules: Codable, Equatable, Sendable {
         contracts = try container.decodeIfPresent([StereotypeContract].self, forKey: .contracts) ?? []
         movements = try container.decodeIfPresent([MetricMovement].self, forKey: .movements) ?? []
         includeGeneratedTypes = try container.decodeIfPresent(Bool.self, forKey: .includeGeneratedTypes) ?? false
+    }
+
+    /// Writes `currentVersion`, not the version read: a saved file is in the format this build writes.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(QualityRules.currentVersion, forKey: .version)
+        try container.encode(forbidden, forKey: .forbidden)
+        try container.encodeIfPresent(cycles, forKey: .cycles)
+        try container.encode(budgets, forKey: .budgets)
+        try container.encodeIfPresent(layers, forKey: .layers)
+        try container.encode(contracts, forKey: .contracts)
+        try container.encode(movements, forKey: .movements)
+        try container.encode(includeGeneratedTypes, forKey: .includeGeneratedTypes)
     }
 
     /// The number of distinct rules evaluated — reported so a passing run still proves it checked
@@ -78,7 +94,6 @@ public struct QualityRules: Codable, Equatable, Sendable {
     public static let defaultQuality = QualityRules(budgets: MetricBudget.defaultSmellBudgets)
 }
 
-/// A rules file written by a newer `acai` than the one reading it.
 public struct UnsupportedRulesVersion: Error, LocalizedError, CustomStringConvertible, Equatable, Sendable {
     public let found: Int
     public let supported: Int
@@ -102,7 +117,11 @@ public struct UnsupportedRulesVersion: Error, LocalizedError, CustomStringConver
     }
 
     public var description: String {
-        "Rules file format version \(found) is newer than the supported version \(supported)."
+        guard found >= 1 else {
+            return "Rules file format version \(found) is not a valid version: versions start at 1."
+                + " Set `version` to \(supported) or remove the key."
+        }
+        return "Rules file format version \(found) is newer than the supported version \(supported)."
             + " Update Açaí to read this file."
     }
 

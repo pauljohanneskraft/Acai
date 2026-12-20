@@ -3,7 +3,6 @@ import Testing
 import AcaiQuality
 @testable import AcaiApp
 
-/// Both of the app's rules-file paths: the file its editor writes, and a file a codebase points at.
 @Suite("App: rules file version", .timeLimit(.minutes(1)))
 @MainActor
 struct ManagedQualityRulesVersionTests {

@@ -28,9 +28,16 @@ struct QualityRulesVersionTests {
         #expect {
             _ = try QualityRules.load(yaml: "version: \(newer)\n")
         } throws: { error in
-            // Reported as the version problem it is, not as a generic decoding failure.
             let refusal = UnsupportedRulesVersion(found: newer, supported: QualityRules.currentVersion)
             return "\(error)" == refusal.description
+        }
+    }
+
+    @Test func aVersionBelowOneIsRefused() {
+        #expect {
+            _ = try QualityRules.load(yaml: "version: 0\n")
+        } throws: { error in
+            "\(error)" == UnsupportedRulesVersion(found: 0, supported: QualityRules.currentVersion).description
         }
     }
 

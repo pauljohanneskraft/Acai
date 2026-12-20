@@ -40,10 +40,40 @@ struct QualityRulesVersionTests {
         }
     }
 
+    @Test(arguments: [0, -1])
+    func aVersionBelowOneIsRejected(version: Int) {
+        let error = #expect(throws: UnsupportedRulesVersion.self) {
+            try decode(#"{"version": \#(version)}"#)
+        }
+        #expect(error?.found == version)
+        #expect(error?.errorDescription?.contains("not a valid version") == true)
+    }
+
+    @Test func aNewerVersionBesideAnUnknownSectionIsRejectedAsAVersionProblem() {
+        #expect(throws: UnsupportedRulesVersion.self) {
+            try decode(#"{"version": \#(QualityRules.currentVersion + 1), "futureSection": {}}"#)
+        }
+    }
+
     @Test func encodingWritesTheVersion() throws {
         let encoded = try JSONEncoder().encode(QualityRules())
         let fields = try JSONSerialization.jsonObject(with: encoded) as? [String: Any]
         #expect(fields?["version"] as? Int == QualityRules.currentVersion)
+    }
+
+    @Test func encodingWritesTheCurrentVersionWhateverVersionWasHeld() throws {
+        let encoded = try JSONEncoder().encode(QualityRules(version: QualityRules.currentVersion - 1))
+        let fields = try JSONSerialization.jsonObject(with: encoded) as? [String: Any]
+        #expect(fields?["version"] as? Int == QualityRules.currentVersion)
+    }
+
+    @Test func encodingRoundTripsEverySection() throws {
+        let rules = QualityRules(
+            cycles: CycleRule(scope: .modules),
+            budgets: MetricBudget.defaultSmellBudgets,
+            includeGeneratedTypes: true)
+        let encoded = try JSONEncoder().encode(rules)
+        #expect(try JSONDecoder().decode(QualityRules.self, from: encoded) == rules)
     }
 
     @Test func theStarterDraftDeclaresTheCurrentVersion() {
