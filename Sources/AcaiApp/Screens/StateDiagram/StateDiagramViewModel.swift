@@ -115,14 +115,16 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
         let built = build(configuration: configuration)
         result = built.result
         diff = built.diff
-        dropSelectedTransitionIfGone()
+        dropSelectionThatIsGone()
         resolveEmptiness(configuration: configuration)
     }
 
-    /// Keeps a filter change or a new comparison from leaving the Inspector on another transition.
-    private func dropSelectedTransitionIfGone() {
-        guard let selected = selectedTransition else { return }
-        if diagram?.transitions.contains(selected) != true { selectedTransition = nil }
+    private func dropSelectionThatIsGone() {
+        if let selected = selectedTransition, diagram?.transitions.contains(selected) != true {
+            selectedTransition = nil
+        }
+        let stateIDs = Set(diagram?.states.map(\.id) ?? [])
+        if !selectedNodeIDs.isSubset(of: stateIDs) { selectedNodeIDs.formIntersection(stateIDs) }
     }
 
     /// In delta mode, renders the union of both revisions (via `StateDiagramDiff`) so removed
@@ -191,8 +193,7 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     /// Feeds `StateEnsembleView`'s `edgeColor` hook, keyed on `StateLayoutModel.EdgeLayout.id` —
     /// the index into `diagram.transitions` both the layout and the union diagram share.
     func transitionDeltaColor(_ edge: StateLayoutModel.EdgeLayout) -> Color? {
-        guard let diff, let transitions = diagram?.transitions, transitions.indices.contains(edge.id),
-              let hex = diff.status(of: transitions[edge.id]).deltaHex
+        guard let diff, let transition = transition(at: edge.id), let hex = diff.status(of: transition).deltaHex
         else { return nil }
         return Color(hex: hex)
     }
@@ -208,19 +209,17 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     }
 
     /// `id` indexes the current diagram's `transitions`, as `StateLayoutModel.EdgeLayout.id` does.
+    func transition(at id: Int) -> StateDiagram.Transition? {
+        diagram?.transitions[safe: id]
+    }
+
     func selectTransition(at id: Int?) {
-        guard let id, let transitions = diagram?.transitions, transitions.indices.contains(id) else {
-            selectedTransition = nil
-            return
-        }
-        selectedTransition = transitions[id]
+        selectedTransition = id.flatMap(transition(at:))
     }
 
     func isSelectedTransition(at id: Int) -> Bool {
-        guard let selectedTransition, let transitions = diagram?.transitions,
-              transitions.indices.contains(id)
-        else { return false }
-        return transitions[id] == selectedTransition
+        guard let selectedTransition else { return false }
+        return transition(at: id) == selectedTransition
     }
 
     func stateName(_ id: String) -> String? {

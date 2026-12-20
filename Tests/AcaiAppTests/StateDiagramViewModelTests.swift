@@ -123,7 +123,6 @@ struct StateDiagramViewModelTests {
         #expect(vm.diagram?.transitions.isEmpty == true)
     }
 
-    /// The selected transition sits at index 2 before the filter and index 1 after it.
     @Test("A filter that removes an earlier transition keeps the selected one")
     func filterKeepsSelectionWhenAnEarlierTransitionGoes() throws {
         let vm = StateDiagramViewModel(artifact: artifact(), configuration: config())
@@ -152,6 +151,17 @@ struct StateDiagramViewModelTests {
         vm.applyFilter(Selector(typeGlob: "load*"))
 
         #expect(vm.selectedTransition == nil)
+    }
+
+    @Test("Filtering out a selected state drops it from the selection and keeps the surviving one")
+    func filteringOutASelectedStateDropsIt() {
+        let vm = StateDiagramViewModel(artifact: artifact(), configuration: config())
+        vm.selectNode("state_idle", extending: false)
+        vm.selectNode("state_loading", extending: true)
+
+        vm.applyFilter(Selector(typeGlob: "load*"))
+
+        #expect(vm.selectedNodeIDs == ["state_loading"])
     }
 
     @Test func filterKeepsPositionOverridesForSurvivingNodes() {
@@ -254,6 +264,18 @@ struct StateDiagramViewModelTests {
 
         vm.updateComparison(artifact: artifact(), comparison: nil)
         #expect(!vm.isDeltaMode)
+    }
+
+    @Test("A comparison change clears a selected transition it no longer contains")
+    func aComparisonChangeClearsAVanishedSelection() throws {
+        let vm = StateDiagramViewModel(artifact: artifact(withFailState: true), configuration: config())
+        let index = try #require(vm.diagram?.transitions.firstIndex { $0.to == "state_failed" })
+        vm.selectTransition(at: index)
+        #expect(vm.selectedTransition != nil)
+
+        vm.updateComparison(artifact: artifact(withFailState: false), comparison: nil)
+
+        #expect(vm.selectedTransition == nil)
     }
 }
 
