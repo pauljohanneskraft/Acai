@@ -29,9 +29,8 @@ extension PythonCodeParser {
             entryPointMarkers: EntryPointMarkers(
                 annotations: ["fixture", "pytestfixture"],
                 methodNames: ["main", "setup_method", "teardown_method", "setup", "teardown"]),
-            // A bare `Thing()` now resolves through `CallSiteScope.bareCall`'s constructor opt-in to
-            // a call-site edge targeting the initializer's fixed `__init__` member. `__getitem__` is
-            // extracted as a method and is scanned as one.
+            // A bare `Thing()` resolves through `CallSiteScope.bareCall`'s constructor opt-in to a
+            // call-site edge targeting the initializer's fixed `__init__` member. `__getitem__` is a method.
             deadCodeMemberKinds: [.method, .initializer]
         )
     }

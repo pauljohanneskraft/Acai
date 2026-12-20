@@ -39,7 +39,7 @@ public struct NodeDetector: BuildSystemDetector {
 
     /// Resolves the layout once and answers both halves from it. Asked separately, each would
     /// re-read `tsconfig.json` and walk the sources again — per `package.json`, so once per workspace
-    /// in a monorepo now that detectors run at every directory.
+    /// in a monorepo, since detectors run at every directory.
     public func claim(
         at root: URL,
         requestedLanguages: [CodeArtifact.SourceLanguage]

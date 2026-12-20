@@ -52,8 +52,7 @@ extension JavaCodeParser {
             annotationStereotypes: jvmAnnotationStereotypes,
             excludedDirectories: jvmExcludedDirectories,
             entryPointMarkers: jvmEntryPointMarkers,
-            // `JavaCallSiteSyntax` now also matches `object_creation_expression`: `new Thing()`
-            // resolves to a call-site edge targeting the constructor, named after the type itself.
+            // `new Thing()` resolves to a call-site edge targeting the constructor, named after the type.
             deadCodeMemberKinds: [.method, .initializer]
         )
     }
@@ -76,9 +75,8 @@ extension KotlinCodeParser {
             annotationStereotypes: jvmAnnotationStereotypes,
             excludedDirectories: jvmExcludedDirectories,
             entryPointMarkers: jvmEntryPointMarkers,
-            // `Thing(1)` now resolves through `CallSiteScope.bareCall`'s constructor opt-in to a
-            // call-site edge targeting the constructor's fixed `init` member. An `operator fun get`
-            // is extracted as a method and is scanned as one.
+            // `Thing(1)` resolves through `CallSiteScope.bareCall`'s constructor opt-in to a call-site
+            // edge targeting the constructor's fixed `init` member. An `operator fun get` is a method.
             deadCodeMemberKinds: [.method, .initializer],
             varianceKeywords: [.covariant: "out", .contravariant: "in"]
         )

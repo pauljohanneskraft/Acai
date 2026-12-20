@@ -26,8 +26,7 @@ opt_in_rules:
   - sorted_first_last
   - switch_case_on_newline
 
-# A comment describes the current code, never how it got there. `previously` and `no longer` are
-# absent deliberately: both read correctly in present-tense prose.
+# `no longer` stays out: it reads correctly in present-tense prose.
 custom_rules:
   historical_comment:
     name: "Historical comment"
@@ -36,6 +35,16 @@ custom_rules:
       - comment
       - doccomment
     message: "A comment describes the current code, not its history."
+    severity: error
+  # Only `Sources/`: a test may cite the issue it pins.
+  issue_reference_comment:
+    name: "Issue reference in comment"
+    regex: '(?i)((?<![\w/])#\d{2,}\b|\bpreviously\b)'
+    included: '/Sources/'
+    match_kinds:
+      - comment
+      - doccomment
+    message: "A comment in Sources/ names no issue number and describes the current code, not what it previously did."
     severity: error
 
 # Rule settings

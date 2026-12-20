@@ -48,8 +48,6 @@ cliOptionalDependencies.append(.target(name: "AcaiRender", condition: .when(plat
 mcpOptionalDependencies.append(.target(name: "AcaiRender", condition: .when(platforms: [.macOS])))
 
 // MARK: Real git engine (libgit2 via SwiftGitX) — pure git, no code analysis.
-// Optional, like `AcaiRender`: `AcaiApp` links it on every platform, `AcaiCLI`/`AcaiMCP` on macOS
-// only, so a Linux build of those two never compiles libgit2 from source.
 optionalTargets.append(
     .target(
         name: "AcaiGit",
@@ -198,9 +196,8 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-docc-plugin", from: "1.4.0"),
         // The official Swift MCP SDK — the JSON-RPC/stdio transport behind the `AcaiMCP` entry point.
         .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "0.12.1"),
-        // A real git engine (libgit2) for `AcaiGit` — clone/fetch/checkout/diff, replacing GitHub
-        // zipball downloads and shelling out to `/usr/bin/git`. Not `SwiftGit2` (no working SPM+iOS
-        // story: SPM support is an unmerged PR there, and forks that add it break on iOS because
+        // A real git engine (libgit2) for `AcaiGit` — clone/fetch/checkout/diff. Not `SwiftGit2` (no
+        // working SPM+iOS story: SPM support is an unmerged PR there, and forks that add it break on iOS because
         // newer libgit2 needs `libpcre`, which the iOS SDK doesn't ship). SwiftGitX's own libgit2
         // dependency vendors PCRE/zlib from source and uses SecureTransport/CommonCrypto instead of
         // OpenSSL/mbedTLS, so it builds cleanly on both macOS and iOS with nothing to fetch/link.

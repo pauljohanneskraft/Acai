@@ -7,9 +7,6 @@ import AcaiLibrary
 import AcaiRender
 import AcaiQuality
 
-// Diagram-management collaborators over the shared `ProjectStore`: `persist` saves and fires
-// `objectWillChange`, `notify` only fires it.
-
 @MainActor
 struct GeneratedDiagramEditor {
     let store: ProjectStore
