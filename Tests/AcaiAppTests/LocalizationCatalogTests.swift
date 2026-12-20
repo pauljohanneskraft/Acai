@@ -11,11 +11,23 @@ struct LocalizationCatalogTests {
 
     private static let shippedLanguages = ["en", "de", "fr"]
 
-    private let sourceRoot = URL(fileURLWithPath: #filePath)
+    private static let sourceRoot = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .appendingPathComponent("Sources/AcaiApp")
+
+    /// Every Swift file of the module, parsed once for the whole suite and keyed by file name.
+    private static let scans: [String: [LocalizationSourceScan]] = {
+        guard let walker = FileManager.default.enumerator(at: sourceRoot, includingPropertiesForKeys: nil) else {
+            return [:]
+        }
+        let files = walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+        return files.reduce(into: [:]) { scans, file in
+            guard let source = try? String(contentsOf: file, encoding: .utf8) else { return }
+            scans[file.lastPathComponent, default: []].append(LocalizationSourceScan(source: source))
+        }
+    }()
 
     /// One `.app("Identifier \(x)")` call site, with the source text of each interpolation.
     private struct Usage {
@@ -25,9 +37,6 @@ struct LocalizationCatalogTests {
 
         var argumentCount: Int { arguments.count }
     }
-
-    /// The spellings that state what a `Text` holds. Anything else is an unmarked string.
-    private static let textIntents = ["verbatim:", "localized:", ".app(", "image:"]
 
     // MARK: - Tests
 
@@ -127,29 +136,30 @@ struct LocalizationCatalogTests {
     /// — `verbatim:` for content, `localized:`/`.app` for chrome — is what makes the difference
     /// visible to a reader and checkable here.
     @Test("Every Text says whether its content is localized or verbatim")
-    func everyTextDeclaresItsIntent() throws {
-        for file in swiftFiles() {
-            guard let source = try? String(contentsOf: file, encoding: .utf8) else { continue }
-            var searched = source.startIndex
-            while let start = source.range(of: "Text(", range: searched..<source.endIndex) {
-                searched = start.upperBound
-                if start.lowerBound > source.startIndex {
-                    let before = source[source.index(before: start.lowerBound)]
-                    guard !(before.isLetter || before == "." || before == "_") else { continue }
-                }
-                let argument = call(in: source, from: start.upperBound)
-                    .drop { $0.isWhitespace }
-                guard !argument.hasPrefix("\"") else { continue }
-                let styled = argument.contains("format:") || argument.contains("style:")
-                #expect(
-                    Self.textIntents.contains(where: argument.hasPrefix) || styled,
+    func everyTextDeclaresItsIntent() {
+        for (file, scans) in Self.scans {
+            for argument in scans.flatMap(\.unmarkedTexts) {
+                Issue.record(
                     """
-                    \(file.lastPathComponent): Text(\(argument.prefix(40))…) says nothing about its \
-                    content — use Text(verbatim:) for content, Text(localized:)/.app for chrome
+                    \(file): Text(\(argument.prefix(40))…) says nothing about its content — use \
+                    Text(verbatim:) for content, Text(localized:)/.app for chrome
                     """
                 )
             }
         }
+    }
+
+    @Test("A Text handed a bare value says nothing about its content")
+    func anUnmarkedTextIsReported() {
+        let scan = LocalizationSourceScan(
+            source: """
+            Text(name)
+            Text(verbatim: name)
+            Text(.app("View.Sample.Title"))
+            Text(date, format: .dateTime)
+            """
+        )
+        #expect(scan.unmarkedTexts == ["name"])
     }
 
     @Test("No catalog entry is orphaned")
@@ -228,7 +238,7 @@ extension LocalizationCatalogTests {
     // MARK: - Catalog
 
     private func catalogStrings() throws -> [String: [String: Any]] {
-        let url = sourceRoot.appendingPathComponent("Resources/Localizable.xcstrings")
+        let url = Self.sourceRoot.appendingPathComponent("Resources/Localizable.xcstrings")
         let object = try JSONSerialization.jsonObject(with: try Data(contentsOf: url))
         let catalog = try #require(object as? [String: Any])
         return try #require(catalog["strings"] as? [String: [String: Any]])
@@ -276,68 +286,10 @@ extension LocalizationCatalogTests {
 
     // MARK: - Source
 
-    private func swiftFiles() -> [URL] {
-        guard let walker = FileManager.default.enumerator(at: sourceRoot, includingPropertiesForKeys: nil) else {
-            return []
-        }
-        return walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
-    }
-
-    /// Every `.app("…")` in the module, with the number of interpolated arguments it passes.
     private func usages() -> [Usage] {
-        var usages: [Usage] = []
-        for file in swiftFiles() {
-            guard let source = try? String(contentsOf: file, encoding: .utf8) else { continue }
-            var remainder = Substring(source)
-            while let start = remainder.range(of: ".app(\"") {
-                remainder = remainder[start.upperBound...]
-                guard let end = remainder.firstIndex(of: "\"") else { break }
-                let literal = remainder[..<end]
-                let identifier = literal.prefix { $0 != " " }
-                usages.append(
-                    Usage(
-                        identifier: String(identifier),
-                        arguments: interpolations(in: literal),
-                        file: file.lastPathComponent
-                    )
-                )
-                remainder = remainder[end...]
-            }
+        Self.scans.flatMap { file, scans in
+            scans.flatMap(\.appCalls).map { Usage(identifier: $0.identifier, arguments: $0.arguments, file: file) }
         }
-        return usages
-    }
-
-    /// The source text of each `\(…)` in a string literal, paren-balanced so a nested call stays
-    /// whole.
-    private func interpolations(in literal: Substring) -> [String] {
-        var arguments: [String] = []
-        var remainder = literal
-        while let start = remainder.range(of: "\\(") {
-            remainder = remainder[start.upperBound...]
-            var depth = 1
-            var end = remainder.startIndex
-            while end < remainder.endIndex, depth > 0 {
-                if remainder[end] == "(" { depth += 1 }
-                if remainder[end] == ")" { depth -= 1 }
-                if depth > 0 { end = remainder.index(after: end) }
-            }
-            arguments.append(String(remainder[..<end]))
-            guard end < remainder.endIndex else { break }
-            remainder = remainder[remainder.index(after: end)...]
-        }
-        return arguments
-    }
-
-    /// The source text between a `(` at `start` and its matching `)`.
-    private func call(in source: String, from start: String.Index) -> Substring {
-        var depth = 1
-        var end = start
-        while end < source.endIndex, depth > 0 {
-            if source[end] == "(" { depth += 1 }
-            if source[end] == ")" { depth -= 1 }
-            if depth > 0 { end = source.index(after: end) }
-        }
-        return source[start..<end]
     }
 
 }
@@ -346,8 +298,8 @@ extension LocalizationCatalogTests {
 
 extension LocalizationCatalogTests {
 
-    /// The bare literals the app still carries, keyed by file; every entry must still be found.
-    private static let bareLiteralBaseline: [String: Set<String>] = [
+    /// The bare literals the app still carries, keyed by file and listed once per occurrence.
+    private static let bareLiteralBaseline: [String: [String]] = [
         "ActivityIndicatorView.swift": ["No operations in progress", " in progress"],
         "FindingRow.swift": ["Show", "Suppress"],
         "FreeformDiagramCatalog.swift": ["Self-Transition", "Transition"],
@@ -368,73 +320,118 @@ extension LocalizationCatalogTests {
     ]
 
     @Test("No string reaches the interface as a bare literal")
-    func noBareLiterals() throws {
-        var found: [String: Set<String>] = [:]
-        for file in swiftFiles() {
-            guard let source = try? String(contentsOf: file, encoding: .utf8) else { continue }
-            let name = file.lastPathComponent
-            let exceptions = Self.verbatimContentExceptions[name] ?? [:]
-            let scan = BareLiteralScan(source: source)
-            let texts = scan.chromeLiterals + scan.verbatimLiterals.filter { exceptions[$0] == nil }
-            guard !texts.isEmpty else { continue }
-            found[name, default: []].formUnion(texts)
-        }
-        let unexpected = found.flatMap { file, texts in
-            texts.subtracting(Self.bareLiteralBaseline[file] ?? []).map { "\(file): \"\($0)\"" }
-        }
+    func noBareLiterals() {
+        let audit = BareLiteralAudit(
+            baseline: Self.bareLiteralBaseline,
+            verbatimExceptions: Self.verbatimContentExceptions,
+            scans: Self.scans
+        )
         #expect(
-            unexpected.isEmpty,
+            audit.unexpected.isEmpty,
             """
-            \(unexpected.sorted().joined(separator: ", ")) reach the interface as bare literals — \
+            \(audit.unexpected.joined(separator: ", ")) reach the interface as bare literals — \
             pass .app("…") for chrome, or interpolate the content into Text(verbatim:)
             """
         )
-        let settled = Self.bareLiteralBaseline.flatMap { file, texts in
-            texts.subtracting(found[file] ?? []).map { "\(file): \"\($0)\"" }
-        }
         #expect(
-            settled.isEmpty,
+            audit.settled.isEmpty,
+            "\(audit.settled.joined(separator: ", ")) no longer occur — drop them from `bareLiteralBaseline`"
+        )
+        #expect(
+            audit.staleExceptions.isEmpty,
             """
-            \(settled.sorted().joined(separator: ", ")) no longer occur — drop them from \
-            `bareLiteralBaseline`
+            \(audit.staleExceptions.joined(separator: ", ")) no longer occur — drop them from \
+            `verbatimContentExceptions`
             """
         )
     }
 
-    @Test("A literal in a ternary in a localizable position is a bare literal")
+    @Test("Both branches of a ternary in a localizable position are bare literals")
     func aTernaryLiteralIsABareLiteral() {
-        let scan = BareLiteralScan(source: #"Text(isOn ? "On" : "Off")"#)
-        #expect(scan.chromeLiterals == ["On", "Off"])
-    }
-
-    @Test("A literal in a ternary inside Text(verbatim:) is a bare literal")
-    func aTernaryVerbatimLiteralIsABareLiteral() {
-        let scan = BareLiteralScan(source: #"Text(verbatim: one ? "Self-Transition" : "Transition")"#)
-        #expect(scan.verbatimLiterals == ["Self-Transition", "Transition"])
-    }
-
-    @Test("A letter outside interpolation in Text(verbatim:) is a bare literal")
-    func aVerbatimLetterIsABareLiteral() {
-        let scan = BareLiteralScan(source: #"Text(verbatim: "Size \(width) kB")"#)
-        #expect(scan.verbatimLiterals == ["Size  kB"])
+        let scan = LocalizationSourceScan(
+            source: #"""
+            Text(isOn ? "On" : "Off")
+            Text(c ? name ?? "Untitled" : "Off")
+            Text("x" == mode ? "Yes" : "No")
+            Text(c ? ("Open") : (d ? "Shut" : "Ajar"))
+            """#
+        )
+        #expect(scan.chromeLiterals == ["On", "Off", "Untitled", "Off", "Yes", "No", "Open", "Shut", "Ajar"])
     }
 
     @Test("A literal behind a coalesce in a localizable position is a bare literal")
     func aCoalescedLiteralIsABareLiteral() {
-        let scan = BareLiteralScan(source: #".navigationTitle(diagram?.name ?? "Freeform Diagram")"#)
-        #expect(scan.chromeLiterals == ["Freeform Diagram"])
+        let scan = LocalizationSourceScan(
+            source: #"""
+            .navigationTitle(diagram?.name ?? "Freeform Diagram")
+            .help(name ?? (c ? "Hidden" : "Shown"))
+            """#
+        )
+        #expect(scan.chromeLiterals.sorted() == ["Freeform Diagram", "Hidden", "Shown"])
+    }
+
+    @Test("A literal in a ternary inside Text(verbatim:) is a bare literal")
+    func aTernaryVerbatimLiteralIsABareLiteral() {
+        let scan = LocalizationSourceScan(
+            source: #"""
+            Text(verbatim: one ? "Self-Transition" : "Transition")
+            Text(verbatim: "\(count) \(count == 1 ? "item" : "items")")
+            """#
+        )
+        #expect(scan.verbatimLiterals == ["Self-Transition", "Transition", "item", "items"])
+    }
+
+    @Test("A letter outside interpolation in Text(verbatim:) is a bare literal, however the call is broken")
+    func aVerbatimLetterIsABareLiteral() {
+        let scan = LocalizationSourceScan(
+            source: #"""
+            Text(verbatim: "Size \(width) kB")
+            Text(
+                verbatim: "English"
+            )
+            Text(verbatim: "\(xs.joined(separator: " (")) items")
+            """#
+        )
+        #expect(scan.verbatimLiterals == ["Size  kB", "English", " items"])
     }
 
     @Test("Interpolated content, a catalog identifier and an unlabelled control are not bare")
     func contentAndIdentifiersAreNotBareLiterals() {
-        let scan = BareLiteralScan(
+        let scan = LocalizationSourceScan(
             source: #"""
             Text(verbatim: "\(count) → \(total)")
+            Text(verbatim: "\(xs.joined(separator: ")) or "))")
             Text(.app("View.Sample.Title"))
             Picker("", selection: $choice) { }
+            // Text("Commented out")
             """#
         )
         #expect(scan.chromeLiterals.isEmpty)
         #expect(scan.verbatimLiterals.isEmpty)
+    }
+
+    @Test("A new occurrence of an accepted bare literal is reported")
+    func aRepeatedBaselineLiteralIsUnexpected() {
+        let audit = BareLiteralAudit(
+            baseline: ["Sample.swift": ["Method", "Method"]],
+            verbatimExceptions: [:],
+            scans: ["Sample.swift": [LocalizationSourceScan(source: #"Text(a ? "Method" : b ? "Method" : "Method")"#)]]
+        )
+        #expect(audit.unexpected == [#"Sample.swift: "Method""#])
+        #expect(audit.settled.isEmpty)
+    }
+
+    @Test("A baseline entry or a verbatim exception that no longer occurs is reported")
+    func aStaleEntryIsReported() {
+        let audit = BareLiteralAudit(
+            baseline: ["Sample.swift": ["Method", "Function"]],
+            verbatimExceptions: ["Sample.swift": ["HEAD": "a git ref", "kB": "a unit"]],
+            scans: [
+                "Sample.swift": [LocalizationSourceScan(source: #"Text(c ? "Method" : name); Text(verbatim: "HEAD")"#)]
+            ]
+        )
+        #expect(audit.unexpected.isEmpty)
+        #expect(audit.settled == [#"Sample.swift: "Function""#])
+        #expect(audit.staleExceptions == [#"Sample.swift: "kB""#])
     }
 }
