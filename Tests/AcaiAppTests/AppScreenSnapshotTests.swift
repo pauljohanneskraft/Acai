@@ -109,7 +109,6 @@ struct AppScreenSnapshotTests {
         }
     }
 
-    /// Both scopes in one golden per theme: the palette fills and the dash that carries scope.
     @Test("Call graph node, in and out of scope", arguments: themes)
     @MainActor func callGraphNode(_ theme: Theme) throws {
         let size = CGSize(width: 240, height: 108)

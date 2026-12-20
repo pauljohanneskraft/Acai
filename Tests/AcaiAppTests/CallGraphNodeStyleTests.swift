@@ -6,7 +6,6 @@ import AcaiRender
 @Suite("Call graph node style")
 struct CallGraphNodeStyleTests {
 
-    /// Every bundled theme, so a hardcoded literal fails here rather than only in a dark-mode golden.
     private static let palettes: [(name: String, palette: DiagramPalette)] = [
         ("light", .light), ("dark", .dark)
     ]

@@ -19,7 +19,6 @@ struct CallGraphNodeStyle {
 
     var lineWidth: CGFloat { isSelected ? 2 : 1 }
 
-    /// Out-of-scope stays legible without colour, as it does in `CallGraphSnapshotView`.
     var dash: [CGFloat] { isInScope ? [] : [4, 3] }
 
     var strokeStyle: StrokeStyle { StrokeStyle(lineWidth: lineWidth, dash: dash) }

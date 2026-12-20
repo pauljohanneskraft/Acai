@@ -5,4 +5,3 @@
 
 App/**/*.png !filter !diff !merge -text
 Tests/AcaiWidgetTests/__Snapshots__/*.png !filter !diff !merge -text
-Tests/AcaiAppTests/__Snapshots__/callGraphNode*.png !filter !diff !merge -text
