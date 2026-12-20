@@ -3,7 +3,6 @@ import Testing
 import AcaiCore
 @testable import AcaiApp
 
-/// A burst of changes to the one shared store must cost one animated prune, not one per change.
 @Suite("ProjectBrowserViewModel selection prune", .timeLimit(.minutes(1)))
 @MainActor
 struct ProjectBrowserSelectionPruneTests {

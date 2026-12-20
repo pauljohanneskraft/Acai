@@ -29,9 +29,7 @@ final class ProjectBrowserViewModel: ObservableObject {
     }
 
     private(set) var pendingOpen: Task<Void, Never>?
-    /// The prune a store change scheduled; the next change replaces it rather than queueing another.
     private(set) var pendingSelectionPrune: Task<Void, Never>?
-    /// How many of those prunes have run.
     private(set) var selectionPruneRuns = 0
     var storeSubscriptions: Set<AnyCancellable> = []
     let analyzers: CodebaseAnalyzerProviding
@@ -86,7 +84,7 @@ final class ProjectBrowserViewModel: ObservableObject {
         }
     }
 
-    /// Runs the prune after the mutation `store.objectWillChange` precedes, once per burst of changes.
+    /// `objectWillChange` fires before the mutation lands.
     private func scheduleSelectionPrune() {
         pendingSelectionPrune?.cancel()
         pendingSelectionPrune = Task { @MainActor [weak self] in

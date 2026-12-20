@@ -77,7 +77,6 @@ struct ActivityCenterTests {
         try await Eventually(timeout: .seconds(60)).waitUntil("the reported progress reaches the row") {
             center.operations.first?.progress == 0.5
         }
-        #expect(center.operations.first?.progress == 0.5)
         await gate.open()
         _ = try await task.value
         #expect(center.operations.isEmpty)
