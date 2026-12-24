@@ -29,7 +29,7 @@
       "target" : "com.example.shop.Item"
     }
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "packagePrivate",
@@ -984,7 +984,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@Override"
+            {
+              "name" : "Override"
+            }
           ],
           "assignments" : [
 
@@ -1074,7 +1076,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@Override"
+            {
+              "name" : "Override"
+            }
           ],
           "assignments" : [
 

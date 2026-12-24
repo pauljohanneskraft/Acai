@@ -73,6 +73,6 @@ struct DartAccessorPairTests {
           set width(double value) {}
         }
         """
-        #expect(members(named: "width", in: source).first?.annotations.contains("@deprecated") == true)
+        #expect(members(named: "width", in: source).first?.annotations.contains(Annotation(name: "deprecated")) == true)
     }
 }

@@ -12,6 +12,8 @@ struct JSMemberExtractor {
     let isTypeScript: Bool
     let typeReferences: JSTypeReferenceResolver
     let parameterExtractor: JSParameterExtractor
+    let decoratorSyntax = DecoratorSyntax(
+        callType: "call_expression", memberAccessType: "member_expression", memberNameField: "property")
 
     /// JS/TS structural decision-point node types for cyclomatic complexity.
     static let branchNodeKinds: Set<String> = [
@@ -141,17 +143,9 @@ struct JSMemberExtractor {
 
     // MARK: - Decorators / Annotations
 
-    func decorators(_ node: Node) -> [String] {
-        var annotations: [String] = []
-        for child in node.children() {
-            guard child.nodeType == "decorator" else { continue }
-            let fullText = child.text(in: context)
-            if let parenIdx = fullText.firstIndex(of: "(") {
-                annotations.append(String(fullText[fullText.startIndex..<parenIdx]))
-            } else {
-                annotations.append(fullText)
-            }
-        }
-        return annotations
+    func decorators(_ node: Node) -> [Annotation] {
+        node.children()
+            .filter { $0.nodeType == "decorator" }
+            .compactMap { decoratorSyntax.annotation(of: $0, in: context) }
     }
 }

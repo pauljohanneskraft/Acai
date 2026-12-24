@@ -54,10 +54,11 @@ budgets:
 # 1. The per-language tree-sitter extractors (Dart/JS/Java/Kotlin/Python/C-family) carry high
 #    fan-out/method counts because each targets a distinct grammar. The genuinely shared logic is
 #    already factored into composable, config-driven seams in `AcaiTreeSitter` — `TreeSitterExtracting`
-#    (traversal skeleton, artifact assembly, `recordSupertypeRelationships`, `normalizedAnnotation`,
+#    (traversal skeleton, artifact assembly, `recordSupertypeRelationships`,
 #    referenced-type / parse-diagnostic collection), `CallSiteResolving` + `CallSiteScope` +
-#    `MemberCallGrammar`, `AssignmentResolving` + `LiteralNodeTypes`, and `TypeBodyContext` (the
-#    `CallSiteScope` over a body's members, and the documentation above each body child). What remains
+#    `MemberCallGrammar`, `AssignmentResolving` + `LiteralNodeTypes`, `ModifierClassifier` +
+#    `DecoratorSyntax`, and `TypeBodyContext` (the `CallSiteScope` over a body's members, and the
+#    documentation above each body child). What remains
 #    per language is essential grammar-specific complexity: the six grammars diverge in node vocabulary
 #    *and* assembly strategy (e.g. Java's `switch`-over-node-types type-reference builder vs Kotlin's
 #    name-part assembly; node-type-keyed vs text-keyed modifier maps; keyword vs positional-label vs

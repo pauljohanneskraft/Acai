@@ -20,7 +20,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "public",
@@ -513,7 +513,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 
@@ -2196,7 +2198,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 
@@ -2241,7 +2245,10 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@Deprecated('use increment')"
+            {
+              "arguments" : "'use increment'",
+              "name" : "Deprecated"
+            }
           ],
           "assignments" : [
 

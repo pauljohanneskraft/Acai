@@ -164,8 +164,8 @@ struct PythonAccessorPairTests {
                 self._width = value
         """
         let width = members(named: "width", in: source)
-        #expect(width.first?.annotations.contains("validated") == true)
-        #expect(width.first?.annotations.contains("width.setter") == true)
+        #expect(width.first?.annotations.contains(Annotation(name: "validated")) == true)
+        #expect(width.first?.annotations.contains(Annotation(name: "setter")) == true)
     }
 
     @Test func aDeleterFoldsIntoItsProperty() {

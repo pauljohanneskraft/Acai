@@ -231,7 +231,8 @@ Enumerate types and members matching a selector, each with a `file:line` jump ta
 | `module`, `type` | string — glob (`*`, `?`) |
 | `kind` | `class` \| `actor` \| `struct` \| `enum` \| `protocol` \| `interface` \| `trait` \| `typeAlias` \| `object` \| `extension` \| `annotation` \| `module` \| `record` \| `mixin` |
 | `minAccess` | `public` \| `open` \| `internal` \| `protected` \| `private` \| `filePrivate` \| `packagePrivate` |
-| `stereotype`, `annotation` | string |
+| `stereotype` | string |
+| `annotation` | string — matched case-insensitively on the annotation's simple name: `Entity`, `@Entity` and `javax.persistence.Entity` all select `@Entity(name = "x")` |
 | `minMembers`, `minNesting` | integer |
 | `memberKind` | `property` \| `method` \| `initializer` \| `deinitializer` \| `subscript` |
 | `minParameters` | integer |

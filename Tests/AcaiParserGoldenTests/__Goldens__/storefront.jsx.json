@@ -115,7 +115,7 @@
       "target" : "React.Component"
     }
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 3,
   "types" : [
     {
       "accessLevel" : "public",

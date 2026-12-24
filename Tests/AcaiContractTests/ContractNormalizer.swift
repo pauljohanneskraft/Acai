@@ -263,21 +263,13 @@ struct ContractNormalizer {
         name.replacingOccurrences(of: "::", with: ".").components(separatedBy: ".").last ?? name
     }
 
-    /// Kotlin/Java write `@Deprecated`, Python `@dataclass`, Dart `@override`, TypeScript `@Component()`
-    /// — the marker is the name, not its punctuation or argument list.
-    private func annotationName(of annotation: String) -> String {
-        let withoutAt = annotation.hasPrefix("@") ? String(annotation.dropFirst()) : annotation
-        let withoutArguments = withoutAt.components(separatedBy: "(").first ?? withoutAt
-        return simpleName(withoutArguments.trimmingCharacters(in: .whitespaces))
-    }
-
     /// Rule 8: `@abstractmethod` beside `.abstract`, `@override` beside `.override` — the annotation is
     /// the language's spelling of a modifier already recorded, so only the modifier survives. The
     /// `method`/`property` suffix covers Python's `@staticmethod`/`@abstractmethod`.
-    private func annotationNames(_ annotations: [String], restating modifiers: [Modifier]) -> [String] {
+    private func annotationNames(_ annotations: [Annotation], restating modifiers: [Modifier]) -> [String] {
         let present = Set(modifiers.map { $0.rawValue.lowercased() })
         return annotations
-            .map(annotationName(of:))
+            .map(\.name)
             .filter { name in
                 let lowered = name.lowercased()
                 let stem = ["method", "property"].reduce(lowered) { stem, suffix in

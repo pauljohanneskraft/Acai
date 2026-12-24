@@ -131,11 +131,11 @@ struct PropertyAccessorsTests {
 
     @Test func theSettersAnnotationsAndModifiersAreKept() {
         var setMember = setter("width", parameterType: "Int", line: 5, modifiers: [.override]).member
-        setMember.annotations = ["Input"]
+        setMember.annotations = [Annotation(name: "Input")]
         var getMember = getter("width", type: "Int", line: 2).member
-        getMember.annotations = ["property"]
+        getMember.annotations = [Annotation(name: "property")]
         let collapsed = folded([Declared(member: getMember, role: .getter), Declared(member: setMember, role: .setter)])
-        #expect(collapsed[0].annotations == ["property", "Input"])
+        #expect(collapsed[0].annotations == [Annotation(name: "property"), Annotation(name: "Input")])
         #expect(collapsed[0].modifiers.contains(.override))
     }
 

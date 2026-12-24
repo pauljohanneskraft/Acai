@@ -60,12 +60,12 @@ extension DartExtractor {
         var previousChildAddedMember = false
         // Call sites are resolved after the loop so the scope reflects the type's full member set.
         var pendingBodies: [(index: Int, body: Node)] = []
-        var pendingAnnotations: [String] = []
+        var pendingAnnotations: [Annotation] = []
         var accessors = PropertyAccessors()
         for child in node.children() {
             guard let nodeType = child.nodeType else { continue }
             if nodeType == "annotation" {
-                pendingAnnotations.append(annotations.text(child))
+                pendingAnnotations.append(annotations.annotation(child))
                 continue
             }
             if nodeType == "function_body" {
@@ -163,12 +163,12 @@ extension DartExtractor {
         // Same signature/body sibling pairing as `extractClassBody`.
         var previousChildAddedMember = false
         var pendingBodies: [(index: Int, body: Node)] = []
-        var pendingAnnotations: [String] = []
+        var pendingAnnotations: [Annotation] = []
         var accessors = PropertyAccessors()
         for child in node.children() {
             guard let nodeType = child.nodeType else { continue }
             if nodeType == "annotation" {
-                pendingAnnotations.append(annotations.text(child))
+                pendingAnnotations.append(annotations.annotation(child))
                 continue
             }
             let mark = body.mark
