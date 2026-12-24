@@ -72,6 +72,11 @@ struct ContractLocationShift {
         shifted.types = artifact.types.map { applied(to: $0) }
         shifted.freestandingFunctions = artifact.freestandingFunctions.map { applied(to: $0) }
         shifted.globalVariables = artifact.globalVariables.map { applied(to: $0) }
+        shifted.relationships = artifact.relationships.map { relationship in
+            var shiftedRelationship = relationship
+            shiftedRelationship.originLine = relationship.originLine.map { $0 + lines }
+            return shiftedRelationship
+        }
         return shifted
     }
 
