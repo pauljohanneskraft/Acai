@@ -148,7 +148,6 @@ struct QualityCheckEditorSheet: View {
         }
     }
 
-    /// A carve-out matching every node reads as a passing budget while checking nothing.
     private var canSave: Bool {
         switch source {
         case .definedHere:

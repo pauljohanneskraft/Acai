@@ -93,9 +93,7 @@ public struct Selector: Codable, Hashable, Sendable {
     /// consulted; a selector with neither matches every module (used by whole-codebase budgets).
     /// An exclusion applies here only when it names modules, or a type-only one would exclude all.
     public func matchesModule(named name: String) -> Bool {
-        if let exclude, exclude.contains(where: { $0.namesModules && $0.matchesModule(named: name) }) {
-            return false
-        }
+        if let exclude, exclude.contains(where: { $0.excludesModule(named: name) }) { return false }
         if let explicitModules, !explicitModules.contains(name) { return false }
         guard let module else { return true }
         return Glob(module).matches(name)
@@ -111,9 +109,44 @@ public struct Selector: Codable, Hashable, Sendable {
         return true
     }
 
-    private var namesModules: Bool { module != nil || explicitModules != nil }
+    /// As a carve-out on a module-scoped selector, whether this removes the module.
+    public func excludesModule(named name: String) -> Bool {
+        namesModules && matchesModule(named: name)
+    }
+
+    public var namesModules: Bool { module != nil || explicitModules != nil }
+
+    /// Whether a facet that `matchesModule(named:)` ignores is set.
+    public var setsTypeFacets: Bool {
+        self != Selector(module: module, explicitModules: explicitModules, exclude: exclude)
+    }
+
+    /// As a carve-out on a type-scoped selector, whether this removes every type there could be.
+    public var excludesEveryType: Bool {
+        GraphView.Node.matchProbes.allSatisfy(matches)
+    }
+
+    /// As a carve-out on a module-scoped selector, whether this removes every module there could be.
+    public var excludesEveryModule: Bool {
+        GraphView.Node.probeNames.allSatisfy(excludesModule(named:))
+    }
 
     private var namesTypes: Bool { typeGlob != nil || explicitIDs != nil }
+}
+
+extension GraphView.Node {
+    /// A glob matching all three names has no literal and at most one `?`, so it matches every name.
+    fileprivate static let probeNames = ["x", "y", "xy"]
+
+    /// The least specific nodes: a selector matching all of them matches every node.
+    fileprivate static let matchProbes: [GraphView.Node] = probeNames.flatMap { name in
+        TypeKind.allCases.map { kind in
+            GraphView.Node(
+                id: name, qualifiedName: name, unqualifiedID: name, module: name, kind: kind,
+                access: AccessLevel.allCases.min { $0.visibilityRank < $1.visibilityRank } ?? .private,
+                language: nil, stereotype: nil, annotations: [], location: nil, memberCount: 0, nestingDepth: 0)
+        }
+    }
 }
 
 extension String {

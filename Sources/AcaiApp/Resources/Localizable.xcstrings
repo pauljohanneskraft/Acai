@@ -27394,19 +27394,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Ausnahme trifft auf jeden Typ zu, sodass das Budget nie etwas melden würde. Schränke sie ein oder lösche sie."
+            "value" : "Diese Ausnahme trifft auf alles zu, was das Budget misst, sodass es nie etwas melden würde. Schränke sie ein oder lösche sie."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This exemption matches every type, so the budget would never report anything. Narrow it or delete it."
+            "value" : "This exemption matches everything the budget measures, so it would never report anything. Narrow it or delete it."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette exemption correspond à tous les types, donc le budget ne signalerait jamais rien. Restreignez-la ou supprimez-la."
+            "value" : "Cette exemption correspond à tout ce que le budget mesure, donc il ne signalerait jamais rien. Restreignez-la ou supprimez-la."
           }
         }
       }
@@ -27429,6 +27429,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un motif ne peut pas être vide – saisissez un nom ou un glob, ou videz le champ."
+          }
+        }
+      }
+    },
+    "BudgetExemptions.Problem.NotModuleOnly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Budget misst ganze Module, daher kann eine Ausnahme nur Module ausnehmen. Fülle nur das Modul-Glob aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This budget measures whole modules, so an exemption can only skip modules. Fill in the module glob and nothing else."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce budget mesure des modules entiers, donc une exemption ne peut exclure que des modules. Renseignez uniquement le glob de module."
           }
         }
       }

@@ -2,7 +2,6 @@ import SwiftUI
 import AcaiAppModel
 import AcaiQuality
 
-/// Editor for a budget's `exclude` carve-outs: the types an otherwise matching budget skips.
 struct ExemptionsEditor: View {
     @Binding var budget: MetricBudget
     let identifierPrefix: String
@@ -113,7 +112,6 @@ struct ExemptionsEditor: View {
 
     // MARK: - Mutation
 
-    /// Goes through `BudgetExemptions`, so an emptied list goes back to absent by one stated rule.
     private func selector(_ index: Int) -> Binding<AcaiQuality.Selector> {
         Binding(
             get: {
@@ -151,6 +149,8 @@ extension BudgetExemptions.Problem {
             .app("BudgetExemptions.Problem.PaddedPattern")
         case .patternTooLong:
             .app("BudgetExemptions.Problem.PatternTooLong \(BudgetExemptions.maximumPatternLength)")
+        case .notModuleOnly:
+            .app("BudgetExemptions.Problem.NotModuleOnly")
         }
     }
 }
