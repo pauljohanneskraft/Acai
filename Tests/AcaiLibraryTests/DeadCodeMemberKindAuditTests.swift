@@ -86,8 +86,8 @@ struct DeadCodeMemberKindAuditTests {
     }
 
     /// Why Kotlin now accepts `.initializer`: a bare construction reaches the shared
-    /// `CallSiteScope.bareCall`, which resolves it to the constructor's fixed `init` member instead
-    /// of dropping it, for both the primary and a secondary constructor.
+    /// `CallSiteScope.bareCall`, which records it as a construction of the type instead of dropping
+    /// it, for both the primary and a secondary constructor.
     @Test func kotlinRecordsAConstructorCall() throws {
         let sites = try callSites("""
         class Thing(val x: Int) {
@@ -100,7 +100,7 @@ struct DeadCodeMemberKindAuditTests {
         """, in: "use", of: KotlinCodeParser(), fileName: "Thing.kt")
 
         #expect(sites.count == 2)
-        #expect(sites.allSatisfy { $0.receiver == .type("Thing") && $0.methodName == "init" })
+        #expect(sites.allSatisfy { $0.receiver == .type("Thing") && $0.isConstruction })
     }
 
     @Test func kotlinExtractsAnOperatorGetAsAMethod() throws {
@@ -131,8 +131,8 @@ struct DeadCodeMemberKindAuditTests {
     }
 
     /// Why TypeScript and JavaScript now accept `.initializer`: `new Thing()` resolves the same way a
-    /// static `Thing.method()` call would, targeting `constructor` — the member name both languages
-    /// give every constructor. Neither has a subscript operator, so `.subscript` stays undeclarable.
+    /// static `Thing.method()` call would, as a construction of the type. Neither has a subscript
+    /// operator, so `.subscript` stays undeclarable.
     @Test(arguments: [true, false])
     func jsRecordsAConstructorCall(isTypeScript: Bool) throws {
         let sites = try callSites("""
@@ -147,7 +147,7 @@ struct DeadCodeMemberKindAuditTests {
            fileName: isTypeScript ? "Thing.ts" : "Thing.js")
 
         #expect(sites.count == 2)
-        #expect(sites.allSatisfy { $0.receiver == .type("Thing") && $0.methodName == "constructor" })
+        #expect(sites.allSatisfy { $0.receiver == .type("Thing") && $0.isConstruction })
     }
 
     /// There is no `.subscript` member for either to declare: `grid[i]` reaches no declaration, and a
@@ -198,9 +198,8 @@ struct DeadCodeMemberKindAuditTests {
     }
 
     /// Why Python now accepts `.initializer`: a construction reaches the shared
-    /// `CallSiteScope.bareCall`, which resolves it to the initializer's fixed `__init__` member
-    /// instead of recording a free call named after the class, which no `Thing.__init__` edge could
-    /// have come from.
+    /// `CallSiteScope.bareCall`, which records it as a construction of the class instead of a free
+    /// call named after it, which no edge to the class could have come from.
     @Test func pythonRecordsAConstructorCall() throws {
         let sites = try callSites("""
         class Thing:
@@ -212,7 +211,7 @@ struct DeadCodeMemberKindAuditTests {
         """, in: "use", of: PythonCodeParser(), fileName: "thing.py")
 
         #expect(sites.map(\.receiver) == [.type("Thing")])
-        #expect(sites.map(\.methodName) == ["__init__"])
+        #expect(sites.allSatisfy { $0.isConstruction })
     }
 
     @Test func pythonExtractsGetItemAsAMethod() throws {

@@ -108,7 +108,9 @@ so nothing in the package is a blank spot.
 - **[AcaiPNGComparison](/documentation/acaipngcomparison/)** — golden-image comparison maths shared by
   the render and app snapshot tests.
 - **[AcaiTestSupport](/documentation/acaitestsupport/)** — async waiting primitives shared by the
-  test targets.
+  test targets, and the temporary store a test process writes to.
+- **[CAcaiTestHome](/documentation/cacaitesthome/)** — points `ACAI_HOME` at a temporary directory
+  as a test process loads, so no test writes into the developer's own store.
 - **[AcaiArtifactGenerator](/documentation/acaiartifactgenerator/)** — a seeded, deterministic
   generator of random-but-valid `CodeArtifact`s, for the property-based invariant tests.
 

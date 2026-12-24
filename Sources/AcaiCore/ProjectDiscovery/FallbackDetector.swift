@@ -42,7 +42,7 @@ public struct FallbackDetector: BuildSystemDetector {
             .filter { !claimed.contains($0) }
             .compactMap { lang in parsers.first { $0.language == lang } }
         guard !candidates.isEmpty else { return [] }
-        // One walk for every language rather than one each: the fallback now runs on every analysis,
+        // One walk for every language rather than one each: the fallback runs on every analysis,
         // for whichever languages no project root claimed.
         let present = FileManager.default.fileExtensionsPresent(
             in: root,

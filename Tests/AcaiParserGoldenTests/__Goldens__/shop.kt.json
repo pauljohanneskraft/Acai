@@ -151,7 +151,7 @@
       "target" : "com.example.shop.Item"
     }
   ],
-  "schemaVersion" : 3,
+  "schemaVersion" : 4,
   "types" : [
     {
       "accessLevel" : "public",
@@ -324,6 +324,12 @@
           ],
           "isComputed" : false,
           "kind" : "initializer",
+          "location" : {
+            "column" : 20,
+            "endLine" : 7,
+            "filePath" : "shop.kt",
+            "line" : 7
+          },
           "modifiers" : [
 
           ],
@@ -642,6 +648,12 @@
           ],
           "isComputed" : false,
           "kind" : "initializer",
+          "location" : {
+            "column" : 17,
+            "endLine" : 17,
+            "filePath" : "shop.kt",
+            "line" : 17
+          },
           "modifiers" : [
 
           ],
@@ -784,6 +796,12 @@
           ],
           "isComputed" : false,
           "kind" : "initializer",
+          "location" : {
+            "column" : 14,
+            "endLine" : 19,
+            "filePath" : "shop.kt",
+            "line" : 19
+          },
           "modifiers" : [
 
           ],
@@ -892,7 +910,7 @@
                 "filePath" : "shop.kt",
                 "line" : 22
               },
-              "methodName" : "init",
+              "methodName" : "Logger",
               "receiver" : {
                 "type" : {
                   "_0" : "Logger"
@@ -1079,7 +1097,7 @@
                 "filePath" : "shop.kt",
                 "line" : 40
               },
-              "methodName" : "init",
+              "methodName" : "Money",
               "receiver" : {
                 "type" : {
                   "_0" : "Money"
@@ -1330,7 +1348,7 @@
                     "filePath" : "shop.kt",
                     "line" : 26
                   },
-                  "methodName" : "init",
+                  "methodName" : "Product",
                   "receiver" : {
                     "type" : {
                       "_0" : "Product"
@@ -1439,7 +1457,7 @@
                     "filePath" : "shop.kt",
                     "line" : 30
                   },
-                  "methodName" : "init",
+                  "methodName" : "Product",
                   "receiver" : {
                     "type" : {
                       "_0" : "Product"
@@ -1541,7 +1559,7 @@
                 "filePath" : "shop.kt",
                 "line" : 58
               },
-              "methodName" : "init",
+              "methodName" : "Sink",
               "receiver" : {
                 "type" : {
                   "_0" : "Sink"

@@ -22,7 +22,7 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
     public var parameters: [Parameter]
     public var genericParameters: [GenericParameter]
     public var isComputed: Bool
-    public var annotations: [String]
+    public var annotations: [Annotation]
     /// Where the member is declared. Drives provenance-aware module attribution (a cross-module
     /// extension's members attribute to the extension's file).
     public var location: SourceLocation?
@@ -52,6 +52,9 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
     public var cyclomaticComplexity: Int?
     /// The declaration's documentation as prose, markers stripped. `nil` when it carries none.
     public var documentation: String?
+    /// Called by its own name (`Db._internal()`); a bare construction never reaches it.
+    public var isNamedConstructor: Bool { namedConstructor == true }
+    private var namedConstructor: Bool?
 
     public init(
         name: String,
@@ -63,7 +66,7 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
         parameters: [Parameter] = [],
         genericParameters: [GenericParameter] = [],
         isComputed: Bool = false,
-        annotations: [String] = [],
+        annotations: [Annotation] = [],
         location: SourceLocation? = nil,
         callSites: [CallSite] = [],
         assignments: [VariableAssignment] = [],
@@ -72,7 +75,8 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
         initialValue: VariableAssignment.Value? = nil,
         referencedTypeNames: [String] = [],
         cyclomaticComplexity: Int? = nil,
-        documentation: String? = nil
+        documentation: String? = nil,
+        isNamedConstructor: Bool = false
     ) {
         self.name = name
         self.kind = kind
@@ -93,6 +97,7 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
         self.referencedTypeNames = referencedTypeNames
         self.cyclomaticComplexity = cyclomaticComplexity
         self.documentation = documentation
+        namedConstructor = isNamedConstructor ? true : nil
     }
 
     /// Whether this member belongs in the "attributes" compartment of a class diagram.

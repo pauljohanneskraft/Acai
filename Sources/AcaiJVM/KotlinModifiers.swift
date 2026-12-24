@@ -3,8 +3,6 @@ import AcaiTreeSitter
 
 // MARK: - KotlinModifiers
 
-/// Reads a Kotlin declaration's `modifiers` node into a `ModifierInfo`, and its `val`/`var`
-/// binding keyword. Stateless beyond `context`.
 struct KotlinModifiers {
     let context: SourceFileContext
 
@@ -33,11 +31,9 @@ struct KotlinModifiers {
         ]
     ]
 
-    /// In Kotlin every declaration without an explicit visibility modifier is **public** by default,
-    /// so the returned `accessLevel` falls back to `.public`.
     private static let classifier = ModifierClassifier(
         defaultAccessLevel: .public,
-        annotationNodeTypes: ["annotation"],
+        annotations: { node, context in KotlinAnnotationSyntax(context: context).annotations(node) },
         classify: { nodeType, text in
             if nodeType == "visibility_modifier" { return visibilityMap[text].map { .accessLevel($0) } }
             if let categoryMap = modifierMapByNodeType[nodeType], let modifier = categoryMap[text] {

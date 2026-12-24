@@ -7,7 +7,13 @@ struct ModifierClassifierTests {
 
     private let classifier = ModifierClassifier(
         defaultAccessLevel: .packagePrivate,
-        annotationNodeTypes: ["annotation", "marker_annotation"],
+        annotations: { node, context in
+            guard node.nodeType == "annotation" || node.nodeType == "marker_annotation",
+                  let name = node.child(byFieldName: "name") else { return nil }
+            return [Annotation(
+                name: name.text(in: context),
+                arguments: node.child(byFieldName: "arguments")?.argumentListText(in: context))]
+        },
         classify: { nodeType, _ in
             switch nodeType {
             case "public":
@@ -27,7 +33,8 @@ struct ModifierClassifierTests {
             }
         },
         postProcess: { info in
-            if info.annotations.contains("@Override"), !info.modifiers.contains(.override) {
+            if info.annotations.contains(where: { $0.matchKey == "override" }),
+               !info.modifiers.contains(.override) {
                 info.modifiers.append(.override)
             }
         })
@@ -47,10 +54,10 @@ struct ModifierClassifierTests {
         """)
         #expect(info.accessLevel == .private)
         #expect(info.modifiers == [.static, .final])
-        #expect(info.annotations == ["@SuppressWarnings(\"unchecked\")"])
+        #expect(info.annotations == [Annotation(name: "SuppressWarnings", arguments: "\"unchecked\"")])
     }
 
-    @Test("A marker annotation is normalised with a leading `@` and can drive a post-process rule")
+    @Test("A marker annotation keeps its bare name and can drive a post-process rule")
     func postProcessSeesTheAssembledResult() throws {
         let info = try modifierInfo(of: """
         class A {
@@ -59,7 +66,7 @@ struct ModifierClassifierTests {
         }
         """)
         #expect(info.accessLevel == .public)
-        #expect(info.annotations == ["@Override"])
+        #expect(info.annotations == [Annotation(name: "Override")])
         #expect(info.modifiers == [.override])
     }
 

@@ -11,7 +11,6 @@ import AcaiRender
 /// enums mode, diagram, (macOS) image and atlas, and `acai_quality`'s baseline / movement verification.
 @Suite("Parity Tools")
 struct ParityToolsTests {
-
     @Test func diffReportsAddedTypes() async throws {
         try await MCPTestSupport.withTempDirectory { old in
             try await MCPTestSupport.withTempDirectory { new in

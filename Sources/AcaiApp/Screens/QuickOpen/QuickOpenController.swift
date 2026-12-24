@@ -1,7 +1,7 @@
 import AcaiCore
 
-/// The selection/creation logic behind Quick Open, extracted from `QuickOpenView` so it's testable
-/// without a SwiftUI hosting environment — same shape as the app's other ViewModels.
+/// The selection/creation logic behind Quick Open, outside `QuickOpenView` so it's testable without a
+/// SwiftUI hosting environment.
 @MainActor
 struct QuickOpenController {
     let model: ProjectBrowserViewModel

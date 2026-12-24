@@ -133,7 +133,7 @@
       "target" : "Item"
     }
   ],
-  "schemaVersion" : 3,
+  "schemaVersion" : 4,
   "types" : [
     {
       "accessLevel" : "public",
@@ -722,7 +722,7 @@
                 "filePath" : "shop.ts",
                 "line" : 34
               },
-              "methodName" : "constructor",
+              "methodName" : "Logger",
               "receiver" : {
                 "type" : {
                   "_0" : "Logger"
@@ -1125,7 +1125,7 @@
                 "filePath" : "shop.ts",
                 "line" : 49
               },
-              "methodName" : "constructor",
+              "methodName" : "Logger",
               "receiver" : {
                 "type" : {
                   "_0" : "Logger"
@@ -1321,7 +1321,7 @@
             "line" : 66
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "isFree",
           "parameters" : [

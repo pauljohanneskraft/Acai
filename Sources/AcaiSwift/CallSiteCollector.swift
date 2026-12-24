@@ -93,7 +93,7 @@ struct CallSiteCollector {
         }
     }
 
-    /// A call site whose receiver is a local/guard-let/global binding previously deferred to a
+    /// A call site whose receiver is a local/guard-let/global binding deferred to a
     /// `CallReceiver` (`localReceiverOriginMap`) because its type couldn't be proven in this file.
     /// Tried only after normal `callSite(from:)` resolution misses.
     func deferredCallSite(

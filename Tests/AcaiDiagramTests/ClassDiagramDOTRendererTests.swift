@@ -49,7 +49,7 @@ struct ClassDiagramDOTRendererTests {
     @Test func annotationStereotypeInHeader() {
         var entity = TypeDeclaration(id: "User", name: "User", qualifiedName: "User", kind: .class,
             accessLevel: .public)
-        entity.annotations = ["@Entity"]
+        entity.annotations = [Annotation(name: "Entity")]
         let artifact = CodeArtifact(metadata: .init(sourceLanguage: .java, filePaths: ["U.java"]), types: [entity])
         #expect(ClassDiagramDOTRenderer().generate(from: artifact).contains("&lt;&lt;entity&gt;&gt;"))
     }

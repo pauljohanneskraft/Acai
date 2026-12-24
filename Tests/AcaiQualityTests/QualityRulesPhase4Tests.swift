@@ -8,7 +8,7 @@ struct ConformancePhase4Tests {
 
     private func type(
         _ name: String, kind: TypeKind = .class, module: String = "App",
-        annotations: [String] = []
+        annotations: [Annotation] = []
     ) -> TypeDeclaration {
         TypeDeclaration(
             id: name, name: name, qualifiedName: name, kind: kind, accessLevel: .internal,
@@ -101,7 +101,7 @@ struct ConformancePhase4Tests {
 
     @Test func onlyRepositoryMayTouchDatabase() {
         let art = artifact(
-            [type("UserRepo", annotations: ["@Repository"]),
+            [type("UserRepo", annotations: [Annotation(name: "Repository")]),
              type("Controller"),
              type("Database")],
             [Relationship(kind: .dependency, source: "Controller", target: "Database"),
