@@ -128,4 +128,21 @@ struct OverloadIdentityTests {
             == ["a.c.helper(int)", "b.c.helper(int)"])
         #expect(graph.nodes.first { $0.methodName == "a_entry" }?.label == "a_entry")
     }
+
+    // MARK: - Constructions
+
+    @Test func aBareDartConstructionDoesNotReachANamedConstructor() {
+        let artifact = DartCodeParser().parse(source: """
+        class Db {
+          static final Db _i = Db._internal();
+          factory Db() { return _i; }
+          Db._internal();
+        }
+        class Worker {
+          void run() { Db(); }
+        }
+        """, fileName: "db.dart")
+        let graph = CallGraphBuilder().build(from: artifact)
+        #expect(!graph.edges.contains { $0.from == "Worker.run()" })
+    }
 }

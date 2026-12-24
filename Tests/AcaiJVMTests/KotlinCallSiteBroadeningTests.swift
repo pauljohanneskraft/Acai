@@ -126,7 +126,7 @@ struct KotlinCallSiteBroadeningTests {
         let worker = artifact.types.first { $0.name == "Worker" }
         let sites = worker?.members.first { $0.name == "run" }?.callSites ?? []
         #expect(sites.contains { $0.methodName == "helper" && $0.receiver == .selfDispatch })
-        #expect(sites.contains { $0.methodName == "init" && $0.receiver == .type("Helper") })
+        #expect(sites.contains { $0.isConstruction && $0.receiver == .type("Helper") })
     }
 
     /// Calls made only from a property initializer, an `init { }` block, or a custom accessor are
@@ -201,5 +201,103 @@ struct KotlinCallSiteBroadeningTests {
         #expect(sites.contains {
             $0.methodName == "write" && $0.receiver == .propertyChain(headTypeName: "Logger", hops: ["sink"])
         })
+    }
+
+    @Test func initBlockCallsBelongToThePrimaryConstructor() {
+        let source = """
+        class Worker(val name: String) {
+            init { wire() }
+            fun wire() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Worker.kt")
+        let worker = artifact.types.first { $0.name == "Worker" }
+        let initializers = worker?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 1)
+        #expect(initializers.first?.parameters.map(\.internalName) == ["name"])
+        #expect(initializers.first?.callSites.contains { $0.methodName == "wire" } == true)
+    }
+
+    @Test func anInitBlockWithoutConstructorParametersStillGetsOneInitializer() {
+        let source = """
+        class Worker {
+            init { wire() }
+            fun wire() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Worker.kt")
+        let worker = artifact.types.first { $0.name == "Worker" }
+        let initializers = worker?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 1)
+        #expect(initializers.first?.parameters.isEmpty == true)
+        #expect(initializers.first?.callSites.contains { $0.methodName == "wire" } == true)
+    }
+
+    @Test func everyInitBlockFoldsIntoTheSamePrimaryConstructor() {
+        let source = """
+        class Worker(val name: String) {
+            init { first() }
+            init { second() }
+            fun first() {}
+            fun second() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Worker.kt")
+        let worker = artifact.types.first { $0.name == "Worker" }
+        let initializers = worker?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 1)
+        let names = initializers.first?.callSites.map(\.methodName) ?? []
+        #expect(names.contains("first"))
+        #expect(names.contains("second"))
+    }
+
+    @Test func aSecondaryConstructorStaysSeparateFromTheFoldedInitBlock() {
+        let source = """
+        class Worker(val name: String) {
+            constructor() : this("") { fallback() }
+            init { wire() }
+            fun wire() {}
+            fun fallback() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Worker.kt")
+        let worker = artifact.types.first { $0.name == "Worker" }
+        let initializers = worker?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 2)
+        let primary = initializers.first { !$0.parameters.isEmpty }
+        let secondary = initializers.first { $0.parameters.isEmpty }
+        #expect(primary?.callSites.contains { $0.methodName == "wire" } == true)
+        #expect(secondary?.callSites.contains { $0.methodName == "fallback" } == true)
+        #expect(secondary?.callSites.contains { $0.methodName == "wire" } == false)
+    }
+
+    @Test func anInitBlockWithoutCallsStillGetsAPrimaryConstructor() {
+        let source = """
+        class Quiet {
+            var x = 0
+            init { x = 1 }
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Quiet.kt")
+        let quiet = artifact.types.first { $0.name == "Quiet" }
+        let initializers = quiet?.members.filter { $0.kind == .initializer } ?? []
+        #expect(initializers.count == 1)
+        #expect(initializers.first?.parameters.isEmpty == true)
+    }
+
+    @Test func aSynthesizedPrimaryConstructorKeepsTheHeadersLocationAndAccess() {
+        let source = """
+        package demo
+
+        class Priv private constructor() {
+            init { wire() }
+            fun wire() {}
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "a.kt")
+        let priv = artifact.types.first { $0.name == "Priv" }
+        let initializer = priv?.members.first { $0.kind == .initializer }
+        #expect(initializer?.accessLevel == .private)
+        #expect(initializer?.location?.line == 3)
     }
 }
