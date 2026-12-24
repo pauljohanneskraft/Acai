@@ -20,7 +20,7 @@
             "filePath" : "module.py",
             "line" : 24
           },
-          "methodName" : "__init__",
+          "methodName" : "Settings",
           "receiver" : {
             "type" : {
               "_0" : "Settings"
