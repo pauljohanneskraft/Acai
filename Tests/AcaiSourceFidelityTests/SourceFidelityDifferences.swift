@@ -18,6 +18,10 @@ struct SourceFidelityDifferences {
             .init(
                 kind: .substitutedName(suffix: "init", keyword: "constructor"),
                 reason: "a `constructor` is reported as `init`, the name the JVM parsers share"
+            ),
+            .init(
+                kind: .substitutedName(suffix: "init", keyword: "class"),
+                reason: "a primary constructor may omit `constructor`, so its `init` sits on the `class` header"
             )
         ]),
         .dart: DeclaredLanguageDifference(allowances: [

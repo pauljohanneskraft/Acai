@@ -44,9 +44,8 @@ struct KnownParserIssues {
     }
 
     private static let unlocated: [Entry] = [
-        ("golden/shop.kt", ["member Item.name", "member Item.init", "member Money.amount", "member Money.currency",
-                            "member Money.init", "member Product.base", "member Product.init"],
-         "Unfiled: the Kotlin parser gives a primary constructor and the properties it declares no location"),
+        ("golden/shop.kt", ["member Item.name", "member Money.amount", "member Money.currency", "member Product.base"],
+         "Unfiled: the Kotlin parser gives a property declared in a primary constructor no location"),
         ("golden/shop.ts", ["case Category.Food", "case Category.Tool"], unlocatedTypeScriptEnumCase),
         ("contract/enum-cases/typescript.ts", ["case Genre.pop", "case Genre.rock"], unlocatedTypeScriptEnumCase),
         ("contract/enum-raw-value/typescript.ts", ["case Genre.pop"], unlocatedTypeScriptEnumCase),
