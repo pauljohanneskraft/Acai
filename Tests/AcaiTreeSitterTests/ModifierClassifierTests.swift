@@ -7,7 +7,13 @@ struct ModifierClassifierTests {
 
     private let classifier = ModifierClassifier(
         defaultAccessLevel: .packagePrivate,
-        annotationNodeTypes: ["annotation", "marker_annotation"],
+        annotations: { node, context in
+            guard node.nodeType == "annotation" || node.nodeType == "marker_annotation",
+                  let name = node.child(byFieldName: "name") else { return nil }
+            return [Annotation(
+                name: name.text(in: context),
+                arguments: node.child(byFieldName: "arguments")?.argumentListText(in: context))]
+        },
         classify: { nodeType, _ in
             switch nodeType {
             case "public":

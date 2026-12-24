@@ -11,7 +11,7 @@ public struct Selector: Codable, Hashable, Sendable {
     public var typeGlob: String?
     /// Required UML stereotype (e.g. `entity`, `repository`), resolved from annotations + kind.
     public var stereotype: String?
-    /// Required annotation marker as the model stores it: the bare name (`Entity`), matched case-insensitively.
+    /// Matched case-insensitively on the simple name: `@Entity` and `a.b.Entity` both mean `Entity`.
     public var annotation: String?
     /// Minimum visibility the type must have (e.g. `public`).
     public var minimumAccess: AccessLevel?
@@ -80,7 +80,7 @@ public struct Selector: Codable, Hashable, Sendable {
 
     private func matchesDeclaration(_ node: GraphView.Node) -> Bool {
         if let stereotype, node.stereotype != stereotype { return false }
-        if let annotation, !node.annotations.contains(where: { $0.matchKey == annotation.lowercased() }) {
+        if let annotationMatchKey, !node.annotations.contains(where: { $0.matchKey == annotationMatchKey }) {
             return false
         }
         if let minimumAccess, node.access.visibilityRank < minimumAccess.visibilityRank { return false }
@@ -111,6 +111,14 @@ public struct Selector: Codable, Hashable, Sendable {
         if let explicitIDs, !explicitIDs.contains(name) { return false }
         if let typeGlob, !Glob(typeGlob).matches(name) { return false }
         return true
+    }
+
+    private var annotationMatchKey: String? {
+        guard var name = annotation?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        if name.hasPrefix("@") { name.removeFirst() }
+        if let paren = name.firstIndex(of: "(") { name = String(name[..<paren]) }
+        if let dot = name.lastIndex(of: ".") { name = String(name[name.index(after: dot)...]) }
+        return name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
     private var namesModules: Bool { module != nil || explicitModules != nil }

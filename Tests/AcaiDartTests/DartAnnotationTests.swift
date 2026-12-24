@@ -60,4 +60,16 @@ struct DartAnnotationTests {
         let toString = color?.members.first { $0.name == "toString" }
         #expect(toString?.annotations == [Annotation(name: "override")])
     }
+
+    @Test func genericAnnotationKeepsItsNameApartFromTypeArguments() throws {
+        let source = """
+        @Converter<Bar>(strict: true)
+        @meta.immutable
+        class Foo {}
+        """
+        let foo = try #require(parser.parse(source: source, fileName: "Foo.dart").types.first)
+        #expect(foo.annotations == [
+            Annotation(name: "Converter", arguments: "strict: true"), Annotation(name: "immutable")
+        ])
+    }
 }

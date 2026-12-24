@@ -100,13 +100,14 @@ Two more shared collaborators cover the rest of a declaration's syntax:
 - `LiteralClassifier(context:literals:)`, given a `LiteralNodeTypes` table of your grammar's node
   types for booleans/numbers/strings/nil, classifies an assignment's right-hand side — falling back
   to `node.expressionSnippet(in:context)` (an opaque expression) when nothing matches.
-- `ModifierClassifier(defaultAccessLevel:annotationNodeTypes:classify:postProcess:)` builds a
+- `ModifierClassifier(defaultAccessLevel:annotations:classify:postProcess:)` builds a
   declaration's access level, modifiers and annotations from its `modifiers` node in one call to
   `.modifierInfo(for:in:)` — `AcaiJVM`'s `JavaExtractor` and `KotlinExtractor` each hold their own
-  instance with a different lookup table. Where your grammar puts annotations somewhere else, reduce
-  each one with [Annotation(source:)](/documentation/acaicore/annotation) rather than storing the
-  source text: the model holds the bare name and its argument text apart, so one marker reads the
-  same whichever language it came from, and matching keys on that name.
+  instance with a different lookup table and annotation reader. Build each
+  [Annotation](/documentation/acaicore/annotation) from the annotation's syntax nodes — its simple
+  name, and its argument list without the parentheses — never by cutting its source text: a use-site
+  target, generic arguments or a trailing comment would end up in the name. A grammar whose decorator
+  is an ordinary expression (`@name`, `@module.name(args)`) can use `DecoratorSyntax` for this.
 - `DocumentationReader(convention:commentNodeTypes:transparentParentTypes:skippedSiblingTypes:)`
   finds the comment run directly above a declaration (a blank line ends it) and hands it to a
   [DocumentationComment](/documentation/acaicore/documentationcomment) — your language's convention

@@ -96,7 +96,11 @@ extension AnalysisTool {
             "module": ["type": "string", "description": "Only types whose module matches this glob (*, ?)."],
             "type": ["type": "string", "description": "Only types whose id / qualified name matches this glob."],
             "stereotype": ["type": "string", "description": "Only types carrying this UML stereotype."],
-            "annotation": ["type": "string", "description": "Only types carrying this annotation marker."],
+            "annotation": [
+                "type": "string",
+                "description":
+                    "Only types with this annotation, by simple name, case-insensitive (Entity, @Entity, a.b.Entity)."
+            ],
             "minMembers": ["type": "integer", "description": "Only types with at least this many members (god types)."],
             "minNesting": ["type": "integer", "description": "Only types nested at least this deep."]
         ]

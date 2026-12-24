@@ -1,12 +1,6 @@
 import AcaiCore
 
-/// A precomputed, queryable view of a `CodeArtifact` for conformance evaluation: every type
-/// flattened and tagged with its module, stereotype, annotations and metrics, plus the
-/// relationship edges resolved to canonical ids. Built once and shared by all rules.
-///
-/// It is language-agnostic: the `ModuleResolver` and the annotation→stereotype map are injected by
-/// the caller (the CLI resolves them from the artifact's `LanguageConfiguration`), so this names no
-/// language or framework.
+/// Every type flattened with its module, stereotype and metrics, built once and shared by all rules.
 public struct GraphView: Sendable {
     public struct Node: Sendable {
         public var id: String
@@ -20,7 +14,6 @@ public struct GraphView: Sendable {
         /// outside that pipeline. Lets a `Selector` scope a budget to one language in a polyglot codebase.
         public var language: CodeArtifact.SourceLanguage?
         public var stereotype: String?
-        /// The type's annotations as stored: bare marker names, matched case-insensitively.
         public var annotations: [Annotation]
         public var location: SourceLocation?
         /// Declared member count (properties + methods + cases) — used by member-count selectors.

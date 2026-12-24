@@ -20,17 +20,22 @@ struct SelectorAnnotationFacetTests {
         return graph.nodes.filter(selector.matches).map(\GraphView.Node.id).sorted()
     }
 
-    /// One selector has to reach Java's `@Entity(name = "x")`, Dart's `@Entity('x')` and Python's bare `entity`.
-    @Test("One selector reaches the same marker whatever spelling the source used")
-    func oneSelectorReachesEverySourceSpelling() {
+    @Test("One selector reaches the same marker whatever its arguments or case")
+    func oneSelectorReachesEveryStoredSpelling() {
         let types = [
-            type("Java", annotations: [Annotation(source: "@Entity(name = \"x\")")]),
-            type("Dart", annotations: [Annotation(source: "@Entity('x')")]),
-            type("Python", annotations: [Annotation(source: "entity")]),
-            type("Qualified", annotations: [Annotation(source: "@jakarta.persistence.Entity")]),
-            type("Other", annotations: [Annotation(source: "@Repository")])
+            type("Java", annotations: [Annotation(name: "Entity", arguments: "name = \"x\"")]),
+            type("Python", annotations: [Annotation(name: "entity")]),
+            type("Other", annotations: [Annotation(name: "Repository")])
         ]
-        #expect(subjects(matching: "Entity", in: types) == ["Dart", "Java", "Python", "Qualified"])
+        #expect(subjects(matching: "Entity", in: types) == ["Java", "Python"])
+    }
+
+    @Test(
+        "A selector written as source spells it still selects the marker",
+        arguments: ["@Entity", "javax.persistence.Entity", "@jakarta.persistence.Entity", "@Entity(name = \"x\")"])
+    func aSourceSpelledSelectorSelectsTheMarker(selector: String) {
+        let types = [type("Java", annotations: [Annotation(name: "Entity", arguments: "name = \"x\"")])]
+        #expect(subjects(matching: selector, in: types) == ["Java"])
     }
 
     @Test("The facet is case-insensitive, so a rules file may write the marker either way")
@@ -48,7 +53,7 @@ struct SelectorAnnotationFacetTests {
 
     @Test("The facet names the marker, not its argument text")
     func argumentTextIsNotMatched() {
-        let types = [type("Java", annotations: [Annotation(source: "@Entity(name = \"users\")")])]
+        let types = [type("Java", annotations: [Annotation(name: "Entity", arguments: "name = \"users\"")])]
         #expect(subjects(matching: "users", in: types).isEmpty)
         #expect(subjects(matching: "Entity", in: types) == ["Java"])
     }

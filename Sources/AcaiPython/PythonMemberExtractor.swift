@@ -51,7 +51,6 @@ struct PythonMemberExtractor {
         if decoratorNames.contains("staticmethod") { modifiers.append(.static) }
         if decoratorNames.contains("abstractmethod") { modifiers.append(.abstract) }
         if decoratorNames.contains("final") { modifiers.append(.final) }
-        // A stored annotation's name carries no module qualifier, so this catches `@typing.override` too.
         if decoratorNames.contains("override") { modifiers.append(.override) }
         if node.hasDirectChildText("async", in: context) { modifiers.append(.async) }
 

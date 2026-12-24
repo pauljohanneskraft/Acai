@@ -16,6 +16,8 @@ struct PythonExtractor {
     private let assignments: AssignmentResolver
     private let fieldReads: FieldReadResolver
     private let docstring: PythonDocstring
+    private let decoratorSyntax = DecoratorSyntax(
+        callType: "call", memberAccessType: "attribute", memberNameField: "attribute")
 
     private var declarations = DeclarationBuilder()
 
@@ -132,12 +134,10 @@ extension PythonExtractor {
         )
     }
 
-    /// Bare decorator names, e.g. `@app.route(...)` → `"app.route"`, `@dataclass` → `"dataclass"`.
     private func extractDecorators(_ node: Node) -> [Annotation] {
         node.children()
             .filter { $0.nodeType == "decorator" }
-            .map { Annotation(source: $0.text(in: context)) }
-            .filter { !$0.name.isEmpty }
+            .compactMap { decoratorSyntax.annotation(of: $0, in: context) }
     }
 }
 

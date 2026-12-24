@@ -73,9 +73,9 @@ struct EnrichmentTests {
         #expect(widget.stereotype() == "interface")
     }
 
-    @Test func annotationStereotypeResolvesAQualifiedMarkerAsItIsStored() {
+    @Test func annotationStereotypeIgnoresTheMarkersCaseAndArguments() {
         var user = type("User", kind: .class, accessLevel: .public)
-        user.annotations = [Annotation(source: "\n  @jakarta.persistence.Table(name = \"users\")")]
+        user.annotations = [Annotation(name: "Table", arguments: "name = \"users\"")]
         #expect(user.stereotype(annotationStereotypes: ["table": "entity"]) == "entity")
     }
 

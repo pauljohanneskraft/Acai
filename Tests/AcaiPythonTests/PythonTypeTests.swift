@@ -94,6 +94,19 @@ struct PythonTypeTests {
         #expect(point?.annotations.contains(Annotation(name: "dataclass")) == true)
     }
 
+    @Test func decoratorIgnoresATrailingCommentAndAModuleQualifier() throws {
+        let source = """
+        @dataclass  # frozen later
+        @app.route("/points")
+        class Point:
+            x: int
+        """
+        let point = try #require(parser.parse(source: source, fileName: "point.py").types.first)
+        #expect(point.annotations == [
+            Annotation(name: "dataclass"), Annotation(name: "route", arguments: "\"/points\"")
+        ])
+    }
+
     @Test func nestedClass() {
         let source = """
         class Outer:

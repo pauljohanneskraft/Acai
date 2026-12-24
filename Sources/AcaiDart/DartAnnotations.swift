@@ -1,25 +1,25 @@
 import AcaiCore
 import AcaiTreeSitter
 
-/// Reads Dart `annotation` nodes (`@override`, `@Deprecated('msg')`) and applies them to the
-/// members they precede. Stateless beyond `context`.
 struct DartAnnotations {
     let context: SourceFileContext
 
-    /// The annotations among a node's direct children.
     func annotations(of node: Node) -> [Annotation] {
         node.children().compactMap { $0.nodeType == "annotation" ? annotation($0) : nil }
     }
 
     func annotation(_ node: Node) -> Annotation {
-        Annotation(source: node.text(in: context))
+        let name = node.child(byFieldName: "name")
+        let simpleName = name.flatMap { $0.child(byFieldName: "name") ?? $0 }
+        return Annotation(
+            name: simpleName?.text(in: context) ?? node.text(in: context),
+            arguments: node.firstChild(withType: "arguments")?.argumentListText(in: context))
     }
 
-    /// Applies the collected annotations to every member added since `startIndex` (a single
-    /// declaration like `@override int a, b;` yields multiple fields that share the annotation).
+    /// One declaration like `@override int a, b;` yields several members that share the annotations.
     func assign(_ annotations: [Annotation], toMembersFrom startIndex: Int, in members: inout [Member]) {
         guard !annotations.isEmpty, startIndex < members.count else { return }
-        // `@override` maps to the `.override` modifier, so the dead-code scan exempts it.
+        // `.override` exempts the member from the dead-code scan.
         let isOverride = annotations.contains { $0.matchKey == "override" }
         for index in startIndex..<members.count {
             members[index].annotations = annotations
