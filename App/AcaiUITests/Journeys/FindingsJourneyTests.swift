@@ -32,8 +32,6 @@ final class FindingsJourneyTests: UIJourneyTestCase {
         findings.list.waitOrFail(
             "the Findings list after reindexing a codebase with an always-tripping budget", timeout: .uiWork
         )
-        // Authorship reports above the list, so every row below it moves when that status settles.
-        findings.authorshipOperation.waitUntilLoaded("reading the findings' authorship")
         findings.kindFilter("violation").waitOrFail("the violation kind filter")
 
         // Deselecting every kind empties the list whatever the fixture holds.
@@ -44,11 +42,8 @@ final class FindingsJourneyTests: UIJourneyTestCase {
         findings.list.waitOrFail("the Findings list after clearing the filters")
 
         let row = findings.firstViolationRow.waitOrFail("a violation finding row")
-        row.waitUntilFrameStable("the violation row while the refilled list lays out")
         findings.suppressButton(in: row).tapWhenReady("the finding's Suppress button")
-        findings.suppressionSaveOperation.waitUntilLoaded("saving the suppression baseline")
         findings.showSuppressedToggle.tapWhenReady("Show suppressed")
-        findings.showSuppressedToggle.waitUntilOn("Show suppressed")
         findings.unsuppressButton(in: row).waitOrFail(
             "the suppressed finding under \"show suppressed too\""
         )

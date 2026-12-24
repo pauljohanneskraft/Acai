@@ -2,13 +2,10 @@ import Foundation
 import Testing
 @testable import AcaiSwift
 
-/// Reading a `Package.swift` that assembles its targets: `#if` evaluated for the host, and `let`
-/// and `var` bindings followed through `=`, `+=` and `.append`.
 @Suite("Swift package manifest conditions", .timeLimit(.minutes(1)))
 struct SwiftPackageManifestConditionTests {
 
-    /// Both are answers the host compiler gave while this test's own module was compiled, so they
-    /// are the same on every platform Acai runs on.
+    /// Answers the host compiler gave this module, so the same on every platform.
     private let active = "canImport(Foundation)"
     private let inactive = "canImport(WinSDK)"
 
@@ -82,8 +79,62 @@ struct SwiftPackageManifestConditionTests {
         #expect(parsed.targets.isEmpty)
     }
 
-    /// A parsed `a = b + c` is flat — a name, an operator and two more operands — so the whole
-    /// right-hand side has to be folded, not just its first element.
+    @Test(arguments: [
+        """
+        var extras: [Target] = []
+        #if compiler(>=6.4)
+        extras.append(.target(name: "New"))
+        #elseif compiler(>=6.3)
+        extras.append(.target(name: "Old"))
+        #endif
+        let package = Package(name: "Demo", targets: extras)
+        """,
+        """
+        // swift-tools-version: 5.9
+        var extras: [Target] = [.target(name: "Core")]
+        #if swift(>=6.0)
+        extras.append(.target(name: "Six"))
+        #endif
+        let package = Package(name: "Demo", targets: extras)
+        """,
+        """
+        var extras: [Target] = [.target(name: "Core"), .target(name: "UI")]
+        extras[1] = .target(name: "Other")
+        let package = Package(name: "Demo", targets: extras)
+        """,
+        """
+        var extras: [Target] = [.target(name: "Core")]
+        extras[0].name = "Other"
+        let package = Package(name: "Demo", targets: extras)
+        """,
+        """
+        func addTests() { extras.append(.testTarget(name: "CoreTests")) }
+        var extras: [Target] = [.target(name: "Core")]
+        addTests()
+        let package = Package(name: "Demo", targets: extras)
+        """,
+        """
+        var extras: [Target] = [.target(name: "Core")]
+        addTests()
+        let package = Package(name: "Demo", targets: extras)
+        func addTests() { extras.append(.testTarget(name: "CoreTests")) }
+        """
+    ])
+    func aTargetListChangedOutsideTheFollowedShapesIsIncomplete(source: String) {
+        let parsed = SwiftPackageManifest(source: source)
+        #expect(parsed.incompleteReason != nil)
+        #expect(parsed.targets.isEmpty)
+    }
+
+    @Test func theReasonNamesTheUseItCouldNotFollow() {
+        let parsed = manifest(assembling: "extras.sort { $0.name < $1.name }")
+        #expect(
+            parsed.incompleteReason
+                == "`extras` is used in `extras.sort { $0.name < $1.name }`, which the reader does not follow"
+        )
+    }
+
+    /// A parsed `a = b + c` is flat, so the whole right-hand side must be folded.
     @Test func followsAnAssignmentOfAConcatenation() {
         let parsed = manifest(assembling: """
         let core: [Target] = [.target(name: "UI")]
@@ -165,8 +216,6 @@ struct SwiftPackageManifestConditionTests {
         #expect(parsed.targets.map(\.name) == ["Core", "Outer", "Inner"])
     }
 
-    /// The `#if` is stripped before the `Package(…)` calls are counted, so two spellings of the
-    /// same package read as one rather than as a manifest with two initializers.
     @Test func readsAPackageInitializerGuardedByAnIfConfig() {
         let parsed = SwiftPackageManifest(source: """
         #if \(inactive)
@@ -187,10 +236,36 @@ struct SwiftPackageManifestConditionTests {
         #endif
         """)
         #expect(parsed.targets.isEmpty)
-        #expect(parsed.incompleteReason?.contains("could not be evaluated") == true)
+        #expect(parsed.incompleteReason?.contains("cannot be evaluated") == true)
     }
 
-    /// `canImport` is answered the way the host answered it for this test's own module.
+    @Test(arguments: [
+        "let package = Package(name: \"Demo\", targets: [.target(name: \"Core\")])",
+        "var extras: [Target] = [.target(name: \"Core\")]\nlet package = Package(name: \"Demo\", targets: extras)"
+    ])
+    func anUnsettledConditionAwayFromTheTargetsIsIgnored(package: String) {
+        let parsed = SwiftPackageManifest(source: """
+        #if DEBUG
+        let verbose = true
+        #endif
+        \(package)
+        """)
+        #expect(parsed.incompleteReason == nil)
+        #expect(parsed.targets.map(\.name) == ["Core"])
+    }
+
+    @Test func anUnsettledConditionAroundThePackageCallIsIncomplete() {
+        let parsed = SwiftPackageManifest(source: """
+        #if DEBUG
+        let package = Package(name: "Demo", targets: [.target(name: "Debug")])
+        #else
+        let package = Package(name: "Demo", targets: [.target(name: "Release")])
+        #endif
+        """)
+        #expect(parsed.incompleteReason?.contains("`#if DEBUG`") == true)
+        #expect(parsed.targets.isEmpty)
+    }
+
     @Test func theHostsOwnModuleAvailabilityDecidesCanImport() {
         let parsed = manifest(assembling: """
         #if canImport(SwiftUI)

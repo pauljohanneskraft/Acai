@@ -1,16 +1,8 @@
-import SwiftDiagnostics
 import SwiftIfConfig
 import SwiftSyntax
 import SwiftParser
 
-/// The part of a `Package.swift` that source discovery needs: every source target's declared name,
-/// kind and path arguments.
-///
-/// `#if` is evaluated for the host, and `let`/`var` bindings assembled with `=`, `+=` and
-/// `.append` are followed. A manifest that computes any of the rest — a path built from a variable,
-/// targets returned by a helper, a condition no host answer settles — leaves ``incompleteReason``
-/// set. Reading half a manifest is worse than not reading it: a target silently missing its sources
-/// looks exactly like a small package.
+/// Half a target list looks exactly like a small package, so an unfollowed manifest sets ``incompleteReason``.
 struct SwiftPackageManifest: Sendable {
 
     struct Target: Equatable, Sendable {
@@ -57,34 +49,42 @@ struct SwiftPackageManifest: Sendable {
     }
 
     private mutating func read(_ parsed: SourceFileSyntax) {
-        let (stripped, diagnostics) = parsed.removingInactive(in: ManifestBuildConfiguration())
-        if let failure = diagnostics.first(where: { $0.diagMessage.severity == .error }) {
-            incompleteReason = "a `#if` condition could not be evaluated: \(failure.diagMessage.message)"
+        let conditions = UnsettledConditionFinder(viewMode: .sourceAccurate)
+        conditions.walk(parsed)
+        if let reason = conditions.packageCallReason {
+            incompleteReason = reason
             return
         }
-        guard let file = stripped.as(SourceFileSyntax.self) else {
+        guard let file = parsed.removingInactive(in: ManifestBuildConfiguration()).result.as(SourceFileSyntax.self)
+        else {
             incompleteReason = "the manifest is not a source file once its inactive `#if` branches are removed"
             return
         }
         let finder = PackageCallFinder(viewMode: .sourceAccurate)
         finder.walk(file)
-        guard !finder.changesLayoutAfterInitializer else {
-            incompleteReason = "targets or their paths are changed after the Package(...) initializer"
-            return
-        }
         guard finder.callCount == 1 else {
             incompleteReason = finder.callCount == 0
                 ? "no Package(...) initializer found"
                 : "more than one Package(...) initializer"
             return
         }
-        guard let argument = finder.targetsArgument, let boundary = finder.packageCallPosition else {
+        guard let argument = finder.targetsArgument, let packageCall = finder.packageCall else {
             incompleteReason = "the Package(...) initializer declares no targets"
             return
         }
-        let bindings = ManifestTargetBindings(file, before: boundary)
-        guard let elements = bindings.elements(of: argument) else {
-            incompleteReason = "`targets:` is not a literal array"
+        let bindings = ManifestTargetBindings(
+            file, packageCall: packageCall, targets: argument, unfollowedNames: conditions.unfollowedNames
+        )
+        let elements: [ExprSyntax]
+        switch bindings.elements(of: argument) {
+        case .elements(let resolved):
+            elements = resolved
+        case .unfollowed(let reason):
+            incompleteReason = reason
+            return
+        }
+        if let change = finder.layoutChange {
+            incompleteReason = "`\(change)` changes the target layout, which the reader does not follow"
             return
         }
         for element in elements {
@@ -216,19 +216,17 @@ extension StringLiteralExprSyntax {
 
 private final class PackageCallFinder: SyntaxVisitor {
     private(set) var targetsArgument: ExprSyntax?
-    private(set) var packageCallPosition: AbsolutePosition?
+    private(set) var packageCall: FunctionCallExprSyntax?
     private(set) var callCount = 0
-    /// Set by `package.targets += […]`, `package.targets.append(…)`, `target.path = …` and the like —
-    /// but not by `target.swiftSettings = …`, which leaves the layout alone.
-    private(set) var changesLayoutAfterInitializer = false
+    private(set) var layoutChange: String?
 
-    private let layoutMembers: Set<String> = ["targets", "path", "exclude", "sources"]
+    private let layoutMembers: Set<String> = ["targets", "name", "path", "exclude", "sources", "resources"]
     private let mutatingCalls: Set<String> = ["append", "insert", "remove", "removeAll", "removeFirst", "removeLast"]
 
     override func visit(_ node: SequenceExprSyntax) -> SyntaxVisitorContinueKind {
         let elements = Array(node.elements)
         for (index, element) in elements.enumerated().dropFirst() where element.isAssignment {
-            if isLayoutMember(elements[index - 1]) { changesLayoutAfterInitializer = true }
+            if reachesLayout(elements[index - 1]) { layoutChange = layoutChange ?? node.excerpt }
         }
         return .visitChildren
     }
@@ -236,21 +234,28 @@ private final class PackageCallFinder: SyntaxVisitor {
     override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
         if let callee = node.calledExpression.as(MemberAccessExprSyntax.self),
            mutatingCalls.contains(callee.declName.baseName.text),
-           let base = callee.base, isLayoutMember(base) {
-            changesLayoutAfterInitializer = true
+           let base = callee.base, reachesLayout(base) {
+            layoutChange = layoutChange ?? node.excerpt
         }
         guard node.calledExpression.as(DeclReferenceExprSyntax.self)?.baseName.text == "Package" else {
             return .visitChildren
         }
         callCount += 1
-        packageCallPosition = node.position
+        packageCall = node
         targetsArgument = node.arguments.first { $0.label?.text == "targets" }?.expression
         return .skipChildren
     }
 
-    private func isLayoutMember(_ expression: ExprSyntax) -> Bool {
-        guard let access = expression.as(MemberAccessExprSyntax.self), access.base != nil else { return false }
-        return layoutMembers.contains(access.declName.baseName.text)
+    private func reachesLayout(_ expression: ExprSyntax) -> Bool {
+        if let access = expression.as(MemberAccessExprSyntax.self), let base = access.base {
+            return layoutMembers.contains(access.declName.baseName.text) || reachesLayout(base)
+        }
+        if let subscripted = expression.as(SubscriptCallExprSyntax.self) {
+            return reachesLayout(subscripted.calledExpression)
+        }
+        if let unwrapped = expression.as(ForceUnwrapExprSyntax.self) { return reachesLayout(unwrapped.expression) }
+        if let chained = expression.as(OptionalChainingExprSyntax.self) { return reachesLayout(chained.expression) }
+        return false
     }
 }
 

@@ -1,17 +1,12 @@
+import SwiftDiagnostics
 import SwiftIfConfig
 import SwiftSyntax
 
-/// Answers a `Package.swift`'s `#if` conditions for the machine Acai is running on.
-///
-/// Every answer is one the host compiler already gave while this file was being compiled, so no
-/// compiler is invoked and no subprocess is spawned — the reader behaves the same in the sandboxed
-/// app, the CLI and the MCP server. A condition it cannot answer with certainty throws, which
-/// `SwiftIfConfig` reports as an error diagnostic; the reader turns that into an incomplete manifest
-/// and falls back to probing the folder layout rather than reading half a target list.
-struct ManifestBuildConfiguration: BuildConfiguration {
+final class ManifestBuildConfiguration: BuildConfiguration {
 
-    /// Module names the host compiler was asked about while this file was compiled. A name outside
-    /// this set cannot be answered without a compiler, so ``canImport(importPath:version:)`` throws.
+    /// A version check is answered by the manifest's toolchain, so asking leaves the `#if` unsettled.
+    private(set) var askedForVersion = false
+
     private var probedModules: Set<String> {
         [
             "PackageDescription", "Foundation", "AppKit", "UIKit", "SwiftUI", "Combine",
@@ -90,7 +85,6 @@ struct ManifestBuildConfiguration: BuildConfiguration {
         availableAppleModules.union(availablePlatformModules).union(availableTestingModules)
     }
 
-    /// The host operating system under every spelling `os(…)` accepts for it.
     private var targetOSNames: Set<String> {
         #if os(macOS)
         ["macOS", "OSX"]
@@ -164,7 +158,6 @@ struct ManifestBuildConfiguration: BuildConfiguration {
     }
 
     func isCustomConditionSet(name: String) throws -> Bool {
-        // Only the compiler knows which `-D` flags SwiftPM passed the manifest.
         throw ManifestConditionError.cannotAnswer(condition: name)
     }
 
@@ -227,35 +220,13 @@ struct ManifestBuildConfiguration: BuildConfiguration {
     }
 
     var languageVersion: VersionTuple {
-        #if swift(>=6.3)
-        VersionTuple(6, 3)
-        #elseif swift(>=6.2)
-        VersionTuple(6, 2)
-        #elseif swift(>=6.1)
-        VersionTuple(6, 1)
-        #elseif swift(>=6.0)
-        VersionTuple(6, 0)
-        #elseif swift(>=5.10)
-        VersionTuple(5, 10)
-        #else
-        VersionTuple(5, 9)
-        #endif
+        askedForVersion = true
+        return VersionTuple(6)
     }
 
     var compilerVersion: VersionTuple {
-        #if compiler(>=6.3)
-        VersionTuple(6, 3)
-        #elseif compiler(>=6.2)
-        VersionTuple(6, 2)
-        #elseif compiler(>=6.1)
-        VersionTuple(6, 1)
-        #elseif compiler(>=6.0)
-        VersionTuple(6, 0)
-        #elseif compiler(>=5.10)
-        VersionTuple(5, 10)
-        #else
-        VersionTuple(5, 9)
-        #endif
+        askedForVersion = true
+        return VersionTuple(6)
     }
 }
 
@@ -266,6 +237,43 @@ enum ManifestConditionError: Error, CustomStringConvertible {
         switch self {
         case .cannotAnswer(let condition):
             "`\(condition)` cannot be evaluated without a Swift compiler"
+        }
+    }
+}
+
+final class UnsettledConditionFinder: SyntaxVisitor {
+    private(set) var unfollowedNames: [String: String] = [:]
+    private(set) var packageCallReason: String?
+
+    override func visit(_ node: IfConfigDeclSyntax) -> SyntaxVisitorContinueKind {
+        guard let reason = node.unsettledReason else { return .visitChildren }
+        let names = ManifestNames(node).all
+        if names.contains("Package") || node.isInsidePackageCall {
+            packageCallReason = packageCallReason ?? "the Package(...) initializer depends on \(reason)"
+        }
+        for name in names where unfollowedNames[name] == nil {
+            unfollowedNames[name] = "`\(name)` depends on \(reason)"
+        }
+        return .visitChildren
+    }
+}
+
+extension IfConfigDeclSyntax {
+    fileprivate var unsettledReason: String? {
+        let configuration = ManifestBuildConfiguration()
+        let diagnostics = activeClause(in: configuration).diagnostics
+        let condition = "`#if \(clauses.first?.condition?.excerpt ?? "")`"
+        if let error = diagnostics.first(where: { $0.diagMessage.severity == .error }) {
+            return "\(condition), which cannot be evaluated: \(error.diagMessage.message)"
+        }
+        guard configuration.askedForVersion else { return nil }
+        return "\(condition), whose answer depends on the version of the toolchain that runs the manifest"
+    }
+
+    fileprivate var isInsidePackageCall: Bool {
+        sequence(first: Syntax(self), next: \.parent).contains {
+            $0.as(FunctionCallExprSyntax.self)?.calledExpression.as(DeclReferenceExprSyntax.self)?.baseName.text
+                == "Package"
         }
     }
 }

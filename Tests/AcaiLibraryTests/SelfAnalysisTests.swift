@@ -11,8 +11,7 @@ struct SelfAnalysisTests {
         .deletingLastPathComponent()
         .deletingLastPathComponent()
 
-    /// `AcaiRender`, `AcaiGit`, `AcaiWidget` and `AcaiApp` sit behind `#if canImport(SwiftUI)` in
-    /// the manifest, so a host without SwiftUI analyses a smaller package.
+    /// Modules behind the manifest's `#if canImport(SwiftUI)` are absent on other hosts.
     private var smallestPackage: (types: Int, modules: Int) {
         #if canImport(SwiftUI)
         (1_000, 18)

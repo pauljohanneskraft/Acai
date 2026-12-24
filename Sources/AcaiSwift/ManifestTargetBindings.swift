@@ -1,155 +1,258 @@
 import SwiftSyntax
 
-/// The file-scope array bindings a `targets:` argument can name, resolved by reading the manifest's
-/// top-level statements in the order Swift would run them.
-///
-/// `let` and `var` are both followed, through `=`, `+=`, `.append(_:)` and `.append(contentsOf:)`.
-/// A binding touched in a way the reader cannot follow — mutated inside a loop, a condition or a
-/// closure, passed `inout`, or reordered by `sort()` — becomes ``Value/unresolvable``, which leaves
-/// the manifest incomplete rather than half-read.
 struct ManifestTargetBindings {
 
     enum Value {
         case elements([ExprSyntax])
-        case unresolvable
+        case unfollowed(reason: String)
     }
 
     private var values: [String: Value] = [:]
+    private var unfollowedNames: [String: String]
 
-    /// Interprets the statements that run before `boundary`, the position of the `Package(…)` call.
-    /// `Package(targets:)` takes the array by value, so anything after it cannot change the layout.
-    init(_ file: SourceFileSyntax, before boundary: AbsolutePosition) {
-        var interpreted: Set<SyntaxIdentifier> = []
-        for item in file.statements where item.endPosition <= boundary {
-            apply(item.item, interpreted: &interpreted)
+    init(
+        _ file: SourceFileSyntax,
+        packageCall: FunctionCallExprSyntax,
+        targets: ExprSyntax,
+        unfollowedNames: [String: String]
+    ) {
+        self.unfollowedNames = unfollowedNames
+        var ordered: [FollowedStatement] = []
+        for item in file.statements {
+            let isPackageStatement = item.range.contains(packageCall.position)
+            let statements = isPackageStatement ? nil : item.item.followedStatements
+            let consumed = isPackageStatement
+                ? targets.followedReferences
+                : statements?.reduce(into: Set<SyntaxIdentifier>()) { $0.formUnion($1.consumed) } ?? []
+            markUnfollowed(ManifestNames(item).references.filter { !consumed.contains($0.id) }, in: item)
+            if item.endPosition <= packageCall.position { ordered += statements ?? [] }
         }
-        let scanner = BindingMutationScanner(viewMode: .sourceAccurate, boundary: boundary)
-        scanner.walk(file)
-        for mutation in scanner.mutations where !interpreted.contains(mutation.statement) {
-            if values[mutation.name] != nil { values[mutation.name] = .unresolvable }
+        for statement in ordered {
+            apply(statement)
         }
     }
 
-    /// The target expressions an argument stands for: a literal array, an empty-array initializer,
-    /// a `+` chain of either, or a binding holding one. Nil when any link is something the reader
-    /// cannot follow.
-    func elements(of expression: ExprSyntax) -> [ExprSyntax]? {
+    func elements(of expression: ExprSyntax) -> Value {
         if let array = expression.as(ArrayExprSyntax.self) {
-            return array.elements.map(\.expression)
+            return .elements(array.elements.map(\.expression))
         }
         if let sequence = expression.as(SequenceExprSyntax.self) {
-            return concatenation(of: sequence)
+            return concatenation(of: Array(sequence.elements))
         }
-        if let call = expression.as(FunctionCallExprSyntax.self) {
-            return call.isEmptyArrayInitializer ? [] : nil
+        if let call = expression.as(FunctionCallExprSyntax.self), call.isEmptyArrayInitializer {
+            return .elements([])
         }
-        guard let name = expression.as(DeclReferenceExprSyntax.self)?.baseName.text,
-              case .elements(let bound) = values[name] else { return nil }
-        return bound
+        if let name = expression.as(DeclReferenceExprSyntax.self)?.baseName.text {
+            return value(of: name)
+        }
+        return .unfollowed(
+            reason: "`\(expression.excerpt)` is not a literal array, a `+` of arrays, or a `let`/`var` binding"
+        )
     }
 
-    /// An unfolded `a + b + c`: operands at the even positions, `+` at the odd ones.
-    private func concatenation(of sequence: SequenceExprSyntax) -> [ExprSyntax]? {
-        guard !sequence.elements.count.isMultiple(of: 2) else { return nil }
+    private func value(of name: String) -> Value {
+        if let reason = unfollowedNames[name] { return .unfollowed(reason: reason) }
+        return values[name]
+            ?? .unfollowed(reason: "no top-level `let` or `var` before `Package(…)` binds `\(name)`")
+    }
+
+    private func concatenation(of parts: [ExprSyntax]) -> Value {
+        if parts.count == 1 { return elements(of: parts[0]) }
         var resolved: [ExprSyntax] = []
-        for (index, element) in sequence.elements.enumerated() {
+        for (index, part) in parts.enumerated() {
             guard index.isMultiple(of: 2) else {
-                guard element.as(BinaryOperatorExprSyntax.self)?.operator.text == "+" else { return nil }
+                guard part.as(BinaryOperatorExprSyntax.self)?.operator.text == "+" else {
+                    return .unfollowed(reason: "target lists are combined with `\(part.excerpt)`, not `+`")
+                }
                 continue
             }
-            guard let operand = elements(of: element) else { return nil }
-            resolved.append(contentsOf: operand)
-        }
-        return resolved
-    }
-
-    private mutating func apply(_ item: CodeBlockItemSyntax.Item, interpreted: inout Set<SyntaxIdentifier>) {
-        switch item {
-        case .decl(let declaration):
-            guard let variable = declaration.as(VariableDeclSyntax.self) else { return }
-            bind(variable)
-        case .expr(let expression):
-            if let sequence = expression.as(SequenceExprSyntax.self) {
-                applyAssignment(sequence, interpreted: &interpreted)
-            } else if let call = expression.as(FunctionCallExprSyntax.self) {
-                applyAppend(call, interpreted: &interpreted)
+            switch elements(of: part) {
+            case .elements(let operand):
+                resolved += operand
+            case .unfollowed(let reason):
+                return .unfollowed(reason: reason)
             }
-        case .stmt:
-            return
+        }
+        guard !parts.count.isMultiple(of: 2) else {
+            return .unfollowed(reason: "a target list ends in a dangling operator")
+        }
+        return .elements(resolved)
+    }
+
+    private mutating func markUnfollowed(_ references: [DeclReferenceExprSyntax], in item: CodeBlockItemSyntax) {
+        for reference in references {
+            let name = reference.baseName.text
+            guard unfollowedNames[name] == nil else { continue }
+            unfollowedNames[name] = "`\(name)` is used in `\(item.excerpt)`, which the reader does not follow"
         }
     }
 
-    private mutating func bind(_ variable: VariableDeclSyntax) {
-        for binding in variable.bindings {
-            guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { continue }
-            guard let value = binding.initializer?.value else {
-                values[name] = .unresolvable
-                continue
-            }
-            values[name] = elements(of: value).map(Value.elements) ?? .unresolvable
-        }
-    }
-
-    /// `name = …` and `name += …` at file scope, where `name` is a binding the reader follows.
-    private mutating func applyAssignment(
-        _ sequence: SequenceExprSyntax,
-        interpreted: inout Set<SyntaxIdentifier>
-    ) {
-        let parts = Array(sequence.elements)
-        guard parts.count >= 3, let name = parts[0].as(DeclReferenceExprSyntax.self)?.baseName.text else { return }
-        let appends = parts[1].as(BinaryOperatorExprSyntax.self)?.operator.text == "+="
-        guard appends || parts[1].is(AssignmentExprSyntax.self) else { return }
-        interpreted.insert(Syntax(sequence).id)
-        guard let added = elements(ofRightHandSide: parts[2...]) else {
-            values[name] = .unresolvable
-            return
-        }
-        guard appends else {
-            values[name] = .elements(added)
-            return
-        }
-        guard case .elements(let existing) = values[name] else {
-            values[name] = .unresolvable
-            return
-        }
-        values[name] = .elements(existing + added)
-    }
-
-    /// The operands after an assignment operator, which a parsed sequence leaves flat: `a = b + c`
-    /// arrives as five elements rather than a name, an operator and one nested sequence.
-    private func elements(ofRightHandSide operands: ArraySlice<ExprSyntax>) -> [ExprSyntax]? {
-        guard operands.count > 1 else { return operands.first.flatMap(elements(of:)) }
-        return concatenation(of: SequenceExprSyntax(elements: ExprListSyntax(operands)))
-    }
-
-    /// `name.append(element)` and `name.append(contentsOf: others)` at file scope.
-    private mutating func applyAppend(
-        _ call: FunctionCallExprSyntax,
-        interpreted: inout Set<SyntaxIdentifier>
-    ) {
-        guard let callee = call.calledExpression.as(MemberAccessExprSyntax.self),
-              callee.declName.baseName.text == "append",
-              let name = callee.base?.as(DeclReferenceExprSyntax.self)?.baseName.text,
-              let argument = call.arguments.first, call.arguments.count == 1 else { return }
-        interpreted.insert(Syntax(call).id)
-        guard case .elements(let existing) = values[name] else {
-            values[name] = .unresolvable
-            return
-        }
-        switch argument.label?.text {
-        case nil:
-            values[name] = .elements(existing + [argument.expression])
-        case "contentsOf":
-            values[name] = elements(of: argument.expression)
-                .map { Value.elements(existing + $0) } ?? .unresolvable
-        default:
-            values[name] = .unresolvable
+    private mutating func apply(_ statement: FollowedStatement) {
+        let name = statement.name
+        switch statement.operation {
+        case .declaration:
+            values[name] = .unfollowed(reason: "`\(name)` is declared without a value")
+        case .assignment:
+            values[name] = concatenation(of: statement.operands)
+        case .appendingContents:
+            values[name] = value(of: name).appending(concatenation(of: statement.operands))
+        case .appendingElement:
+            values[name] = value(of: name).appending(.elements(statement.operands))
         }
     }
 }
 
+extension ManifestTargetBindings.Value {
+    fileprivate func appending(_ other: Self) -> Self {
+        guard case .elements(let existing) = self else { return self }
+        guard case .elements(let added) = other else { return other }
+        return .elements(existing + added)
+    }
+}
+
+private struct FollowedStatement {
+    enum Operation {
+        case declaration
+        case assignment
+        case appendingContents
+        case appendingElement
+    }
+
+    var name: String
+    var operation: Operation
+    var operands: [ExprSyntax]
+    var consumed: Set<SyntaxIdentifier>
+
+    init(name: String, operation: Operation, operands: [ExprSyntax], consumed: Set<SyntaxIdentifier>) {
+        self.name = name
+        self.operation = operation
+        self.operands = operands
+        self.consumed = consumed
+    }
+
+    init?(assignment sequence: SequenceExprSyntax) {
+        let parts = Array(sequence.elements)
+        guard parts.count >= 3, let target = parts[0].as(DeclReferenceExprSyntax.self) else { return nil }
+        let appends = parts[1].as(BinaryOperatorExprSyntax.self)?.operator.text == "+="
+        guard appends || parts[1].is(AssignmentExprSyntax.self) else { return nil }
+        let operands = Array(parts[2...])
+        self.init(
+            name: target.baseName.text,
+            operation: appends ? .appendingContents : .assignment,
+            operands: operands,
+            consumed: operands.followedReferences.union([target.id])
+        )
+    }
+
+    init?(append call: FunctionCallExprSyntax) {
+        guard let callee = call.calledExpression.as(MemberAccessExprSyntax.self),
+              callee.declName.baseName.text == "append",
+              let target = callee.base?.as(DeclReferenceExprSyntax.self),
+              call.trailingClosure == nil,
+              let argument = call.arguments.first, call.arguments.count == 1 else { return nil }
+        let name = target.baseName.text
+        switch argument.label?.text {
+        case nil:
+            self.init(name: name, operation: .appendingElement, operands: [argument.expression], consumed: [target.id])
+        case "contentsOf":
+            let operands = [argument.expression]
+            self.init(
+                name: name, operation: .appendingContents, operands: operands,
+                consumed: operands.followedReferences.union([target.id])
+            )
+        default:
+            return nil
+        }
+    }
+}
+
+extension CodeBlockItemSyntax.Item {
+    fileprivate var followedStatements: [FollowedStatement]? {
+        switch self {
+        case .decl(let declaration):
+            return declaration.as(VariableDeclSyntax.self)?.followedStatements
+        case .expr(let expression):
+            if let sequence = expression.as(SequenceExprSyntax.self) {
+                return FollowedStatement(assignment: sequence).map { [$0] }
+            }
+            return expression.as(FunctionCallExprSyntax.self).flatMap(FollowedStatement.init(append:)).map { [$0] }
+        case .stmt:
+            return nil
+        }
+    }
+}
+
+extension VariableDeclSyntax {
+    fileprivate var followedStatements: [FollowedStatement]? {
+        var statements: [FollowedStatement] = []
+        for binding in bindings {
+            guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text,
+                  binding.accessorBlock == nil else { return nil }
+            guard let value = binding.initializer?.value else {
+                statements.append(FollowedStatement(name: name, operation: .declaration, operands: [], consumed: []))
+                continue
+            }
+            statements.append(
+                FollowedStatement(
+                    name: name, operation: .assignment, operands: [value], consumed: value.followedReferences
+                )
+            )
+        }
+        return statements
+    }
+}
+
+struct ManifestNames {
+    let references: [DeclReferenceExprSyntax]
+    let declared: [String]
+
+    init(_ node: some SyntaxProtocol) {
+        let collector = ManifestNameCollector(viewMode: .sourceAccurate)
+        collector.walk(node)
+        references = collector.references
+        declared = collector.declared
+    }
+
+    var all: Set<String> {
+        Set(references.map(\.baseName.text) + declared)
+    }
+}
+
+private final class ManifestNameCollector: SyntaxVisitor {
+    private(set) var references: [DeclReferenceExprSyntax] = []
+    private(set) var declared: [String] = []
+
+    override func visit(_ node: DeclReferenceExprSyntax) -> SyntaxVisitorContinueKind {
+        let isMemberName = node.parent?.as(MemberAccessExprSyntax.self)?.declName.id == node.id
+        if !isMemberName { references.append(node) }
+        return .visitChildren
+    }
+
+    override func visit(_ node: IdentifierPatternSyntax) -> SyntaxVisitorContinueKind {
+        declared.append(node.identifier.text)
+        return .visitChildren
+    }
+
+    override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
+        declared.append(node.name.text)
+        return .visitChildren
+    }
+}
+
+extension Sequence where Element == ExprSyntax {
+    fileprivate var followedReferences: Set<SyntaxIdentifier> {
+        reduce(into: []) { $0.formUnion($1.followedReferences) }
+    }
+}
+
+extension ExprSyntax {
+    fileprivate var followedReferences: Set<SyntaxIdentifier> {
+        if let reference = self.as(DeclReferenceExprSyntax.self) { return [reference.id] }
+        return self.as(SequenceExprSyntax.self).map { Array($0.elements).followedReferences } ?? []
+    }
+}
+
 extension FunctionCallExprSyntax {
-    /// `[Target]()` or `Array<Target>()`, the two spellings of an empty list a manifest appends to.
     fileprivate var isEmptyArrayInitializer: Bool {
         guard arguments.isEmpty, trailingClosure == nil else { return false }
         if calledExpression.is(ArrayExprSyntax.self) { return true }
@@ -159,54 +262,9 @@ extension FunctionCallExprSyntax {
     }
 }
 
-/// Every place a file-scope binding is written to before the `Package(…)` call, so that a write the
-/// ordered reading above does not account for can mark its binding unresolvable.
-private final class BindingMutationScanner: SyntaxVisitor {
-    struct Mutation {
-        var name: String
-        /// The statement the write belongs to, matched against the ones read in order.
-        var statement: SyntaxIdentifier
-    }
-
-    private(set) var mutations: [Mutation] = []
-    private let boundary: AbsolutePosition
-
-    private let mutatingMethods: Set<String> = [
-        "append", "insert", "remove", "removeAll", "removeFirst", "removeLast", "removeSubrange",
-        "replaceSubrange", "popLast", "sort", "reverse", "shuffle", "swapAt",
-        "withUnsafeMutableBufferPointer"
-    ]
-
-    init(viewMode: SyntaxTreeViewMode, boundary: AbsolutePosition) {
-        self.boundary = boundary
-        super.init(viewMode: viewMode)
-    }
-
-    override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
-        if node.endPosition <= boundary,
-           let callee = node.calledExpression.as(MemberAccessExprSyntax.self),
-           mutatingMethods.contains(callee.declName.baseName.text),
-           let name = callee.base?.as(DeclReferenceExprSyntax.self)?.baseName.text {
-            mutations.append(Mutation(name: name, statement: Syntax(node).id))
-        }
-        return .visitChildren
-    }
-
-    override func visit(_ node: SequenceExprSyntax) -> SyntaxVisitorContinueKind {
-        guard node.endPosition <= boundary else { return .visitChildren }
-        let parts = Array(node.elements)
-        for (index, part) in parts.enumerated().dropFirst() where part.isAssignment {
-            guard let name = parts[index - 1].as(DeclReferenceExprSyntax.self)?.baseName.text else { continue }
-            mutations.append(Mutation(name: name, statement: Syntax(node).id))
-        }
-        return .visitChildren
-    }
-
-    override func visit(_ node: InOutExprSyntax) -> SyntaxVisitorContinueKind {
-        if node.endPosition <= boundary,
-           let name = node.expression.as(DeclReferenceExprSyntax.self)?.baseName.text {
-            mutations.append(Mutation(name: name, statement: Syntax(node).id))
-        }
-        return .visitChildren
+extension SyntaxProtocol {
+    var excerpt: String {
+        let firstLine = trimmedDescription.prefix { !$0.isNewline }
+        return firstLine.count > 60 ? "\(firstLine.prefix(59))…" : String(firstLine)
     }
 }
