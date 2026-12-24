@@ -357,7 +357,7 @@ On Apple platforms, `AcaiRender`'s `DiagramImageRenderer` takes it the rest of t
 
 ## Requirements
 
-- **Swift 6** toolchain.
+- **Swift 6.2.3** toolchain or later (Xcode 26.2+).
 - **Libraries + CLI**: macOS 15+, iOS 17+, tvOS 16+, watchOS 9+, visionOS 1+, and Linux.
 - **`acai image` / `acai atlas` / PNG export**: macOS only (needs a window-server session).
 - **The apps**: macOS 26 / iOS 26.

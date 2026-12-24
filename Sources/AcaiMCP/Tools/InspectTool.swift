@@ -34,7 +34,7 @@ struct InspectTool: AnalysisTool {
         let health = HealthCheck(artifact: artifact).summary
         if try arguments.bool("enums") ?? false {
             let entries = EnumInventory(artifact: artifact).entries
-            return .json(try Value(EnumInventoryPayload(enums: entries, health: health)))
+            return .json(try Value(encoding: EnumInventoryPayload(enums: entries, health: health)))
         }
         let rows = TypeQuery(
             artifact: artifact,
@@ -42,7 +42,7 @@ struct InspectTool: AnalysisTool {
             members: members,
             languageResolver: artifact.standardLanguageResolver
         ).rows
-        return .json(try Value(InspectPayload(types: rows, health: health)))
+        return .json(try Value(encoding: InspectPayload(types: rows, health: health)))
     }
 
     private struct InspectPayload: Codable {

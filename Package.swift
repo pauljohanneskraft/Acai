@@ -199,7 +199,7 @@ let package = Package(
         .package(url: "https://github.com/jpsim/Yams", from: "6.2.2"),
         .package(url: "https://github.com/apple/swift-docc-plugin", from: "1.4.0"),
         // The official Swift MCP SDK — the JSON-RPC/stdio transport behind the `AcaiMCP` entry point.
-        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "0.12.1"),
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "1.0.0"),
         // A real git engine (libgit2) for `AcaiGit` — clone/fetch/checkout/diff. Not `SwiftGit2` (no
         // working SPM+iOS story: SPM support is an unmerged PR there, and forks that add it break on iOS because
         // newer libgit2 needs `libpcre`, which the iOS SDK doesn't ship). SwiftGitX's own libgit2

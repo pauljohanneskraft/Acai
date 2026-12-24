@@ -20,7 +20,7 @@ struct MetricsTool: AnalysisTool {
         let metrics = artifact.computeMetrics()
             .boundedToTop(try arguments.int("top"), rankedBy: .fanOut)
         let payload = Payload(metrics: metrics, health: HealthCheck(artifact: artifact).summary)
-        return .json(try Value(payload))
+        return .json(try Value(encoding: payload))
     }
 
     private struct Payload: Codable {

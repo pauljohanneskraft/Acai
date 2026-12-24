@@ -86,7 +86,7 @@ struct AtlasTool: AnalysisTool {
         } catch {
             throw MCPError.invalidParams("Could not write the atlas to \(output.path): \(error.localizedDescription)")
         }
-        return .json(try Value(Payload(
+        return .json(try Value(encoding: Payload(
             path: output.path, formatVersion: AtlasDocument.formatVersion,
             diagramCount: diagrams.count, findingCount: analysis.findings.count, byteCount: data.count,
             unrenderedDiagrams: diagrams.compactMap { page in

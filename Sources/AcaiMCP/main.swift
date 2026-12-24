@@ -7,4 +7,4 @@ await registry.registerHandlers(on: server)
 
 let transport = StdioTransport()
 try await server.start(transport: transport)
-await server.waitUntilCompleted()
+try await server.waitUntilFinished()

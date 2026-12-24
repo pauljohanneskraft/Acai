@@ -267,7 +267,7 @@ struct ParityToolsTests {
                 return
             }
             #expect(mimeType == "image/png")
-            #expect(Data(base64Encoded: data)?.isEmpty == false)
+            #expect(!data.isEmpty)
         }
     }
 

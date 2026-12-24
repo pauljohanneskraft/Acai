@@ -32,7 +32,7 @@ struct DependentsTool: AnalysisTool {
             rootType: try arguments.requiredString("type"),
             maxDepth: try arguments.int("depth")).report
         let payload = Payload(dependents: report, health: HealthCheck(artifact: artifact).summary)
-        return .json(try Value(payload))
+        return .json(try Value(encoding: payload))
     }
 
     private struct Payload: Codable {
