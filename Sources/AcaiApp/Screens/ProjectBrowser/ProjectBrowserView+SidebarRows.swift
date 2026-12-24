@@ -97,7 +97,7 @@ extension ProjectBrowserView {
     }
 
     fileprivate func codebaseRow(codebase: Codebase) -> some View {
-        SidebarCodebaseRow(activityCenter: model.store.activityCenter, codebase: codebase)
+        SidebarCodebaseRow(codebase: codebase)
             .tag(ProjectBrowserViewModel.Selection.codebase(codebase.id))
             .help(codebase.name)
             .accessibilityIdentifier("sidebar.codebase.\(codebase.id)")
@@ -249,7 +249,7 @@ extension ProjectBrowserView {
 }
 
 private struct SidebarCodebaseRow: View {
-    let activityCenter: ActivityCenter
+    @Environment(ActivityCenter.self) private var activityCenter
     let codebase: Codebase
 
     private var busyOperation: ActivityOperation? { activityCenter.operation(for: .codebase(codebase.id)) }

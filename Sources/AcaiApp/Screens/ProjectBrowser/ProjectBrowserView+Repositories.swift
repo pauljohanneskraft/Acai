@@ -10,7 +10,7 @@ extension ProjectBrowserView {
             Section(.app("View.ProjectBrowserView.Repositories")) {
                 ForEach(entries) { entry in
                     // `.badge` before `.tag`: after it, the row stops taking selection clicks.
-                    RepositoryRow(activityCenter: model.store.activityCenter, entry: entry)
+                    RepositoryRow(entry: entry)
                         .badge(entry.codebases.count)
                         .tag(ProjectBrowserViewModel.Selection.repository(entry.remoteURL))
                         .help(entry.remoteURL.absoluteString)
@@ -21,11 +21,9 @@ extension ProjectBrowserView {
     }
 }
 
-/// `RepositoryDetailView`'s "Fetch Now" registers into the same `ActivityCenter` under
-/// `.repository(remoteURL)`, so a spinner replaces the static icon here too while a fetch is in
-/// flight.
+/// Busy while `RepositoryDetailView`'s "Fetch Now" runs, which registers under the same `.repository(remoteURL)`.
 private struct RepositoryRow: View {
-    let activityCenter: ActivityCenter
+    @Environment(ActivityCenter.self) private var activityCenter
     let entry: RepositoryIndexEntry
 
     private var isBusy: Bool { activityCenter.isBusy(.repository(entry.remoteURL)) }

@@ -25,7 +25,6 @@ extension CodebaseDetailView {
                 }
             }
             CodebaseInterruptedBanner(
-                activityCenter: model.store.activityCenter,
                 codebaseID: codebaseID,
                 phase: { phase(resuming: $0) },
                 resume: { resume($0) },

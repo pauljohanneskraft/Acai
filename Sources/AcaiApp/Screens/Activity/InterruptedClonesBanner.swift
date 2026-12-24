@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Reports clones into this project that were still running when the app last stopped, so never added their codebase.
 struct InterruptedClonesBanner: View {
-    let activityCenter: ActivityCenter
+    @Environment(ActivityCenter.self) private var activityCenter
     let projectID: UUID
     let retry: @MainActor (InterruptedOperationRecord) async -> OperationOutcome
 

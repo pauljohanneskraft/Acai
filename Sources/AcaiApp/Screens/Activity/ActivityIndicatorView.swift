@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ActivityIndicatorView: View {
-    let activityCenter: ActivityCenter
+    @Environment(ActivityCenter.self) private var activityCenter
     @State private var isExpanded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -17,7 +17,7 @@ struct ActivityIndicatorView: View {
                 : "\(activityCenter.operations.count) in progress")
         .accessibilityIdentifier("activity.indicatorButton")
         .popover(isPresented: $isExpanded) {
-            ActivityOperationListView(activityCenter: activityCenter)
+            ActivityOperationListView()
                 #if os(iOS)
                 .presentationCompactAdaptation(.sheet)
                 #endif
@@ -50,7 +50,7 @@ struct ActivityIndicatorView: View {
 }
 
 private struct ActivityOperationListView: View {
-    let activityCenter: ActivityCenter
+    @Environment(ActivityCenter.self) private var activityCenter
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -68,7 +68,7 @@ private struct ActivityOperationListView: View {
                     .accessibilityIdentifier("activity.emptyState")
                 } else {
                     List(activityCenter.operations) { operation in
-                        ActivityOperationRow(activityCenter: activityCenter, operation: operation)
+                        ActivityOperationRow(operation: operation)
                     }
                 }
             }
@@ -87,7 +87,7 @@ private struct ActivityOperationListView: View {
 }
 
 private struct ActivityOperationRow: View {
-    let activityCenter: ActivityCenter
+    @Environment(ActivityCenter.self) private var activityCenter
     let operation: ActivityOperation
 
     var body: some View {
