@@ -56,18 +56,19 @@ struct KotlinModifiers {
         info(for: node.firstChild(withType: "modifiers"))
     }
 
-    /// `by lazy { … }` is a property computed on first access; any other delegate is not.
+    private static let lazyCallees: Set<String> = ["lazy", "kotlin.lazy"]
+
     func isLazyDelegated(_ node: Node) -> Bool {
         guard let delegate = node.firstChild(withType: "property_delegate") else { return false }
-        return delegate.namedChildren().contains { calledName(of: $0) == "lazy" }
+        return delegate.namedChildren().contains { callee(of: $0).map(Self.lazyCallees.contains) == true }
     }
 
     /// Unwraps the nested `call_expression` a second call suffix makes, so `lazy(mode) { … }` reads as `lazy`.
-    private func calledName(of node: Node) -> String? {
+    private func callee(of node: Node) -> String? {
         guard node.nodeType == "call_expression", let callee = node.namedChildren().first else { return nil }
-        if callee.nodeType == "call_expression" { return calledName(of: callee) }
-        guard callee.nodeType == "simple_identifier" else { return nil }
-        return callee.text(in: context)
+        if callee.nodeType == "call_expression" { return self.callee(of: callee) }
+        guard callee.nodeType == "simple_identifier" || callee.nodeType == "navigation_expression" else { return nil }
+        return callee.text(in: context).filter { !$0.isWhitespace }
     }
 
     /// Returns whether the node declares `val` or `var` via a `binding_pattern_kind` child.

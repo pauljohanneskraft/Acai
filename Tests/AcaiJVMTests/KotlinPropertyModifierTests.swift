@@ -10,7 +10,6 @@ struct KotlinPropertyModifierTests {
         parser.parse(source: source, fileName: "Settings.kt").types[0].members.first { $0.name == name }
     }
 
-    /// `lateinit` means assigned after construction, which is `.late` — the case Dart's `late` uses.
     @Test func lateinitIsLateNotLazy() {
         let handler = property("handler", in: """
         class Settings {
@@ -31,7 +30,6 @@ struct KotlinPropertyModifierTests {
         #expect(config?.modifiers.contains(.late) == false)
     }
 
-    /// `lazy` takes an optional thread-safety mode, which nests a second call around the callee.
     @Test func byLazyWithModeIsLazy() {
         let tuned = property("tuned", in: """
         class Settings {
@@ -39,6 +37,27 @@ struct KotlinPropertyModifierTests {
         }
         """)
         #expect(tuned?.modifiers.contains(.lazy) == true)
+    }
+
+    @Test func qualifiedKotlinLazyIsLazy() {
+        let source = """
+        class Settings {
+            val config: Config by kotlin.lazy { Config() }
+            val tuned: Int by kotlin.lazy(LazyThreadSafetyMode.NONE) { 1 }
+        }
+        """
+        for name in ["config", "tuned"] {
+            #expect(property(name, in: source)?.modifiers.contains(.lazy) == true, "\(name) is lazy")
+        }
+    }
+
+    @Test func aPlainCallDelegateIsOnlyReadonly() {
+        let model = property("model", in: """
+        class Settings {
+            val model: SettingsModel by viewModels()
+        }
+        """)
+        #expect(model?.modifiers == [.readonly])
     }
 
     @Test func otherDelegatesAreNotLazy() {
@@ -54,8 +73,7 @@ struct KotlinPropertyModifierTests {
         }
     }
 
-    /// A delegate named `lazy` on another receiver is that receiver's member, not Kotlin's `lazy`.
-    @Test func qualifiedLazyIsNotLazy() {
+    @Test func aLazyOnAnotherReceiverIsNotLazy() {
         let cached = property("cached", in: """
         class Settings {
             val cached: Int by Cache.lazy { 1 }
