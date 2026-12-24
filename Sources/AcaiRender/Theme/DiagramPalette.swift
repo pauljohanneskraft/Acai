@@ -151,8 +151,7 @@ public enum ContainerTint: Sendable {
     case package, boundary, subsystem
 }
 
-/// The single source of truth for every diagram node/edge colour, replacing per-view hardcoded
-/// literals.
+/// The single source of truth for every diagram node/edge colour.
 ///
 /// `DiagramPalette` is an open value type: ``light`` / ``dark`` are just static instances, and
 /// third parties can add their own the same way stdlib extends `Color` or `Font` —
