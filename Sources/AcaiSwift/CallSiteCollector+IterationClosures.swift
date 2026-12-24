@@ -12,8 +12,28 @@ extension CallSiteCollector {
         ["filter", "sorted", "reversed", "shuffled", "dropFirst", "dropLast", "prefix", "suffix"]
     }
 
-    /// `nil` unless `call` is an `iterationMethodNames` call whose closure binds exactly one parameter.
-    func iterationClosure(
+    func parameterNames(of closure: ClosureExprSyntax) -> Set<String> {
+        guard let signature = closure.signature else { return ["$0"] }
+        let declared = DeclaredNames(in: signature).names
+        return signature.parameterClause == nil ? declared.union(["$0"]) : declared
+    }
+
+    func iterationParameterBinding(
+        of closure: ClosureExprSyntax, in scope: BindingScope
+    ) -> (name: String, origin: LocalBindingOrigin)? {
+        guard let call = closure.parent?.as(FunctionCallExprSyntax.self),
+              let iteration = iterationClosure(in: call), iteration.closure.id == closure.id,
+              let resolution = elementResolution(of: iteration.receiverBase, in: scope)?.asSequence
+        else { return nil }
+        switch resolution {
+        case .known(let type, _):
+            return (iteration.parameterName, .concrete(type.name))
+        case .ownProperty(let propertyName):
+            return (iteration.parameterName, .deferred(.ownPropertyElement(propertyName: propertyName)))
+        }
+    }
+
+    private func iterationClosure(
         in call: FunctionCallExprSyntax
     ) -> (receiverBase: ExprSyntax, closure: ClosureExprSyntax, parameterName: String)? {
         guard let closure = call.trailingClosure,
@@ -37,73 +57,77 @@ extension CallSiteCollector {
         }
     }
 
-    /// The element type a receiver proves, deferring an own property post-merge and otherwise `nil`.
-    func elementReceiver(of expr: ExprSyntax, in scope: ArrayElementScope) -> CallReceiver? {
-        let unwrapped = unwrappedReceiverBase(expr)
-        if let name = bareLowercaseIdentifier(unwrapped) {
-            return bindingElementReceiver(named: name, in: scope)
+    func elementResolution(of expr: ExprSyntax, in scope: BindingScope) -> ArrayElementResolution? {
+        if let chained = expr.as(OptionalChainingExprSyntax.self) {
+            return elementResolution(of: chained.expression, in: scope)?.chained
         }
-        if let memberAccess = unwrapped.as(MemberAccessExprSyntax.self) {
-            return memberAccessElementReceiver(memberAccess, in: scope)
+        if let forced = expr.as(ForceUnwrapExprSyntax.self) {
+            return elementResolution(of: forced.expression, in: scope)?.unwrapped
         }
-        if let call = unwrapped.as(FunctionCallExprSyntax.self) {
-            return callElementReceiver(call, in: scope)
+        if let name = bareLowercaseIdentifier(expr) {
+            return bindingElementResolution(named: name, in: scope)
+        }
+        if let memberAccess = expr.as(MemberAccessExprSyntax.self) {
+            return memberAccessElementResolution(memberAccess, in: scope)
+        }
+        if let call = expr.as(FunctionCallExprSyntax.self) {
+            return callElementResolution(call, in: scope)
         }
         return nil
     }
 
-    /// The element of an `[Element]` annotation under any `Optional` sugar; `nil` for every other shape.
-    func arrayElementTypeName(from typeSyntax: TypeSyntax) -> String? {
+    func arrayElementType(from typeSyntax: TypeSyntax) -> ArrayElementType? {
         if let optional = typeSyntax.as(OptionalTypeSyntax.self) {
-            return arrayElementTypeName(from: optional.wrappedType)
+            return arrayElementType(from: optional.wrappedType)
+                .map { ArrayElementType(name: $0.name, isOptional: true) }
         }
         if let implicitlyUnwrapped = typeSyntax.as(ImplicitlyUnwrappedOptionalTypeSyntax.self) {
-            return arrayElementTypeName(from: implicitlyUnwrapped.wrappedType)
+            return arrayElementType(from: implicitlyUnwrapped.wrappedType)
+                .map { ArrayElementType(name: $0.name, isOptional: true) }
         }
-        guard let array = typeSyntax.as(ArrayTypeSyntax.self) else { return nil }
-        return simpleIdentifierTypeName(from: array.element)
+        guard let array = typeSyntax.as(ArrayTypeSyntax.self),
+              let name = simpleIdentifierTypeName(from: array.element)
+        else { return nil }
+        return ArrayElementType(name: name)
     }
 
-    private func bindingElementReceiver(named name: String, in scope: ArrayElementScope) -> CallReceiver? {
+    private func bindingElementResolution(named name: String, in scope: BindingScope) -> ArrayElementResolution? {
         if let elementType = scope.elementType(ofBinding: name) {
-            return .type(elementType)
+            return .known(elementType, isChained: false)
         }
-        // A shorthand name (`$0` of an enclosing closure) is never the enclosing type's property.
-        guard !name.hasPrefix("$"), scope.enclosingTypeName != nil,
-              !scope.knownLocalNames.contains(name)
-        else { return nil }
-        return .ownPropertyElement(propertyName: name)
+        guard !name.hasPrefix("$"), scope.enclosingTypeName != nil, scope.bindings[name] == nil else { return nil }
+        return .ownProperty(name)
     }
 
     /// `self.specs`, and `specs.lazy` — the one element-preserving hop spelled as a property.
-    private func memberAccessElementReceiver(
-        _ memberAccess: MemberAccessExprSyntax, in scope: ArrayElementScope
-    ) -> CallReceiver? {
+    private func memberAccessElementResolution(
+        _ memberAccess: MemberAccessExprSyntax, in scope: BindingScope
+    ) -> ArrayElementResolution? {
         let hop = memberAccess.declName.baseName.text
         guard let base = memberAccess.base else { return nil }
         if hop == "lazy" {
-            return elementReceiver(of: base, in: scope)
+            return elementResolution(of: base, in: scope)?.asSequence
         }
-        guard isSelfReference(base), let elementType = scope.properties[hop] else { return nil }
-        return .type(elementType)
+        guard isSelfReference(base), let elementType = scope.propertyElementTypes[hop] else { return nil }
+        return .known(elementType, isChained: false)
     }
 
-    private func callElementReceiver(
-        _ call: FunctionCallExprSyntax, in scope: ArrayElementScope
-    ) -> CallReceiver? {
+    private func callElementResolution(
+        _ call: FunctionCallExprSyntax, in scope: BindingScope
+    ) -> ArrayElementResolution? {
         let callee = unwrappedCallee(call.calledExpression)
         if let declRef = callee.as(DeclReferenceExprSyntax.self) {
-            return scope.methodReturns[declRef.baseName.text].map(CallReceiver.type)
+            return scope.methodReturns.elements[declRef.baseName.text].map { .known($0, isChained: false) }
         }
         guard let memberAccess = callee.as(MemberAccessExprSyntax.self), let base = memberAccess.base else {
             return nil
         }
         let name = memberAccess.declName.baseName.text
         if elementPreservingMethodNames.contains(name) {
-            return elementReceiver(of: base, in: scope)
+            return elementResolution(of: base, in: scope)?.asSequence
         }
         guard isSelfReference(base) else { return nil }
-        return scope.methodReturns[name].map(CallReceiver.type)
+        return scope.methodReturns.elements[name].map { .known($0, isChained: false) }
     }
 
     private func isSelfReference(_ expr: ExprSyntax) -> Bool {

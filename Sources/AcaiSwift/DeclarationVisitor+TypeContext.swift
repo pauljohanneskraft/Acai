@@ -39,12 +39,12 @@ extension DeclarationVisitor {
         return map
     }
 
-    func buildArrayElementPropertyMap() -> [String: String] {
+    func buildArrayElementPropertyMap() -> [String: ArrayElementType] {
         guard let currentType = typeStack.last else { return [:] }
-        var map: [String: String] = [:]
+        var map: [String: ArrayElementType] = [:]
         for member in currentType.members where member.kind == .property {
             if let type = member.type, type.isArray, let elementName = type.genericArguments.first?.name {
-                map[member.name] = elementName
+                map[member.name] = ArrayElementType(name: elementName, isOptional: type.isOptional)
             }
         }
         return map

@@ -2,7 +2,6 @@ import Testing
 @testable import AcaiSwift
 @testable import AcaiCore
 
-/// Element-type binding for an iteration closure's parameter, over every receiver shape proving one.
 @Suite("Swift: Iteration-Closure Parameter Binding")
 struct SwiftIterationClosureTests {
     let parser = SwiftCodeParser()
@@ -13,7 +12,6 @@ struct SwiftIterationClosureTests {
         return worker?.members.first { $0.name == methodName }?.callSites ?? []
     }
 
-    /// A local array declared with an `[Element]` annotation.
     @Test func bindsParameterToLocalArrayElementType() {
         let sites = callSites(in: """
         struct Item { func describe() {} }
@@ -27,7 +25,6 @@ struct SwiftIterationClosureTests {
         #expect(sites.contains { $0.methodName == "describe" && $0.receiver == .type("Item") })
     }
 
-    /// An array-typed parameter of the enclosing function.
     @Test func bindsParameterToFunctionParameterElementType() {
         let sites = callSites(in: """
         struct Item { func describe() {} }
@@ -66,7 +63,6 @@ struct SwiftIterationClosureTests {
         #expect(!sites.contains { $0.methodName == "describe" && $0.receiver == .type("Item") })
     }
 
-    /// A named single closure parameter is bound the same way the implicit `$0` is.
     @Test func bindsNamedSingleClosureParameter() {
         let sites = callSites(in: """
         struct Item { func describe() {} }
@@ -79,7 +75,6 @@ struct SwiftIterationClosureTests {
         #expect(sites.contains { $0.methodName == "describe" && $0.receiver == .type("Item") })
     }
 
-    /// A closure binding several parameters names no single element, so nothing is bound.
     @Test func bindsNothingForMultiParameterClosure() {
         let sites = callSites(in: """
         struct Item { func rank() -> Int { 0 } }
@@ -92,7 +87,6 @@ struct SwiftIterationClosureTests {
         #expect(!sites.contains { $0.receiver == .type("Item") })
     }
 
-    /// The enclosing type's own `[Element]`-returning method, called directly and through a local.
     @Test func bindsParameterToArrayReturningMethodElementType() {
         let sites = callSites(in: """
         struct Item { func describe() {} }
@@ -109,7 +103,6 @@ struct SwiftIterationClosureTests {
         #expect(sites.contains { $0.methodName == "report" && $0.receiver == .type("Item") })
     }
 
-    /// A nested closure takes `$0` over, so its calls are not attributed to the outer element type.
     @Test func bindsNothingForNestedClosureRebindingTheParameter() {
         let sites = callSites(in: """
         struct Item { func describe() {} var children: [Item] { [] } }
@@ -122,5 +115,152 @@ struct SwiftIterationClosureTests {
         """, of: "run")
         #expect(sites.contains { $0.methodName == "describe" && $0.receiver == .type("Item") })
         #expect(!sites.contains { $0.methodName == "hidden" && $0.receiver == .type("Item") })
+    }
+
+    @Test func rebindingAnArrayLocalReplacesItsElementType() {
+        let sites = callSites(in: """
+        struct Item { func convert() -> Other { Other() } func refresh() {} }
+        struct Worker {
+            func run(items: [Item]) {
+                let items = items.map { $0.convert() }
+                items.forEach { $0.refresh() }
+            }
+        }
+        """, of: "run")
+        #expect(sites.contains { $0.methodName == "convert" && $0.receiver == .type("Item") })
+        #expect(!sites.contains { $0.methodName == "refresh" && $0.receiver == .type("Item") })
+    }
+
+    @Test(arguments: [
+        "guard let items = load() else { return }\n        items.forEach { $0.refresh() }",
+        "for items in groups { items.forEach { $0.refresh() } }",
+        "groups.forEach { items in items.forEach { $0.refresh() } }",
+        "perform { items in items.forEach { $0.refresh() } }",
+        "if let items = others { _ = items } else { items.forEach { $0.check() } }"
+    ])
+    func shadowingBindingsNeverInheritAnOuterElementType(body: String) {
+        let sites = callSites(in: """
+        struct Item { func refresh() {} func check() {} }
+        struct Other { func refresh() {} func check() {} }
+        struct Worker {
+            func run(items: [Item], groups: [Group], flag: Bool, others: [Other]?) {
+                \(body)
+            }
+        }
+        """, of: "run")
+        #expect(!sites.contains { $0.methodName == "refresh" && $0.receiver == .type("Item") })
+        #expect(!sites.contains { $0.receiver == .type("Other") })
+    }
+
+    @Test func elseBranchKeepsTheOuterElementType() {
+        let sites = callSites(in: """
+        struct Item { func refresh() {} }
+        struct Worker {
+            func run(items: [Item], flag: Bool) {
+                if flag { let items: [Other] = []; _ = items } else { items.forEach { $0.refresh() } }
+            }
+        }
+        """, of: "run")
+        #expect(sites.contains { $0.methodName == "refresh" && $0.receiver == .type("Item") })
+    }
+
+    @Test func annotatedRebindingIsRecordedAfterItsInitializer() {
+        let sites = callSites(in: """
+        struct Item { func convert() -> Other { Other() } }
+        struct Other { func finish() {} }
+        struct Worker {
+            func run(items: [Item]) {
+                let items: [Other] = items.map { $0.convert() }
+                items.forEach { $0.finish() }
+            }
+        }
+        """, of: "run")
+        #expect(sites.contains { $0.methodName == "convert" && $0.receiver == .type("Item") })
+        #expect(!sites.contains { $0.methodName == "convert" && $0.receiver == .type("Other") })
+        #expect(sites.contains { $0.methodName == "finish" && $0.receiver == .type("Other") })
+    }
+
+    @Test(arguments: [
+        "items.forEach { item in let item = item.convert(); item.launch() }",
+        "items.forEach { item in if let item = item.child { item.launch() } }"
+    ])
+    func namedParameterReboundInTheBodyIsNotTheElement(body: String) {
+        let sites = callSites(in: """
+        struct Item { func convert() -> Other { Other() } var child: Other? { nil } func launch() {} }
+        struct Worker {
+            func run(items: [Item]) {
+                \(body)
+            }
+        }
+        """, of: "run")
+        #expect(!sites.contains { $0.methodName == "launch" && $0.receiver == .type("Item") })
+    }
+
+    @Test func nestedFunctionParametersStayInsideIt() {
+        let sites = callSites(in: """
+        struct Item { func run() {} }
+        struct Other { func run() {} }
+        struct Worker {
+            func run(items: [Item]) {
+                func inner(items: [Other]) {}
+                items.forEach { $0.run() }
+            }
+        }
+        """, of: "run")
+        #expect(sites.contains { $0.methodName == "run" && $0.receiver == .type("Item") })
+        #expect(!sites.contains { $0.receiver == .type("Other") })
+    }
+
+    @Test func overloadReturningAnotherShapeBindsNothing() {
+        let sites = callSites(in: """
+        struct Item { func run() {} }
+        struct Worker {
+            func things() -> [Item] { [] }
+            func things(_ count: Int) -> Bag { Bag() }
+            func run() {
+                things(1).forEach { $0.run() }
+            }
+        }
+        """, of: "run")
+        #expect(!sites.contains { $0.methodName == "run" && $0.receiver == .type("Item") })
+    }
+
+    @Test func optionalArrayBindsOnlyThroughOptionalChaining() {
+        let sites = callSites(in: """
+        struct Item { func reversed() -> Item { self } func refresh() {} }
+        struct Worker {
+            func run(items: [Item]?) {
+                _ = items.map { $0.reversed() }
+                items?.forEach { $0.refresh() }
+            }
+        }
+        """, of: "run")
+        #expect(!sites.contains { $0.methodName == "reversed" && $0.receiver == .type("Item") })
+        #expect(sites.contains { $0.methodName == "refresh" && $0.receiver == .type("Item") })
+    }
+
+    @Test func nestedImplicitClosureTakesOverTheShorthandParameter() {
+        let sites = callSites(in: """
+        struct Item { func describe() {} var children: [Child] { [] } }
+        struct Worker {
+            func run(items: [Item]) {
+                items.forEach { $0.children.map { $0.hidden() } }
+            }
+        }
+        """, of: "run")
+        #expect(!sites.contains { $0.methodName == "hidden" && $0.receiver == .type("Item") })
+    }
+
+    @Test func bindsLocalInitialisedFromAResolvableReceiver() {
+        let sites = callSites(in: """
+        struct Item { var isReady: Bool { true } func run() {} }
+        struct Worker {
+            func run(items: [Item]) {
+                let ready = items.filter { $0.isReady }
+                ready.forEach { $0.run() }
+            }
+        }
+        """, of: "run")
+        #expect(sites.contains { $0.methodName == "run" && $0.receiver == .type("Item") })
     }
 }

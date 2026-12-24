@@ -19,21 +19,11 @@ final class CallSiteTracker {
     private(set) var topLevelCallSites: [CallSite] = []
     private(set) var topLevelGlobalReceiverOriginMap: [String: CallReceiver] = [:]
 
-    private var pendingLocalBindingsStack: [[(name: String, origin: LocalBindingOrigin)]] = []
-    private var pendingConditionBindingsStack: [(name: String, origin: LocalBindingOrigin)?] = []
-
-    /// Mirrors `DeclarationVisitor.typeStack`: each type's `methodName → returnType` map, pre-passed so
-    /// a forward-declared method's return type is seen too.
-    private var methodReturnTypeMapStack: [[String: String]] = []
-    /// Mirrors `DeclarationVisitor.typeStack`: each type's own method names with an ambiguous
-    /// (multi-)return-type overload, so those are never mistaken for a cross-file method and deferred.
-    private var ambiguousReturnTypeMethodNamesStack: [Set<String>] = []
+    private var methodReturnsStack: [OwnMethodReturns] = []
     private var methodNameMapStack: [Set<String>] = []
-    /// Mirrors `DeclarationVisitor.typeStack`: each type's `methodName → array return element type`.
-    var methodArrayElementReturnTypeMapStack: [[String: String]] = []
 
     let callSites: CallSiteCollector
-    private let signatures = DeclarationSignatureExtractor()
+    let signatures = DeclarationSignatureExtractor()
     private let sourceLocations: SourceLocationResolver
 
     init(knownTypeNames: Set<String>, builtInTypeNames: Set<String>, sourceLocations: SourceLocationResolver) {
@@ -42,44 +32,19 @@ final class CallSiteTracker {
         self.sourceLocations = sourceLocations
     }
 
-    private var currentMethodReturnTypes: [String: String] { methodReturnTypeMapStack.last ?? [:] }
-    private var currentAmbiguousReturnTypeMethodNames: Set<String> { ambiguousReturnTypeMethodNamesStack.last ?? [] }
+    var currentMethodReturns: OwnMethodReturns { methodReturnsStack.last ?? OwnMethodReturns() }
     var currentMethodNames: Set<String> { methodNameMapStack.last ?? [] }
-    var currentMethodArrayElementReturnTypes: [String: String] {
-        methodArrayElementReturnTypeMapStack.last ?? [:]
-    }
 
     // MARK: - Type scope, driven by `DeclarationVisitor.pushType`/`popType`
 
     func pushTypeScope(memberBlock: MemberBlockSyntax) {
-        let returnTypes = returnTypes(in: memberBlock)
-        methodReturnTypeMapStack.append(returnTypes.resolved)
-        // Tracked apart from the resolved map so an overloaded name is never deferred to the
-        // post-merge pass, which resolves per-type and would otherwise guess.
-        ambiguousReturnTypeMethodNamesStack.append(returnTypes.ambiguous)
+        methodReturnsStack.append(OwnMethodReturns(memberBlock: memberBlock, collector: callSites))
         methodNameMapStack.append(methodNames(from: memberBlock))
-        methodArrayElementReturnTypeMapStack.append(arrayElementReturnTypes(in: memberBlock))
     }
 
     func popTypeScope() {
-        methodReturnTypeMapStack.removeLast()
-        ambiguousReturnTypeMethodNamesStack.removeLast()
+        methodReturnsStack.removeLast()
         methodNameMapStack.removeLast()
-        methodArrayElementReturnTypeMapStack.removeLast()
-    }
-
-    /// A raw pre-pass over the type's direct member list, so a forward-declared method's return
-    /// type is seen regardless of source order.
-    private func returnTypes(in memberBlock: MemberBlockSyntax) -> UnambiguousTypeNames {
-        var returnTypes = UnambiguousTypeNames()
-        for item in memberBlock.members {
-            guard let function = item.decl.as(FunctionDeclSyntax.self),
-                  let returnClause = function.signature.returnClause,
-                  let name = callSites.simpleIdentifierTypeName(from: returnClause.type)
-            else { continue }
-            returnTypes.record(name, for: function.name.text)
-        }
-        return returnTypes
     }
 
     private func methodNames(from memberBlock: MemberBlockSyntax) -> Set<String> {
@@ -89,16 +54,14 @@ final class CallSiteTracker {
     // MARK: - Function-body state
 
     func resetCallSiteState(
-        propertyMap: [String: String], arrayElementPropertyMap: [String: String],
+        propertyMap: [String: String], arrayElementPropertyMap: [String: ArrayElementType],
         parameterClause: FunctionParameterClauseSyntax, fieldReadScope: FieldReadScope
     ) {
         callSiteState = CallSiteAccumulator(
             fieldReadScope: fieldReadScope,
             propertyMap: propertyMap,
             arrayElementPropertyMap: arrayElementPropertyMap,
-            arrayElementParameterMap: arrayElementParameterMap(from: parameterClause),
-            parameterMap: parameterMap(from: parameterClause),
-            knownLocalNames: knownParameterNames(from: parameterClause)
+            bindings: LocalBindings(parameterBindings(from: parameterClause))
         )
     }
 
@@ -115,105 +78,62 @@ final class CallSiteTracker {
         callSiteState = CallSiteAccumulator()
     }
 
-    private func parameterMap(from parameterClause: FunctionParameterClauseSyntax) -> [String: String] {
-        var map: [String: String] = [:]
-        for parameter in signatures.extractParameters(from: parameterClause) {
-            if let typeName = parameter.type?.name {
-                map[parameter.internalName] = typeName
+    // MARK: - Lexical Scopes
+
+    func enterScope() {
+        callSiteState.bindings.enterScope()
+    }
+
+    func exitScope() {
+        callSiteState.bindings.exitScope()
+    }
+
+    func resetToEnclosingScope() {
+        callSiteState.bindings.resetToEnclosingScope()
+    }
+
+    func bindUnproven(_ names: Set<String>) {
+        callSiteState.bindings.bind(names, to: .unproven)
+    }
+
+    func enterNestedFunction(parameterClause: FunctionParameterClauseSyntax) {
+        callSiteState.bindings.enterScope()
+        for (name, origin) in parameterBindings(from: parameterClause) {
+            callSiteState.bindings.bind(name, to: origin)
+        }
+    }
+
+    /// The parameter's element type is resolved against the scope around the closure.
+    func enterClosure(_ closure: ClosureExprSyntax, enclosingTypeName: String?) {
+        let iterationParameter = callSites.iterationParameterBinding(
+            of: closure, in: bindingScope(enclosingTypeName: enclosingTypeName))
+        callSiteState.bindings.enterScope()
+        callSiteState.bindings.bind(callSites.parameterNames(of: closure), to: .unproven)
+        if let iterationParameter {
+            callSiteState.bindings.bind(iterationParameter.name, to: iterationParameter.origin)
+        }
+    }
+
+    /// A name isn't in scope inside its own initializer.
+    func endLocalBindings(_ bindings: PatternBindingListSyntax) {
+        for binding in bindings {
+            let origin = callSites.localBinding(from: binding, in: bindingScope())
+            callSiteState.bindings.bind(DeclaredNames(in: binding.pattern).names, to: .unproven)
+            if let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
+                callSiteState.bindings.bind(name, to: origin ?? .unproven)
             }
         }
-        return map
     }
 
-    private func knownParameterNames(from parameterClause: FunctionParameterClauseSyntax) -> Set<String> {
-        Set(signatures.extractParameters(from: parameterClause).map(\.internalName))
-    }
-
-    func mergeNestedFunctionParameters(from parameterClause: FunctionParameterClauseSyntax) {
-        for parameter in signatures.extractParameters(from: parameterClause) {
-            callSiteState.knownLocalNames.insert(parameter.internalName)
-            if let typeName = parameter.type?.name {
-                callSiteState.parameterMap[parameter.internalName] = typeName
-            }
-        }
-        callSiteState.arrayElementParameterMap.merge(
-            arrayElementParameterMap(from: parameterClause)) { _, nested in nested }
-    }
-
-    // MARK: - Local & condition bindings
-
-    /// Records every binding's name into `knownLocalNames` immediately, and defers the bindings whose
-    /// origin could also be resolved until `endLocalBindings()`, once their initializer has been fully
-    /// visited: Swift scoping doesn't put a name in scope until its own initializer finishes, so `let
-    /// size = size(for: id)` must resolve the RHS against the outer `size` method, not the
-    /// not-yet-in-scope local.
-    func beginLocalBindings(_ bindings: PatternBindingListSyntax) {
-        pendingLocalBindingsStack.append(recordingKnownLocalNames(from: bindings))
-    }
-
-    func endLocalBindings() {
-        for local in pendingLocalBindingsStack.removeLast() {
-            recordLocalBindingOrigin(local)
-        }
-    }
-
-    /// The `guard let x = …` / `if let x = …` analogue of `beginLocalBindings`: a shadowing initializer
-    /// (`guard let self = self else { return }`) must resolve its RHS `self` against the outer scope,
-    /// not the new local, hence the same deferral until `endConditionBinding()`.
     func beginConditionBinding(_ node: OptionalBindingConditionSyntax) {
         record(callSites.fieldRead(from: node, in: callSiteState.fieldReadScope))
-        pendingConditionBindingsStack.append(resolvingConditionBinding(from: node))
     }
 
-    func endConditionBinding() {
-        if let local = pendingConditionBindingsStack.removeLast() {
-            recordLocalBindingOrigin(local)
-        }
-    }
-
-    private func recordingKnownLocalNames(
-        from bindings: PatternBindingListSyntax
-    ) -> [(name: String, origin: LocalBindingOrigin)] {
-        let returnTypes = currentMethodReturnTypes
-        let ambiguousMethodNames = currentAmbiguousReturnTypeMethodNames
-        var newLocals: [(name: String, origin: LocalBindingOrigin)] = []
-        for binding in bindings {
-            if let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
-                callSiteState.knownLocalNames.insert(name)
-            }
-            if let arrayElement = callSites.arrayElementLocalBinding(
-                from: binding, methodArrayElementReturnTypes: currentMethodArrayElementReturnTypes) {
-                callSiteState.arrayElementLocalMap[arrayElement.name] = arrayElement.elementType
-            }
-            if let local = callSites.localBinding(
-                from: binding, methodReturnTypes: returnTypes, ambiguousMethodNames: ambiguousMethodNames) {
-                newLocals.append(local)
-            }
-        }
-        return newLocals
-    }
-
-    private func resolvingConditionBinding(
-        from node: OptionalBindingConditionSyntax
-    ) -> (name: String, origin: LocalBindingOrigin)? {
+    func endConditionBinding(_ node: OptionalBindingConditionSyntax) {
+        let origin = callSites.localBinding(from: node, in: bindingScope())
+        callSiteState.bindings.bind(DeclaredNames(in: node.pattern).names, to: .unproven)
         if let name = node.pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
-            callSiteState.knownLocalNames.insert(name)
-        }
-        if let arrayElement = callSites.arrayElementLocalBinding(
-            from: node, methodArrayElementReturnTypes: currentMethodArrayElementReturnTypes) {
-            callSiteState.arrayElementLocalMap[arrayElement.name] = arrayElement.elementType
-        }
-        return callSites.localBinding(
-            from: node, methodReturnTypes: currentMethodReturnTypes,
-            ambiguousMethodNames: currentAmbiguousReturnTypeMethodNames)
-    }
-
-    private func recordLocalBindingOrigin(_ local: (name: String, origin: LocalBindingOrigin)) {
-        switch local.origin {
-        case .concrete(let type):
-            callSiteState.localMap[local.name] = type
-        case .deferred(let receiver):
-            callSiteState.localReceiverOriginMap[local.name] = receiver
+            callSiteState.bindings.bind(name, to: origin ?? .unproven)
         }
     }
 
@@ -272,7 +192,7 @@ final class CallSiteTracker {
     ) -> AccessorCallSiteWalker {
         AccessorCallSiteWalker(
             collector: callSites, propertyMap: propertyMap, enclosingTypeName: enclosingTypeName,
-            methodReturnTypes: currentMethodReturnTypes, methodNames: currentMethodNames,
+            methodReturnTypes: currentMethodReturns.scalar, methodNames: currentMethodNames,
             fieldReadScope: fieldReadScope)
     }
 
@@ -284,21 +204,11 @@ final class CallSiteTracker {
     ) {
         switch scope {
         case .functionBody:
-            recordIterationClosureCallSites(in: node, enclosingTypeName: enclosingTypeName)
-            // Parameters and locals resolve receivers too, but must not leak into field-read
-            // detection, so they're merged in only here (shadowing same-named stored properties and
-            // each other).
-            var receiverMap = callSiteState.propertyMap
-            if !callSiteState.parameterMap.isEmpty {
-                receiverMap.merge(callSiteState.parameterMap) { _, parameter in parameter }
-            }
-            if !callSiteState.localMap.isEmpty {
-                receiverMap.merge(callSiteState.localMap) { _, local in local }
-            }
+            // Bindings stay out of field-read detection, so they're laid over the properties only here.
             if let site = callSites.callSite(
-                from: node, propertyMap: receiverMap, enclosingTypeName: enclosingTypeName,
-                knownLocalNames: callSiteState.knownLocalNames) ?? callSites.deferredCallSite(
-                    from: node, localReceiverOriginMap: callSiteState.localReceiverOriginMap) {
+                from: node, propertyMap: callSiteState.receiverMap, enclosingTypeName: enclosingTypeName,
+                knownLocalNames: callSiteState.bindings.names) ?? callSites.deferredCallSite(
+                    from: node, localReceiverOriginMap: callSiteState.bindings.deferredOrigins) {
                 callSiteState.pendingCallSites.append(site)
             }
         case .fileScope:
@@ -324,16 +234,9 @@ final class CallSiteTracker {
     ) {
         switch scope {
         case .functionBody:
-            var receiverMap = callSiteState.propertyMap
-            if !callSiteState.parameterMap.isEmpty {
-                receiverMap.merge(callSiteState.parameterMap) { _, parameter in parameter }
-            }
-            if !callSiteState.localMap.isEmpty {
-                receiverMap.merge(callSiteState.localMap) { _, local in local }
-            }
             if let site = callSites.subscriptCallSite(
-                from: node, propertyMap: receiverMap, enclosingTypeName: enclosingTypeName,
-                knownLocalNames: callSiteState.knownLocalNames) {
+                from: node, propertyMap: callSiteState.receiverMap, enclosingTypeName: enclosingTypeName,
+                knownLocalNames: callSiteState.bindings.names) {
                 callSiteState.pendingCallSites.append(site)
             }
         case .fileScope:
@@ -370,20 +273,4 @@ final class CallSiteTracker {
             callSiteState.pendingCallSites.append(site)
         }
     }
-
-    /// Binds an iteration closure's single parameter to the element type its receiver proves.
-    private func recordIterationClosureCallSites(
-        in node: FunctionCallExprSyntax, enclosingTypeName: String?
-    ) {
-        guard let iteration = callSites.iterationClosure(in: node),
-              let elementReceiver = callSites.elementReceiver(
-                of: iteration.receiverBase, in: arrayElementScope(enclosingTypeName: enclosingTypeName))
-        else { return }
-        let walker = ClosureParameterCallSiteWalker(
-            parameterName: iteration.parameterName, elementReceiver: elementReceiver,
-            sourceLocations: sourceLocations)
-        walker.walk(iteration.closure)
-        callSiteState.pendingCallSites.append(contentsOf: walker.collected)
-    }
-
 }

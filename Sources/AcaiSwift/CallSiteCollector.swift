@@ -1,12 +1,28 @@
 import SwiftSyntax
 import AcaiCore
 
-/// What a local/guard-let binding's declared type resolves to: a concrete type name (folded into the
-/// scalar `varName → typeName` map), or — when only provable post-merge (cross-file method return,
-/// `Type.staticMember` access) — a deferred `CallReceiver` carried to the binding's later use.
+/// `.unproven` still shadows an outer binding of the same name.
 enum LocalBindingOrigin {
     case concrete(String)
+    case elements(ArrayElementType)
     case deferred(CallReceiver)
+    case unproven
+
+    var receiverTypeName: String? {
+        switch self {
+        case .concrete(let type):
+            return type
+        case .elements:
+            return "Array"
+        case .deferred, .unproven:
+            return nil
+        }
+    }
+
+    func unwrapping(_ isUnwrapping: Bool) -> LocalBindingOrigin {
+        guard isUnwrapping, case .elements(let type) = self else { return self }
+        return .elements(type.unwrapped)
+    }
 }
 
 /// Resolves body-level facts the sequence/state generators need — call sites, assignments, referenced

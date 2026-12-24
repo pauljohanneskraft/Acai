@@ -3,68 +3,71 @@ import AcaiCore
 
 /// Local/guard-let binding type resolution.
 extension CallSiteCollector {
-    /// The type a `let`/`var` binding provably introduces for receiver resolution: read off an explicit
-    /// annotation, a construction initializer, or a same-type method call (resolved via
-    /// `methodReturnTypes` when unambiguous, or deferred via `.ownMethodReturn` when declared in a
-    /// sibling extension file — but not when `ambiguousMethodNames` marks it genuinely unresolvable).
-    /// Callers fold `.concrete` into their property map and `.deferred` into their receiver-origin map.
+    /// For a walker without a binding scope.
     func localBinding(
-        from binding: PatternBindingSyntax, methodReturnTypes: [String: String] = [:],
-        ambiguousMethodNames: Set<String> = []
+        from binding: PatternBindingSyntax, methodReturnTypes: [String: String] = [:]
     ) -> (name: String, origin: LocalBindingOrigin)? {
         guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
         return localBindingType(
             name: name, typeAnnotation: binding.typeAnnotation?.type,
             initializerValue: binding.initializer?.value, methodReturnTypes: methodReturnTypes,
-            ambiguousMethodNames: ambiguousMethodNames)
+            ambiguousMethodNames: [])
     }
 
-    /// The `guard let x = …` / `if let x = …` analogue of ``localBinding(from:methodReturnTypes:)``.
-    func localBinding(
-        from binding: OptionalBindingConditionSyntax, methodReturnTypes: [String: String] = [:],
-        ambiguousMethodNames: Set<String> = []
-    ) -> (name: String, origin: LocalBindingOrigin)? {
+    func localBinding(from binding: PatternBindingSyntax, in scope: BindingScope) -> LocalBindingOrigin? {
         guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
-        return localBindingType(
-            name: name, typeAnnotation: binding.typeAnnotation?.type,
-            initializerValue: binding.initializer?.value, methodReturnTypes: methodReturnTypes,
-            ambiguousMethodNames: ambiguousMethodNames)
+        return localBindingOrigin(
+            name: name, typeAnnotation: binding.typeAnnotation?.type, initializerValue: binding.initializer?.value,
+            isUnwrapping: false, in: scope)
     }
 
-    /// The element type a binding proves: an `[Element]` annotation, or an array-returning own method.
-    func arrayElementLocalBinding(
-        from binding: PatternBindingSyntax, methodArrayElementReturnTypes: [String: String]
-    ) -> (name: String, elementType: String)? {
+    /// Binds the unwrapped value.
+    func localBinding(from binding: OptionalBindingConditionSyntax, in scope: BindingScope) -> LocalBindingOrigin? {
         guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
-        return arrayElementLocalBindingType(
-            name: name, typeAnnotation: binding.typeAnnotation?.type,
-            initializerValue: binding.initializer?.value,
-            methodArrayElementReturnTypes: methodArrayElementReturnTypes)
+        let value = binding.initializer?.value ?? ExprSyntax(DeclReferenceExprSyntax(baseName: .identifier(name)))
+        return localBindingOrigin(
+            name: name, typeAnnotation: binding.typeAnnotation?.type, initializerValue: value,
+            isUnwrapping: true, in: scope)
     }
 
-    /// The `guard let x = …` / `if let x = …` analogue of the above.
-    func arrayElementLocalBinding(
-        from binding: OptionalBindingConditionSyntax, methodArrayElementReturnTypes: [String: String]
-    ) -> (name: String, elementType: String)? {
-        guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
-        return arrayElementLocalBindingType(
-            name: name, typeAnnotation: binding.typeAnnotation?.type,
-            initializerValue: binding.initializer?.value,
-            methodArrayElementReturnTypes: methodArrayElementReturnTypes)
-    }
-
-    private func arrayElementLocalBindingType(
-        name: String, typeAnnotation: TypeSyntax?, initializerValue: ExprSyntax?,
-        methodArrayElementReturnTypes: [String: String]
-    ) -> (name: String, elementType: String)? {
-        if let typeAnnotation, let elementType = arrayElementTypeName(from: typeAnnotation) {
-            return (name, elementType)
+    private func localBindingOrigin(
+        name: String, typeAnnotation: TypeSyntax?, initializerValue: ExprSyntax?, isUnwrapping: Bool,
+        in scope: BindingScope
+    ) -> LocalBindingOrigin? {
+        if let typeAnnotation, let elementType = arrayElementType(from: typeAnnotation) {
+            return .elements(elementType)
         }
-        guard let call = initializerValue?.as(FunctionCallExprSyntax.self),
-              let methodName = calleeMethodName(call),
-              let elementType = methodArrayElementReturnTypes[methodName]
+        if typeAnnotation == nil, let initializerValue {
+            if let aliased = aliasedOrigin(of: initializerValue, in: scope) {
+                return aliased.unwrapping(isUnwrapping)
+            }
+            if case .known(let type, let isChained) = elementResolution(of: initializerValue, in: scope) {
+                let isOptional = !isUnwrapping && (type.isOptional || isChained)
+                return .elements(ArrayElementType(name: type.name, isOptional: isOptional))
+            }
+        }
+        return localBindingType(
+            name: name, typeAnnotation: typeAnnotation, initializerValue: initializerValue,
+            methodReturnTypes: scope.methodReturns.scalar, ambiguousMethodNames: scope.methodReturns.ambiguous
+        )?.origin
+    }
+
+    private func aliasedOrigin(of value: ExprSyntax, in scope: BindingScope) -> LocalBindingOrigin? {
+        if let declRef = value.as(DeclReferenceExprSyntax.self), let name = bareLowercaseIdentifier(value) {
+            guard declRef.argumentNames == nil else { return nil }
+            return scope.bindings[name] ?? propertyOrigin(named: name, in: scope)
+        }
+        guard let memberAccess = value.as(MemberAccessExprSyntax.self),
+              memberAccess.base?.as(DeclReferenceExprSyntax.self)?.baseName.text == "self"
         else { return nil }
-        return (name, elementType)
+        return propertyOrigin(named: memberAccess.declName.baseName.text, in: scope)
+    }
+
+    private func propertyOrigin(named name: String, in scope: BindingScope) -> LocalBindingOrigin? {
+        if let elementType = scope.propertyElementTypes[name] {
+            return .elements(elementType)
+        }
+        return scope.propertyTypes[name].map(LocalBindingOrigin.concrete)
     }
 
     private func localBindingType(
