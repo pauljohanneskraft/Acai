@@ -34,4 +34,9 @@ struct MermaidEscapingTests {
         #expect("List<Item>".mermaidGenerics == "List~Item~")
         #expect("Dictionary<String, Foo>".mermaidGenerics == "Dictionary~String, Foo~")
     }
+
+    @Test func classifierMarkersAreEntityEncoded() {
+        #expect("char *".mermaidClassifiersEscaped == "char #42;")
+        #expect("a$b".mermaidClassifiersEscaped == "a#36;b")
+    }
 }

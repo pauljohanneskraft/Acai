@@ -69,7 +69,7 @@ struct ToolErrorPathTests {
             try MCPTestSupport.writeSampleSwiftSource(in: directory)
             let registry = MCPTestSupport.testRegistry
             // Guards the sweeps themselves: an empty registry would pass every one vacuously.
-            #expect(registry.tools.count >= 9)
+            #expect(registry.tools.count >= 8)
             for tool in registry.tools {
                 try await body(tool, registry, directory)
             }

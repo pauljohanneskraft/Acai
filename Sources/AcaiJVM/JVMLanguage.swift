@@ -52,8 +52,7 @@ extension JavaCodeParser {
             annotationStereotypes: jvmAnnotationStereotypes,
             excludedDirectories: jvmExcludedDirectories,
             entryPointMarkers: jvmEntryPointMarkers,
-            // `JavaCallSiteSyntax` now also matches `object_creation_expression`: `new Thing()`
-            // resolves to a call-site edge targeting the constructor, named after the type itself.
+            // `new Thing()` resolves to a call-site edge targeting the constructor, named after the type.
             deadCodeMemberKinds: [.method, .initializer]
         )
     }

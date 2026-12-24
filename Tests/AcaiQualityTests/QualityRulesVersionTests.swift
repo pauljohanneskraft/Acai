@@ -16,9 +16,9 @@ struct QualityRulesVersionTests {
     }
 
     @Test func theCurrentVersionIsAccepted() throws {
-        let rules = try decode(#"{"version": \#(QualityRules.currentVersion), "includeGeneratedTypes": true}"#)
+        let rules = try decode(#"{"version": \#(QualityRules.currentVersion), "includeGenerated": true}"#)
         #expect(rules.version == QualityRules.currentVersion)
-        #expect(rules.includeGeneratedTypes)
+        #expect(rules.includeGenerated)
     }
 
     @Test func aNewerVersionIsRejectedNamingBothVersions() {
@@ -71,7 +71,7 @@ struct QualityRulesVersionTests {
         let rules = QualityRules(
             cycles: CycleRule(scope: .modules),
             budgets: MetricBudget.defaultSmellBudgets,
-            includeGeneratedTypes: true)
+            includeGenerated: true)
         let encoded = try JSONEncoder().encode(rules)
         #expect(try JSONDecoder().decode(QualityRules.self, from: encoded) == rules)
     }
@@ -80,6 +80,7 @@ struct QualityRulesVersionTests {
         let artifact = CodeArtifact(metadata: .init(sourceLanguage: .swift), types: [], relationships: [])
         let graph = GraphView(
             artifact: artifact, languageResolver: LanguageConfigurationResolver(single: .test))
-        #expect(StarterQualityRules(graph: graph).yaml.contains("version: \(QualityRules.currentVersion)"))
+        let yaml = StarterQualityRules(graph: graph, includeGenerated: false).yaml
+        #expect(yaml.contains("version: \(QualityRules.currentVersion)"))
     }
 }

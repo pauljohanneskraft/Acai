@@ -35,13 +35,14 @@ struct ImageTool: AnalysisTool {
         ]
         properties.merge(EnumArgument<ImageDiagramKind>.kind.property) { $1 }
         properties.merge(EnumArgument<ThemeOption>.theme.property) { $1 }
+        properties.merge(generatedScopeProperty) { $1 }
         return objectSchema(extraProperties: properties)
     }
 
     func run(arguments: ToolArguments, cache: AnalysisSnapshotCache) async throws -> ToolOutput {
         let kind = try EnumArgument<ImageDiagramKind>.kind.value(in: arguments, or: .class)
         let theme = try EnumArgument<ThemeOption>.theme.value(in: arguments, or: .light)
-        let artifact = try await resolveArtifact(arguments, cache)
+        let artifact = try await analysisArtifact(arguments, cache)
         do {
             let data = try await renderData(kind, theme: theme, arguments, artifact: artifact)
             return .content([.image(data, mimeType: "image/png")])
@@ -86,6 +87,7 @@ struct ImageTool: AnalysisTool {
 
     private func classConfiguration(_ arguments: ToolArguments) throws -> ClassDiagramConfiguration {
         var configuration = ClassDiagramConfiguration()
+        configuration.hideGeneratedTypes = !(try arguments.bool("includeGenerated") ?? false)
         if let focus = try arguments.string("focus") {
             configuration.focus = FocusConfiguration(
                 rootTypeName: focus, maxDepth: try arguments.int("focusDepth"), direction: .both)

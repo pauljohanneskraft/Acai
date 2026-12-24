@@ -222,7 +222,8 @@ struct CppTests {
         let enriched = artifact.enriched(configuration: parser.configuration)
         #expect(HealthCheck(artifact: enriched).report.diagnostics.isEmpty)
         #expect(enriched.relationships.contains {
-            $0.source == "Server" && $0.kind == .composition && $0.target == "Socket"
+            $0.source == "Server" && $0.kind == .aggregation && $0.target == "Socket"
+                && $0.targetLabel == "0..1"
         })
     }
 

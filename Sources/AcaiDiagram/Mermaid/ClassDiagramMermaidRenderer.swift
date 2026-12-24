@@ -170,10 +170,10 @@ public struct ClassDiagramMermaidRenderer: MermaidRenderer {
 
     // MARK: - Helpers
 
-    /// The `Name<Args>?[]` display string from the shared `TypeReference` formatter, with `<>`
-    /// escaped for Mermaid. Shared so DOT, Mermaid, and the app canvas stay in sync.
+    /// The shared `umlDisplayString`, escaped for Mermaid's generics and classifier markers.
     private func typeString(_ ref: TypeReference, config: LanguageConfiguration) -> String {
-        ref.umlDisplayString(collectionTypeNames: config.collectionTypeNames).mermaidGenerics
+        ref.umlDisplayString(collectionTypeNames: config.collectionTypeNames)
+            .mermaidGenerics.mermaidClassifiersEscaped
     }
 
 }

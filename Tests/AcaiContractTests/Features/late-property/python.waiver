@@ -1,0 +1,1 @@
+Python has no deferred-initialisation modifier; a bare annotation (`token: str`) binds no value at all and nothing marks the attribute as assigned later.

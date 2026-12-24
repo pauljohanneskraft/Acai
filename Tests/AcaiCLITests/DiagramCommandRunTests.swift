@@ -87,7 +87,7 @@ struct DiagramCommandRunTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("diagram.dot")
             var cmd = try CLITestSupport.parseDiagram(
-                ["--source", dir.path, "--language", "swift", "--format", "dot", "--output", output.path]
+                ["--source", dir.path, "--language", "swift", "--notation", "dot", "--output", output.path]
             )
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -107,7 +107,7 @@ struct DiagramCommandRunTests {
             try source.write(to: dir.appendingPathComponent("Widget.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("diagram.dot")
             var cmd = try CLITestSupport.parseDiagram(
-                ["--source", dir.path, "--language", "swift", "--format", "dot",
+                ["--source", dir.path, "--language", "swift", "--notation", "dot",
                  "--min-access", "public", "--output", output.path]
             )
             try await cmd.run()
@@ -131,7 +131,7 @@ struct DiagramCommandRunTests {
             try source.write(to: dir.appendingPathComponent("Widget.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("diagram.dot")
             var cmd = try CLITestSupport.parseDiagram(
-                ["--source", dir.path, "--language", "swift", "--format", "dot",
+                ["--source", dir.path, "--language", "swift", "--notation", "dot",
                  "--min-access", "packagePrivate", "--output", output.path]
             )
             try await cmd.run()
@@ -147,7 +147,7 @@ struct DiagramCommandRunTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("diagram.mmd")
             var cmd = try CLITestSupport.parseDiagram(
-                ["--source", dir.path, "--language", "swift", "--format", "mermaid", "--output", output.path]
+                ["--source", dir.path, "--language", "swift", "--notation", "mermaid", "--output", output.path]
             )
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -185,7 +185,7 @@ struct DiagramCommandRunTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("diagram.dot")
             var cmd = try CLITestSupport.parseDiagram(
-                ["--source", dir.path, "--language", "swift", "--format", "dot",
+                ["--source", dir.path, "--language", "swift", "--notation", "dot",
                  "--max-nodes", "1000", "--output", output.path]
             )
             try await cmd.run()
@@ -239,7 +239,7 @@ struct DiagramCommandRunTests {
             let rulesURL = try writeMaxParametersRules(in: dir)
             let output = dir.appendingPathComponent("diagram.dot")
             var cmd = try CLITestSupport.parseDiagram([
-                "--source", dir.path, "--language", "swift", "--format", "dot",
+                "--source", dir.path, "--language", "swift", "--notation", "dot",
                 "--color-by", "maxParameters", "--rules", rulesURL.path,
                 "--output", output.path
             ])
@@ -259,7 +259,7 @@ struct DiagramCommandRunTests {
             // `maxParameters` is one of `MetricBudget.defaultSmellBudgets` (max 5), so `--color-by`
             // works without `--rules` — the same budget that gates a build without one also colours it.
             var cmd = try CLITestSupport.parseDiagram([
-                "--source", dir.path, "--language", "swift", "--format", "dot",
+                "--source", dir.path, "--language", "swift", "--notation", "dot",
                 "--color-by", "maxParameters", "--output", output.path
             ])
             try await cmd.run()

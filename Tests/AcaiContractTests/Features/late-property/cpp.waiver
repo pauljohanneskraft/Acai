@@ -1,0 +1,1 @@
+C++ has no deferred-initialisation modifier; a member omitted from the constructor's initialiser list is default-initialised and nothing in its declaration marks it as assigned later.

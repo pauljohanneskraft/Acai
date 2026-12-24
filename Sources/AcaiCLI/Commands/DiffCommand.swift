@@ -41,16 +41,21 @@ extension AcaiCommand {
 
         @OptionGroup var generatedScope: GeneratedScopeOption
 
-        @Option(name: .long, help: "Report format: human or json.")
+        @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
-        @Option(name: .long, help: ArgumentHelp(
-            "Render a delta diagram (dot or mermaid) with added/removed/changed elements colour-coded,"
-            + " instead of a textual report. Defaults to a class diagram; combine with one of"
-            + " --sequence-from / --state-from / --package / --module-coupling / --call-graph for the"
-            + " other diagram types."
+        @Flag(name: .long, help: ArgumentHelp(
+            "Render a delta diagram with added/removed/changed elements colour-coded, instead of a"
+            + " textual report. Defaults to a class diagram; combine with one of --sequence-from /"
+            + " --state-from / --package / --module-coupling / --call-graph for the other diagram types."
         ))
-        var diagram: FormatOption?
+        var diagram = false
+
+        @Option(name: .long, help: ArgumentHelp(
+            "Delta-diagram notation: dot, mermaid. If omitted, inferred from --output's extension"
+            + " (.dot/.gv: dot; .mmd/.md/.mermaid: mermaid); mermaid for any other extension or stdout."
+        ))
+        var notation: NotationOption?
 
         @Option(name: .long, help: "Delta a sequence diagram traced from this entry point (\"Type.method\").")
         var sequenceFrom: String?
@@ -89,8 +94,11 @@ extension AcaiCommand {
                     "Specify only one of --sequence-from, --state-from, --package, --module-coupling,"
                     + " or --call-graph.")
             }
-            if modeFlags > 0 && diagram == nil {
-                throw ValidationError("A diagram-type flag requires --diagram dot|mermaid.")
+            if modeFlags > 0 && !diagram {
+                throw ValidationError("A diagram-type flag requires --diagram.")
+            }
+            if notation != nil && !diagram {
+                throw ValidationError("--notation requires --diagram.")
             }
             if callGraphScope != nil && !callGraph {
                 throw ValidationError("--call-graph-scope requires --call-graph.")
@@ -115,8 +123,8 @@ extension AcaiCommand {
             ).resolved()
 
             let rendered: String
-            if let diagram {
-                rendered = try deltaDiagram(old: oldArtifact, new: newArtifact, format: diagram)
+            if diagram {
+                rendered = try deltaDiagram(old: oldArtifact, new: newArtifact)
             } else {
                 async let oldRevision = DiffRevision(oldArtifact)
                 async let newRevision = DiffRevision(newArtifact)
@@ -142,8 +150,8 @@ extension AcaiCommand {
         }
 
         /// Renders the union of both revisions with added=green/removed=red/changed=amber.
-        private func deltaDiagram(old: CodeArtifact, new: CodeArtifact, format: FormatOption) throws -> String {
-            let diagramFormat = format.diagramFormat
+        private func deltaDiagram(old: CodeArtifact, new: CodeArtifact) throws -> String {
+            let diagramFormat = notation?.diagramFormat ?? DiagramFormat(inferredFromOutput: output)
             if let sequenceFrom {
                 return try SequenceDeltaExporter(
                     request: SequenceDiagramRequest(entryPoint: sequenceFrom, maxDepth: maxDepth)

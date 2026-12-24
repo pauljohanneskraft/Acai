@@ -16,7 +16,18 @@ public struct AcaiConstants: Sendable {
         self.maximumSourceFileBytes = maximumSourceFileBytes
     }
 
-    private var baseDirectory: URL {
+    /// Relocates the whole store.
+    public static let homeDirectoryVariable = "ACAI_HOME"
+
+    public var baseDirectory: URL {
+        guard let override = ProcessInfo.processInfo.environment[Self.homeDirectoryVariable],
+              !override.isEmpty else {
+            return defaultBaseDirectory
+        }
+        return URL(fileURLWithPath: (override as NSString).expandingTildeInPath, isDirectory: true)
+    }
+
+    public var defaultBaseDirectory: URL {
         #if os(macOS)
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".acai")
@@ -53,7 +64,6 @@ public struct AcaiConstants: Sendable {
         "third_party", "thirdparty", "vendor", "vendored"
     ]
 
-    /// Schema/tool version stamped into every analyzed `CodeArtifact`'s metadata. Bump when the
-    /// stored `CodeArtifact` JSON shape changes in a way consumers need to detect.
+    /// The release version: `acai --version`, the MCP server's `initialize`, and every artifact's metadata.
     public let toolVersion = "1.0.0"
 }

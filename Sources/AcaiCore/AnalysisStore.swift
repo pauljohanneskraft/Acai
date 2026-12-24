@@ -10,12 +10,18 @@ import Foundation
 /// human-chosen name as the file name, so `acai store <name> <dir>` keeps writing (and `acai list`
 /// keeps listing) exactly the files it always has.
 public struct AnalysisStore: Sendable {
-    public static let standard = AnalysisStore()
+    /// Resolved per access, so a process that sets `ACAI_HOME` after launch still follows it.
+    public static var standard: AnalysisStore { AnalysisStore() }
 
     public let directory: URL
 
     public init(directory: URL = AcaiConstants.standard.analysisDirectory) {
         self.directory = directory
+    }
+
+    /// The store `baseDir` keeps to itself, in the same `analysis` subdirectory the shared one uses.
+    public init(under baseDir: URL) {
+        self.init(directory: baseDir.appendingPathComponent("analysis", isDirectory: true))
     }
 
     /// One analysis: the artifact, where it came from, and enough to tell whether it's still
@@ -28,6 +34,8 @@ public struct AnalysisStore: Sendable {
         public var sourcePath: String
         public var fingerprint: CodeStateFingerprint
         public var writtenAt: Date
+        /// Reuse keys on this, not on the release version, which two differently-parsing builds share.
+        var build: ToolBuild
 
         public init(
             artifact: CodeArtifact,
@@ -35,22 +43,30 @@ public struct AnalysisStore: Sendable {
             fingerprint: CodeStateFingerprint,
             writtenAt: Date = Date()
         ) {
+            self.init(
+                artifact: artifact, sourcePath: sourcePath, fingerprint: fingerprint,
+                writtenAt: writtenAt, build: .current)
+        }
+
+        init(
+            artifact: CodeArtifact,
+            sourcePath: String,
+            fingerprint: CodeStateFingerprint,
+            writtenAt: Date = Date(),
+            build: ToolBuild
+        ) {
             self.formatVersion = Self.currentFormatVersion
             self.artifact = artifact
             self.sourcePath = sourcePath
             self.fingerprint = fingerprint
             self.writtenAt = writtenAt
+            self.build = build
         }
 
-        /// Whether this entry can be used as-is for `sourcePath` at `fingerprint`, given the
-        /// current tool version — a mismatch on any of the three means "re-analyze", never a
-        /// stale result decoded as if it were current.
-        public func isCurrent(
-            sourcePath: String, fingerprint: CodeStateFingerprint, toolVersion: String
-        ) -> Bool {
+        public func isCurrent(sourcePath: String, fingerprint: CodeStateFingerprint) -> Bool {
             self.sourcePath == sourcePath
                 && self.fingerprint == fingerprint
-                && artifact.metadata.toolVersion == toolVersion
+                && build == .current
         }
     }
 

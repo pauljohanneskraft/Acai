@@ -53,12 +53,14 @@ struct ContractJSONRewriter {
         var result = fields.reduce(into: [String: ContractJSON]()) { result, field in
             result[field.key] = rewritten(field.value, key: field.key)
         }
-        guard fields["filePath"] != nil, fields["line"] != nil, fields["column"] != nil else { return result }
+        let isLocation = fields["filePath"] != nil && fields["line"] != nil && fields["column"] != nil
+        let lineKeys = isLocation ? ["line", "endLine"] : ["originLine"]
         if tolerance.ignoresLocations {
-            for key in ["line", "column", "endLine"] { result[key] = nil }
+            for key in lineKeys { result[key] = nil }
+            if isLocation { result["column"] = nil }
             return result
         }
-        for key in ["line", "endLine"] {
+        for key in lineKeys {
             guard case .number(let value)? = result[key] else { continue }
             result[key] = .number(value + Double(tolerance.lineOffset))
         }

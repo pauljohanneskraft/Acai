@@ -396,7 +396,7 @@ final class ProjectBrowserViewModel: ObservableObject {
     /// The **semantic** (un-flattened) artifact used for metrics and scans: nested types are
     /// preserved so nesting depth and other tree-shaped metrics are computed correctly. Returned
     /// unfiltered — `CodebaseAnalysis` applies generated-type filtering once, driven by the quality
-    /// rules' `includeGeneratedTypes` (default: exclude), so the whole statistics pane stays
+    /// rules' `includeGenerated` (default: exclude), so the whole statistics pane stays
     /// consistent and matches the CLI/MCP.
     func semanticArtifact(for codebaseID: UUID) -> CodeArtifact? {
         store.artifact(for: codebaseID)

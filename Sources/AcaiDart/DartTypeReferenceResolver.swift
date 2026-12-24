@@ -9,8 +9,9 @@ import AcaiTreeSitter
 struct DartTypeReferenceResolver {
     let context: SourceFileContext
 
-    /// `Stream`/`Iterable` are absent: an `async*`/`sync*` generator does return the sequence it names.
-    private static let asyncReturn = AsyncReturnUnwrapper(wrapperNames: ["Future", "FutureOr"])
+    /// A generator returns the `Stream`/`Iterable` it names; an async body never returns a null `Future<T>?`.
+    private static let asyncReturn = AsyncReturnUnwrapper(
+        wrapperNames: ["Future", "FutureOr"], unwrapsOptionalWrapper: true)
 
     // MARK: - Type References
 
@@ -66,14 +67,33 @@ struct DartTypeReferenceResolver {
         return TypeReference(name: name, genericArguments: genericArgs, isArray: isArray)
     }
 
-    /// Folds a `type_arguments` sibling onto the type name that precedes it.
-    func applying(_ typeArgumentsNode: Node, to base: TypeReference) -> TypeReference {
+    private func applying(_ typeArgumentsNode: Node, to base: TypeReference) -> TypeReference {
         TypeReference(
             name: base.name,
             genericArguments: typeArguments(typeArgumentsNode),
             isOptional: base.isOptional,
             isArray: base.name == "List"
         )
+    }
+
+    /// The grammar flattens a type into sibling `List`, `<User>` and `?` nodes; false for any other child.
+    @discardableResult
+    func fold(_ child: Node, nodeType: String, into type: inout TypeReference?) -> Bool {
+        switch nodeType {
+        case "type_identifier", "generic_type", "function_type", "void_type":
+            if type == nil { type = typeReference(child) }
+        case "type_arguments":
+            if let base = type { type = applying(child, to: base) }
+        case "nullable_type":
+            if child.namedChildren().isEmpty {
+                type?.isOptional = true
+            } else if type == nil {
+                type = typeReference(child)
+            }
+        default:
+            return false
+        }
+        return true
     }
 
     func awaitedReturnType(_ reference: TypeReference?, isAsync: Bool) -> TypeReference? {
@@ -146,45 +166,24 @@ struct DartTypeReferenceResolver {
         flattenedTypeReferences(node.namedChildren())
     }
 
-    /// Joins the sibling `type_identifier` + `type_arguments` pairs the grammar emits into one reference each.
-    /// A bare `?` sibling (a childless `nullable_type`) marks the reference it follows optional.
+    /// Joins the sibling `type_identifier` + `type_arguments` + `?` runs the grammar emits into one reference each.
     func flattenedTypeReferences(_ children: [Node]) -> [TypeReference] {
         var refs: [TypeReference] = []
-        var pendingName: String?
+        var current: TypeReference?
 
         for child in children {
             guard let nodeType = child.nodeType else { continue }
-
-            if nodeType == "nullable_type", child.namedChildren().isEmpty,
-               pendingName != nil || !refs.isEmpty {
-                if let name = pendingName {
-                    refs.append(TypeReference(name: name, isOptional: true))
-                    pendingName = nil
-                } else {
-                    refs[refs.count - 1].isOptional = true
-                }
-            } else if nodeType == "type_identifier" || nodeType == "identifier" {
-                if let name = pendingName {
-                    refs.append(TypeReference(name: name))
-                }
-                pendingName = child.text(in: context)
-            } else if nodeType == "type_arguments", let name = pendingName {
-                refs.append(TypeReference(name: name, genericArguments: typeArguments(child), isArray: name == "List"))
-                pendingName = nil
-            } else {
-                if let name = pendingName {
-                    refs.append(TypeReference(name: name))
-                    pendingName = nil
-                }
-                if let ref = typeReference(child) {
-                    refs.append(ref)
-                }
+            let continuesCurrent = nodeType == "type_arguments"
+                || (nodeType == "nullable_type" && child.namedChildren().isEmpty)
+            if continuesCurrent {
+                fold(child, nodeType: nodeType, into: &current)
+                continue
             }
+            if let finished = current { refs.append(finished) }
+            current = typeReference(child)
         }
 
-        if let name = pendingName {
-            refs.append(TypeReference(name: name))
-        }
+        if let finished = current { refs.append(finished) }
         return refs
     }
 
@@ -233,24 +232,10 @@ struct DartTypeReferenceResolver {
     /// one child at a time because the grammar flattens it into siblings of the identifier list.
     struct DeclarationInfo {
         var type: TypeReference?
-        var isNullable = false
         var isStatic = false
         var isLate = false
         var isFinal = false
         var isConst = false
-
-        /// Applies the `isNullable` flag collected from a `nullable_type` child onto `type`, which
-        /// only becomes known once every child has been seen.
-        func resolvingNullableType() -> DeclarationInfo {
-            var info = self
-            if info.isNullable, let base = info.type {
-                info.type = TypeReference(
-                    name: base.name, genericArguments: base.genericArguments,
-                    isOptional: true, isArray: base.isArray
-                )
-            }
-            return info
-        }
     }
 
     /// Folds one modifier/type child of a `declaration` node (or, at file scope, of `program`
@@ -258,18 +243,12 @@ struct DartTypeReferenceResolver {
     /// actually wrapped in a `declaration` node) into `info`.
     func apply(_ child: Node, nodeType: String, to info: inout DeclarationInfo) {
         switch nodeType {
-        case "type_identifier", "generic_type", "function_type", "void_type":
-            if info.type == nil { info.type = typeReference(child) }
-        case "type_arguments":
-            if let base = info.type { info.type = applying(child, to: base) }
-        case "nullable_type":
-            info.isNullable = true
         case "final_builtin":
             info.isFinal = true
         case "const_builtin":
             info.isConst = true
         default:
-            break
+            fold(child, nodeType: nodeType, into: &info.type)
         }
     }
 
@@ -283,6 +262,6 @@ struct DartTypeReferenceResolver {
             guard let nodeType = child.nodeType else { continue }
             apply(child, nodeType: nodeType, to: &info)
         }
-        return info.resolvingNullableType()
+        return info
     }
 }

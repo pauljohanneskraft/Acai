@@ -141,6 +141,7 @@ struct KotlinMemberExtractor {
         let isVal = modifiers.bindingKind(of: node) == "val"
         var memberModifiers = modifierInfo.modifiers
         if isVal { memberModifiers.append(.readonly) }
+        if modifiers.isLazyDelegated(node) { memberModifiers.append(.lazy) }
 
         var name = ""
         var typeRef: TypeReference?

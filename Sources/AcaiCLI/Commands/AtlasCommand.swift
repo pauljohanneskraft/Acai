@@ -24,6 +24,7 @@ extension AcaiCommand {
         )
 
         @OptionGroup var artifactSource: ArtifactSource
+        @OptionGroup var generatedScope: GeneratedScopeOption
 
         @Option(name: .long, help: "Output PDF file path.")
         var output: String
@@ -56,20 +57,11 @@ extension AcaiCommand {
 
         mutating func run() async throws {
             let artifact = try await artifactSource.resolve()
-            let ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) } ?? QualityRules.defaultQuality
-            guard ruleSet.movements.isEmpty else {
-                throw ValidationError(
-                    "The rules file declares \(ruleSet.movements.count) movement rule(s), which the atlas"
-                    + " cannot evaluate without a baseline. Use `acai quality --baseline` for those."
-                )
-            }
+            let ruleSet = try resolvedRules()
             let languages = artifact.standardLanguageResolver
 
             let analysis = AtlasAnalysis(artifact: artifact, rules: ruleSet, languages: languages)
-            let diagrams = await AtlasDiagramSet(
-                scale: scale, palette: theme == .dark ? .dark : .light,
-                languages: languages, maxNodes: maxNodes
-            ).pages(for: artifact)
+            let diagrams = await diagramPages(for: artifact, rules: ruleSet)
             warnAboutUnrenderedDiagrams(in: diagrams)
 
             let document = AtlasDocument(
@@ -77,6 +69,26 @@ extension AcaiCommand {
                 metrics: analysis.metrics, findings: analysis.findings)
             try document.pdfData().write(to: URL(fileURLWithPath: output), options: .atomic)
             print("Wrote atlas to \(output)")
+        }
+
+        func resolvedRules() throws -> QualityRules {
+            var ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) } ?? QualityRules.defaultQuality
+            ruleSet.includeGenerated = ruleSet.includeGenerated || generatedScope.includeGenerated
+            guard ruleSet.movements.isEmpty else {
+                throw ValidationError(
+                    "The rules file declares \(ruleSet.movements.count) movement rule(s), which the atlas"
+                    + " cannot evaluate without a baseline. Use `acai quality --baseline` for those."
+                )
+            }
+            return ruleSet
+        }
+
+        func diagramPages(for artifact: CodeArtifact, rules: QualityRules) async -> [AtlasDiagramPage] {
+            await AtlasDiagramSet(
+                scale: scale, palette: theme == .dark ? .dark : .light,
+                languages: artifact.standardLanguageResolver, maxNodes: maxNodes,
+                includeGenerated: rules.includeGenerated
+            ).pages(for: artifact)
         }
 
         /// Otherwise the reason appears only inside the PDF.

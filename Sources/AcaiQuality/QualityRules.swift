@@ -22,13 +22,11 @@ public struct QualityRules: Codable, Equatable, Sendable {
     /// `QualityEvaluator.evaluate(_:baseline:)`.
     public var movements: [MetricMovement]
 
-    /// `false` (the default) drops each language's generated types before metrics/smells/cycles are
-    /// evaluated. Mirrors the CLI's `--include-generated` / MCP `includeGenerated` for the tools that
-    /// aren't rules-file driven.
-    public var includeGeneratedTypes: Bool
+    /// `false` (the default) drops each language's generated types before metrics, smells and cycles are evaluated.
+    public var includeGenerated: Bool
 
-    private enum CodingKeys: String, CodingKey {
-        case version, forbidden, cycles, budgets, layers, contracts, movements, includeGeneratedTypes
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case version, forbidden, cycles, budgets, layers, contracts, movements, includeGenerated
     }
 
     public init(
@@ -39,7 +37,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
         layers: LayerRule? = nil,
         contracts: [StereotypeContract] = [],
         movements: [MetricMovement] = [],
-        includeGeneratedTypes: Bool = false
+        includeGenerated: Bool = false
     ) {
         self.version = version
         self.forbidden = forbidden
@@ -48,24 +46,25 @@ public struct QualityRules: Codable, Equatable, Sendable {
         self.layers = layers
         self.contracts = contracts
         self.movements = movements
-        self.includeGeneratedTypes = includeGeneratedTypes
+        self.includeGenerated = includeGenerated
     }
 
     /// A rules file may omit any section it doesn't use (an absent `forbidden`/`budgets` is empty,
-    /// not a decoding error).
+    /// not a decoding error), but a key this schema doesn't name is an error rather than a silent drop.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
         guard (1...QualityRules.currentVersion).contains(version) else {
             throw UnsupportedRulesVersion(found: version, supported: QualityRules.currentVersion)
         }
+        try decoder.rejectingTopLevelKeys(outside: CodingKeys.self)
         forbidden = try container.decodeIfPresent([DependencyRule].self, forKey: .forbidden) ?? []
         cycles = try container.decodeIfPresent(CycleRule.self, forKey: .cycles)
         budgets = try container.decodeIfPresent([MetricBudget].self, forKey: .budgets) ?? []
         layers = try container.decodeIfPresent(LayerRule.self, forKey: .layers)
         contracts = try container.decodeIfPresent([StereotypeContract].self, forKey: .contracts) ?? []
         movements = try container.decodeIfPresent([MetricMovement].self, forKey: .movements) ?? []
-        includeGeneratedTypes = try container.decodeIfPresent(Bool.self, forKey: .includeGeneratedTypes) ?? false
+        includeGenerated = try container.decodeIfPresent(Bool.self, forKey: .includeGenerated) ?? false
     }
 
     /// Writes `currentVersion`, not the version read: a saved file is in the format this build writes.
@@ -78,7 +77,7 @@ public struct QualityRules: Codable, Equatable, Sendable {
         try container.encodeIfPresent(layers, forKey: .layers)
         try container.encode(contracts, forKey: .contracts)
         try container.encode(movements, forKey: .movements)
-        try container.encode(includeGeneratedTypes, forKey: .includeGeneratedTypes)
+        try container.encode(includeGenerated, forKey: .includeGenerated)
     }
 
     /// The number of distinct rules evaluated — reported so a passing run still proves it checked
@@ -92,6 +91,31 @@ public struct QualityRules: Codable, Equatable, Sendable {
     /// `acai quality` still flags god classes, feature envy, long parameter lists, low cohesion, and
     /// the like out of the box.
     public static let defaultQuality = QualityRules(budgets: MetricBudget.defaultSmellBudgets)
+}
+
+private extension Decoder {
+    func rejectingTopLevelKeys<Key: CodingKey & CaseIterable>(outside known: Key.Type) throws {
+        let recognised = Set(Key.allCases.map(\.stringValue))
+        let unknown = try container(keyedBy: AnyRulesKey.self).allKeys
+            .map(\.stringValue)
+            .filter { !recognised.contains($0) }
+            .sorted()
+        guard unknown.isEmpty else {
+            throw DecodingError.dataCorrupted(DecodingError.Context(
+                codingPath: codingPath,
+                debugDescription: "unrecognised key(s) "
+                    + unknown.map { "'\($0)'" }.joined(separator: ", ")
+                    + ". The rules file accepts: " + recognised.sorted().joined(separator: ", ") + "."))
+        }
+    }
+}
+
+private struct AnyRulesKey: CodingKey {
+    let stringValue: String
+    var intValue: Int? { nil }
+
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { nil }
 }
 
 public struct UnsupportedRulesVersion: Error, LocalizedError, CustomStringConvertible, Equatable, Sendable {

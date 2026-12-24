@@ -1,13 +1,14 @@
 import Foundation
 import MCP
 import Testing
+import AcaiCore
+import AcaiTestSupport
 @testable import AcaiMCP
 
 /// Covers the tool registry's advertised surface: the read-only tool set with well-formed,
 /// self-describing schemas, and clean dispatch errors.
 @Suite("Tool Registry")
 struct ToolRegistryTests {
-
     /// The 8 cross-platform tools; `acai_image` (SwiftUI renderer) and `acai_hotspots` (libgit2
     /// history walk) are added on macOS.
     private var expectedNames: [String] {
@@ -109,19 +110,15 @@ struct ToolRegistryTests {
         }
     }
 
-    /// `acai_impact` is the superseded name: still dispatchable so an existing agent configuration
-    /// keeps working, but absent from `tools/list` so nothing discovers it afresh.
-    @Test func deprecatedAliasIsCallableButUnlisted() async throws {
-        #expect(!ToolRegistry.standard.descriptors.map(\.name).contains("acai_impact"))
-        #expect(ToolRegistry.standard.tools.map(\.name).contains("acai_impact"))
+    @Test func theProductionRegistryStoresUnderTheTemporaryHome() async throws {
         try await MCPTestSupport.withTempDirectory { dir in
             try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let result = try await MCPTestSupport.testRegistry.call(
-                name: "acai_impact",
-                arguments: ["path": .string(dir.path), "type": .string("Repository")])
-            let structured = try #require(result.structuredContent?.objectValue)
-            #expect(structured["impact"] != nil)
-            #expect(structured["health"] != nil)
+            _ = try await ToolRegistry.standard.call(name: "acai_analyze", arguments: ["path": .string(dir.path)])
+
+            let resolved = dir.standardizedFileURL.resolvingSymlinksInPath().path
+            let home = AnalysisStore(directory: TemporaryAcaiHome.current.analysisDirectory)
+            #expect(home.lookup(forResolvedPath: resolved) != .absent)
+            try home.removeEntry(forResolvedPath: resolved)
         }
     }
 }
