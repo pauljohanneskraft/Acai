@@ -196,6 +196,14 @@ Adding language `<Lang>` (e.g. `Rust`) means, in order:
      language has not got at all. Use the existing waivers as the bar for how precise a reason has to
      be ("C has no member functions, so the documented member this feature compares — a method
      carrying its return type — cannot be declared."), never "not supported".
+   - `Tests/AcaiNodeCoverageTests/` — **the node-kind inventory**, for a Tree-sitter plugin. Add
+     `Inventories/<Lang>NodeKinds.swift` (copy an existing one), register it in `NodeKindPlugins.all`
+     with the grammar for each extension, and add the grammar product to the target in
+     `Package.swift`. Classify every node kind the corpus (your golden fixture, your contract
+     snippets and `Fixtures/`) produces: `extracted` with the `NamePath` its name sits on, `ignored`
+     with the reason it declares nothing the diagram needs, or `notDeclarations`. Every node of an
+     extracted kind must yield a declaration by that name on its line, so an extractor that drops a
+     construct fails here. The suite fails while a registered language has no inventory.
 
 10. **Documentation** — add a `Sources/Acai<Lang>/Acai<Lang>.docc/Acai<Lang>.md` catalog page (copy an
    existing plugin's), then **link it from the module map** in

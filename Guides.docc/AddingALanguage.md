@@ -171,6 +171,11 @@ parser golden suite, which pins a parser's whole encoded artifact so a later ref
 layer has to reproduce your output exactly. Both are a few lines, and both then guard your plugin
 without you maintaining them.
 
+A Tree-sitter plugin also needs a node-kind inventory in `Tests/AcaiNodeCoverageTests`: one entry
+per grammar node kind your corpus produces, saying whether the extractor turns it into a declaration,
+skips it for a stated reason, or it declares nothing. The suite fails on a registered language with no
+inventory and on any kind left unclassified, so syntax the extractor silently drops cannot slip in.
+
 > The fastest path is the `/add-language` workflow, which scaffolds the module, the test target,
 > and the registration. Read `Sources/AcaiPython/` first — it is the plugin shaped the way a new one
 > should be.
