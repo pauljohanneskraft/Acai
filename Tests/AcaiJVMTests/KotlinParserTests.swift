@@ -152,6 +152,24 @@ struct KotlinParserTests {
         #expect(inheritance.map(\.target) == ["com.example.Op"])
     }
 
+    @Test func sameNamedEnumsInOneFileEachKeepTheirEntryBodysSupertype() {
+        let source = """
+        package com.example
+
+        class Circle {
+            enum class Kind { ROUND { fun sides(): Int = 0 } }
+        }
+
+        class Square {
+            enum class Kind { ANGULAR { fun sides(): Int = 4 } }
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Shapes.kt")
+        let inheritance = artifact.relationships.filter { $0.kind == .inheritance }
+        #expect(inheritance.map(\.source) == ["com.example.Circle.Kind.ROUND", "com.example.Square.Kind.ANGULAR"])
+        #expect(inheritance.map(\.target) == ["com.example.Circle.Kind", "com.example.Square.Kind"])
+    }
+
     @Test func enumEntryWithoutABodyAddsNoNestedType() {
         let source = """
         enum class Op {

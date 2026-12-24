@@ -141,10 +141,6 @@ extension JavaExtractor {
         let parentQualifiedName: String
         var scope: CallSiteScope = CallSiteScope()
         var memberDefaults: JavaMemberDefaults = .classBody
-
-        var parentSimpleName: String {
-            parentQualifiedName.split(separator: ".").last.map(String.init) ?? parentQualifiedName
-        }
     }
 
     private mutating func extractBodyMembers(
@@ -222,10 +218,8 @@ extension JavaExtractor {
             )
         case .enumConstant:
             appendIfPresent(extractEnumConstant(child), to: &context.enumCases)
-            let enumName = context.parentSimpleName
-            let enumQualifiedName = context.parentQualifiedName
             appendIfPresent(
-                extractEnumConstantBody(child, enumName: enumName, enumQualifiedName: enumQualifiedName),
+                extractEnumConstantBody(child, enumQualifiedName: context.parentQualifiedName),
                 to: &context.nestedTypes
             )
         case .enumBodyDeclarations:
@@ -305,12 +299,7 @@ extension JavaExtractor {
         )
     }
 
-    /// A constant with a body (`ADD { … }`) declares an implicitly `static final` subclass of the enum.
-    private mutating func extractEnumConstantBody(
-        _ node: Node,
-        enumName: String,
-        enumQualifiedName: String
-    ) -> TypeDeclaration? {
+    private mutating func extractEnumConstantBody(_ node: Node, enumQualifiedName: String) -> TypeDeclaration? {
         guard let bodyNode = node.child(byFieldName: "body"),
               let nameNode = node.child(byFieldName: "name")
         else { return nil }
@@ -321,7 +310,7 @@ extension JavaExtractor {
         defer { declarations.leave(outer) }
 
         let qualifiedTypeName = declarations.qualifiedName(name)
-        let superType = TypeReference(name: enumName)
+        let superType = TypeReference(name: enumQualifiedName)
         declarations.recordSupertypeRelationships(
             from: qualifiedTypeName, to: [superType], kind: .inheritance
         )

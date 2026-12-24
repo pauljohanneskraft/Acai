@@ -336,9 +336,7 @@ extension KotlinExtractor {
                 let prose = documentation.documentation(above: child, in: context)
                 enumCase.documentation = prose
                 typeDecl.enumCases.append(enumCase)
-                if var entryType = extractEnumEntryBody(
-                    child, enumName: name, enumQualifiedName: qualifiedTypeName
-                ) {
+                if var entryType = extractEnumEntryBody(child, enumQualifiedName: qualifiedTypeName) {
                     entryType.documentation = prose
                     typeDecl.nestedTypes.append(entryType)
                 }
@@ -350,12 +348,7 @@ extension KotlinExtractor {
         return typeDecl
     }
 
-    /// An entry with a body (`ADD { … }`) declares an anonymous subclass of the enum.
-    private mutating func extractEnumEntryBody(
-        _ node: Node,
-        enumName: String,
-        enumQualifiedName: String
-    ) -> TypeDeclaration? {
+    private mutating func extractEnumEntryBody(_ node: Node, enumQualifiedName: String) -> TypeDeclaration? {
         guard let bodyNode = node.firstChild(withType: "class_body"),
               let nameNode = node.firstChild(withType: "simple_identifier")
         else { return nil }
@@ -366,7 +359,7 @@ extension KotlinExtractor {
         defer { declarations.leave(outer) }
 
         let qualifiedTypeName = declarations.qualifiedName(name)
-        let superType = TypeReference(name: enumName)
+        let superType = TypeReference(name: enumQualifiedName)
         declarations.recordSupertypeRelationships(
             from: qualifiedTypeName, to: [superType], kind: .inheritance
         )

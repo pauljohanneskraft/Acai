@@ -117,6 +117,24 @@ struct JavaEnumTests {
         #expect(inheritance.map(\.target) == ["com.example.Op"])
     }
 
+    @Test func sameNamedEnumsInOneFileEachKeepTheirConstantBodysSupertype() {
+        let source = """
+        package com.example;
+
+        class Circle {
+            enum Kind { ROUND { int sides() { return 0; } } }
+        }
+
+        class Square {
+            enum Kind { ANGULAR { int sides() { return 4; } } }
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Shapes.java")
+        let inheritance = artifact.relationships.filter { $0.kind == .inheritance }
+        #expect(inheritance.map(\.source) == ["com.example.Circle.Kind.ROUND", "com.example.Square.Kind.ANGULAR"])
+        #expect(inheritance.map(\.target) == ["com.example.Circle.Kind", "com.example.Square.Kind"])
+    }
+
     @Test func enumConstantWithoutABodyAddsNoNestedType() {
         let source = """
         public enum Op {
