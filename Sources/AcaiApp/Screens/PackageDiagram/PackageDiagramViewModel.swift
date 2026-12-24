@@ -31,7 +31,7 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     @Published var positionOverrides: [String: CGPoint] = [:] {
         didSet {
             rotorPlanCache.invalidate()
-            layoutStore.invalidate()
+            layoutStore.invalidatePositions()
         }
     }
     @Published var selectedNodeIDs: Set<String> = []
@@ -39,7 +39,7 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
-    let layoutStore = DiagramLayoutStore<PackageLayoutModel>()
+    let layoutStore: DiagramLayoutStore<PackageLayoutModel>
 
     private var diff: PackageDiagramDiff?
 
@@ -47,9 +47,11 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     init(
         artifact: CodeArtifact, filter: AcaiQuality.Selector? = nil,
-        restoredPositions: [String: CGPoint] = [:], comparisonArtifact: CodeArtifact? = nil
+        restoredPositions: [String: CGPoint] = [:], comparisonArtifact: CodeArtifact? = nil,
+        layoutStore: DiagramLayoutStore<PackageLayoutModel> = DiagramLayoutStore()
     ) {
         self.artifact = artifact
+        self.layoutStore = layoutStore
         self.comparisonArtifact = comparisonArtifact
         self.filter = filter
         self.diagram = PackageDiagram()
@@ -127,6 +129,8 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     var layout: PackageLayoutModel {
         layoutStore.layout {
             PackageLayoutModel(diagram: diagram, positionOverrides: positionOverrides)
+        } repositioning: {
+            $0.applying(positionOverrides: positionOverrides)
         }
     }
 

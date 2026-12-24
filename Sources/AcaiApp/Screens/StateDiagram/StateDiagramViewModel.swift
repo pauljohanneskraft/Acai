@@ -69,7 +69,7 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     @Published var positionOverrides: [String: CGPoint] = [:] {
         didSet {
             rotorPlanCache.invalidate()
-            layoutStore.invalidate()
+            layoutStore.invalidatePositions()
         }
     }
     @Published var selectedNodeIDs: Set<String> = []
@@ -92,7 +92,7 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
-    let layoutStore = DiagramLayoutStore<StateLayoutModel>()
+    let layoutStore: DiagramLayoutStore<StateLayoutModel>
 
     // MARK: - Init
 
@@ -100,11 +100,13 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
         artifact: CodeArtifact,
         configuration: StateDiagramConfiguration?,
         restoredPositions: [String: CGPoint] = [:],
-        comparisonArtifact: CodeArtifact? = nil
+        comparisonArtifact: CodeArtifact? = nil,
+        layoutStore: DiagramLayoutStore<StateLayoutModel> = DiagramLayoutStore()
     ) {
         self.artifact = artifact
         self.comparisonArtifact = comparisonArtifact
         self.configuration = configuration
+        self.layoutStore = layoutStore
         self.configLookups = StateConfigModel(artifact: artifact)
         self.positionOverrides = restoredPositions
         self.result = nil
@@ -231,6 +233,8 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     var layout: StateLayoutModel {
         layoutStore.layout {
             StateLayoutModel(diagram: diagram ?? StateDiagram(), positionOverrides: positionOverrides)
+        } repositioning: {
+            $0.applying(positionOverrides: positionOverrides)
         }
     }
 

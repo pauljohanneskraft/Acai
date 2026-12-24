@@ -1,18 +1,30 @@
-/// A canvas's diagram layout, kept until its graph, diagram or position overrides change.
 @MainActor
 final class DiagramLayoutStore<Layout> {
     private var cached: Layout?
+    private var hasMovedNodes = false
     private(set) var buildCount = 0
+    private(set) var repositionCount = 0
 
-    func layout(building build: () -> Layout) -> Layout {
-        if let cached { return cached }
-        let layout = build()
+    func layout(building build: () -> Layout, repositioning reposition: (Layout) -> Layout) -> Layout {
+        if let cached, !hasMovedNodes { return cached }
+        let layout: Layout
+        if let cached {
+            layout = reposition(cached)
+            repositionCount += 1
+        } else {
+            layout = build()
+            buildCount += 1
+        }
         cached = layout
-        buildCount += 1
+        hasMovedNodes = false
         return layout
     }
 
     func invalidate() {
         cached = nil
+    }
+
+    func invalidatePositions() {
+        hasMovedNodes = true
     }
 }

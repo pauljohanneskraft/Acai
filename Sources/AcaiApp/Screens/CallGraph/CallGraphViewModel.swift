@@ -27,7 +27,7 @@ final class CallGraphViewModel: ObservableObject, LayoutBackedCanvas {
     @Published var positionOverrides: [String: CGPoint] = [:] {
         didSet {
             rotorPlanCache.invalidate()
-            layoutStore.invalidate()
+            layoutStore.invalidatePositions()
         }
     }
     @Published var selectedNodeIDs: Set<String> = []
@@ -35,7 +35,7 @@ final class CallGraphViewModel: ObservableObject, LayoutBackedCanvas {
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
-    let layoutStore = DiagramLayoutStore<CallGraphLayoutModel>()
+    let layoutStore: DiagramLayoutStore<CallGraphLayoutModel>
 
     private var diff: CallGraphDiff?
     private var configLookups: CallGraphConfigModel
@@ -51,10 +51,12 @@ final class CallGraphViewModel: ObservableObject, LayoutBackedCanvas {
 
     init(
         artifact: CodeArtifact, scope: CallGraphScope, filter: AcaiQuality.Selector? = nil,
-        restoredPositions: [String: CGPoint] = [:], comparisonArtifact: CodeArtifact? = nil
+        restoredPositions: [String: CGPoint] = [:], comparisonArtifact: CodeArtifact? = nil,
+        layoutStore: DiagramLayoutStore<CallGraphLayoutModel> = DiagramLayoutStore()
     ) {
         self.artifact = artifact
         self.scope = scope
+        self.layoutStore = layoutStore
         self.comparisonArtifact = comparisonArtifact
         self.configLookups = CallGraphConfigModel(artifact: artifact)
         self.filter = filter
@@ -142,6 +144,8 @@ final class CallGraphViewModel: ObservableObject, LayoutBackedCanvas {
     var layout: CallGraphLayoutModel {
         layoutStore.layout {
             CallGraphLayoutModel(graph: graph, positionOverrides: positionOverrides)
+        } repositioning: {
+            $0.applying(positionOverrides: positionOverrides)
         }
     }
 

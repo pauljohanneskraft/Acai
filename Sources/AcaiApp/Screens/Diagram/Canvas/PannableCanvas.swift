@@ -35,10 +35,7 @@ struct PannableCanvas<Model: CanvasInteraction, Content: View>: View {
             },
             autoPanDragLocation: activeDragCanvasLocation,
             onAutoPanDelta: { delta in
-                for id in model.selectedNodeIDs {
-                    guard let pos = model.nodePosition(id) else { continue }
-                    model.moveNode(id, to: CGPoint(x: pos.x + delta.width, y: pos.y + delta.height))
-                }
+                model.moveSelection(from: model.selectedNodePositions, by: delta)
             },
             autoPanController: autoPanController,
             onViewportSizeChange: onViewportSizeChange,

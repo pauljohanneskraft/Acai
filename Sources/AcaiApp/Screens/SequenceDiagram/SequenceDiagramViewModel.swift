@@ -75,7 +75,7 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     @Published var positionOverrides: [String: CGPoint] = [:] {
         didSet {
             rotorPlanCache.invalidate()
-            layoutStore.invalidate()
+            layoutStore.invalidatePositions()
         }
     }
     @Published var selectedNodeIDs: Set<String> = []
@@ -99,7 +99,7 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
-    let layoutStore = DiagramLayoutStore<SequenceParticipantLayout>()
+    let layoutStore: DiagramLayoutStore<SequenceLayoutModel>
 
     // MARK: - Init
 
@@ -107,11 +107,13 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
         artifact: CodeArtifact,
         configuration: SequenceDiagramConfiguration,
         restoredPositions: [String: CGPoint] = [:],
-        comparisonArtifact: CodeArtifact? = nil
+        comparisonArtifact: CodeArtifact? = nil,
+        layoutStore: DiagramLayoutStore<SequenceLayoutModel> = DiagramLayoutStore()
     ) {
         self.artifact = artifact
         self.comparisonArtifact = comparisonArtifact
         self.configuration = configuration
+        self.layoutStore = layoutStore
         self.configLookups = SequenceConfigModel(artifact: artifact)
         // Lifelines move horizontally only; `moveNode` already pins every override's `y` to 0, so
         // restored positions round-trip cleanly with no normalization needed here.
@@ -215,16 +217,13 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     // MARK: - Layout
 
-    var layout: SequenceLayoutModel { participantLayout.layout }
-
-    private var participantLayout: SequenceParticipantLayout {
+    var layout: SequenceLayoutModel {
         layoutStore.layout {
-            SequenceParticipantLayout(layout: SequenceLayoutModel(
-                diagram: diagram, positionOverrides: positionOverrides.mapValues(\.x)))
+            SequenceLayoutModel(diagram: diagram, positionOverrides: positionOverrides.mapValues(\.x))
+        } repositioning: {
+            $0.applying(positionOverrides: positionOverrides.mapValues(\.x))
         }
     }
-
-    private var frameByID: [String: SequenceLayoutModel.ParticipantFrame] { participantLayout.framesByID }
 
     /// The time-ordered messages, in the same order `SequenceLayoutModel.MessageLayout.id` indexes
     /// into — the source-of-truth lookup the Inspector tab resolves a selected message against.
@@ -240,14 +239,14 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     var allNodeIDs: [String] { layout.participants.map(\.id) }
 
-    func nodeFrame(_ id: String) -> CGRect? { frameByID[id]?.headerRect }
+    func nodeFrame(_ id: String) -> CGRect? { layout.participant(for: id)?.headerRect }
 
     var defaultNodeSize: CGSize { CGSize(width: 120, height: SequenceLayoutModel.headerHeight) }
 
     /// Lifelines slide horizontally only — pin the override's `y` to 0 so nothing meaningless is
     /// persisted (the layout ignores `y`, and the saved positions round-trip cleanly).
-    func moveNode(_ id: String, to position: CGPoint) {
-        positionOverrides[id] = CGPoint(x: position.x, y: 0)
+    func moveNodes(_ positions: [String: CGPoint]) {
+        positionOverrides.merge(positions.mapValues { CGPoint(x: $0.x, y: 0) }) { _, new in new }
     }
 
     // MARK: - Image Export
@@ -258,17 +257,5 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
             positionOverrides: positionOverrides.mapValues(\.x),
             context: RenderingContext(scale: scale)
         )
-    }
-}
-
-/// A sequence layout with its participant frames indexed, so a frame lookup is a dictionary read.
-struct SequenceParticipantLayout {
-    let layout: SequenceLayoutModel
-    let framesByID: [String: SequenceLayoutModel.ParticipantFrame]
-
-    init(layout: SequenceLayoutModel) {
-        self.layout = layout
-        framesByID = Dictionary(
-            layout.participants.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }

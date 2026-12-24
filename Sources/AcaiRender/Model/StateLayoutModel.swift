@@ -25,21 +25,34 @@ public struct StateLayoutModel: Sendable {
     public let contentSize: CGSize
 
     private let framesByID: [String: CGRect]
+    private let diagram: StateDiagram
+    private let placement: DirectedGraphPlacement
 
     public init(diagram: StateDiagram, positionOverrides: [String: CGPoint] = [:]) {
         // `LayerAssignment` puts inheritance *targets* in the top layer, so transitions are fed
         // reversed (origin state as "parent"), putting the initial pseudo-state at the top.
-        let layout = DirectedGraphLayout(
+        let placement = DirectedGraphPlacement(
             nodeSizes: diagram.states.map { ($0.id, Self.estimatedSize(for: $0)) },
-            edges: diagram.transitions.map { ($0.to, $0.from) },
-            positionOverrides: positionOverrides
+            edges: diagram.transitions.map { ($0.to, $0.from) }
         )
+        self.init(diagram: diagram, placement: placement, positionOverrides: positionOverrides)
+    }
+
+    private init(diagram: StateDiagram, placement: DirectedGraphPlacement, positionOverrides: [String: CGPoint]) {
+        let layout = DirectedGraphLayout(placement: placement, positionOverrides: positionOverrides)
+        self.diagram = diagram
+        self.placement = placement
         framesByID = layout.framesByID
         contentSize = layout.contentSize
         nodes = diagram.states.map { NodeFrame(id: $0.id, state: $0, rect: layout.framesByID[$0.id] ?? .zero) }
         edges = diagram.transitions.enumerated().map { index, transition in
             EdgeLayout(id: index, from: transition.from, to: transition.to, label: transition.label)
         }
+    }
+
+    /// Reuses this layout's engine pass, so only the overrides and normalisation are recomputed.
+    public func applying(positionOverrides: [String: CGPoint]) -> StateLayoutModel {
+        StateLayoutModel(diagram: diagram, placement: placement, positionOverrides: positionOverrides)
     }
 
     public func frame(for id: String) -> CGRect? {
