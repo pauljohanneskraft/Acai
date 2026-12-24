@@ -428,7 +428,7 @@ struct ExtendedTypeScriptParserTests {
         let artifact = parser.parse(source: source, fileName: "getset.ts")
         let person = artifact.types[0]
         let computed = person.members.filter { $0.isComputed }
-        #expect(computed.count >= 2)
+        #expect(computed.count == 1)
     }
 
     @Test func indexSignatures() {

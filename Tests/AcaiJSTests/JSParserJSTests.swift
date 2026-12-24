@@ -231,7 +231,7 @@ struct ExtendedJavaScriptParserTests {
         let artifact = parser.parse(source: source, fileName: "props.js")
         let props = artifact.types[0]
         let computed = props.members.filter { $0.isComputed }
-        #expect(computed.count >= 4)
+        #expect(computed.map(\.name) == ["name", "age"])
     }
 
     @Test func complexConstructorPattern() {
