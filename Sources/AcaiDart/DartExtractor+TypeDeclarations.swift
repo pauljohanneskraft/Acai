@@ -43,11 +43,10 @@ extension DartExtractor {
             }
         }
 
-        var members: [Member] = []
-        var nestedTypes: [TypeDeclaration] = []
+        var body = TypeBodyContext()
 
         if let bodyNode = node.child(byFieldName: "body") {
-            extractClassBody(bodyNode, members: &members, nestedTypes: &nestedTypes, parentName: name)
+            extractClassBody(bodyNode, body: &body, parentName: name)
         }
 
         return TypeDeclaration(
@@ -56,7 +55,7 @@ extension DartExtractor {
             accessLevel: DartName(name).accessLevel,
             modifiers: modifiers,
             genericParameters: genericParams, inheritedTypes: inheritedTypes,
-            members: members, nestedTypes: nestedTypes,
+            members: body.members, nestedTypes: body.nestedTypes,
             annotations: annotations.annotations(of: node),
             namespace: declarations.currentNamespace, location: nodeLoc
         )
@@ -85,18 +84,17 @@ extension DartExtractor {
             }
         }
 
-        var enumCases: [EnumCase] = []
-        var members: [Member] = []
+        var body = TypeBodyContext()
 
         if let bodyNode = node.child(byFieldName: "body") {
-            extractEnumBody(bodyNode, enumCases: &enumCases, members: &members, parentName: name)
+            extractEnumBody(bodyNode, body: &body, parentName: name)
         }
 
         return TypeDeclaration(
             id: typeId, name: name, qualifiedName: typeId, kind: .enum,
             accessLevel: DartName(name).accessLevel,
             inheritedTypes: inheritedTypes,
-            members: members, enumCases: enumCases,
+            members: body.members, enumCases: body.enumCases,
             annotations: annotations.annotations(of: node),
             namespace: declarations.currentNamespace, location: nodeLoc
         )
@@ -151,17 +149,16 @@ extension DartExtractor {
             }
         }
 
-        var members: [Member] = []
-        var nestedTypes: [TypeDeclaration] = []
+        var body = TypeBodyContext()
         for child in node.children() where child.nodeType == "class_body" {
-            extractClassBody(child, members: &members, nestedTypes: &nestedTypes, parentName: name)
+            extractClassBody(child, body: &body, parentName: name)
         }
 
         return TypeDeclaration(
             id: typeId, name: name, qualifiedName: typeId, kind: .mixin,
             accessLevel: DartName(name).accessLevel,
             genericParameters: genericParams, inheritedTypes: inheritedTypes,
-            members: members, nestedTypes: nestedTypes,
+            members: body.members, nestedTypes: body.nestedTypes,
             annotations: annotations.annotations(of: node),
             namespace: declarations.currentNamespace, location: node.location(in: context)
         )
@@ -205,18 +202,17 @@ extension DartExtractor {
 
         let displayName = name ?? (extendedType.map { "\($0)Extension" }) ?? "Extension"
 
-        var members: [Member] = []
-        var nestedTypes: [TypeDeclaration] = []
+        var body = TypeBodyContext()
 
         if let bodyNode = node.child(byFieldName: "body") {
-            extractClassBody(bodyNode, members: &members, nestedTypes: &nestedTypes, parentName: displayName)
+            extractClassBody(bodyNode, body: &body, parentName: displayName)
         }
 
         let typeId = declarations.qualifiedName(displayName)
         return TypeDeclaration(
             id: typeId, name: displayName, qualifiedName: typeId,
             kind: .extension, accessLevel: DartName(displayName).accessLevel,
-            members: members, nestedTypes: nestedTypes,
+            members: body.members, nestedTypes: body.nestedTypes,
             annotations: annotations.annotations(of: node),
             extensionOf: extendedType,
             namespace: declarations.currentNamespace, location: nodeLoc
@@ -244,12 +240,11 @@ extension DartExtractor {
             }
         }
 
-        var members: [Member] = []
-        var nestedTypes: [TypeDeclaration] = []
+        var body = TypeBodyContext()
 
         for child in node.children() {
             if child.nodeType == "extension_body" || child.nodeType == "class_body" {
-                extractClassBody(child, members: &members, nestedTypes: &nestedTypes, parentName: name)
+                extractClassBody(child, body: &body, parentName: name)
             }
         }
 
@@ -257,7 +252,7 @@ extension DartExtractor {
             id: typeId, name: name, qualifiedName: typeId, kind: .class,
             accessLevel: DartName(name).accessLevel,
             inheritedTypes: inheritedTypes,
-            members: members, nestedTypes: nestedTypes,
+            members: body.members, nestedTypes: body.nestedTypes,
             annotations: annotations.annotations(of: node),
             namespace: declarations.currentNamespace, location: nodeLoc
         )

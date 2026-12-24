@@ -75,8 +75,7 @@ extension KotlinCodeParser {
             annotationStereotypes: jvmAnnotationStereotypes,
             excludedDirectories: jvmExcludedDirectories,
             entryPointMarkers: jvmEntryPointMarkers,
-            // `Thing(1)` resolves through `CallSiteScope.bareCall`'s constructor opt-in to a call-site
-            // edge targeting the constructor's fixed `init` member. An `operator fun get` is a method.
+            // `Thing(1)` reaches its constructor and `operator fun get` is a method, so both are scanned.
             deadCodeMemberKinds: [.method, .initializer],
             varianceKeywords: [.covariant: "out", .contravariant: "in"]
         )

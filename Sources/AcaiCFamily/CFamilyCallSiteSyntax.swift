@@ -44,8 +44,7 @@ struct CFamilyCallSiteSyntax: CallSiteSyntax {
             let constructs = dialect == .cpp && scope.knownTypeNames.contains(name)
             guard constructs || declaredFunctionNames.contains(name) else { return nil }
             return scope.bareCall(
-                named: name, implicitSelf: true,
-                constructorMethodName: constructs ? { $0 } : nil,
+                named: name, implicitSelf: true, constructs: constructs,
                 location: node.location(in: context)
             )
         default:
@@ -120,7 +119,7 @@ struct CFamilyCallSiteSyntax: CallSiteSyntax {
         guard let typeNode, let reference = typeReferences.baseTypeReference(typeNode) else { return nil }
         let name = typeReferences.lastComponent(of: reference.name)
         guard !name.isEmpty else { return nil }
-        return scope.constructionCallSite(typeName: name, methodName: name, location: location)
+        return scope.constructionCallSite(typeName: name, location: location)
     }
 
     private func qualifiedCallSite(

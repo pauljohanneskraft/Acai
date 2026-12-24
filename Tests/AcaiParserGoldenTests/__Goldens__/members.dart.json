@@ -1247,6 +1247,7 @@
 
           ],
           "name" : "unlimited",
+          "namedConstructor" : true,
           "parameters" : [
 
           ],

@@ -8,13 +8,9 @@ extension JSExtractor {
     // MARK: - Class Body
 
     func parseClassBody(_ bodyNode: Node, into typeDecl: inout TypeDeclaration) {
-        let properties = memberExtractor.propertyIndex(fromBody: bodyNode)
-        let scope = CallSiteScope(
-            knownProperties: properties.types,
-            knownTypeNames: declarations.declaredTypeNames,
-            knownPropertyNames: properties.names,
-            knownMethodReturnTypes: memberExtractor.methodReturnTypeMap(fromBody: bodyNode)
-        )
+        var scope = TypeBodyContext(members: memberExtractor.properties(fromBody: bodyNode))
+            .callSiteScope(knownTypeNames: declarations.declaredTypeNames)
+        scope.knownMethodReturnTypes = memberExtractor.methodReturnTypeMap(fromBody: bodyNode)
 
         for child in bodyNode.children() {
             guard let childType = child.nodeType else { continue }
