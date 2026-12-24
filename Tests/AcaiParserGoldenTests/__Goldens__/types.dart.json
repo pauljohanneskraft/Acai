@@ -1030,9 +1030,16 @@
               ],
               "type" : {
                 "genericArguments" : [
+                  {
+                    "genericArguments" : [
 
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
                 ],
-                "isArray" : false,
+                "isArray" : true,
                 "isOptional" : false,
                 "name" : "List"
               }
@@ -1157,7 +1164,22 @@
               ],
               "type" : {
                 "genericArguments" : [
+                  {
+                    "genericArguments" : [
 
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  },
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "U"
+                  }
                 ],
                 "isArray" : false,
                 "isOptional" : false,

@@ -2,7 +2,6 @@ import Testing
 @testable import AcaiDart
 @testable import AcaiCore
 
-/// `tree-sitter-dart` writes the `?` of a nullable type as a childless `nullable_type` sibling.
 @Suite("Dart: Nullable Types")
 struct DartNullableTypeTests {
     let parser = DartCodeParser()
@@ -35,6 +34,19 @@ struct DartNullableTypeTests {
         #expect(take.parameters.map(\.internalName) == ["xs", "s", "pending"])
         #expect(take.parameters.map { $0.type?.name } == ["List", "String", "Future"])
         #expect(take.parameters.map { $0.type?.isOptional } == [true, true, true])
+    }
+
+    @Test func genericParameterKeepsItsTypeArguments() throws {
+        let take = try #require(member(
+            """
+            class Repo {
+              void take<T>(List<T> xs, Map<String, User>? table, [List<User>? rest]) {}
+            }
+            """,
+            named: "take"))
+        #expect(take.parameters.map { $0.type?.genericArguments.map(\.name) } == [["T"], ["String", "User"], ["User"]])
+        #expect(take.parameters.map { $0.type?.isOptional } == [false, true, true])
+        #expect(take.parameters.first?.type?.isArray == true)
     }
 
     @Test func nullableGenericFieldIsOptional() throws {

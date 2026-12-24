@@ -142,8 +142,7 @@ struct DartAsyncReturnTypeTests {
         #expect(find?.type?.genericArguments.map(\.name) == ["User"])
     }
 
-    /// A member that may return no future at all is not describable as returning the payload.
-    @Test func asyncNullableFutureKeepsItsWrapper() {
+    @Test func asyncNullableFutureReportsItsPayload() {
         let find = member(
             """
             class Loader {
@@ -152,9 +151,18 @@ struct DartAsyncReturnTypeTests {
             """,
             named: "find")
         #expect(find?.modifiers.contains(.async) == true)
-        #expect(find?.type?.name == "Future")
-        #expect(find?.type?.isOptional == true)
-        #expect(find?.type?.genericArguments.map(\.name) == ["User"])
+        #expect(find?.type == TypeReference(name: "User"))
+    }
+
+    @Test func asyncNullableFutureOfNullableKeepsThePayloadOptional() {
+        let maybe = member(
+            """
+            class Loader {
+              Future<User?>? maybe() async => null;
+            }
+            """,
+            named: "maybe")
+        #expect(maybe?.type == TypeReference(name: "User", isOptional: true))
     }
 
     @Test func asyncTopLevelFunctionReportsItsPayload() {
