@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import Testing
 import AcaiCore
@@ -27,6 +28,27 @@ struct ReindexOutcomeTests {
 
         #expect(await model.editing.reindex(codebaseID: codebaseID) == .completed)
         #expect(model.store.lastError == nil)
+    }
+
+    @Test func backgroundTimeOutlastsSavingTheIndexedCodebase() async throws {
+        let dir = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let source = dir.appendingPathComponent("source", isDirectory: true)
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        try "class Widget {}\n".write(
+            to: source.appendingPathComponent("Widget.swift"), atomically: true, encoding: .utf8)
+        let assertion = BackgroundAssertionSpy()
+        let (model, codebaseID) = modelWithCodebase(at: source, baseDir: dir, backgroundTask: assertion)
+        var savedAtRelease: Bool?
+        assertion.onEnd = { savedAtRelease = model.codebase(for: codebaseID)?.lastIndexed != nil }
+        let backgrounding = model.store.activityCenter.$operations.sink { operations in
+            if !operations.isEmpty { model.store.activityCenter.continueInBackground() }
+        }
+        defer { backgrounding.cancel() }
+
+        #expect(await model.editing.reindex(codebaseID: codebaseID) == .completed)
+        #expect(assertion.beginCount == 1)
+        #expect(savedAtRelease == true)
     }
 
     @Test func reindexingAnUnreachableFolderFailsWithARelocatableError() async {
@@ -100,10 +122,13 @@ struct ReindexOutcomeTests {
     }
 
     private func modelWithCodebase(
-        at source: URL, baseDir: URL, managedCheckout: ManagedCheckout? = nil
+        at source: URL, baseDir: URL, managedCheckout: ManagedCheckout? = nil,
+        backgroundTask: (any BackgroundTaskAsserting)? = nil
     ) -> (ProjectBrowserViewModel, UUID) {
-        let store = ProjectStore(baseDir: baseDir, analysisStore: AnalysisStore(
-            directory: baseDir.appendingPathComponent("analysis-store")))
+        let store = ProjectStore(
+            baseDir: baseDir,
+            analysisStore: AnalysisStore(directory: baseDir.appendingPathComponent("analysis-store")),
+            backgroundTask: backgroundTask)
         let codebaseID = UUID()
         store.projects = [
             Project(

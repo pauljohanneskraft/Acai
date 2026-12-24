@@ -1,6 +1,7 @@
 #if os(macOS)
 import AcaiGit
 import AcaiTestSupport
+import Combine
 import Foundation
 import Testing
 @testable import AcaiApp
@@ -41,6 +42,29 @@ struct ProjectCodebaseEditorRemoteSyncTests {
         #expect(codebase.repository?.ref == "main")
         #expect(codebase.repository?.host == .generic)
         #expect(FileManager.default.fileExists(atPath: codebase.directoryPath + "/README.md"))
+    }
+
+    @Test func backgroundingBetweenTheCloneAndItsIndexKeepsTheTime() async throws {
+        let root = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let remote = try GitTestRepository.make(in: root)
+        let assertion = BackgroundAssertionSpy()
+        let store = ProjectStore(baseDir: root.appendingPathComponent("store"), backgroundTask: assertion)
+        let editor = makeEditor(store: store)
+        let projectID = editor.addProject(title: "Demo", subtitle: "")
+        var indexStartedWhileHeld = false
+        let backgrounding = store.repositoryChanges.sink { _ in store.activityCenter.continueInBackground() }
+        let indexing = store.activityCenter.$operations.sink { operations in
+            if operations.contains(where: { $0.kind == .reindex }) { indexStartedWhileHeld = assertion.isHeld }
+        }
+        defer { backgrounding.cancel(); indexing.cancel() }
+
+        await editor.addRemoteCodebase(
+            to: projectID, name: "widgets", remoteURL: remote.directory, ref: "main", refKind: .branch)
+
+        #expect(assertion.beginCount == 1)
+        #expect(indexStartedWhileHeld)
+        #expect(!assertion.isHeld)
     }
 
     /// A project saved by an earlier launch whose clone of `remoteURL` never finished, as the relaunch finds it.

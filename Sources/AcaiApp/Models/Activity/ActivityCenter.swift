@@ -16,13 +16,13 @@ final class ActivityCenter: ObservableObject {
 
     private let store: InterruptedOperationStore?
     private let backgroundTask: (any BackgroundTaskAsserting)?
-    /// Operations the system took background time back from: `end` marks these interrupted, not dropped.
+    private var openUserActions = 0
     private var reclaimed: Set<ActivityOperation.ID> = []
     private var ledger = ActivityLedger()
     /// Each write awaits the one before it, so an older snapshot never lands last.
     private var lastWrite: Task<Void, Never>?
 
-    /// A `nil` store keeps the ledger in memory only; a `nil` `backgroundTask` means nothing suspends the app.
+    /// A `nil` store keeps the ledger in memory only.
     init(store: InterruptedOperationStore? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil) {
         self.store = store
         self.backgroundTask = backgroundTask
@@ -33,12 +33,14 @@ final class ActivityCenter: ObservableObject {
         if ledger != loaded { persist() }
     }
 
-    /// The running app's center: its ledger under `baseDir` and whatever assertion the platform offers.
-    convenience init(baseDir: URL) {
+    /// A `nil` `backgroundTask` takes the platform's own.
+    convenience init(baseDir: URL, backgroundTask: (any BackgroundTaskAsserting)? = nil) {
         #if os(iOS)
-        self.init(store: InterruptedOperationStore(baseDir: baseDir), backgroundTask: UIKitBackgroundTaskAssertion())
+        self.init(
+            store: InterruptedOperationStore(baseDir: baseDir),
+            backgroundTask: backgroundTask ?? UIKitBackgroundTaskAssertion())
         #else
-        self.init(store: InterruptedOperationStore(baseDir: baseDir))
+        self.init(store: InterruptedOperationStore(baseDir: baseDir), backgroundTask: backgroundTask)
         #endif
     }
 
@@ -83,31 +85,32 @@ final class ActivityCenter: ObservableObject {
         priority: TaskPriority = .userInitiated,
         _ operation: @escaping @Sendable (@escaping @Sendable (Double) -> Void) async throws -> T
     ) async throws -> T? {
-        let id = UUID()
-        let gate = ActivityProgressGate()
-        let onProgress: @Sendable (Double) -> Void = { [weak self] progress in
-            guard gate.advance(to: progress) else { return }
-            Task(priority: priority) { @MainActor in self?.updateProgress(id, progress: progress) }
+        try await performUserAction {
+            let id = UUID()
+            let gate = ActivityProgressGate()
+            let onProgress: @Sendable (Double) -> Void = { [weak self] progress in
+                guard gate.advance(to: progress) else { return }
+                Task(priority: priority) { @MainActor in self?.updateProgress(id, progress: progress) }
+            }
+            let task = Task<T, any Error>(priority: priority) { try await operation(onProgress) }
+            let registered = ActivityOperation(
+                id: id, title: title, kind: kind, subject: subject, progress: nil,
+                requestCancel: { task.cancel() }
+            )
+            operations.append(registered)
+            if let resumption {
+                begin(InterruptedOperationRecord(
+                    id: id, kind: kind, resumption: resumption, startedAt: registered.startedAt))
+            }
+            var succeeded = false
+            defer {
+                operations.removeAll { $0.id == id }
+                end(id, succeeded: succeeded)
+            }
+            let result = try await awaitCancellable(task)
+            succeeded = result != nil
+            return result
         }
-        let task = Task<T, any Error>(priority: priority) { try await operation(onProgress) }
-        let registered = ActivityOperation(
-            id: id, title: title, kind: kind, subject: subject, progress: nil,
-            requestCancel: { task.cancel() }
-        )
-        operations.append(registered)
-        if let resumption {
-            begin(InterruptedOperationRecord(
-                id: id, kind: kind, resumption: resumption, startedAt: registered.startedAt))
-        }
-        var succeeded = false
-        defer {
-            operations.removeAll { $0.id == id }
-            end(id, succeeded: succeeded)
-            if operations.isEmpty { backgroundTask?.end() }
-        }
-        let result = try await awaitCancellable(task)
-        succeeded = result != nil
-        return result
     }
 
     private func awaitCancellable<T: Sendable>(_ task: Task<T, any Error>) async throws -> T? {
@@ -136,9 +139,27 @@ final class ActivityCenter: ObservableObject {
 
     // MARK: - Background Continuation
 
-    /// Lets work the user already started keep running once the app leaves the screen; nothing starts here.
+    /// Background time is held until the whole action, its chained operations and ledger writes included, is done.
+    func performUserAction<T>(_ action: () async throws -> T) async rethrows -> T {
+        openUserActions += 1
+        do {
+            let result = try await action()
+            await finishUserAction()
+            return result
+        } catch {
+            await finishUserAction()
+            throw error
+        }
+    }
+
+    private func finishUserAction() async {
+        await flushPersistence()
+        openUserActions -= 1
+        if openUserActions == 0 { backgroundTask?.end() }
+    }
+
     func continueInBackground() {
-        guard !operations.isEmpty else { return }
+        guard openUserActions > 0 else { return }
         backgroundTask?.begin { [weak self] in self?.interruptForReclaimedBackgroundTime() }
     }
 
@@ -146,7 +167,6 @@ final class ActivityCenter: ObservableObject {
         backgroundTask?.end()
     }
 
-    /// The system is taking the time back: cancelling discards the result, so the work is reported unfinished.
     private func interruptForReclaimedBackgroundTime() {
         reclaimed.formUnion(ledger.inFlight.map(\.id))
         for operation in operations {

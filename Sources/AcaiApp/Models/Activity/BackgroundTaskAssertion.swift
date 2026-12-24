@@ -3,7 +3,6 @@ import Foundation
 import UIKit
 #endif
 
-/// Extra time for work the user already started; `onExpiry` runs when the system takes that time back.
 @MainActor
 protocol BackgroundTaskAsserting: AnyObject {
     func begin(onExpiry: @escaping @Sendable @MainActor () -> Void)

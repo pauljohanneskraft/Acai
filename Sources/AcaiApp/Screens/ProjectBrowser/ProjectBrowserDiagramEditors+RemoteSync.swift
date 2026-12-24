@@ -26,45 +26,47 @@ extension ProjectCodebaseEditor {
         let request = InterruptedOperationRecord.RemoteCloneRequest(
             projectID: projectID, codebaseID: codebaseID, name: name, remoteURL: remoteURL, ref: ref,
             refKind: refKind, latestSnapshotOnly: depth == .latestSnapshot)
-        do {
-            let cloneResult = try await store.activityCenter.run(
-                title: .app("Activity.CloningRemote \(remoteDisplayName(remoteURL))"),
-                kind: .gitClone, subject: .codebase(codebaseID), resumption: .clone(request)
-            ) { onProgress in
-                try await remoteService.attachWorktree(target, destination: destination, onProgress: onProgress)
-            }
-            // A cancel can land after the attach finished, leaving its worktree on disk.
-            guard let (headSHA, persistedRemoteURL) = cloneResult else {
-                await removeWorktree(
-                    codebaseID: codebaseID,
-                    repository: CodebaseRepositoryReference(remoteURL: remoteURL, ref: ref))
-                return .cancelled
-            }
-            // The clone outlived its project. Nothing references the worktree that was just
-            // attached, so take it down the same way deleting the codebase would rather than
-            // leaving it for the next sweep, and say so instead of dropping it silently.
-            guard let index = store.projects.firstIndex(where: { $0.id == projectID }) else {
-                await removeWorktree(
-                    codebaseID: codebaseID,
-                    repository: CodebaseRepositoryReference(remoteURL: persistedRemoteURL, ref: ref))
-                store.report(.app("Error.ProjectBrowserViewModel.ProjectDeletedWhileCloning \(name)"))
+        return await store.activityCenter.performUserAction {
+            do {
+                let cloneResult = try await store.activityCenter.run(
+                    title: .app("Activity.CloningRemote \(remoteDisplayName(remoteURL))"),
+                    kind: .gitClone, subject: .codebase(codebaseID), resumption: .clone(request)
+                ) { onProgress in
+                    try await remoteService.attachWorktree(target, destination: destination, onProgress: onProgress)
+                }
+                // A cancel can land after the attach finished, leaving its worktree on disk.
+                guard let (headSHA, persistedRemoteURL) = cloneResult else {
+                    await removeWorktree(
+                        codebaseID: codebaseID,
+                        repository: CodebaseRepositoryReference(remoteURL: remoteURL, ref: ref))
+                    return .cancelled
+                }
+                // The clone outlived its project. Nothing references the worktree that was just
+                // attached, so take it down the same way deleting the codebase would rather than
+                // leaving it for the next sweep, and say so instead of dropping it silently.
+                guard let index = store.projects.firstIndex(where: { $0.id == projectID }) else {
+                    await removeWorktree(
+                        codebaseID: codebaseID,
+                        repository: CodebaseRepositoryReference(remoteURL: persistedRemoteURL, ref: ref))
+                    store.report(.app("Error.ProjectBrowserViewModel.ProjectDeletedWhileCloning \(name)"))
+                    return .failed
+                }
+                store.projects[index].codebases.append(Codebase(
+                    id: codebaseID,
+                    name: uniqueCodebaseName(name, inProjectAt: index),
+                    directoryPath: destination.worktreeDirectory.path,
+                    managedCheckout: ManagedCheckout(
+                        refKind: refKind, lastSyncedCommitSHA: headSHA, lastSyncedAt: Date()),
+                    repository: CodebaseRepositoryReference(remoteURL: persistedRemoteURL, ref: ref)
+                ))
+                persist()
+                store.repositoryChanges.send(persistedRemoteURL)
+                await reindex(codebaseID: codebaseID)
+                return .completed
+            } catch {
+                report(error, for: endpoint, generic: { .app("Error.ProjectBrowserViewModel.CloneFailed \($0)") })
                 return .failed
             }
-            store.projects[index].codebases.append(Codebase(
-                id: codebaseID,
-                name: uniqueCodebaseName(name, inProjectAt: index),
-                directoryPath: destination.worktreeDirectory.path,
-                managedCheckout: ManagedCheckout(
-                    refKind: refKind, lastSyncedCommitSHA: headSHA, lastSyncedAt: Date()),
-                repository: CodebaseRepositoryReference(remoteURL: persistedRemoteURL, ref: ref)
-            ))
-            persist()
-            store.repositoryChanges.send(persistedRemoteURL)
-            await reindex(codebaseID: codebaseID)
-            return .completed
-        } catch {
-            report(error, for: endpoint, generic: { .app("Error.ProjectBrowserViewModel.CloneFailed \($0)") })
-            return .failed
         }
     }
 
@@ -85,22 +87,24 @@ extension ProjectCodebaseEditor {
         else { return .cancelled }
         let target = RemoteCheckoutTarget(
             endpoint: RemoteEndpoint(remoteURL: repository.remoteURL), ref: repository.ref)
-        do {
-            let fetchResult = try await store.activityCenter.run(
-                title: .app("Activity.FetchingRemote \(repository.remoteDisplayName)"),
-                kind: .gitFetch, subject: .codebase(codebaseID), resumption: .pull(codebaseID: codebaseID),
-                resyncOperation(codebase: codebase, target: target)
-            )
-            guard let latestSHA = fetchResult else { return .cancelled }
-            guard latestSHA != checkout.lastSyncedCommitSHA else { return .completed }
-            mutateCodebase(codebaseID) {
-                $0.managedCheckout?.lastSyncedCommitSHA = latestSHA
-                $0.managedCheckout?.lastSyncedAt = Date()
+        return await store.activityCenter.performUserAction {
+            do {
+                let fetchResult = try await store.activityCenter.run(
+                    title: .app("Activity.FetchingRemote \(repository.remoteDisplayName)"),
+                    kind: .gitFetch, subject: .codebase(codebaseID), resumption: .pull(codebaseID: codebaseID),
+                    resyncOperation(codebase: codebase, target: target)
+                )
+                guard let latestSHA = fetchResult else { return .cancelled }
+                guard latestSHA != checkout.lastSyncedCommitSHA else { return .completed }
+                mutateCodebase(codebaseID) {
+                    $0.managedCheckout?.lastSyncedCommitSHA = latestSHA
+                    $0.managedCheckout?.lastSyncedAt = Date()
+                }
+                return await reindex(codebaseID: codebaseID)
+            } catch {
+                report(error, for: target.endpoint, generic: { .app("Error.ProjectBrowserViewModel.PullFailed \($0)") })
+                return .failed
             }
-            return await reindex(codebaseID: codebaseID)
-        } catch {
-            report(error, for: target.endpoint, generic: { .app("Error.ProjectBrowserViewModel.PullFailed \($0)") })
-            return .failed
         }
     }
 
@@ -113,26 +117,28 @@ extension ProjectCodebaseEditor {
               let repository = codebase.repository
         else { return .cancelled }
         let target = RemoteCheckoutTarget(endpoint: RemoteEndpoint(remoteURL: repository.remoteURL), ref: ref)
-        do {
-            let switchResult = try await store.activityCenter.run(
-                title: .app("Activity.SwitchingRemote \(repository.remoteDisplayName) \(ref)"),
-                kind: .gitFetch, subject: .codebase(codebaseID),
-                resumption: .switchRef(codebaseID: codebaseID, ref: ref, refKind: kind),
-                resyncOperation(codebase: codebase, target: target)
-            )
-            guard let headSHA = switchResult else { return .cancelled }
-            mutateCodebase(codebaseID) {
-                $0.managedCheckout?.refKind = kind
-                $0.managedCheckout?.lastSyncedCommitSHA = headSHA
-                $0.managedCheckout?.lastSyncedAt = Date()
-                $0.repository?.ref = ref
+        return await store.activityCenter.performUserAction {
+            do {
+                let switchResult = try await store.activityCenter.run(
+                    title: .app("Activity.SwitchingRemote \(repository.remoteDisplayName) \(ref)"),
+                    kind: .gitFetch, subject: .codebase(codebaseID),
+                    resumption: .switchRef(codebaseID: codebaseID, ref: ref, refKind: kind),
+                    resyncOperation(codebase: codebase, target: target)
+                )
+                guard let headSHA = switchResult else { return .cancelled }
+                mutateCodebase(codebaseID) {
+                    $0.managedCheckout?.refKind = kind
+                    $0.managedCheckout?.lastSyncedCommitSHA = headSHA
+                    $0.managedCheckout?.lastSyncedAt = Date()
+                    $0.repository?.ref = ref
+                }
+                return await reindex(codebaseID: codebaseID)
+            } catch {
+                report(
+                    error, for: target.endpoint,
+                    generic: { .app("Error.ProjectBrowserViewModel.BranchSwitchFailed \($0)") })
+                return .failed
             }
-            return await reindex(codebaseID: codebaseID)
-        } catch {
-            report(
-                error, for: target.endpoint,
-                generic: { .app("Error.ProjectBrowserViewModel.BranchSwitchFailed \($0)") })
-            return .failed
         }
     }
 
