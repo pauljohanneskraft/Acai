@@ -16,35 +16,22 @@ extension JavaExtractor {
         return children + nested.children()
     }
 
-    /// `fieldName → typeName`, so a call through a typed field (`this.cache.process()`) resolves.
-    /// `existingMembers` lets a record's already-collected component properties count too.
-    private func propertyMap(existingMembers: [Member], fromBody node: Node) -> [String: String] {
-        var knownProperties: [String: String] = [:]
-        for member in existingMembers where member.kind == .property {
-            if let typeName = member.type?.name { knownProperties[member.name] = typeName }
-        }
-        for child in declarationChildren(ofBody: node) {
-            guard let nodeType = child.nodeType, Self.fieldNodeTypes.contains(nodeType) else { continue }
-            for field in fieldMembers(from: child, scope: nil) where field.kind == .property {
-                if let typeName = field.type?.name { knownProperties[field.name] = typeName }
-            }
-        }
-        return knownProperties
+    private func fields(inBody node: Node) -> [Member] {
+        declarationChildren(ofBody: node)
+            .filter { $0.nodeType.map(Self.fieldNodeTypes.contains) == true }
+            .flatMap { fieldMembers(from: $0, scope: nil) }
     }
 
-    /// A `methodName → returnTypeName` map from the type's own method declarations (a one-level
-    /// pre-pass, mirroring `propertyMap` above), so a same-type method call with an unambiguous
-    /// return type can seed a local's type. Overloaded names with differing return types are dropped.
-    private func methodReturnTypeMap(fromBody node: Node) -> [String: String] {
-        var typesByName: [String: Set<String>] = [:]
+    private func methodReturnTypes(inBody node: Node) -> [String: String] {
+        var returnTypes = UnambiguousTypeNames()
         for child in declarationChildren(ofBody: node) where child.nodeType == "method_declaration" {
             guard let nameNode = child.child(byFieldName: "name"),
                   let typeNode = child.child(byFieldName: "type"),
                   let typeName = typeReferences.extractTypeReference(typeNode)?.name
             else { continue }
-            typesByName[nameNode.text(in: context), default: []].insert(typeName)
+            returnTypes.record(typeName, for: nameNode.text(in: context))
         }
-        return typesByName.compactMapValues { $0.count == 1 ? $0.first : nil }
+        return returnTypes.resolved
     }
 
     mutating func extractNestedTypeFromChild(
@@ -251,11 +238,9 @@ extension JavaExtractor {
         dispatch: [String: BodyChildRole],
         defaults: JavaMemberDefaults
     ) {
-        context.scope = CallSiteScope(
-            knownProperties: propertyMap(existingMembers: context.body.members, fromBody: node),
-            knownTypeNames: declarations.declaredTypeNames,
-            knownMethodReturnTypes: methodReturnTypeMap(fromBody: node)
-        )
+        context.scope = TypeBodyContext(members: context.body.members + fields(inBody: node))
+            .callSiteScope(knownTypeNames: declarations.declaredTypeNames)
+        context.scope.knownMethodReturnTypes = methodReturnTypes(inBody: node)
         context.memberDefaults = defaults
         extractBodyMembers(node, context: &context, dispatch: dispatch)
     }

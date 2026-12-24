@@ -16,19 +16,13 @@ extension KotlinExtractor {
         let outerNamespace = declarations.enter(namespace: typeDecl.id)
         defer { declarations.leave(outerNamespace) }
 
-        // Pre-scan: build property → type map for call-site resolution.
-        var knownProperties = MemberIndex(members: typeDecl.members).propertyTypes
-        for child in node.namedChildren()
-            where child.nodeType == "property_declaration" {
-            let prop = memberExtractor.propertyDeclaration(child)
-            if !prop.modifiers.contains(.static),
-               let typeName = prop.type?.name {
-                knownProperties[prop.name] = typeName
-            }
-        }
+        let properties = node.namedChildren()
+            .filter { $0.nodeType == "property_declaration" }
+            .map { memberExtractor.propertyDeclaration($0) }
+            .filter { !$0.modifiers.contains(.static) }
+        var scope = TypeBodyContext(members: typeDecl.members + properties)
+            .callSiteScope(knownTypeNames: declarations.declaredTypeNames)
 
-        // Pre-scan: build methodName → returnType map (unambiguous overloads only), so a same-type
-        // method call, including one declared later in the type, can seed a local's type.
         var returnTypes = UnambiguousTypeNames()
         for child in node.namedChildren() where child.nodeType == "function_declaration" {
             guard let nameNode = child.firstChild(withType: "simple_identifier"),
@@ -39,11 +33,7 @@ extension KotlinExtractor {
             returnTypes.record(returnType.name, for: nameNode.text(in: context))
         }
 
-        let scope = CallSiteScope(
-            knownProperties: knownProperties,
-            knownTypeNames: declarations.declaredTypeNames,
-            knownMethodReturnTypes: returnTypes.resolved
-        )
+        scope.knownMethodReturnTypes = returnTypes.resolved
 
         let namedChildren = node.namedChildren()
         var bodyContext = BodyChildContext(

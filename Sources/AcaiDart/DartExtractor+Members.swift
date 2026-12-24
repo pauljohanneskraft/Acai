@@ -156,7 +156,6 @@ extension DartExtractor {
         body: inout TypeBodyContext,
         parentName: String
     ) {
-        // A Dart enum carries no nested type, but the shared walk still needs somewhere to put one.
         var ignored: [TypeDeclaration] = []
         // Same signature/body sibling pairing as `extractClassBody`.
         var previousChildAddedMember = false
