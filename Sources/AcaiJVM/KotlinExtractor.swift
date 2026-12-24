@@ -206,12 +206,12 @@ extension KotlinExtractor {
                 type: constructorParam.parameter.type, annotations: constructorParam.annotations
             ))
         }
+        let primaryConstructor = Member(
+            name: "init", kind: .initializer, accessLevel: ctorAccess,
+            parameters: ctorParams.map(\.parameter), location: (ctorNode ?? nameNode).location(in: context)
+        )
         if !ctorParams.isEmpty {
-            typeDecl.members.append(Member(
-                name: "init", kind: .initializer,
-                accessLevel: ctorAccess,
-                parameters: ctorParams.map(\.parameter)
-            ))
+            typeDecl.members.append(primaryConstructor)
         }
 
         for supertype in supertypes {
@@ -220,7 +220,7 @@ extension KotlinExtractor {
             ))
         }
         if let body = node.firstChild(withType: "class_body") {
-            extractBody(body, into: &typeDecl)
+            extractBody(body, into: &typeDecl, primaryConstructor: primaryConstructor)
         }
         return typeDecl
     }

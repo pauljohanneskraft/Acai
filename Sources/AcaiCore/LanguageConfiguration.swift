@@ -84,6 +84,10 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
     /// How this language spells each variance where it marks one, e.g. `[.covariant: "out"]`. A
     /// renderer looks the keyword up here so a parameter shows the source language's own wording.
     public var varianceKeywords: [Variance: String]
+    /// How a pointer reference is held, or `nil` where the language spells no pointers.
+    public var pointerOwnership: ReferenceOwnership?
+    /// Handle type names whose wrapped argument is the related type, with how that argument is held.
+    public var ownershipWrapperTypeNames: [String: ReferenceOwnership]
 
     public init(
         primitiveTypeNames: Set<String> = [],
@@ -93,7 +97,9 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
         excludedDirectories: Set<String> = [],
         entryPointMarkers: EntryPointMarkers = EntryPointMarkers(),
         deadCodeMemberKinds: Set<MemberKind> = [.method],
-        varianceKeywords: [Variance: String] = [:]
+        varianceKeywords: [Variance: String] = [:],
+        pointerOwnership: ReferenceOwnership? = nil,
+        ownershipWrapperTypeNames: [String: ReferenceOwnership] = [:]
     ) {
         self.primitiveTypeNames = primitiveTypeNames
         self.collectionTypeNames = collectionTypeNames
@@ -103,8 +109,21 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
         self.entryPointMarkers = entryPointMarkers
         self.deadCodeMemberKinds = deadCodeMemberKinds
         self.varianceKeywords = varianceKeywords
+        self.pointerOwnership = pointerOwnership
+        self.ownershipWrapperTypeNames = ownershipWrapperTypeNames
     }
 
     public func isPrimitive(_ name: String) -> Bool { primitiveTypeNames.contains(name) }
     public func isCollectionType(_ name: String) -> Bool { collectionTypeNames.contains(name) }
+    public func ownership(wrapping name: String) -> ReferenceOwnership? { ownershipWrapperTypeNames[name] }
+
+    /// How one reference's own layers hold what it names, before its generic arguments are reached.
+    public func ownership(of reference: TypeReference) -> ReferenceOwnership {
+        var layers: [ReferenceOwnership] = []
+        if reference.isArray || isCollectionType(reference.name) { layers.append(.many) }
+        if reference.pointerDepth > 0, let pointerOwnership { layers.append(pointerOwnership) }
+        if let wrapper = ownership(wrapping: reference.name) { layers.append(wrapper) }
+        if reference.isOptional { layers.append(.optional) }
+        return layers.reduce(.byValue) { $0.holding($1) }
+    }
 }

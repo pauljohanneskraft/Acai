@@ -3,7 +3,6 @@ import AcaiTreeSitter
 
 // MARK: - JavaModifiers
 
-/// Reads a Java declaration's `modifiers` node into a `ModifierInfo`. Stateless beyond `context`.
 struct JavaModifiers {
     let context: SourceFileContext
 
@@ -17,19 +16,17 @@ struct JavaModifiers {
         "strictfp": .strictfp, "default": .default
     ]
 
-    // Java's default (no explicit modifier) is package-private — resolved here so the engine never
-    // sees a nil visibility. `@Override` maps to the `.override` modifier, so the dead-code scan
-    // exempts an override of a supertype/interface member the same way it does for other languages.
+    // `@Override` becomes `.override`, which exempts the member from the dead-code scan.
     private static let classifier = ModifierClassifier(
         defaultAccessLevel: .packagePrivate,
-        annotationNodeTypes: ["marker_annotation", "annotation"],
+        annotations: { node, context in JavaAnnotationSyntax(context: context).annotation(node).map { [$0] } },
         classify: { nodeType, _ in
             if let access = accessLevelMap[nodeType] { return .accessLevel(access) }
             if let modifier = modifierMap[nodeType] { return .modifier(modifier) }
             return nil
         },
         postProcess: { info in
-            let hasOverrideAnnotation = info.annotations.contains { $0.lowercased() == "@override" }
+            let hasOverrideAnnotation = info.annotations.contains { $0.matchKey == "override" }
             if !info.modifiers.contains(.override), hasOverrideAnnotation {
                 info.modifiers.append(.override)
             }

@@ -87,7 +87,7 @@ extension StateDiagramView {
             }
             return CGPoint(x: (from.midX + to.midX) / 2, y: (from.midY + to.midY) / 2)
         }()
-        let isSelected = viewModel.selectedTransitionID == edge.id
+        let isSelected = viewModel.isSelectedTransition(at: edge.id)
         return RoundedRectangle(cornerRadius: 4)
             .fill(isSelected ? Color.accentColor.opacity(0.15) : Color.clear)
             .overlay(
@@ -122,14 +122,14 @@ extension StateDiagramView {
     }
 
     private func toggleTransitionSelection(_ id: Int) {
-        let newSelection: Int? = (viewModel.selectedTransitionID == id) ? nil : id
+        let wasSelected = viewModel.isSelectedTransition(at: id)
         viewModel.clearSelection()
-        viewModel.selectedTransitionID = newSelection
+        viewModel.selectTransition(at: wasSelected ? nil : id)
     }
 
     private func showDetails(forTransition id: Int) {
         viewModel.clearSelection()
-        viewModel.selectedTransitionID = id
+        viewModel.selectTransition(at: id)
         sidebarTab = .inspector
         showSidebar = true
     }

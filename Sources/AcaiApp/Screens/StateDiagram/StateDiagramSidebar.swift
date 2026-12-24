@@ -197,8 +197,7 @@ extension StateDiagramSidebar {
 
     @ViewBuilder
     private var selectionInspector: some View {
-        if let transitionID = viewModel.selectedTransitionID,
-           let transition = viewModel.diagram?.transitions[safe: transitionID] {
+        if let transition = viewModel.selectedTransition {
             transitionDetail(transition)
         } else if let stateID = viewModel.selectedNodeIDs.first, viewModel.selectedNodeIDs.count == 1 {
             stateDetail(stateID)

@@ -29,7 +29,7 @@ public struct EntryPointMarkers: Sendable, Equatable, Hashable, Codable {
     public func marks(_ member: Member, inheritingFrom supertypes: Set<String>) -> Bool {
         let name = member.name.lowercased()
         if methodNames.contains(name) { return true }
-        if member.annotations.contains(where: { annotations.contains($0.annotationName) }) { return true }
+        if member.annotations.contains(where: { annotations.contains($0.matchKey) }) { return true }
         return supertypes.contains { conformanceMembers[$0]?.contains(name) ?? false }
     }
 }
