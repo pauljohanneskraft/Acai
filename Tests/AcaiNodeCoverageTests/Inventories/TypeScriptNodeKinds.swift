@@ -71,7 +71,7 @@ struct TypeScriptNodeKinds {
             "parenthesized_expression", "predefined_type", "program", "property_identifier", "return_statement",
             "spread_element", "statement_block", "string", "string_fragment", "super", "template_string",
             "template_substitution", "ternary_expression", "this", "true", "type_annotation", "type_arguments",
-            "type_identifier", "type_parameters", "unary_expression", "update_expression"
+            "type_assertion", "type_identifier", "type_parameters", "unary_expression", "update_expression"
         ]
     }
 }
