@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 /// A real git repository in `directory`, isolated from the runner's global and system git config.
@@ -47,3 +48,4 @@ public struct GitRepositoryFixture: Sendable {
         }
     }
 }
+#endif

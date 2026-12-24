@@ -16,6 +16,7 @@ public struct GeneratedDartFixture: Sendable {
             to: directory.appendingPathComponent("model.g.dart"), atomically: true, encoding: .utf8)
     }
 
+    #if os(macOS)
     /// `model.g.dart` changes twice and `model.dart` once, so only the generated file can be a hotspot.
     public func commitChurned() throws {
         let git = GitRepositoryFixture(directory: directory)
@@ -27,6 +28,7 @@ public struct GeneratedDartFixture: Sendable {
         try write(threshold: 2)
         try git.commitAll("edit generated source")
     }
+    #endif
 
     /// A one-node limit fails only when the generated type is drawn too, which needs no window server to observe.
     public func breachesOneNodeLimit(_ message: String) -> Bool {
