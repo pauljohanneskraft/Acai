@@ -334,7 +334,7 @@ extension CFamilyExtractor {
             break
         }
 
-        let underlying = typeReferences.baseTypeReference(typeNode)
+        let underlying = typeReferences.typeReference(from: typeNode, declarator: declarator)
         declarations.types.append(typeAlias(named: aliasName, of: underlying, declaredBy: node))
     }
 
@@ -343,7 +343,7 @@ extension CFamilyExtractor {
         guard let nameNode = node.child(byFieldName: "name") else { return nil }
         let aliasName = typeReferences.lastComponent(of: nameNode.text(in: context))
         guard !aliasName.isEmpty else { return nil }
-        let underlying = node.child(byFieldName: "type").flatMap { typeReferences.baseTypeReference($0) }
+        let underlying = node.child(byFieldName: "type").flatMap { typeReferences.typeReference(fromDescriptor: $0) }
         return typeAlias(named: aliasName, of: underlying, declaredBy: node)
     }
 

@@ -1432,7 +1432,9 @@
 
           ],
           "type" : {
-            "arrayExtent" : 4,
+            "arrayExtents" : [
+              4
+            ],
             "genericArguments" : [
 
             ],

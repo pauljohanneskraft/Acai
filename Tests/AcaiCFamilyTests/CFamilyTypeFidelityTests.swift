@@ -12,7 +12,6 @@ struct CFamilyTypeFidelityTests {
         artifact.types.first { $0.name == typeName }?.members.first { $0.name == member }
     }
 
-    /// Structural edges are an enrichment product, so an edge assertion has to enrich first.
     private func edge(
         _ artifact: CodeArtifact, _ configuration: LanguageConfiguration, from source: String, label: String
     ) -> Relationship? {
@@ -37,14 +36,27 @@ struct CFamilyTypeFidelityTests {
         #expect(field(artifact, "Product", "name")?.type?.pointerDepth == 1)
         #expect(field(artifact, "Product", "audit")?.type?.pointerDepth == 1)
         #expect(field(artifact, "Product", "owners")?.type?.pointerDepth == 2)
-        #expect(field(artifact, "Product", "currency")?.type?.arrayExtent == 4)
+        #expect(field(artifact, "Product", "currency")?.type?.arrayExtents == [4])
         #expect(field(artifact, "Product", "currency")?.type?.isArray == true)
-        #expect(field(artifact, "Product", "flags")?.type?.arrayExtent == nil)
+        #expect(field(artifact, "Product", "flags")?.type?.arrayExtents == [nil])
         #expect(field(artifact, "Product", "flags")?.type?.isArray == true)
         #expect(field(artifact, "Product", "name")?.type?.umlDisplayString() == "char *")
         #expect(field(artifact, "Product", "owners")?.type?.umlDisplayString() == "Logger **")
         #expect(field(artifact, "Product", "currency")?.type?.umlDisplayString() == "char[4]")
         #expect(field(artifact, "Product", "flags")?.type?.umlDisplayString() == "int[]")
+    }
+
+    @Test func aMultiDimensionalArrayKeepsEveryDimension() {
+        let artifact = c.parse(source: """
+        struct Grid {
+            int cells[3][4];
+            int rows[][8];
+        };
+        """, fileName: "grid.c")
+
+        #expect(field(artifact, "Grid", "cells")?.type?.arrayExtents == [3, 4])
+        #expect(field(artifact, "Grid", "cells")?.type?.umlDisplayString() == "int[3][4]")
+        #expect(field(artifact, "Grid", "rows")?.type?.umlDisplayString() == "int[][8]")
     }
 
     @Test func aPointerReturnQualifiesTheReturnTypeButAFunctionPointerFieldDoesNot() {
@@ -113,6 +125,54 @@ struct CFamilyTypeFidelityTests {
         #expect(collection?.target == "Seat")
     }
 
+    @Test func anArrayOfHandlesIsACollection() {
+        let artifact = cpp.parse(source: """
+        #include <memory>
+        class Wheel { public: int size; };
+        class Car {
+            std::shared_ptr<Wheel> wheels[4];
+        };
+        """, fileName: "car.cpp")
+
+        let wheels = edge(artifact, cpp.configuration, from: "Car", label: "wheels")
+        #expect(wheels?.kind == .aggregation)
+        #expect(wheels?.targetLabel == "*")
+        #expect(wheels?.target == "Wheel")
+    }
+
+    @Test func ownershipFollowsEveryLayerDownToTheRelatedType() {
+        let artifact = cpp.parse(source: """
+        #include <memory>
+        #include <utility>
+        #include <vector>
+        class Engine { public: int rpm; };
+        class Wheel { public: int size; };
+        class Key { public: int code; };
+        class Radio { public: int band; };
+        class Car {
+            std::unique_ptr<std::vector<Engine>> engines;
+            std::pair<int, std::vector<Wheel>> wheels;
+            std::vector<Key*> keys;
+            std::unique_ptr<Radio*> radio;
+        };
+        """, fileName: "car.cpp")
+
+        for (label, target) in [("engines", "Engine"), ("wheels", "Wheel"), ("keys", "Key")] {
+            let held = edge(artifact, cpp.configuration, from: "Car", label: label)
+            #expect(held?.kind == .aggregation, "\(label)")
+            #expect(held?.targetLabel == "*", "\(label)")
+            #expect(held?.target == target, "\(label)")
+        }
+        let radio = edge(artifact, cpp.configuration, from: "Car", label: "radio")
+        #expect(radio?.kind == .aggregation)
+        #expect(radio?.targetLabel == "0..1")
+
+        let keys = field(artifact, "Car", "keys")?.type
+        #expect(keys?.genericArguments.first?.name == "Key")
+        #expect(keys?.genericArguments.first?.pointerDepth == 1)
+        #expect(keys?.umlDisplayString() == "std::vector<Key *>")
+    }
+
     @Test func aProductTypeHoldsItsMembersByValueAndIsNeverANodeItself() {
         let artifact = cpp.parse(source: """
         #include <tuple>
@@ -170,6 +230,22 @@ struct CFamilyTypeFidelityTests {
         #expect(field(artifact, "Priced", "mutate")?.modifiers.isEmpty == true)
     }
 
+    @Test func aConstReturnTypeDoesNotMakeTheMethodConst() {
+        let artifact = cpp.parse(source: """
+        class Money { public: int cents; };
+        class Wallet {
+        public:
+            const Money& balance();
+            const Money& peek() const;
+            const int limit = 3;
+        };
+        """, fileName: "wallet.cpp")
+
+        #expect(field(artifact, "Wallet", "balance")?.modifiers.contains(.const) == false)
+        #expect(field(artifact, "Wallet", "peek")?.modifiers.contains(.const) == true)
+        #expect(field(artifact, "Wallet", "limit")?.modifiers.contains(.const) == true)
+    }
+
     @Test func aConstQualifierSurvivesAPointerReturn() {
         let artifact = cpp.parse(source: """
         class Logger {
@@ -214,6 +290,37 @@ struct CFamilyTypeFidelityTests {
         #expect(sink?.inheritedTypes.first?.name == "Money")
     }
 
+    @Test func aNestedAliasTemplateKeepsItsParameters() {
+        let artifact = cpp.parse(source: """
+        #include <vector>
+        class Logger {
+        public:
+            template <typename T>
+            using Batch = std::vector<T>;
+        };
+        """, fileName: "logger.cpp")
+
+        let batch = artifact.types.first { $0.name == "Logger" }?.nestedTypes.first { $0.name == "Batch" }
+        #expect(batch?.kind == .typeAlias)
+        #expect(batch?.genericParameters.map(\.name) == ["T"])
+    }
+
+    @Test func aPointerAliasNamesThePointeeAndRelatesToIt() {
+        let artifact = cpp.parse(source: """
+        class Engine { public: int rpm; };
+        using EngineHandle = Engine *;
+        typedef Engine *EngineRef;
+        """, fileName: "engine.cpp")
+
+        let enriched = artifact.enriched(configuration: cpp.configuration)
+        for alias in ["EngineHandle", "EngineRef"] {
+            let underlying = artifact.types.first { $0.name == alias }?.inheritedTypes.first
+            #expect(underlying?.name == "Engine", "\(alias)")
+            #expect(underlying?.pointerDepth == 1, "\(alias)")
+            #expect(enriched.relationships.contains { $0.source == alias && $0.target == "Engine" }, "\(alias)")
+        }
+    }
+
     // MARK: - Encoding
 
     @Test func indirectionIsEncodedOnlyWhenItCarriesInformation() throws {
@@ -221,13 +328,13 @@ struct CFamilyTypeFidelityTests {
         let bare = try encoder.encode(TypeReference(name: "Money"))
         let plain = try #require(String(bytes: bare, encoding: .utf8))
         #expect(!plain.contains("pointerDepth"))
-        #expect(!plain.contains("arrayExtent"))
+        #expect(!plain.contains("arrayExtents"))
 
-        let indirect = TypeReference(name: "Money", isArray: true, pointerDepth: 2, arrayExtent: 4)
+        let indirect = TypeReference(name: "Money", isArray: true, pointerDepth: 2, arrayExtents: [nil, 4])
         let encoded = try encoder.encode(indirect)
         let text = try #require(String(bytes: encoded, encoding: .utf8))
         #expect(text.contains("\"pointerDepth\" : 2") || text.contains("\"pointerDepth\":2"))
-        #expect(text.contains("arrayExtent"))
+        #expect(text.contains("arrayExtents"))
         #expect(try JSONDecoder().decode(TypeReference.self, from: encoded) == indirect)
     }
 }

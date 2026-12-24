@@ -117,13 +117,13 @@ public struct LanguageConfiguration: Sendable, Equatable, Hashable {
     public func isCollectionType(_ name: String) -> Bool { collectionTypeNames.contains(name) }
     public func ownership(wrapping name: String) -> ReferenceOwnership? { ownershipWrapperTypeNames[name] }
 
-    /// How a reference is held: a wrapper, else a collection, else a pointer, else a plain scalar.
+    /// How one reference's own layers hold what it names, before its generic arguments are reached.
     public func ownership(of reference: TypeReference) -> ReferenceOwnership {
-        if let wrapper = ownership(wrapping: reference.name) { return wrapper }
-        if reference.isArray || isCollectionType(reference.name) {
-            return ReferenceOwnership(kind: .aggregation, multiplicity: "*")
-        }
-        if reference.pointerDepth > 0, let pointerOwnership { return pointerOwnership }
-        return ReferenceOwnership(kind: .composition, multiplicity: reference.isOptional ? "0..1" : "1")
+        var layers: [ReferenceOwnership] = []
+        if reference.isArray || isCollectionType(reference.name) { layers.append(.many) }
+        if reference.pointerDepth > 0, let pointerOwnership { layers.append(pointerOwnership) }
+        if let wrapper = ownership(wrapping: reference.name) { layers.append(wrapper) }
+        if reference.isOptional { layers.append(.optional) }
+        return layers.reduce(.byValue) { $0.holding($1) }
     }
 }

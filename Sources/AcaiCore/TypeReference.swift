@@ -18,8 +18,8 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
     public var isArray: Bool
     /// Levels of indirection in a language that spells them (`Foo **` → `2`), `0` where there are none.
     public var pointerDepth: Int
-    /// A fixed array's declared element count (`char[4]` → `4`), `nil` when unsized or not literal.
-    public var arrayExtent: Int?
+    /// Per dimension, outermost first (`int[3][4]` → `[3, 4]`); `nil` where unsized or not a literal.
+    public var arrayExtents: [Int?]
 
     public init(
         name: String,
@@ -27,18 +27,18 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
         isOptional: Bool = false,
         isArray: Bool = false,
         pointerDepth: Int = 0,
-        arrayExtent: Int? = nil
+        arrayExtents: [Int?] = []
     ) {
         self.name = name
         self.genericArguments = genericArguments
         self.isOptional = isOptional
         self.isArray = isArray
         self.pointerDepth = pointerDepth
-        self.arrayExtent = arrayExtent
+        self.arrayExtents = arrayExtents
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, genericArguments, isOptional, isArray, pointerDepth, arrayExtent
+        case name, genericArguments, isOptional, isArray, pointerDepth, arrayExtents
     }
 
     public init(from decoder: any Decoder) throws {
@@ -48,10 +48,10 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
         isOptional = try container.decode(Bool.self, forKey: .isOptional)
         isArray = try container.decode(Bool.self, forKey: .isArray)
         pointerDepth = try container.decodeIfPresent(Int.self, forKey: .pointerDepth) ?? 0
-        arrayExtent = try container.decodeIfPresent(Int.self, forKey: .arrayExtent)
+        arrayExtents = try container.decodeIfPresent([Int?].self, forKey: .arrayExtents) ?? []
     }
 
-    /// Indirection is written only when non-default, so a language without pointers encodes as before.
+    /// Indirection is written only when non-default, so a language without pointers never carries it.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(name, forKey: .name)
@@ -59,6 +59,6 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
         try container.encode(isOptional, forKey: .isOptional)
         try container.encode(isArray, forKey: .isArray)
         if pointerDepth != 0 { try container.encode(pointerDepth, forKey: .pointerDepth) }
-        try container.encodeIfPresent(arrayExtent, forKey: .arrayExtent)
+        if !arrayExtents.isEmpty { try container.encode(arrayExtents, forKey: .arrayExtents) }
     }
 }

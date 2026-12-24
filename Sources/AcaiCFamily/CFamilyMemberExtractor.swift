@@ -34,7 +34,7 @@ struct CFamilyMemberExtractor {
         let kind = memberKind(name: simpleName, ownerName: ownerName, hasReturnType: returnType != nil)
         // `int rank() override;` hangs the virtual specifier off the declarator, not the declaration,
         // so an override that is declared rather than defined inline needs it read from there too.
-        let functionModifiers = (modifiers(from: node)
+        let functionModifiers = (modifiers(from: node, readingTypeQualifiers: false)
             + virtualSpecifiers(in: node.child(byFieldName: "declarator"))
             + trailingQualifiers(in: node.child(byFieldName: "declarator"))).uniqued()
         return Member(
@@ -106,10 +106,11 @@ struct CFamilyMemberExtractor {
         }
     }
 
-    private func modifiers(from node: Node) -> [Modifier] {
+    /// A function's leading qualifiers (`const Foo& get()`) belong to its return type, not to it.
+    private func modifiers(from node: Node, readingTypeQualifiers: Bool = true) -> [Modifier] {
         var modifiers: [Modifier] = []
         var isVirtual = false
-        for child in node.children() {
+        for child in node.children() where readingTypeQualifiers || child.nodeType != "type_qualifier" {
             if let modifier = modifier(forChildType: child.nodeType, text: child.text(in: context)) {
                 modifiers.append(modifier)
             } else if isVirtualMarker(nodeType: child.nodeType, text: child.text(in: context), isNamed: child.isNamed) {
@@ -118,7 +119,6 @@ struct CFamilyMemberExtractor {
         }
         if isVirtual {
             modifiers.append(.virtual)
-            // A pure virtual (`= 0`) is abstract as well: there is no implementation to inherit.
             if node.child(byFieldName: "default_value")?.text(in: context) == "0" {
                 modifiers.append(.abstract)
             }
@@ -182,13 +182,14 @@ struct CFamilyMemberExtractor {
         "pointer_declarator", "reference_declarator", "parenthesized_declarator"
     ]
 
-    /// Descends the pointer/reference layers of `Engine *make() const` to the function itself.
     private func functionDeclarator(in node: Node?) -> Node? {
         var current = node
         while let candidate = current {
             if candidate.nodeType == "function_declarator" { return candidate }
             guard Self.declaratorWrapperTypes.contains(candidate.nodeType ?? "") else { return nil }
+            // A `reference_declarator` names no `declarator` field.
             current = candidate.child(byFieldName: "declarator")
+                ?? candidate.namedChildren().first { $0.nodeType?.hasSuffix("declarator") == true }
         }
         return nil
     }

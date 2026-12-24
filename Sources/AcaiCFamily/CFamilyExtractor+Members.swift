@@ -154,6 +154,7 @@ extension CFamilyExtractor {
         _ node: Node, ownerName: String, access: AccessLevel,
         members: inout [Member], nestedTypes: inout [TypeDeclaration]
     ) {
+        let generics = typeReferences.templateParameters(node)
         for child in node.namedChildren() {
             switch child.nodeType {
             case "function_definition":
@@ -164,7 +165,9 @@ extension CFamilyExtractor {
                 appendField(child, ownerName: ownerName, access: access,
                             members: &members, nestedTypes: &nestedTypes)
             case "class_specifier", "struct_specifier", "union_specifier", "alias_declaration":
-                appendNestedType(child, into: &nestedTypes)
+                if appendNestedType(child, into: &nestedTypes) {
+                    nestedTypes[nestedTypes.count - 1].genericParameters.insert(contentsOf: generics, at: 0)
+                }
             default:
                 break
             }

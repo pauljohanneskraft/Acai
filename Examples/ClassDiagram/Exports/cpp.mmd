@@ -2,7 +2,7 @@ classDiagram
     class Cpp_Library["Library"] {
         -playlists_ std::vector~Playlist~
         +addPlaylist(playlist Playlist) void
-        +playlist(named std::string) Playlist *
+        +playlist(named std::string) Playlist #42;
     }
     class Cpp_MediaItem["MediaItem"] {
         -title_ std::string
@@ -29,10 +29,10 @@ classDiagram
         +play() void*
     }
     class Cpp_Player["Player"] {
-        -library_ Library *
-        -nowPlaying_ Playable *
-        +Player(library Library *)
-        +play(item Playable *) void
+        -library_ Library #42;
+        -nowPlaying_ Playable #42;
+        +Player(library Library #42;)
+        +play(item Playable #42;) void
         +playFirstItem(playlistNamed std::string) void
     }
     class Cpp_Playlist["Playlist"] {
