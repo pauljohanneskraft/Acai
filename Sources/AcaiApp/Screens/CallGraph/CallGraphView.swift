@@ -419,31 +419,3 @@ extension CallGraphCanvasView {
         min(1 + CGFloat(weight - 1) * 0.35, 3)
     }
 }
-
-private struct CallGraphNodeView: View {
-    let node: CallGraph.Node
-    let isSelected: Bool
-
-    private var fill: Color {
-        node.inScope ? Color(red: 0.89, green: 0.95, blue: 0.99) : Color(white: 0.96)
-    }
-
-    var body: some View {
-        Text(verbatim: node.label)
-            .font(.system(.caption, design: .monospaced))
-            .lineLimit(1)
-            .truncationMode(.middle)
-            .padding(.horizontal, .spacingS)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .foregroundStyle(Color(white: 0.1))
-            .background(RoundedRectangle(cornerRadius: 8).fill(fill))
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(
-                        isSelected ? Color.accentColor : Color(white: 0.6),
-                        style: StrokeStyle(lineWidth: isSelected ? 2 : 1, dash: node.inScope ? [] : [4, 3])
-                    )
-            )
-            .accessibilityIdentifier("diagram.callGraphNode.\(node.id)")
-    }
-}
