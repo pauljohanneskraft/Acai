@@ -7,8 +7,7 @@ extension JSMemberExtractor {
 
     // MARK: - Class Body Pre-Pass Maps
 
-    /// `names` includes untyped properties, which field-read capture needs and plain JavaScript has only.
-    func propertyIndex(fromBody bodyNode: Node) -> (types: [String: String], names: Set<String>) {
+    func properties(fromBody bodyNode: Node) -> [Member] {
         var properties: [Member] = []
         for child in bodyNode.children() {
             guard let childType = child.nodeType else { continue }
@@ -20,14 +19,7 @@ extension JSMemberExtractor {
                 properties.append(contentsOf: constructorParameterProperties(child))
             }
         }
-
-        var types: [String: String] = [:]
-        var names: Set<String> = []
-        for property in properties where !property.modifiers.contains(.static) && !property.name.isEmpty {
-            names.insert(property.name)
-            if let typeName = property.type?.name { types[property.name] = typeName }
-        }
-        return (types, names)
+        return properties.filter { !$0.modifiers.contains(.static) && !$0.name.isEmpty }
     }
 
     /// A `methodName → returnTypeName` map from the class body's direct `method_definition` children
