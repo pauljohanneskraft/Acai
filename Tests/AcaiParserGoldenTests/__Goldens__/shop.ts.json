@@ -722,7 +722,7 @@
                 "filePath" : "shop.ts",
                 "line" : 34
               },
-              "methodName" : "constructor",
+              "methodName" : "Logger",
               "receiver" : {
                 "type" : {
                   "_0" : "Logger"
@@ -1125,7 +1125,7 @@
                 "filePath" : "shop.ts",
                 "line" : 49
               },
-              "methodName" : "constructor",
+              "methodName" : "Logger",
               "receiver" : {
                 "type" : {
                   "_0" : "Logger"

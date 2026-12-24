@@ -10,6 +10,7 @@ extension KotlinExtractor {
     mutating func extractBody(
         _ node: Node,
         into typeDecl: inout TypeDeclaration,
+        primaryConstructor: Member? = nil,
         skipEnumEntries: Bool = false
     ) {
         // Parent type's qualified ID as namespace, so nested types get correctly-qualified IDs.
@@ -46,6 +47,8 @@ extension KotlinExtractor {
         )
 
         let namedChildren = node.namedChildren()
+        // Secondary constructors are appended by the walk, so any initializer present now is the primary one.
+        let declaredPrimaryConstructor = typeDecl.members.firstIndex { $0.kind == .initializer }
         var bodyContext = BodyChildContext(
             siblings: namedChildren,
             typeDecl: typeDecl,
@@ -56,6 +59,18 @@ extension KotlinExtractor {
             handleBodyChild(child, at: index, context: &bodyContext)
         }
         typeDecl = bodyContext.typeDecl
+        guard let initBlockCallSites = bodyContext.initBlockCallSites else { return }
+        if let declaredPrimaryConstructor {
+            typeDecl.members[declaredPrimaryConstructor].callSites += initBlockCallSites
+        } else {
+            let header = typeDecl.location.map {
+                SourceLocation(filePath: $0.filePath, line: $0.line, column: $0.column)
+            }
+            var constructor = primaryConstructor ?? Member(
+                name: "init", kind: .initializer, accessLevel: typeDecl.accessLevel, location: header)
+            constructor.callSites = initBlockCallSites
+            typeDecl.members.append(constructor)
+        }
     }
 
     private struct BodyChildContext {
@@ -63,6 +78,8 @@ extension KotlinExtractor {
         var typeDecl: TypeDeclaration
         let scope: CallSiteScope
         let skipEnumEntries: Bool
+        /// `nil` when the body has no `init { }` block.
+        var initBlockCallSites: [CallSite]?
     }
 
     private mutating func handleBodyChild(
@@ -99,9 +116,8 @@ extension KotlinExtractor {
                 memberExtractor.propertyDeclaration(child, isComputed: hasGetterOrSetter, scope: context.scope)
             )
         case "anonymous_initializer":
-            // An `init { … }` block — Kotlin's real constructor body. Record its calls on an
-            // `.initializer` member so they're never a dead-code false positive.
-            context.typeDecl.members.append(memberExtractor.anonymousInitializer(child, scope: context.scope))
+            context.initBlockCallSites = (context.initBlockCallSites ?? [])
+                + memberExtractor.callSites.callSites(in: child, scope: context.scope)
         case "secondary_constructor":
             context.typeDecl.members.append(memberExtractor.secondaryConstructor(child, scope: context.scope))
         case "companion_object", "class_declaration", "object_declaration":
