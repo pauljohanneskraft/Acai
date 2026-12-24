@@ -930,6 +930,12 @@
           ],
           "isComputed" : false,
           "kind" : "property",
+          "location" : {
+            "column" : 31,
+            "endLine" : 39,
+            "filePath" : "shop.ts",
+            "line" : 39
+          },
           "modifiers" : [
 
           ],

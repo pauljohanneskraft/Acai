@@ -199,7 +199,8 @@ public struct ArtifactGenerator: Sendable {
             sourceLabel: random.bool(probability: 0.2) ? "1" : nil,
             targetLabel: random.bool(probability: 0.2) ? "0..*" : nil,
             label: random.bool(probability: 0.3) ? "link" : nil,
-            origin: "Sources/Generated/Edges.swift"
+            origin: "Sources/Generated/Edges.swift",
+            originLine: 1
         )
     }
 }

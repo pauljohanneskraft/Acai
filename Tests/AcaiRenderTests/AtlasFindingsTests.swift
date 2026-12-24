@@ -86,4 +86,18 @@ struct AtlasFindingsTests {
             identity: "Widget.unused")
         #expect(finding.line == "[Info] Dead Code — Widget.unused: No caller.")
     }
+
+    @Test func anAmbiguousNameKeepsItsIdentityWhenItsLineMoves() {
+        let diagnostic = { (line: Int) in
+            ParseDiagnostic(location: location(line), kind: .unresolvedReference, message: "Ambiguous 'Order'")
+        }
+        #expect(AtlasFinding(diagnostic: diagnostic(3)).identity == AtlasFinding(diagnostic: diagnostic(9)).identity)
+    }
+
+    @Test func aParseErrorStillNamesItsLine() {
+        let diagnostic = { (line: Int) in
+            ParseDiagnostic(location: location(line), kind: .error, message: "could not parse")
+        }
+        #expect(AtlasFinding(diagnostic: diagnostic(3)).identity != AtlasFinding(diagnostic: diagnostic(9)).identity)
+    }
 }

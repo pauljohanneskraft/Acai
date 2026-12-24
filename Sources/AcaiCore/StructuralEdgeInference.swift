@@ -29,7 +29,7 @@ struct StructuralEdgeInference {
                     kind: ownership.kind,
                     source: type.id, target: targetId,
                     targetLabel: ownership.multiplicity, label: member.name,
-                    origin: member.location?.filePath))
+                    origin: member.location?.filePath, originLine: member.location?.line))
             }
         }
         return edges
@@ -46,7 +46,7 @@ struct StructuralEdgeInference {
                     guard targetId != type.id, seen.insert(targetId).inserted else { continue }
                     edges.append(Relationship(
                         kind: .dependency, source: type.id, target: targetId,
-                        origin: member.location?.filePath))
+                        origin: member.location?.filePath, originLine: member.location?.line))
                 }
             }
         }
@@ -62,7 +62,7 @@ struct StructuralEdgeInference {
                 guard targetId != type.id else { continue }
                 edges.append(Relationship(
                     kind: .dependency, source: type.id, target: targetId,
-                    origin: type.location?.filePath))
+                    origin: type.location?.filePath, originLine: type.location?.line))
             }
         }
         return edges

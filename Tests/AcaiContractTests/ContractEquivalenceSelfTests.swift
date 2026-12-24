@@ -53,4 +53,29 @@ struct ContractEquivalenceSelfTests {
             broken != expected,
             "\(testCase) still matches the original with \(perturbation.name)")
     }
+
+    @Test("a relationship's origin line counts as a position", arguments: [
+        (ContractEquivalenceTolerance(), 4, false),
+        (ContractEquivalenceTolerance(lineOffset: 1), 4, true),
+        (ContractEquivalenceTolerance(lineOffset: 1), 5, false),
+        (ContractEquivalenceTolerance(ignoresLocations: true), 9, true)
+    ])
+    func originLineFollowsTheTolerance(
+        tolerance: ContractEquivalenceTolerance, variedLine: Int, matches: Bool
+    ) throws {
+        let original = try ContractArtifactProjection(artifact: artifact(originLine: 3), tolerance: tolerance)
+        let varied = try ContractArtifactProjection(
+            artifact: artifact(originLine: variedLine), tolerance: tolerance.variedSide)
+        #expect((original == varied) == matches)
+    }
+
+    private func artifact(originLine: Int) -> CodeArtifact {
+        CodeArtifact(
+            metadata: .init(sourceLanguage: .swift),
+            relationships: [
+                Relationship(
+                    kind: .composition, source: "Garage", target: "Car",
+                    origin: "Garage.swift", originLine: originLine)
+            ])
+    }
 }

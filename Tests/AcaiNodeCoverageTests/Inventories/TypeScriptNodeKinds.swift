@@ -30,9 +30,7 @@ struct TypeScriptNodeKinds {
             ),
             "required_parameter": .init(
                 name: NamePath(.field("pattern")),
-                requiredChildren: ["accessibility_modifier"],
-                knownIssue: "a constructor parameter property becomes a member with no `location`, so "
-                    + "nothing ties the declaration back to its line"
+                requiredChildren: ["accessibility_modifier"]
             ),
             "variable_declarator": .init(
                 name: NamePath(.field("name")),

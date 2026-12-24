@@ -28,8 +28,6 @@ struct KnownParserIssues {
         ("golden/shop.ts", ["case Category.Food", "case Category.Tool"], unlocatedTypeScriptEnumCase),
         ("contract/enum-cases/typescript.ts", ["case Genre.pop", "case Genre.rock"], unlocatedTypeScriptEnumCase),
         ("contract/enum-raw-value/typescript.ts", ["case Genre.pop"], unlocatedTypeScriptEnumCase),
-        ("golden/shop.ts", ["member Product.base"],
-         "Unfiled: the TypeScript parser gives a constructor parameter property no location"),
         ("golden/shop.js", ["type Legacy", "member Legacy.describe"],
          "Unfiled: the JavaScript parser gives a prototype-built type and its methods no location")
     ].flatMap { subject, declarations, issue in
