@@ -9,65 +9,42 @@ extension CFamilyExtractor {
     // MARK: - Record body
 
     mutating func extractRecordBody(
-        _ body: Node, ownerName: String, defaultAccess: AccessLevel,
-        members: inout [Member], nestedTypes: inout [TypeDeclaration]
+        _ node: Node, ownerName: String, defaultAccess: AccessLevel, body: inout TypeBodyContext
     ) {
         var access = defaultAccess
         // Call sites/assignments resolve after the loop so the scope reflects the full member set.
         var pendingBodies: [(index: Int, body: Node)] = []
-        for child in body.namedChildren() {
-            let addedMembers = members.count
-            let addedNestedTypes = nestedTypes.count
+        for child in node.namedChildren() {
+            let mark = body.mark
             defer {
-                attachDocumentation(
-                    above: child, members: &members, from: addedMembers,
-                    nestedTypes: &nestedTypes, from: addedNestedTypes)
+                body.attachDocumentation(since: mark) { documentation.documentation(above: child, in: context) }
             }
             switch child.nodeType {
             case "access_specifier":
                 access = memberExtractor.accessLevel(from: child) ?? access
             case "field_declaration":
                 appendField(child, ownerName: ownerName, access: access,
-                            members: &members, nestedTypes: &nestedTypes)
+                            members: &body.members, nestedTypes: &body.nestedTypes)
             case "declaration":
                 // tree-sitter-cpp aliases a constructor/destructor *declaration* in a class body to
                 // `declaration`, not `field_declaration` — the shape `Song(std::string title);` takes.
                 if let member = functionMember(from: child, ownerName: ownerName, access: access) {
-                    members.append(member)
+                    body.members.append(member)
                 }
             case "function_definition":
                 appendMethodDefinition(
                     child, ownerName: ownerName, access: access,
-                    members: &members, pendingBodies: &pendingBodies)
+                    members: &body.members, pendingBodies: &pendingBodies)
             case "struct_specifier", "union_specifier", "class_specifier", "enum_specifier":
-                appendNestedType(child, into: &nestedTypes)
+                appendNestedType(child, into: &body.nestedTypes)
             case "template_declaration":
                 appendTemplateMember(child, ownerName: ownerName, access: access,
-                                     members: &members, nestedTypes: &nestedTypes)
+                                     members: &body.members, nestedTypes: &body.nestedTypes)
             default:
                 break
             }
         }
-        attachBodies(pendingBodies, to: &members)
-    }
-
-    /// Documents whatever this one body child produced: a member, several (one `field_declaration`
-    /// can list more than one), or a nested type.
-    private func attachDocumentation(
-        above child: Node,
-        members: inout [Member],
-        from memberIndex: Int,
-        nestedTypes: inout [TypeDeclaration],
-        from nestedIndex: Int
-    ) {
-        guard memberIndex < members.count || nestedIndex < nestedTypes.count,
-              let prose = documentation.documentation(above: child, in: context) else { return }
-        for index in memberIndex..<members.count where members[index].documentation == nil {
-            members[index].documentation = prose
-        }
-        for index in nestedIndex..<nestedTypes.count where nestedTypes[index].documentation == nil {
-            nestedTypes[index].documentation = prose
-        }
+        attachBodies(pendingBodies, to: &body)
     }
 
     private func appendMethodDefinition(
@@ -91,22 +68,17 @@ extension CFamilyExtractor {
 
     /// Resolves and attaches call sites + assignments once the type's full member set is known, so
     /// every stored property is available to the scope.
-    private func attachBodies(_ pendingBodies: [(index: Int, body: Node)], to members: inout [Member]) {
+    private func attachBodies(_ pendingBodies: [(index: Int, body: Node)], to body: inout TypeBodyContext) {
         guard !pendingBodies.isEmpty else { return }
-        let index = MemberIndex(members: members)
-        let scope = CallSiteScope(
-            knownProperties: index.propertyTypes,
-            knownTypeNames: declarations.declaredTypeNames,
-            knownMethodReturnTypes: index.methodReturnTypes
-        )
-        for pending in pendingBodies where pending.index < members.count {
+        let scope = body.callSiteScope(knownTypeNames: declarations.declaredTypeNames)
+        for pending in pendingBodies where pending.index < body.members.count {
             // `+=`: a constructor may already carry member-initializer-list call sites set at append time.
-            members[pending.index].callSites += callSites.callSites(
-                in: pending.body, scope: scope.merging(parameters: members[pending.index].parameters))
-            members[pending.index].assignments = assignments.assignments(in: pending.body)
-            members[pending.index].fieldReads = fieldReads.reads(in: pending.body, scope: scope)
-            members[pending.index].referencedTypeNames = pending.body.referencedTypeNames(in: context)
-            members[pending.index].cyclomaticComplexity =
+            body.members[pending.index].callSites += callSites.callSites(
+                in: pending.body, scope: scope.merging(parameters: body.members[pending.index].parameters))
+            body.members[pending.index].assignments = assignments.assignments(in: pending.body)
+            body.members[pending.index].fieldReads = fieldReads.reads(in: pending.body, scope: scope)
+            body.members[pending.index].referencedTypeNames = pending.body.referencedTypeNames(in: context)
+            body.members[pending.index].cyclomaticComplexity =
                 pending.body.cyclomaticComplexity(branchKinds: Self.branchNodeKinds)
         }
     }

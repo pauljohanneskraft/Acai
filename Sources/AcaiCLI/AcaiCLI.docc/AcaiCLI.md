@@ -282,7 +282,7 @@ acai store main-baseline ./MyProject
 acai store mobile ./MyProject --language kotlin --language java
 ```
 
-**Where it lands:** `~/.acai/analysis/` on macOS. On Linux it's `<documentDirectory>/analysis/`, falling back to a temporary directory if that can't be resolved.
+**Where it lands:** `$ACAI_HOME/analysis/` when `ACAI_HOME` is set. Otherwise `~/.acai/analysis/` on macOS, and on Linux `<documentDirectory>/analysis/`, falling back to a temporary directory if that can't be resolved.
 
 ### `list`
 

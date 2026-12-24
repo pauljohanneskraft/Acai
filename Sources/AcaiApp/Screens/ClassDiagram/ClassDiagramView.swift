@@ -163,8 +163,6 @@ struct ClassDiagramView: View {
         #endif
     }
 
-    /// The Settings tab hosts the re-layout/export actions the toolbar no longer carries; the
-    /// sidebar itself has no canvas state, so those closures stay owned here.
     private var sidebar: ClassDiagramSidebar {
         ClassDiagramSidebar(
             viewModel: viewModel, diagram: diagram, artifact: artifact, tab: $sidebarTab,

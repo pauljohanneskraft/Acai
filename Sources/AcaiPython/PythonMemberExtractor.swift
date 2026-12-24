@@ -33,22 +33,23 @@ struct PythonMemberExtractor {
 
     func callable(_ node: Node, signature: Signature, references: ResolvedReferences) -> Member {
         let name = node.child(byFieldName: "name").map { $0.text(in: context) } ?? "_anonymous"
+        let decoratorNames = Set(signature.decorators.map(\.name))
+        let isProperty = declaresProperty(decorators: signature.decorators)
         var params = signature.parameters
-        if let first = params.first, first.internalName == "self" || first.internalName == "cls" {
+        if let first = params.first, isProperty || first.internalName == "self" || first.internalName == "cls" {
             params.removeFirst()
         }
 
-        let decoratorNames = Set(signature.decorators.map(\.name))
         var kind: MemberKind = (name == "__init__") ? .initializer : .method
         var modifiers: [Modifier] = []
         var isComputed = false
 
-        if decoratorNames.contains("property") || decoratorNames.contains("cached_property")
-            || decoratorNames.contains("setter") || decoratorNames.contains("getter") {
+        if isProperty {
             kind = .property
             isComputed = true
         }
         if decoratorNames.contains("staticmethod") { modifiers.append(.static) }
+        if decoratorNames.contains("classmethod") { modifiers.append(.class) }
         if decoratorNames.contains("abstractmethod") { modifiers.append(.abstract) }
         if decoratorNames.contains("final") { modifiers.append(.final) }
         if decoratorNames.contains("override") { modifiers.append(.override) }
@@ -74,6 +75,20 @@ struct PythonMemberExtractor {
             referencedTypeNames: body?.referencedTypeNames(in: context) ?? [],
             cyclomaticComplexity: body?.cyclomaticComplexity(branchKinds: Self.branchNodeKinds)
         )
+    }
+
+    /// A `cached_property` is no accessor: Python lets an instance assign over its cached value.
+    func accessorRole(decorators: [Annotation]) -> AccessorRole? {
+        let names = Set(decorators.map(\.name))
+        if names.contains("property") || names.contains("getter") { return .getter }
+        if names.contains("setter") { return .setter }
+        if names.contains("deleter") { return .deleter }
+        return nil
+    }
+
+    func declaresProperty(decorators: [Annotation]) -> Bool {
+        accessorRole(decorators: decorators) != nil
+            || decorators.contains { $0.name == "cached_property" }
     }
 
     func field(
@@ -111,14 +126,6 @@ struct PythonMemberExtractor {
             returnTypes.record(returnType.name, for: nameNode.text(in: context))
         }
         return returnTypes.resolved
-    }
-
-    func propertyMap(from fields: [Member]) -> [String: String] {
-        var map: [String: String] = [:]
-        for field in fields {
-            if let typeName = field.type?.name { map[field.name] = typeName }
-        }
-        return map
     }
 
     /// `self.x = …` inside methods is the only place idiomatic Python declares instance attributes,

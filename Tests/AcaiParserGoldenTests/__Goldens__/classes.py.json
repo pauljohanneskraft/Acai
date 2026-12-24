@@ -1116,7 +1116,7 @@
             "line" : 56
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "is_square",
           "parameters" : [
@@ -1247,7 +1247,7 @@
             "line" : 64
           },
           "modifiers" : [
-
+            "class"
           ],
           "name" : "square",
           "parameters" : [

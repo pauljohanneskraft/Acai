@@ -93,16 +93,14 @@ struct JSMemberExtractor {
         var modifiers: [Modifier] = []
         var isComputed = false
 
-        // Excluding the `name` field: a method *called* `get`, `set`, `static` or `async` is not a
-        // getter or a static member, and reading its name as a keyword misclassified it.
-        let nameRange = node.child(byFieldName: "name")?.range
-        for child in node.children() where child.range != nameRange {
+        if accessorRole(node) != nil {
+            isComputed = true
+            kind = .property
+        }
+        for child in keywordChildren(node) {
             let childText = child.text(in: context)
             if let modifier = Self.methodKeywordModifiers[childText] {
                 modifiers.append(modifier)
-            } else if childText == "get" || childText == "set" {
-                isComputed = true
-                kind = .property
             } else if childText == "abstract", isTypeScript {
                 modifiers.append(.abstract)
             }
@@ -117,6 +115,30 @@ struct JSMemberExtractor {
         }
 
         return MethodSignatureInfo(kind: kind, accessLevel: accessLevel, modifiers: modifiers, isComputed: isComputed)
+    }
+
+    func accessorRole(_ node: Node) -> AccessorRole? {
+        for child in keywordChildren(node) {
+            switch child.text(in: context) {
+            case "get":
+                return .getter
+            case "set":
+                return .setter
+            default:
+                continue
+            }
+        }
+        return nil
+    }
+
+    func isStatic(_ node: Node) -> Bool {
+        keywordChildren(node).contains { $0.text(in: context) == "static" }
+    }
+
+    // A method *named* `get`, `set`, `static` or `async` is not a getter or a static member.
+    private func keywordChildren(_ node: Node) -> [Node] {
+        let nameRange = node.child(byFieldName: "name")?.range
+        return node.children().filter { $0.range != nameRange }
     }
 
     // MARK: - Decorators / Annotations

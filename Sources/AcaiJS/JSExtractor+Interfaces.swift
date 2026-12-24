@@ -41,11 +41,16 @@ extension JSExtractor {
     // MARK: - Interface Body
 
     private func parseInterfaceBody(_ bodyNode: Node, into typeDecl: inout TypeDeclaration) {
+        var accessors = PropertyAccessors()
         for child in bodyNode.namedChildren() {
             guard var member = interfaceMember(child) else { continue }
             member.documentation = documentation.documentation(above: child, in: context)
+            if member.isComputed, let role = memberExtractor.accessorRole(child) {
+                accessors.record(role, at: typeDecl.members.count)
+            }
             typeDecl.members.append(member)
         }
+        typeDecl.members = accessors.folding(typeDecl.members)
     }
 
     /// `index_signature` is not modelled, and neither is anything else unlisted.

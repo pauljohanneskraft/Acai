@@ -180,27 +180,18 @@ extension PythonExtractor {
 
     /// Class-body `NAME = value` assignments are enum cases here, not properties.
     private mutating func parseEnumBody(_ body: Node, into decl: inout TypeDeclaration) {
-        let scope = CallSiteScope(knownTypeNames: declarations.declaredTypeNames)
-        for child in body.namedChildren() {
-            switch child.nodeType {
-            case "expression_statement":
-                for assign in child.namedChildren() where assign.nodeType == "assignment" {
-                    guard let left = assign.child(byFieldName: "left"), left.nodeType == "identifier" else { continue }
-                    let rawValue = assign.child(byFieldName: "right").map { $0.text(in: context) }
-                    decl.enumCases.append(EnumCase(
-                        name: left.text(in: context), rawValue: rawValue, location: assign.location(in: context)
-                    ))
-                }
-            case "function_definition":
-                decl.members.append(extractCallable(child, decorators: [], scope: scope))
-            case "decorated_definition":
-                if let def = child.child(byFieldName: "definition"), def.nodeType == "function_definition" {
-                    decl.members.append(extractCallable(def, decorators: extractDecorators(child), scope: scope))
-                }
-            default:
-                break
+        for child in body.namedChildren() where child.nodeType == "expression_statement" {
+            for assign in child.namedChildren() where assign.nodeType == "assignment" {
+                guard let left = assign.child(byFieldName: "left"), left.nodeType == "identifier" else { continue }
+                let rawValue = assign.child(byFieldName: "right").map { $0.text(in: context) }
+                decl.enumCases.append(EnumCase(
+                    name: left.text(in: context), rawValue: rawValue, location: assign.location(in: context)
+                ))
             }
         }
+        appendCallables(
+            collectMethodNodes(body), scope: CallSiteScope(knownTypeNames: declarations.declaredTypeNames), to: &decl
+        )
     }
 }
 
@@ -230,19 +221,28 @@ extension PythonExtractor {
             accessLevel: { PythonName($0).accessLevel }
         ))
 
-        let scope = CallSiteScope(
-            knownProperties: memberExtractor.propertyMap(from: fields),
-            knownTypeNames: declaredTypeNames,
-            // Python fields are frequently untyped (`self.x = …`), so the typed `propertyMap` misses
-            // them — pass every field name so field-read capture (issue #111) sees them all.
-            knownPropertyNames: Set(fields.map(\.name)),
-            knownMethodReturnTypes: memberExtractor.methodReturnTypeMap(fromMethodNodes: methodNodes)
-        )
+        var scope = TypeBodyContext(members: fields).callSiteScope(knownTypeNames: declaredTypeNames)
+        scope.knownMethodReturnTypes = memberExtractor.methodReturnTypeMap(fromMethodNodes: methodNodes)
 
-        decl.members.append(contentsOf: fields)
-        for method in methodNodes {
+        let propertyNames = Set(methodNodes.compactMap { method -> String? in
+            guard memberExtractor.declaresProperty(decorators: method.decorators) else { return nil }
+            return method.node.child(byFieldName: "name")?.text(in: context)
+        })
+        decl.members.append(contentsOf: fields.filter { !propertyNames.contains($0.name) })
+        appendCallables(methodNodes, scope: scope, to: &decl)
+    }
+
+    private func appendCallables(
+        _ methods: [(node: Node, decorators: [Annotation])], scope: CallSiteScope, to decl: inout TypeDeclaration
+    ) {
+        var accessors = PropertyAccessors()
+        for method in methods {
+            if let role = memberExtractor.accessorRole(decorators: method.decorators) {
+                accessors.record(role, at: decl.members.count)
+            }
             decl.members.append(extractCallable(method.node, decorators: method.decorators, scope: scope))
         }
+        decl.members = accessors.folding(decl.members)
     }
 
     private func collectMethodNodes(_ body: Node) -> [(node: Node, decorators: [Annotation])] {

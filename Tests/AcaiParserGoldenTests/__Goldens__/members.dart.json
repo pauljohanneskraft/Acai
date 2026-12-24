@@ -110,7 +110,7 @@
             "line" : 8
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "isTerminal",
           "parameters" : [
@@ -1385,59 +1385,6 @@
 
           ],
           "assignments" : [
-
-          ],
-          "callSites" : [
-
-          ],
-          "cyclomaticComplexity" : 1,
-          "fieldReads" : [
-            {
-              "location" : {
-                "column" : 20,
-                "endLine" : 54,
-                "filePath" : "members.dart",
-                "line" : 54
-              },
-              "name" : "_count"
-            }
-          ],
-          "genericParameters" : [
-
-          ],
-          "isComputed" : true,
-          "kind" : "property",
-          "location" : {
-            "column" : 3,
-            "endLine" : 54,
-            "filePath" : "members.dart",
-            "line" : 54
-          },
-          "modifiers" : [
-
-          ],
-          "name" : "count",
-          "parameters" : [
-
-          ],
-          "referencedTypeNames" : [
-            "_count"
-          ],
-          "type" : {
-            "genericArguments" : [
-
-            ],
-            "isArray" : false,
-            "isOptional" : false,
-            "name" : "int"
-          }
-        },
-        {
-          "accessLevel" : "public",
-          "annotations" : [
-
-          ],
-          "assignments" : [
             {
               "location" : {
                 "column" : 5,
@@ -1460,6 +1407,15 @@
           "fieldReads" : [
             {
               "location" : {
+                "column" : 20,
+                "endLine" : 54,
+                "filePath" : "members.dart",
+                "line" : 54
+              },
+              "name" : "_count"
+            },
+            {
+              "location" : {
                 "column" : 5,
                 "endLine" : 57,
                 "filePath" : "members.dart",
@@ -1475,9 +1431,9 @@
           "kind" : "property",
           "location" : {
             "column" : 3,
-            "endLine" : 56,
+            "endLine" : 54,
             "filePath" : "members.dart",
-            "line" : 56
+            "line" : 54
           },
           "modifiers" : [
 
@@ -1552,7 +1508,7 @@
             "line" : 60
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "atLimit",
           "parameters" : [

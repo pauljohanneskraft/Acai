@@ -1541,7 +1541,7 @@
             "line" : 70
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "isFree",
           "parameters" : [
