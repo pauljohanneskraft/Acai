@@ -36,8 +36,7 @@ extension StateDiagramViewModel {
     }
 
     private func transitionDelta(_ edge: StateLayoutModel.EdgeLayout) -> DeltaStatus? {
-        let transitions = diagram?.transitions ?? []
-        return transitions.indices.contains(edge.id) ? transitionDeltaStatus(transitions[edge.id]) : nil
+        transition(at: edge.id).flatMap(transitionDeltaStatus)
     }
 }
 
