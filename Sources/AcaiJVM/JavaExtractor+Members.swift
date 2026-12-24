@@ -190,6 +190,10 @@ extension JavaExtractor {
             )
         case .enumConstant:
             appendIfPresent(extractEnumConstant(child), to: &context.body.enumCases)
+            appendIfPresent(
+                extractEnumConstantBody(child, enumQualifiedName: context.parentQualifiedName),
+                to: &context.body.nestedTypes
+            )
         case .enumBodyDeclarations:
             extractClassBody(child, context: &context)
         case .annotationTypeElement:
@@ -262,6 +266,34 @@ extension JavaExtractor {
             name: name,
             rawValue: node.child(byFieldName: "arguments")?.argumentListText(in: context),
             location: node.location(in: context)
+        )
+    }
+
+    private mutating func extractEnumConstantBody(_ node: Node, enumQualifiedName: String) -> TypeDeclaration? {
+        guard let bodyNode = node.child(byFieldName: "body"),
+              let nameNode = node.child(byFieldName: "name")
+        else { return nil }
+        let name = nameNode.text(in: context)
+        guard !name.isEmpty else { return nil }
+
+        let outer = declarations.enter(namespace: enumQualifiedName)
+        defer { declarations.leave(outer) }
+
+        let qualifiedTypeName = declarations.qualifiedName(name)
+        let superType = TypeReference(name: enumQualifiedName)
+        declarations.recordSupertypeRelationships(
+            from: qualifiedTypeName, to: [superType], kind: .inheritance
+        )
+
+        var bodyContext = BodyExtractionContext(parentQualifiedName: qualifiedTypeName)
+        extractClassBody(bodyNode, context: &bodyContext)
+
+        return TypeDeclaration(
+            id: qualifiedTypeName, name: name, qualifiedName: qualifiedTypeName, kind: .class,
+            accessLevel: .public, modifiers: [.static, .final], inheritedTypes: [superType],
+            members: bodyContext.body.members, enumCases: bodyContext.body.enumCases,
+            nestedTypes: bodyContext.body.nestedTypes,
+            namespace: declarations.currentNamespace, location: node.location(in: context)
         )
     }
 
