@@ -374,7 +374,7 @@ let package = Package(
         ),
 
         // MARK: Tests
-        // Async waiting primitives shared by every test target that drives concurrent code. No
+        // Async waiting primitives and filesystem/git fixtures shared by the test targets. No
         // swift-testing/XCTest dependency, so it stays usable from both.
         .target(name: "AcaiTestSupport", dependencies: ["CAcaiTestHome"]),
         // Points `ACAI_HOME` at a temporary directory when a test image loads, before any test runs.

@@ -74,11 +74,6 @@ enum CLITestSupport {
         return try #require(root as? AcaiCommand.Dependents)
     }
 
-    static func parseImpactAlias(_ arguments: [String]) throws -> AcaiCommand.Impact {
-        let root = try AcaiCommand.parseAsRoot(["impact"] + arguments)
-        return try #require(root as? AcaiCommand.Impact)
-    }
-
     static func message(for error: Error) -> String {
         AcaiCommand.message(for: error)
     }

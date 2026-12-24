@@ -31,29 +31,12 @@ struct DependentsTool: AnalysisTool {
             artifact: artifact,
             rootType: try arguments.requiredString("type"),
             maxDepth: try arguments.int("depth")).report
-        let payload = Payload(impact: report, health: HealthCheck(artifact: artifact).summary)
+        let payload = Payload(dependents: report, health: HealthCheck(artifact: artifact).summary)
         return .json(try Value(payload))
     }
 
-    /// The `impact` key is the published output shape, so it outlives the tool's old name.
     private struct Payload: Codable {
-        var impact: ImpactAnalysis.Report
+        var dependents: ImpactAnalysis.Report
         var health: HealthCheck.Summary
-    }
-}
-
-/// `acai_impact` — deprecated alias for ``DependentsTool``, left out of `tools/list` so no existing
-/// agent configuration breaks. Remove in the next major release.
-struct ImpactTool: AnalysisTool {
-    let name = "acai_impact"
-    let isDeprecatedAlias = true
-
-    private let dependents = DependentsTool()
-
-    var description: String { dependents.description }
-    var inputSchema: Value { dependents.inputSchema }
-
-    func run(arguments: ToolArguments, cache: AnalysisSnapshotCache) async throws -> ToolOutput {
-        try await dependents.run(arguments: arguments, cache: cache)
     }
 }

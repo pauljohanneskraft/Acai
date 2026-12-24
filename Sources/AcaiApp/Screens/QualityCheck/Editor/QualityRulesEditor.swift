@@ -25,7 +25,7 @@ struct QualityRulesEditor: View {
     @ViewBuilder
     private var scopeEditor: some View {
         VStack(alignment: .leading, spacing: .spacingXS) {
-            Toggle(.app("View.QualityRulesEditor.IncludeGeneratedTypes"), isOn: $rules.includeGeneratedTypes)
+            Toggle(.app("View.QualityRulesEditor.IncludeGeneratedTypes"), isOn: $rules.includeGenerated)
                 .font(.headline)
             Text(.app("View.QualityRulesEditor.WhenOffDefaultMachine"))
                 .font(.caption)

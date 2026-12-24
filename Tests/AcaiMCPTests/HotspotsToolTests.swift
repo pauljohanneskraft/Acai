@@ -4,6 +4,7 @@
 import Foundation
 import MCP
 import Testing
+import AcaiTestSupport
 @testable import AcaiMCP
 
 @Suite("Hotspots Tool")
@@ -12,7 +13,7 @@ struct HotspotsToolTests {
     /// `Hot.swift` is touched by three commits and branches; `Cold.swift` is touched once and does
     /// not. The parentless root commit contributes no touches, so `Seed.md` carries it.
     private func buildRepository(in directory: URL) throws {
-        try git(["init", "-q", "--initial-branch=main"], in: directory)
+        try GitRepositoryFixture(directory: directory).initialize()
         try write("Seed.md", "seed\n", in: directory)
         try commit("seed", in: directory)
 
@@ -43,29 +44,11 @@ struct HotspotsToolTests {
     }
 
     private func write(_ name: String, _ contents: String, in directory: URL) throws {
-        try contents.write(to: directory.appendingPathComponent(name), atomically: true, encoding: .utf8)
+        try GitRepositoryFixture(directory: directory).write(name, contents)
     }
 
     private func commit(_ message: String, in directory: URL) throws {
-        try git(["add", "-A"], in: directory)
-        try git(["commit", "-q", "-m", message], in: directory)
-    }
-
-    private func git(_ arguments: [String], in directory: URL) throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = arguments
-        process.currentDirectoryURL = directory
-        process.environment = [
-            "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.com",
-            "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.com",
-            "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"
-        ]
-        process.standardOutput = Pipe()
-        process.standardError = Pipe()
-        try process.run()
-        process.waitUntilExit()
-        #expect(process.terminationStatus == 0, "git \(arguments.joined(separator: " "))")
+        try GitRepositoryFixture(directory: directory).commitAll(message)
     }
 
     @Test func rankedListMatchesTheCLIReportsStructure() async throws {

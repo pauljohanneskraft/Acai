@@ -34,6 +34,8 @@ public struct AnalysisStore: Sendable {
         public var sourcePath: String
         public var fingerprint: CodeStateFingerprint
         public var writtenAt: Date
+        /// Reuse keys on this, not on the release version, which two differently-parsing builds share.
+        var build: ToolBuild
 
         public init(
             artifact: CodeArtifact,
@@ -41,22 +43,30 @@ public struct AnalysisStore: Sendable {
             fingerprint: CodeStateFingerprint,
             writtenAt: Date = Date()
         ) {
+            self.init(
+                artifact: artifact, sourcePath: sourcePath, fingerprint: fingerprint,
+                writtenAt: writtenAt, build: .current)
+        }
+
+        init(
+            artifact: CodeArtifact,
+            sourcePath: String,
+            fingerprint: CodeStateFingerprint,
+            writtenAt: Date = Date(),
+            build: ToolBuild
+        ) {
             self.formatVersion = Self.currentFormatVersion
             self.artifact = artifact
             self.sourcePath = sourcePath
             self.fingerprint = fingerprint
             self.writtenAt = writtenAt
+            self.build = build
         }
 
-        /// Whether this entry can be used as-is for `sourcePath` at `fingerprint`, given the
-        /// current tool version — a mismatch on any of the three means "re-analyze", never a
-        /// stale result decoded as if it were current.
-        public func isCurrent(
-            sourcePath: String, fingerprint: CodeStateFingerprint, toolVersion: String
-        ) -> Bool {
+        public func isCurrent(sourcePath: String, fingerprint: CodeStateFingerprint) -> Bool {
             self.sourcePath == sourcePath
                 && self.fingerprint == fingerprint
-                && artifact.metadata.toolVersion == toolVersion
+                && build == .current
         }
     }
 

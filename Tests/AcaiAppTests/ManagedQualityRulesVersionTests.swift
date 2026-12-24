@@ -18,7 +18,7 @@ struct ManagedQualityRulesVersionTests {
     func savedRulesDeclareTheCurrentVersion() throws {
         try withTempStoreDir { dir in
             let store = ProjectStore(baseDir: dir)
-            let url = try store.saveManagedRules(QualityRules(includeGeneratedTypes: true), forCodebase: UUID())
+            let url = try store.saveManagedRules(QualityRules(includeGenerated: true), forCodebase: UUID())
             let yaml = try String(contentsOf: url, encoding: .utf8)
             #expect(yaml.contains("version: \(QualityRules.currentVersion)"))
         }

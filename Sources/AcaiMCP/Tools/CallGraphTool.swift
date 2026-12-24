@@ -26,6 +26,7 @@ struct CallGraphTool: AnalysisTool {
         ]
         properties.merge(EnumArgument<CallGraphMode>.mode.property) { $1 }
         properties.merge(generatedScopeProperty) { $1 }
+        properties.merge(topProperty("Metrics mode: report only the top N hottest methods.")) { $1 }
         return objectSchema(extraProperties: properties)
     }
 
@@ -37,6 +38,7 @@ struct CallGraphTool: AnalysisTool {
         case .metrics:
             let scope = try resolvedCallGraphScope(try arguments.string("scope"))
             let report = CallGraphMetrics(artifact: artifact, scope: scope).report
+                .boundedToTop(try arguments.int("top"))
             return .json(try Value(MetricsPayload(callGraph: report, health: health)))
         case .cycles:
             let scope = try resolvedCallGraphScope(try arguments.string("scope"))

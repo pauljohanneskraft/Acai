@@ -34,7 +34,9 @@ struct AtlasTool: AnalysisTool {
                     "type": "integer",
                     "description": .string(maxNodesDescription)
                 ]
-            ]) { _, new in new }.merging(EnumArgument<ThemeOption>.theme.property) { $1 },
+            ]) { _, new in new }
+                .merging(EnumArgument<ThemeOption>.theme.property) { $1 }
+                .merging(generatedScopeProperty) { $1 },
             required: ["path", "output"])
     }
 
@@ -71,7 +73,8 @@ struct AtlasTool: AnalysisTool {
             scale: scale,
             palette: theme.palette,
             languages: languages,
-            maxNodes: maxNodes
+            maxNodes: maxNodes,
+            includeGenerated: rules.includeGenerated
         ).pages(for: artifact)
 
         let document = AtlasDocument(

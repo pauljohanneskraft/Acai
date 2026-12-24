@@ -141,7 +141,7 @@ struct CycleWitnessTests {
     @Test func starterRulesListEachKnownDebtCyclesHops() {
         let graph = GraphView(
             artifact: twoModuleCycle(), languageResolver: LanguageConfigurationResolver(single: .test))
-        let yaml = StarterQualityRules(graph: graph).yaml
+        let yaml = StarterQualityRules(graph: graph, includeGenerated: false).yaml
         #expect(yaml.contains("#   known debt: Core → Infra → Core"))
         #expect(yaml.contains("#     Core → Infra via A → B (aggregation) at Sources/Core/A.swift:12"))
     }

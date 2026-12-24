@@ -10,8 +10,10 @@ struct AnalysisStoreTests {
         return (AnalysisStore(directory: directory), directory)
     }
 
-    private func makeArtifact(toolVersion: String = "1.0.0") -> CodeArtifact {
-        CodeArtifact(metadata: .init(sourceLanguage: .swift, filePaths: ["Foo.swift"], toolVersion: toolVersion))
+    private func makeArtifact() -> CodeArtifact {
+        CodeArtifact(metadata: .init(
+            sourceLanguage: .swift, filePaths: ["Foo.swift"],
+            toolVersion: AcaiConstants.standard.toolVersion))
     }
 
     private let fingerprint = CodeStateFingerprint.fileSystem(
@@ -124,21 +126,39 @@ struct AnalysisStoreTests {
 
     // MARK: - Freshness
 
-    @Test func entryIsCurrentOnlyWhenPathFingerprintAndToolVersionAllMatch() throws {
-        let entry = AnalysisStore.Entry(artifact: makeArtifact(toolVersion: "1.0.0"), sourcePath: "/tmp/proj",
+    @Test func entryIsCurrentOnlyWhenPathFingerprintAndBuildAllMatch() throws {
+        let entry = AnalysisStore.Entry(artifact: makeArtifact(), sourcePath: "/tmp/proj",
             fingerprint: fingerprint)
 
-        #expect(entry.isCurrent(sourcePath: "/tmp/proj", fingerprint: fingerprint, toolVersion: "1.0.0"))
-        #expect(!entry.isCurrent(sourcePath: "/tmp/other", fingerprint: fingerprint, toolVersion: "1.0.0"))
-        #expect(!entry.isCurrent(sourcePath: "/tmp/proj", fingerprint: .git(headCommitSHA: "x", isDirty: false),
-            toolVersion: "1.0.0"))
-        #expect(!entry.isCurrent(sourcePath: "/tmp/proj", fingerprint: fingerprint, toolVersion: "2.0.0"))
+        #expect(entry.isCurrent(sourcePath: "/tmp/proj", fingerprint: fingerprint))
+        #expect(!entry.isCurrent(sourcePath: "/tmp/other", fingerprint: fingerprint))
+        #expect(!entry.isCurrent(sourcePath: "/tmp/proj", fingerprint: .git(headCommitSHA: "x", isDirty: false)))
     }
 
-    @Test func entryWithMismatchedToolVersionIsNeverCurrent() throws {
+    /// One release's builds share a `toolVersion` but can parse differently, so freshness keys on the build.
+    @Test func entryWrittenByAnotherBuildOfTheSameReleaseIsNeverCurrent() throws {
         let entry = AnalysisStore.Entry(
-            artifact: makeArtifact(toolVersion: "0.9.0"), sourcePath: "/tmp/proj", fingerprint: fingerprint)
-        #expect(!entry.isCurrent(sourcePath: "/tmp/proj", fingerprint: fingerprint, toolVersion: "1.0.0"))
+            artifact: makeArtifact(), sourcePath: "/tmp/proj", fingerprint: fingerprint,
+            build: ToolBuild(toolVersion: AcaiConstants.standard.toolVersion, executable: nil))
+
+        #expect(entry.artifact.metadata.toolVersion == AcaiConstants.standard.toolVersion)
+        #expect(!entry.isCurrent(sourcePath: "/tmp/proj", fingerprint: fingerprint))
+    }
+
+    /// A missing build stamp makes the entry unreadable, so the store reports nothing and the caller re-analyzes.
+    @Test func entryWithoutABuildStampIsDropped() throws {
+        let (store, directory) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try store.write(makeArtifact(), sourcePath: "/tmp/proj", fingerprint: fingerprint)
+        let url = try #require(FileManager.default
+            .contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+            .first { $0.pathExtension == "json" })
+        var object = try #require(
+            try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        object["build"] = nil
+        try JSONSerialization.data(withJSONObject: object).write(to: url)
+
+        #expect(store.lookup(forResolvedPath: "/tmp/proj") == .absent)
     }
 
     // MARK: - Per-file parse cache

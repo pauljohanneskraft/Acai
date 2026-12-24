@@ -20,7 +20,8 @@ struct DependentsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
             var cmd = try CLITestSupport.parseDependents(
-                ["Repository", "--source", dir.path, "--language", "swift", "--output", output.path])
+                ["Repository", "--source", dir.path, "--language", "swift",
+                 "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"found\" : true"))
@@ -34,7 +35,8 @@ struct DependentsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
             var cmd = try CLITestSupport.parseDependents(
-                ["Repository", "--source", dir.path, "--language", "swift", "--output", output.path])
+                ["Repository", "--source", dir.path, "--language", "swift",
+                 "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
@@ -48,7 +50,7 @@ struct DependentsCommandTests {
             try CLITestSupport.writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
             var cmd = try CLITestSupport.parseDependents(
-                ["Broken", "--source", dir.path, "--language", "swift", "--output", output.path])
+                ["Broken", "--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
@@ -56,31 +58,10 @@ struct DependentsCommandTests {
         }
     }
 
-    @Test func deprecatedImpactAliasReportsTheSameDependents() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
-            let output = dir.appendingPathComponent("impact.json")
-            var cmd = try CLITestSupport.parseImpactAlias(
-                ["Repository", "--source", dir.path, "--language", "swift", "--output", output.path])
-            try await cmd.run()
-            let contents = try String(contentsOf: output, encoding: .utf8)
-            #expect(contents.contains("\"found\" : true"))
-            #expect(contents.contains("Service"))
-            #expect(contents.contains("\"blastRadius\""))
+    @Test func theRemovedImpactAliasIsNoLongerACommand() {
+        #expect(throws: (any Error).self) {
+            try AcaiCommand.parseAsRoot(["impact", "SomeType", "--from", "x.json"])
         }
-    }
-
-    @Test func deprecatedImpactAliasValidatesItsSource() throws {
-        #expect {
-            _ = try CLITestSupport.parseImpactAlias(["SomeType"])
-        } throws: { error in
-            CLITestSupport.message(for: error).contains("Either --from or --source")
-        }
-    }
-
-    @Test func deprecatedImpactAliasIsHiddenFromHelp() {
-        let help = AcaiCommand.helpMessage()
-        #expect(help.contains("dependents"))
-        #expect(!help.contains("impact"))
+        #expect(!AcaiCommand.helpMessage().contains("impact"))
     }
 }
