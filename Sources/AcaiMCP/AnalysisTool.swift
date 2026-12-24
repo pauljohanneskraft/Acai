@@ -55,9 +55,13 @@ extension AnalysisTool {
         do {
             let yaml = try String(contentsOf: URL(fileURLWithPath: rulesPath), encoding: .utf8)
             return try YAMLDecoder().decode(QualityRules.self, from: yaml)
-        } catch let error as DecodingError {
-            throw MCPError.invalidParams("Invalid quality rules in \(rulesPath): \(error.readableDescription)")
         } catch {
+            if let refusal = UnsupportedRulesVersion(unwrapping: error) {
+                throw MCPError.invalidParams("Could not read quality rules from \(rulesPath): \(refusal)")
+            }
+            if let decoding = error as? DecodingError {
+                throw MCPError.invalidParams("Invalid quality rules in \(rulesPath): \(decoding.readableDescription)")
+            }
             throw MCPError.invalidParams(
                 "Could not read quality rules from \(rulesPath): \(error.localizedDescription)")
         }

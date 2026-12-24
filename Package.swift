@@ -176,7 +176,7 @@ let package = Package(
     ] + optionalProducts,
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
-        .package(url: "https://github.com/tree-sitter/swift-tree-sitter", from: "0.9.0"),
+        .package(url: "https://github.com/tree-sitter/swift-tree-sitter", from: "0.10.0"),
         .package(url: "https://github.com/fwcd/tree-sitter-kotlin", from: "0.3.0"),
         .package(url: "https://github.com/tree-sitter/tree-sitter-typescript", from: "0.21.0"),
         .package(url: "https://github.com/tree-sitter/tree-sitter-java", from: "0.21.0"),

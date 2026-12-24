@@ -8,7 +8,7 @@ import AcaiLibrary
 struct RulesFileExamplesTests {
 
     private let topLevelKeys = [
-        "forbidden", "cycles", "budgets", "layers", "contracts", "movements", "includeGenerated"
+        "version", "forbidden", "cycles", "budgets", "layers", "contracts", "movements", "includeGenerated"
     ]
 
     private var repositoryRoot: URL {

@@ -21,20 +21,18 @@ struct PythonCallSiteSyntax: CallSiteSyntax {
     func resolveCallSite(_ node: Node, scope: CallSiteScope) -> CallSite? {
         guard node.nodeType == "call", let funcNode = node.child(byFieldName: "function") else { return nil }
 
-        // Bare call `name(...)`: a declared or capitalised type name is a construction targeting the
-        // class's fixed `__init__` member — speculative unless declared in-file, so a library class
-        // (`Path()`) stays out of coverage. Anything else records no receiver type, so the diagram
-        // layers resolve it to a top-level function or drop it (e.g. a builtin); Python has no
-        // implicit receiver, so it stays `.free` rather than `.selfDispatch`.
+        // Bare call `name(...)`: a declared or capitalised type name is a construction —
+        // speculative unless declared in-file, so a library class (`Path()`) stays out of coverage.
+        // Anything else records no receiver type, so the diagram layers resolve it to a top-level
+        // function or drop it (e.g. a builtin); Python has no implicit receiver, so it stays `.free`
+        // rather than `.selfDispatch`.
         if funcNode.nodeType == "identifier" {
             let name = funcNode.text(in: context)
             let location = node.location(in: context)
             guard !declaredFunctionNames.contains(name),
-                  let construction = scope.constructionCallSite(
-                    typeName: name, methodName: "__init__", location: location)
+                  let construction = scope.constructionCallSite(typeName: name, location: location)
             else {
-                return scope.bareCall(
-                    named: name, implicitSelf: false, constructorMethodName: { _ in "__init__" }, location: location)
+                return scope.bareCall(named: name, implicitSelf: false, constructs: true, location: location)
             }
             return construction
         }

@@ -187,7 +187,8 @@ extension DartMemberExtractor {
             accessLevel: DartName(name).accessLevel,
             modifiers: modifiers,
             parameters: parameters,
-            location: node.location(in: context)
+            location: node.location(in: context),
+            isNamedConstructor: name != parentName
         )
     }
 

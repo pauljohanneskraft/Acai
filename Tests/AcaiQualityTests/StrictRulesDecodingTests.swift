@@ -24,7 +24,7 @@ struct StrictRulesDecodingTests {
 
     @Test func everyDocumentedSectionStillDecodes() throws {
         let rules = try decode("""
-        {"forbidden": [], "cycles": {"scope": "modules"}, "budgets": [], "contracts": [],
+        {"version": 1, "forbidden": [], "cycles": {"scope": "modules"}, "budgets": [], "contracts": [],
          "movements": [], "includeGenerated": true}
         """)
         #expect(rules.includeGenerated == true)
@@ -35,6 +35,13 @@ struct StrictRulesDecodingTests {
         let message = try #require(decodeFailure(#"{"budgts": []}"#))
         #expect(message.contains("'budgts'"))
         #expect(message.contains("budgets"))
+    }
+
+    @Test func anUnrecognisedKeyBesideTheVersionIsRejectedNamingTheVersionAsAccepted() throws {
+        let message = try #require(decodeFailure(#"{"version": 1, "budgts": []}"#))
+        #expect(message.contains("'budgts'"))
+        #expect(!message.contains("'version'"))
+        #expect(message.contains("version"))
     }
 
     @Test func theEarlierIncludeGeneratedTypesSpellingIsRejected() throws {
@@ -61,7 +68,7 @@ struct StrictRulesDecodingTests {
         let encoded = try #require(
             try JSONSerialization.jsonObject(with: try JSONEncoder().encode(populated)) as? [String: Any])
 
-        #expect(encoded.keys.count == 7)
+        #expect(encoded.keys.count == 8)
         #expect(throws: Never.self) {
             _ = try JSONDecoder().decode(QualityRules.self, from: try JSONEncoder().encode(populated))
         }
