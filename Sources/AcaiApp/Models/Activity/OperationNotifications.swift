@@ -7,7 +7,6 @@ import AppKit
 import UIKit
 #endif
 
-/// Whether the user is looking at the app right now.
 struct AppForeground {
     @MainActor
     var isFrontmost: Bool {
@@ -19,7 +18,6 @@ struct AppForeground {
     }
 }
 
-/// Posts a finished operation as a local notification, with its address along in `userInfo`.
 struct UserNotificationScheduler: OperationNotificationScheduling {
     /// `nonisolated`: conforming to a `@MainActor` protocol isolates the type, and the delegate is not.
     nonisolated static let addressKey = "de.kraftsoftware.Acai.address"
@@ -70,8 +68,10 @@ extension ActivityCenter {
     /// Only the shipping app calls this: a test process has no notification centre to reach.
     func announceFinishedOperations(namingCodebasesFrom store: ProjectStore) {
         UNUserNotificationCenter.current().delegate = OperationNotificationDelegate.standard
-        codebaseName = { @MainActor [weak store] codebaseID in
-            store?.projects.flatMap(\.codebases).first { $0.id == codebaseID }?.name
+        locateCodebase = { @MainActor [weak store] codebaseID in
+            store?.projects.lazy.compactMap { project in
+                project.codebases.first { $0.id == codebaseID }.map { (projectID: project.id, name: $0.name) }
+            }.first
         }
         notifier = OperationNotifier(
             scheduler: UserNotificationScheduler(),

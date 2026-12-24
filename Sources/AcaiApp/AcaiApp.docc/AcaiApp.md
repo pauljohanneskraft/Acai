@@ -148,10 +148,14 @@ or isn't an Açaí link at all, the app says so and stays where it was.
 
 ## Notifications
 
-Indexing a large codebase, cloning a remote and exporting an atlas all keep running while you work
-elsewhere, so each one tells you how it went if the app is no longer in front of you. The
-notification names the codebase and says in words whether the work finished or failed; acting on it
-opens that codebase at `acai://codebase/<id>`, the same address **Copy Link** gives you.
+Indexing a large codebase, cloning a remote and exporting an atlas each tell you how they went if
+the app is no longer in front of you when they end. On macOS that work keeps running while you are
+in another app. On iOS and iPadOS the system suspends the app soon after you leave it, so the work
+pauses until you return, and a notification arrives only for work that ends in that short window.
+The notification names the codebase and says in words whether the work finished or failed; acting
+on it opens that codebase at `acai://codebase/<id>`, the same address **Copy Link** gives you. A
+clone that failed added no codebase, so its notification opens the project instead. Adding a remote
+clones it and then indexes it, and announces that once.
 
 Nothing is announced while you are looking at the app — the activity list already shows it — and
 nothing notifies you about work you cancelled. The app asks for permission when the first such

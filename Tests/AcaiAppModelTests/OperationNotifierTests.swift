@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import AcaiAppModel
 
-/// Records what the system's notification centre would have been asked to do.
 @MainActor
 private final class RecordingScheduler: OperationNotificationScheduling {
     var grants: Bool
@@ -31,10 +30,11 @@ private final class RecordingScheduler: OperationNotificationScheduling {
 @Suite("Finished-operation notifications")
 @MainActor
 struct OperationNotifierTests {
+    private let projectID = UUID(uuidString: "33333333-3333-3333-3333-333333333333")!
     private let codebaseID = UUID(uuidString: "44444444-4444-4444-4444-444444444444")!
 
     private func operation(_ work: NotifiableOperation.Work = .reindex) -> NotifiableOperation {
-        NotifiableOperation(work: work, codebaseID: codebaseID, codebaseName: "Açaí")
+        NotifiableOperation(work: work, projectID: projectID, codebaseID: codebaseID, codebaseName: "Açaí")
     }
 
     private func notifier(_ scheduler: RecordingScheduler, frontmost: Bool) -> OperationNotifier {
@@ -88,6 +88,55 @@ struct OperationNotifierTests {
         let notice = try #require(scheduler.posted.first)
         #expect(notice.address == .codebase(codebaseID))
         #expect(notice.address.url.absoluteString == "acai://codebase/44444444-4444-4444-4444-444444444444")
+    }
+
+    @Test func actingOnAFailedCloneAddressesTheProjectItWasFor() async throws {
+        let scheduler = RecordingScheduler()
+        let notifier = notifier(scheduler, frontmost: false)
+        notifier.started(operation(.clone))
+        notifier.finished(operation(.clone), outcome: .failed)
+        await notifier.flushPending()
+        let notice = try #require(scheduler.posted.first)
+        #expect(notice.address == .project(projectID))
+        #expect(notice.address.url.absoluteString == "acai://project/33333333-3333-3333-3333-333333333333")
+    }
+
+    @Test(arguments: [OperationCompletionNotice.Outcome.succeeded, .failed])
+    func theIndexFollowingAnAnnouncedCloneIsNotAnnouncedAgain(_ outcome: OperationCompletionNotice.Outcome) async {
+        let scheduler = RecordingScheduler()
+        let notifier = notifier(scheduler, frontmost: false)
+        notifier.started(operation(.clone))
+        notifier.finished(operation(.clone), outcome: .succeeded)
+        notifier.started(operation(.reindex))
+        notifier.finished(operation(.reindex), outcome: outcome)
+        notifier.started(operation(.reindex))
+        notifier.finished(operation(.reindex), outcome: .succeeded)
+        await notifier.flushPending()
+        #expect(scheduler.posted.map(\.operation.work) == [.clone, .reindex])
+    }
+
+    @Test func aCancelledIndexAfterACloneLeavesTheNextIndexAnnounced() async {
+        let scheduler = RecordingScheduler()
+        let notifier = notifier(scheduler, frontmost: false)
+        notifier.started(operation(.clone))
+        notifier.finished(operation(.clone), outcome: .succeeded)
+        notifier.started(operation(.reindex))
+        notifier.finished(operation(.reindex), outcome: nil)
+        notifier.started(operation(.reindex))
+        notifier.finished(operation(.reindex), outcome: .succeeded)
+        await notifier.flushPending()
+        #expect(scheduler.posted.map(\.operation.work) == [.clone, .reindex])
+    }
+
+    @Test func aFailedCloneLeavesTheNextIndexAnnounced() async {
+        let scheduler = RecordingScheduler()
+        let notifier = notifier(scheduler, frontmost: false)
+        notifier.started(operation(.clone))
+        notifier.finished(operation(.clone), outcome: .failed)
+        notifier.started(operation(.reindex))
+        notifier.finished(operation(.reindex), outcome: .succeeded)
+        await notifier.flushPending()
+        #expect(scheduler.posted.map(\.operation.work) == [.clone, .reindex])
     }
 
     @Test func aRefusalIsRespectedSilently() async {

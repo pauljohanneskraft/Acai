@@ -8,6 +8,8 @@ public final class OperationNotifier {
     private var authorization: Task<Bool, Never>?
     /// Each notice awaits the one before it, so they arrive in the order they finished.
     private var lastPost: Task<Void, Never>?
+    /// Codebases whose clone was announced; the index that follows it says nothing more.
+    private var announcedClones: Set<UUID> = []
 
     public init(
         scheduler: any OperationNotificationScheduling,
@@ -23,9 +25,13 @@ public final class OperationNotifier {
         authorization = Task { await scheduler.requestAuthorization() }
     }
 
-    /// A cancelled operation reaches no outcome and is never announced.
-    public func finished(_ operation: NotifiableOperation, outcome: OperationCompletionNotice.Outcome) {
-        guard !isFrontmost(), let authorization else { return }
+    /// `outcome` is `nil` for a cancelled operation.
+    public func finished(_ operation: NotifiableOperation, outcome: OperationCompletionNotice.Outcome?) {
+        let followsClone = operation.work == .reindex && announcedClones.remove(operation.codebaseID) != nil
+        guard let outcome, !followsClone, !isFrontmost(), let authorization else { return }
+        if operation.work == .clone, outcome == .succeeded {
+            announcedClones.insert(operation.codebaseID)
+        }
         let notice = OperationCompletionNotice(operation: operation, outcome: outcome)
         let scheduler = scheduler
         let previous = lastPost

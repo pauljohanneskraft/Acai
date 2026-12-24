@@ -14,10 +14,8 @@ final class ActivityCenter: ObservableObject {
 
     /// Where a failed ledger write is reported.
     var onPersistenceFailure: (@MainActor (any Error) -> Void)?
-    /// Announces work that finished while the app was away; `nil` announces nothing, as a test wants.
     var notifier: OperationNotifier?
-    /// How a codebase is named in its notification.
-    var codebaseName: (@MainActor (UUID) -> String?)?
+    var locateCodebase: (@MainActor (UUID) -> (projectID: UUID, name: String)?)?
 
     private let store: InterruptedOperationStore?
     private var ledger = ActivityLedger()
@@ -99,7 +97,7 @@ final class ActivityCenter: ObservableObject {
         defer {
             operations.removeAll { $0.id == id }
             end(id, succeeded: outcome == .succeeded)
-            if let notifiable, let outcome {
+            if let notifiable {
                 notifier?.finished(notifiable, outcome: outcome)
             }
         }
@@ -121,15 +119,17 @@ final class ActivityCenter: ObservableObject {
         case .exportAtlas(let codebaseID):
             return notifiable(.exportAtlas, codebaseID: codebaseID)
         case .clone(let request):
-            return NotifiableOperation(work: .clone, codebaseID: request.codebaseID, codebaseName: request.name)
+            return NotifiableOperation(
+                work: .clone, projectID: request.projectID, codebaseID: request.codebaseID, codebaseName: request.name)
         case .pull, .switchRef:
             return nil
         }
     }
 
     private func notifiable(_ work: NotifiableOperation.Work, codebaseID: UUID) -> NotifiableOperation? {
-        guard let codebaseName = codebaseName?(codebaseID) else { return nil }
-        return NotifiableOperation(work: work, codebaseID: codebaseID, codebaseName: codebaseName)
+        guard let codebase = locateCodebase?(codebaseID) else { return nil }
+        return NotifiableOperation(
+            work: work, projectID: codebase.projectID, codebaseID: codebaseID, codebaseName: codebase.name)
     }
 
     private func awaitCancellable<T: Sendable>(_ task: Task<T, any Error>) async throws -> T? {
