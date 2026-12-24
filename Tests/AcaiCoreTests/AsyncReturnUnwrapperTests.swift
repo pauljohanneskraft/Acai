@@ -45,6 +45,13 @@ struct AsyncReturnUnwrapperTests {
         #expect(unwrapper.unwrapped(array) == array)
     }
 
+    @Test func anOptionalWrapperIsUnwrappedWhenTheLanguageSaysSo() {
+        let lenient = AsyncReturnUnwrapper(wrapperNames: ["Future"], unwrapsOptionalWrapper: true)
+        let optional = TypeReference(
+            name: "Future", genericArguments: [TypeReference(name: "User")], isOptional: true)
+        #expect(lenient.unwrapped(optional) == TypeReference(name: "User"))
+    }
+
     @Test func aTypeThatIsNotAWrapperIsLeftAlone() {
         let stream = TypeReference(name: "Stream", genericArguments: [TypeReference(name: "User")])
         #expect(unwrapper.unwrapped(stream) == stream)

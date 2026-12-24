@@ -152,7 +152,7 @@ final class DeclarationVisitor: SyntaxVisitor {
         let isNested = functionBodyDepth > 0
         functionBodyDepth += 1
         if isNested {
-            scope.mergeNestedFunctionParameters(from: node.signature.parameterClause)
+            scope.enterNestedFunction(parameterClause: node.signature.parameterClause)
             return .visitChildren
         }
         scope.resetCallSiteState(
@@ -163,7 +163,10 @@ final class DeclarationVisitor: SyntaxVisitor {
 
     override func visitPost(_ node: FunctionDeclSyntax) {
         functionBodyDepth -= 1
-        guard functionBodyDepth == 0 else { return }
+        guard functionBodyDepth == 0 else {
+            scope.exitScope()
+            return
+        }
         var member = members.extractFunction(
             from: node, callSites: scope.callSiteState.pendingCallSites,
             assignments: scope.callSiteState.pendingAssignments, fieldReads: scope.callSiteState.pendingFieldReads)
@@ -187,14 +190,63 @@ final class DeclarationVisitor: SyntaxVisitor {
 
     override func visitPost(_ node: OptionalBindingConditionSyntax) {
         guard functionBodyDepth > 0 else { return }
-        scope.endConditionBinding()
+        scope.endConditionBinding(node)
+    }
+
+    override func visitPost(_ node: MatchingPatternConditionSyntax) {
+        scope.bindUnproven(DeclaredNames(in: node.pattern).names)
+    }
+
+    // MARK: - Lexical Scopes
+
+    override func visit(_ node: CodeBlockSyntax) -> SyntaxVisitorContinueKind {
+        scope.enterBlock(node)
+        return .visitChildren
+    }
+
+    override func visitPost(_ node: CodeBlockSyntax) {
+        scope.exitScope()
+    }
+
+    override func visit(_ node: IfExprSyntax) -> SyntaxVisitorContinueKind {
+        scope.enterIf(node)
+        return .visitChildren
+    }
+
+    override func visitPost(_ node: IfExprSyntax) {
+        scope.exitScope()
+    }
+
+    override func visit(_ node: WhileStmtSyntax) -> SyntaxVisitorContinueKind {
+        scope.enterScope()
+        return .visitChildren
+    }
+
+    override func visitPost(_ node: WhileStmtSyntax) {
+        scope.exitScope()
+    }
+
+    override func visit(_ node: SwitchCaseSyntax) -> SyntaxVisitorContinueKind {
+        scope.enterScope()
+        scope.bindUnproven(DeclaredNames(in: node.label).names)
+        return .visitChildren
+    }
+
+    override func visitPost(_ node: SwitchCaseSyntax) {
+        scope.exitScope()
+    }
+
+    override func visit(_ node: ClosureExprSyntax) -> SyntaxVisitorContinueKind {
+        scope.enterClosure(node, enclosingTypeName: typeStack.last?.name)
+        return .visitChildren
+    }
+
+    override func visitPost(_ node: ClosureExprSyntax) {
+        scope.exitScope()
     }
 
     override func visit(_ node: VariableDeclSyntax) -> SyntaxVisitorContinueKind {
-        guard functionBodyDepth == 0 else {
-            scope.beginLocalBindings(node.bindings)
-            return .visitChildren
-        }
+        guard functionBodyDepth == 0 else { return .visitChildren }
         var extractedMembers = attachingInitializerReferencedTypes(
             to: members.extractVariable(from: node), from: node)
         // A binding is either stored or computed, never both, so unconditional attachment is safe.
@@ -211,7 +263,7 @@ final class DeclarationVisitor: SyntaxVisitor {
 
     override func visitPost(_ node: VariableDeclSyntax) {
         guard functionBodyDepth == 0 else {
-            scope.endLocalBindings()
+            scope.endLocalBindings(node.bindings)
             return
         }
     }

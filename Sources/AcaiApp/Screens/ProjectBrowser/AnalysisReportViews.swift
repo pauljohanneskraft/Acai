@@ -151,8 +151,25 @@ struct HealthReportView: View {
             if !report.discoveredRoots.isEmpty {
                 DiscoveredRootsView(roots: report.discoveredRoots, isFallbackOnly: report.isFallbackOnly)
             }
+            resolution
             diagnostics
         }
+    }
+
+    private var resolution: some View {
+        let percent = Int((report.resolutionScore * 100).rounded())
+        let ambiguous = report.ambiguousNameCount
+        return Label {
+            Text(.app("View.HealthReportView.NameResolution \(percent) \(ambiguous)"))
+        } icon: {
+            Image(systemName: "arrow.triangle.branch")
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("healthReport.resolutionScore")
+        .accessibilityLabel(
+            Text(.app("View.HealthReportView.NameResolutionLabel \(percent) \(ambiguous)")))
     }
 
     @ViewBuilder private var diagnostics: some View {

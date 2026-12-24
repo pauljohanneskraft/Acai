@@ -20,6 +20,8 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
     /// **excluded from identity** (`==`/`hash`): two edges between the same pair are "the same edge"
     /// regardless of which file declared them, so dedup, diffing and set membership ignore it.
     public var origin: String?
+    /// Line in ``origin`` of the declaration that produced this edge. Provenance only, like ``origin``.
+    public var originLine: Int?
 
     public init(
         kind: Kind,
@@ -28,7 +30,8 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
         sourceLabel: String? = nil,
         targetLabel: String? = nil,
         label: String? = nil,
-        origin: String? = nil
+        origin: String? = nil,
+        originLine: Int? = nil
     ) {
         self.kind = kind
         self.source = source
@@ -37,9 +40,10 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
         self.targetLabel = targetLabel
         self.label = label
         self.origin = origin
+        self.originLine = originLine
     }
 
-    /// Identity ignores `origin` (provenance metadata, not part of what the edge *is*).
+    /// Identity ignores `origin` and `originLine` (provenance metadata, not part of what the edge *is*).
     public static func == (lhs: Relationship, rhs: Relationship) -> Bool {
         lhs.kind == rhs.kind && lhs.source == rhs.source && lhs.target == rhs.target
             && lhs.sourceLabel == rhs.sourceLabel && lhs.targetLabel == rhs.targetLabel

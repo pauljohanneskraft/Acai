@@ -38,7 +38,7 @@ extension CodeArtifact {
                 resolvedRelationships.append(
                     Relationship(
                         kind: .conformance, source: targetId, target: inherited.name,
-                        origin: ext.location?.filePath)
+                        origin: ext.location?.filePath, originLine: ext.location?.line)
                 )
             }
         }

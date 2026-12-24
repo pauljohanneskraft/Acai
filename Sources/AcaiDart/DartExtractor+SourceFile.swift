@@ -78,11 +78,11 @@ extension DartExtractor {
                 break
             case "initialized_identifier_list":
                 declarations.globalVariables.append(contentsOf:
-                    extractFieldsFromIdentifierList(child, info: pendingGlobalInfo.resolvingNullableType()))
+                    extractFieldsFromIdentifierList(child, info: pendingGlobalInfo))
                 pendingGlobalInfo = DartTypeReferenceResolver.DeclarationInfo()
             case "static_final_declaration_list":
                 declarations.globalVariables.append(contentsOf:
-                    extractStaticFinalFields(child, info: pendingGlobalInfo.resolvingNullableType()))
+                    extractStaticFinalFields(child, info: pendingGlobalInfo))
                 pendingGlobalInfo = DartTypeReferenceResolver.DeclarationInfo()
             case "final_builtin", "const_builtin", "type_identifier", "generic_type",
                  "function_type", "void_type", "type_arguments", "nullable_type", "inferred_type":

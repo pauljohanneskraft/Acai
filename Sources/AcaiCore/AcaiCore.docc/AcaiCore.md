@@ -88,6 +88,7 @@ the existing plugins for a template.
 - ``Member``
 - ``Relationship``
 - ``EnumCase``
+- ``Annotation``
 - ``AccessLevel``
 - ``TypeKind``
 - ``Modifier``
@@ -108,6 +109,7 @@ the existing plugins for a template.
 - ``LanguageRegistry``
 - ``GeneratedCodeFilter``
 - ``NamePattern``
+- ``ReferenceOwnership``
 
 ### Project discovery
 

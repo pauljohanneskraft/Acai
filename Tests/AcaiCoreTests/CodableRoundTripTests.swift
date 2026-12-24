@@ -89,7 +89,7 @@ struct CodableRoundTripTests {
             ],
             genericParameters: [GenericParameter(name: "T")],
             isComputed: false,
-            annotations: ["@discardableResult"]
+            annotations: [Annotation(name: "discardableResult")]
         )
         let decoded = try roundTrip(original)
         #expect(original == decoded)
@@ -139,7 +139,7 @@ struct CodableRoundTripTests {
                 TypeDeclaration(id: "Inner", name: "Inner", qualifiedName: "MyModule.MyClass.Inner",
                                 kind: .struct, accessLevel: .public)
             ],
-            annotations: ["@Observable"],
+            annotations: [Annotation(name: "Observable")],
             namespace: "MyModule",
             location: SourceLocation(filePath: "MyClass.swift", line: 1, column: 1)
         )

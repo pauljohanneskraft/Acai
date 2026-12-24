@@ -11,6 +11,9 @@ struct CFamilyDeclarator {
     var isFunction = false
     var parameters: [Parameter] = []
     var isArray = false
+    /// Levels of `*` bound to the declared type; a function's own pointers belong to its return type.
+    var pointerDepth = 0
+    var arrayExtents: [Int?] = []
 }
 
 // MARK: - CFamilyTypeReferenceResolver
@@ -24,7 +27,8 @@ struct CFamilyTypeReferenceResolver {
         "identifier", "field_identifier", "type_identifier", "qualified_identifier",
         "pointer_declarator", "reference_declarator", "array_declarator", "function_declarator",
         "parenthesized_declarator", "init_declarator", "operator_name", "destructor_name",
-        "operator_cast", "template_function"
+        "operator_cast", "template_function", "abstract_pointer_declarator", "abstract_reference_declarator",
+        "abstract_array_declarator", "abstract_function_declarator", "abstract_parenthesized_declarator"
     ]
 
     private static let memberDeclaratorTypes: Set<String> = [
@@ -50,22 +54,34 @@ struct CFamilyTypeReferenceResolver {
         case "identifier", "field_identifier", "type_identifier", "namespace_identifier",
              "operator_name", "destructor_name", "qualified_identifier", "template_function":
             return CFamilyDeclarator(name: node.text(in: context))
-        case "function_declarator":
+        case "function_declarator", "abstract_function_declarator":
             var info = parseDeclarator(node.child(byFieldName: "declarator"))
             info.isFunction = true
             info.parameters = parseParameterList(node.child(byFieldName: "parameters"))
+            info.pointerDepth = 0
             return info
-        case "array_declarator":
+        case "array_declarator", "abstract_array_declarator":
             var info = parseDeclarator(childDeclarator(of: node))
             info.isArray = true
+            info.arrayExtents.append(arrayExtent(of: node))
             return info
-        case "pointer_declarator", "reference_declarator", "parenthesized_declarator":
+        case "pointer_declarator", "abstract_pointer_declarator":
+            var info = parseDeclarator(childDeclarator(of: node))
+            info.pointerDepth += 1
+            return info
+        case "reference_declarator", "parenthesized_declarator",
+             "abstract_reference_declarator", "abstract_parenthesized_declarator":
             return parseDeclarator(childDeclarator(of: node))
         case "init_declarator":
             return parseDeclarator(node.child(byFieldName: "declarator"))
         default:
             return CFamilyDeclarator(name: node.text(in: context))
         }
+    }
+
+    private func arrayExtent(of node: Node) -> Int? {
+        guard let size = node.child(byFieldName: "size"), size.nodeType == "number_literal" else { return nil }
+        return Int(size.text(in: context))
     }
 
     private func childDeclarator(of node: Node) -> Node? {
@@ -102,17 +118,20 @@ struct CFamilyTypeReferenceResolver {
 
     // MARK: - Type references
 
-    /// Builds a `TypeReference` from a declaration's `type` node, folding in array-ness from the
-    /// declarator so collection edges are inferred for `Foo bar[]`.
     func typeReference(from typeNode: Node?, declarator: CFamilyDeclarator) -> TypeReference? {
         guard let typeNode, var ref = baseTypeReference(typeNode) else { return nil }
-        if declarator.isArray {
-            ref = TypeReference(
-                name: ref.name, genericArguments: ref.genericArguments,
-                isOptional: ref.isOptional, isArray: true
-            )
-        }
+        ref.isArray = ref.isArray || declarator.isArray
+        ref.pointerDepth += declarator.pointerDepth
+        ref.arrayExtents += declarator.arrayExtents
         return ref
+    }
+
+    /// Reads a `type_descriptor`'s abstract declarator (`Engine *`, `Key*` in `std::vector<Key*>`).
+    func typeReference(fromDescriptor node: Node) -> TypeReference? {
+        guard node.nodeType == "type_descriptor" else { return baseTypeReference(node) }
+        return typeReference(
+            from: node.child(byFieldName: "type") ?? node.namedChildren().first,
+            declarator: parseDeclarator(node.child(byFieldName: "declarator")))
     }
 
     func baseTypeReference(_ node: Node) -> TypeReference? {
@@ -138,10 +157,9 @@ struct CFamilyTypeReferenceResolver {
         // `std::optional<T>` is C++'s optional, not a container of `T`: it holds nothing or one value.
         // Reported as `T?` so it renders and relates like every other language's nullable type,
         // instead of as an aggregation with `*` multiplicity.
-        if Self.optionalTemplateNames.contains(base), let wrapped = arguments.first, arguments.count == 1 {
-            return TypeReference(
-                name: wrapped.name, genericArguments: wrapped.genericArguments,
-                isOptional: true, isArray: wrapped.isArray)
+        if Self.optionalTemplateNames.contains(base), var wrapped = arguments.first, arguments.count == 1 {
+            wrapped.isOptional = true
+            return wrapped
         }
         return TypeReference(name: base, genericArguments: arguments)
     }
@@ -152,14 +170,7 @@ struct CFamilyTypeReferenceResolver {
         guard let list = node.firstDescendant(withType: "template_argument_list") else { return [] }
         var arguments: [TypeReference] = []
         for arg in list.namedChildren() {
-            // A template argument is usually a `type_descriptor` wrapping the type, but the grammar
-            // also yields bare type nodes; handle both.
-            let typeNode = arg.nodeType == "type_descriptor"
-                ? (arg.child(byFieldName: "type") ?? arg.namedChildren().first)
-                : arg
-            if let typeNode, let ref = baseTypeReference(typeNode) {
-                arguments.append(ref)
-            }
+            if let ref = typeReference(fromDescriptor: arg) { arguments.append(ref) }
         }
         return arguments
     }

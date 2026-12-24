@@ -1,3 +1,4 @@
+import AcaiCore
 import ArgumentParser
 import Foundation
 import Testing
@@ -76,5 +77,22 @@ struct AnalyzeHealthCommandTests {
             #expect(contents.contains("sources: Sources"))
             #expect(!contents.contains("No build system recognised"))
         }
+    }
+
+    @Test func humanOutputCountsDistinctAmbiguousNamesRatherThanDiagnostics() {
+        let ambiguous = { (name: String, file: String) in
+            ParseDiagnostic(
+                location: SourceLocation(filePath: file, line: 1, column: 1),
+                kind: .unresolvedReference, message: "Ambiguous type reference '\(name)'")
+        }
+        let artifact = CodeArtifact(
+            metadata: .init(
+                sourceLanguage: .init(rawValue: "swift"),
+                parseDiagnostics: [
+                    ambiguous("Order", "A.swift"), ambiguous("Order", "B.swift"), ambiguous("Item", "A.swift")
+                ]))
+        let text = HealthTextReport(report: HealthCheck(artifact: artifact).report).render()
+
+        #expect(text.contains("(2 ambiguous name(s))"))
     }
 }

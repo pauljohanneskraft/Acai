@@ -125,6 +125,12 @@ Index a codebase and return a summary: languages, type and relationship counts, 
 | `includeGenerated` | boolean | |
 | `health` | boolean | Return the full parse-health report (trust score + diagnostics with `file:line`) instead of the summary. |
 
+The report carries two scores. `score` is parse trust, lowered only by `error`, `missing`,
+`unreadable` and `skipped`; `resolutionScore` is scored the same way over `unresolvedReference`
+alone, so a name several declared types share shows up as a resolution problem rather than dragging
+parse trust down. An ambiguous name is reported once per file that references it, at the `file:line`
+of a declaration there that mentions it; `ambiguousNameCount` counts the distinct names.
+
 The `health: true` report also says which scope the parse ran over, under `discoveredRoots`: one
 entry per project root discovery claimed, each with its `path` (relative to the analysed folder,
 `"."` for the folder itself), the `detector` that claimed it, its `languages`, the `sourceDirs` it
@@ -231,7 +237,8 @@ Enumerate types and members matching a selector, each with a `file:line` jump ta
 | `module`, `type` | string — glob (`*`, `?`) |
 | `kind` | `class` \| `actor` \| `struct` \| `enum` \| `protocol` \| `interface` \| `trait` \| `typeAlias` \| `object` \| `extension` \| `annotation` \| `module` \| `record` \| `mixin` |
 | `minAccess` | `public` \| `open` \| `internal` \| `protected` \| `private` \| `filePrivate` \| `packagePrivate` |
-| `stereotype`, `annotation` | string |
+| `stereotype` | string |
+| `annotation` | string — matched case-insensitively on the annotation's simple name: `Entity`, `@Entity` and `javax.persistence.Entity` all select `@Entity(name = "x")` |
 | `minMembers`, `minNesting` | integer |
 | `memberKind` | `property` \| `method` \| `initializer` \| `deinitializer` \| `subscript` |
 | `minParameters` | integer |
@@ -363,7 +370,7 @@ One parse per project path, shared by every tool in the process. This is what ma
 - **`refresh: true`** forces a re-parse. Rarely needed, since the signature detects edits on its own. It bypasses the per-file cache below as well.
 - **Lifetime is the process.** No eviction, no expiry. Cross-session baselines have to go through `acai store` on the CLI.
 - **Concurrent calls serialise safely.** Two simultaneous calls on an uncached project queue rather than parsing twice.
-- **A whole-tree signature miss doesn't mean a full reparse.** Underneath it, a per-file cache keyed on each file's own path, modification time and size lives alongside the project's entry in `~/.acai/analysis` — editing one file in a large project reparses only that file on the next call. Enrichment and cross-file resolution still run over the whole project, so a warm result is identical to a cold one. The cache is discarded wholesale whenever the tool is upgraded or rebuilt, and removed with the project's entry.
+- **A whole-tree signature miss doesn't mean a full reparse.** Underneath it, a per-file cache keyed on each file's own path, modification time and size lives alongside the project's entry in `~/.acai/analysis` (`$ACAI_HOME/analysis` when `ACAI_HOME` is set) — editing one file in a large project reparses only that file on the next call. Enrichment and cross-file resolution still run over the whole project, so a warm result is identical to a cold one. The cache is discarded wholesale whenever the tool is upgraded or rebuilt, and removed with the project's entry.
 - `path` may be a `.json` artifact instead of a directory — that's how `acai_diff` consumes baselines.
 
 > ⚠️ **`languages` is not part of the cache key.** Calling `acai_analyze(path: X, languages: ["swift"])` and then `acai_metrics(path: X, languages: ["kotlin"])` silently returns the **Swift-filtered** artifact — the language filter only takes effect on a cache miss. If you need to switch language filters on the same path, pass `refresh: true`. (`includeGenerated` is applied after the cache and is safe to vary freely.)

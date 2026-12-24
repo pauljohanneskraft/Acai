@@ -60,6 +60,19 @@ struct ArtifactInvariantTests {
             .metadata.parseDiagnostics)
     }
 
+    @Test("Every diagnostic the generated corpus produces carries a file path")
+    func everyDiagnosticCarriesAFilePath() {
+        for seed in ArtifactInvariantSeeds.standard.seeds {
+            let enriched = ArtifactGenerator(seed: seed).makeArtifact()
+                .enriched(configuration: configuration)
+            for diagnostic in enriched.metadata.parseDiagnostics {
+                #expect(
+                    !diagnostic.location.filePath.isEmpty,
+                    "seed \(seed) produced a \(diagnostic.kind.rawValue) diagnostic with no file path")
+            }
+        }
+    }
+
     @Test("Flattening keeps every type exactly once, under a unique id")
     func flatteningPreservesEveryTypeUnderAUniqueID() {
         for seed in ArtifactInvariantSeeds.standard.seeds {

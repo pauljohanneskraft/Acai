@@ -14,8 +14,7 @@ struct ClassDiagramSidebar: View {
     let diagram: GeneratedDiagram
     let artifact: CodeArtifact
     @Binding var tab: ClassDiagramSidebarTab
-    /// Re-layout/Save as Freeform/Export Image moved here from the toolbar; the canvas state
-    /// (scale/offset) they need stays owned by `ClassDiagramView`, so it hands in closures instead.
+    /// The canvas state (scale/offset) these actions need is owned by `ClassDiagramView`.
     let onRelayout: () -> Void
     let onSaveAsFreeform: () -> Void
     let onExportImage: () -> Void

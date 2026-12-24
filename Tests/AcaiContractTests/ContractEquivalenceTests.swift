@@ -55,7 +55,14 @@ struct ContractEquivalenceTests {
     static let plan = ContractEquivalencePlan(corpus: corpus)
 
     /// Case description → issue; an entry whose case passes again fails the suite.
-    static let knownIssues: [String: String] = [:]
+    static let knownIssues: [String: String] = {
+        let misreadClass = "Unfiled: tree-sitter-kotlin reads a class with two annotations as an expression when "
+            + "another class follows, so its declaration is lost without a parse error"
+        return [
+            "annotation/kotlin: joined before abstract-type": misreadClass,
+            "abstract-type/kotlin: joined after annotation": misreadClass
+        ]
+    }()
 
     @Test("a rewrite that cannot change what a snippet declares does not change its model",
           arguments: plan.cases)

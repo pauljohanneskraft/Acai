@@ -28,12 +28,23 @@ public struct ParseDiagnostic: Codable, Equatable, Hashable, Sendable {
         /// The file was not valid UTF-8 and was analysed with each invalid byte replaced by U+FFFD.
         case lossyDecoding
 
-        /// Whether a diagnostic of this kind lowers ``HealthCheck``'s score.
+        /// True when the source could not be read as written.
         public var lowersTrust: Bool {
             switch self {
-            case .error, .missing, .unresolvedReference, .unreadable, .skipped, .invalidPattern:
+            case .error, .missing, .unreadable, .skipped:
                 true
-            case .incompleteDiscovery, .lossyDecoding:
+            case .unresolvedReference, .invalidPattern, .incompleteDiscovery, .lossyDecoding:
+                false
+            }
+        }
+
+        /// True when the source parsed but a name in it could not be bound to one declared type.
+        public var lowersResolution: Bool {
+            switch self {
+            case .unresolvedReference:
+                true
+            case .error, .missing, .unreadable, .skipped, .invalidPattern, .incompleteDiscovery,
+                 .lossyDecoding:
                 false
             }
         }
