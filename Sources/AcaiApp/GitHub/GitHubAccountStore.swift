@@ -66,7 +66,7 @@ final class GitHubAccountStore: ObservableObject {
             try tokenStore.save(updated)
             self.account = updated
         } catch {
-            // A failed refresh leaves the previously-known scopes/expiry in place rather than
+            // A failed refresh leaves the stored scopes/expiry in place rather than
             // clearing them — a transient network hiccup shouldn't make a working feature look broken.
         }
     }

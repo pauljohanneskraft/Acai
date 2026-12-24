@@ -206,12 +206,12 @@ extension KotlinExtractor {
                 type: constructorParam.parameter.type, annotations: constructorParam.annotations
             ))
         }
+        let primaryConstructor = Member(
+            name: "init", kind: .initializer, accessLevel: ctorAccess,
+            parameters: ctorParams.map(\.parameter), location: (ctorNode ?? nameNode).location(in: context)
+        )
         if !ctorParams.isEmpty {
-            typeDecl.members.append(Member(
-                name: "init", kind: .initializer,
-                accessLevel: ctorAccess,
-                parameters: ctorParams.map(\.parameter)
-            ))
+            typeDecl.members.append(primaryConstructor)
         }
 
         for supertype in supertypes {
@@ -220,7 +220,7 @@ extension KotlinExtractor {
             ))
         }
         if let body = node.firstChild(withType: "class_body") {
-            extractBody(body, into: &typeDecl)
+            extractBody(body, into: &typeDecl, primaryConstructor: primaryConstructor)
         }
         return typeDecl
     }
@@ -333,13 +333,43 @@ extension KotlinExtractor {
         if let body = node.firstChild(withType: "enum_class_body") {
             for child in body.namedChildren() where child.nodeType == "enum_entry" {
                 guard var enumCase = memberExtractor.enumEntry(child) else { continue }
-                enumCase.documentation = documentation.documentation(above: child, in: context)
+                let prose = documentation.documentation(above: child, in: context)
+                enumCase.documentation = prose
                 typeDecl.enumCases.append(enumCase)
+                if var entryType = extractEnumEntryBody(child, enumQualifiedName: qualifiedTypeName) {
+                    entryType.documentation = prose
+                    typeDecl.nestedTypes.append(entryType)
+                }
             }
             extractBody(body, into: &typeDecl, skipEnumEntries: true)
         } else if let body = node.firstChild(withType: "class_body") {
             extractBody(body, into: &typeDecl)
         }
+        return typeDecl
+    }
+
+    private mutating func extractEnumEntryBody(_ node: Node, enumQualifiedName: String) -> TypeDeclaration? {
+        guard let bodyNode = node.firstChild(withType: "class_body"),
+              let nameNode = node.firstChild(withType: "simple_identifier")
+        else { return nil }
+        let name = nameNode.text(in: context)
+        guard !name.isEmpty else { return nil }
+
+        let outer = declarations.enter(namespace: enumQualifiedName)
+        defer { declarations.leave(outer) }
+
+        let qualifiedTypeName = declarations.qualifiedName(name)
+        let superType = TypeReference(name: enumQualifiedName)
+        declarations.recordSupertypeRelationships(
+            from: qualifiedTypeName, to: [superType], kind: .inheritance
+        )
+
+        var typeDecl = TypeDeclaration(
+            id: qualifiedTypeName, name: name, qualifiedName: qualifiedTypeName, kind: .class,
+            accessLevel: .public, modifiers: [.static, .final], inheritedTypes: [superType],
+            namespace: declarations.currentNamespace, location: node.location(in: context)
+        )
+        extractBody(bodyNode, into: &typeDecl)
         return typeDecl
     }
 

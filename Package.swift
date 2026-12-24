@@ -47,10 +47,7 @@ optionalTargets.append(
 cliOptionalDependencies.append(.target(name: "AcaiRender", condition: .when(platforms: [.macOS])))
 mcpOptionalDependencies.append(.target(name: "AcaiRender", condition: .when(platforms: [.macOS])))
 
-// MARK: Real git engine (libgit2 via SwiftGitX), `AcaiApp`-only — pure git, no code analysis.
-// Only `AcaiApp` needs this, so it's scoped here like `AcaiRender`, keeping `AcaiCLI`/`AcaiMCP`'s
-// Linux builds (and the cost of compiling libgit2 from source) out of every target that doesn't
-// need it.
+// MARK: Real git engine (libgit2 via SwiftGitX) — pure git, no code analysis.
 optionalTargets.append(
     .target(
         name: "AcaiGit",
@@ -130,6 +127,10 @@ optionalTargets.append(
         dependencies: [
             "AcaiApp", "AcaiCore", "AcaiRender", "AcaiDiagram", "AcaiPNGComparison", "AcaiTestSupport",
             "AcaiArtifactGenerator",
+            // `LocalizationCatalogTests` reads the app's sources as syntax trees.
+            .product(name: "SwiftSyntax", package: "swift-syntax"),
+            .product(name: "SwiftParser", package: "swift-syntax"),
+            .product(name: "SwiftOperators", package: "swift-syntax"),
         ],
         // The render snapshot tests' committed goldens (read by file path, not `Bundle.module` — see
         // `ViewSnapshot.swift`); declared so SwiftPM doesn't warn about unhandled non-Swift files.
@@ -141,7 +142,7 @@ optionalTargets.append(
 // Hoisted out of the `Package(...)` literal below: concatenating there leaves that one expression
 // too large for the manifest to type-check in reasonable time.
 let mcpTestDependencies: [Target.Dependency] =
-    ["AcaiMCP", "AcaiLibrary", "AcaiCore"] + mcpOptionalDependencies
+    ["AcaiMCP", "AcaiLibrary", "AcaiCore", "AcaiTestSupport"] + mcpOptionalDependencies
 
 let package = Package(
     name: "Acai",
@@ -176,7 +177,7 @@ let package = Package(
     ] + optionalProducts,
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
-        .package(url: "https://github.com/tree-sitter/swift-tree-sitter", from: "0.9.0"),
+        .package(url: "https://github.com/tree-sitter/swift-tree-sitter", from: "0.10.0"),
         .package(url: "https://github.com/fwcd/tree-sitter-kotlin", from: "0.3.0"),
         .package(url: "https://github.com/tree-sitter/tree-sitter-typescript", from: "0.21.0"),
         .package(url: "https://github.com/tree-sitter/tree-sitter-java", from: "0.21.0"),
@@ -199,9 +200,8 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-docc-plugin", from: "1.4.0"),
         // The official Swift MCP SDK — the JSON-RPC/stdio transport behind the `AcaiMCP` entry point.
         .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "0.12.1"),
-        // A real git engine (libgit2) for `AcaiGit` — clone/fetch/checkout/diff, replacing GitHub
-        // zipball downloads and shelling out to `/usr/bin/git`. Not `SwiftGit2` (no working SPM+iOS
-        // story: SPM support is an unmerged PR there, and forks that add it break on iOS because
+        // A real git engine (libgit2) for `AcaiGit` — clone/fetch/checkout/diff. Not `SwiftGit2` (no
+        // working SPM+iOS story: SPM support is an unmerged PR there, and forks that add it break on iOS because
         // newer libgit2 needs `libpcre`, which the iOS SDK doesn't ship). SwiftGitX's own libgit2
         // dependency vendors PCRE/zlib from source and uses SecureTransport/CommonCrypto instead of
         // OpenSSL/mbedTLS, so it builds cleanly on both macOS and iOS with nothing to fetch/link.
@@ -374,12 +374,15 @@ let package = Package(
         ),
 
         // MARK: Tests
-        // Async waiting primitives shared by every test target that drives concurrent code. A pure
-        // leaf — no swift-testing/XCTest dependency, so it stays usable from both.
-        .target(name: "AcaiTestSupport", dependencies: []),
+        // Async waiting primitives shared by every test target that drives concurrent code. No
+        // swift-testing/XCTest dependency, so it stays usable from both.
+        .target(name: "AcaiTestSupport", dependencies: ["CAcaiTestHome"]),
+        // Points `ACAI_HOME` at a temporary directory when a test image loads, before any test runs.
+        // C because only a load-time constructor runs that early.
+        .target(name: "CAcaiTestHome"),
         // MARK: Seeded generator of random-but-valid `CodeArtifact`s, for the property-based
-        // invariant tests. Its own target rather than part of `AcaiTestSupport`, which is a pure leaf
-        // with no `AcaiCore` dependency. Used only by test targets.
+        // invariant tests. Its own target rather than part of `AcaiTestSupport`, which has no
+        // `AcaiCore` dependency. Used only by test targets.
         .target(name: "AcaiArtifactGenerator", dependencies: ["AcaiCore"]),
         .testTarget(name: "AcaiCoreTests", dependencies: ["AcaiCore", "AcaiTestSupport"]),
         // Java's grammar alone exercises every shared seam, so no plugin is needed.
@@ -420,7 +423,10 @@ let package = Package(
             exclude: ["Fixtures"]
         ),
         // `AcaiMCP` is here for `LanguageSurfaceParityTests`, which compares the CLI and MCP language lists.
-        .testTarget(name: "AcaiCLITests", dependencies: ["AcaiCLI", "AcaiCore", "AcaiLibrary", "AcaiMCP"]),
+        .testTarget(
+            name: "AcaiCLITests",
+            dependencies: ["AcaiCLI", "AcaiCore", "AcaiLibrary", "AcaiMCP", "AcaiTestSupport"]
+        ),
         .testTarget(name: "AcaiMCPTests", dependencies: mcpTestDependencies),
         .testTarget(
             name: "AcaiAppModelTests",
@@ -445,6 +451,27 @@ let package = Package(
             name: "AcaiContractTests",
             dependencies: ["AcaiLibrary", "AcaiCore"],
             exclude: ["Features"]
+        ),
+
+        // MARK: Checks each parsed artifact against its own source, reading both other test targets' corpora.
+        .testTarget(name: "AcaiSourceFidelityTests", dependencies: ["AcaiLibrary", "AcaiCore"]),
+
+        // MARK: Extractor node-kind coverage, read by path (via `#filePath`) like the parser goldens.
+        .testTarget(
+            name: "AcaiNodeCoverageTests",
+            dependencies: [
+                "AcaiLibrary",
+                "AcaiCore",
+                "AcaiTreeSitter",
+                .product(name: "TreeSitterJava", package: "tree-sitter-java"),
+                .product(name: "TreeSitterKotlin", package: "tree-sitter-kotlin"),
+                .product(name: "TreeSitterTypeScript", package: "tree-sitter-typescript"),
+                .product(name: "TreeSitterDart", package: "tree-sitter-dart"),
+                .product(name: "TreeSitterPython", package: "tree-sitter-python"),
+                .product(name: "TreeSitterC", package: "tree-sitter-c"),
+                .product(name: "TreeSitterCPP", package: "tree-sitter-cpp"),
+            ],
+            exclude: ["Fixtures"]
         ),
 
         // MARK: Golden-file regression tests for the checked-in Examples/ exports.

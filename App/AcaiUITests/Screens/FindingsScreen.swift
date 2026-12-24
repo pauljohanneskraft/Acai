@@ -21,8 +21,8 @@ final class FindingsScreen {
     /// accessibility tree (confirmed via a live UI-test run).
     var showSuppressedToggle: XCUIElement { app.descendants(matching: .any)["findings.showSuppressedToggle"] }
     var authorshipOperation: AsyncOperation { AsyncOperation(app: app, identifierPrefix: "findings.authorship") }
-    var suppressionSaveLoadedIndicator: XCUIElement {
-        app.descendants(matching: .any)["findings.suppressionSave.loaded"]
+    var suppressionSaveOperation: AsyncOperation {
+        AsyncOperation(app: app, identifierPrefix: "findings.suppressionSave")
     }
 
     /// `kind` is a `Finding.Kind.rawValue` (`"violation"`, `"deadCode"`, `"health"`).

@@ -20,7 +20,7 @@
             "filePath" : "module.py",
             "line" : 24
           },
-          "methodName" : "__init__",
+          "methodName" : "Settings",
           "receiver" : {
             "type" : {
               "_0" : "Settings"
@@ -286,7 +286,9 @@
     {
       "accessLevel" : "public",
       "annotations" : [
-        "decorated_target"
+        {
+          "name" : "decorated_target"
+        }
       ],
       "assignments" : [
 
@@ -732,7 +734,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 4,
   "types" : [
     {
       "accessLevel" : "public",
