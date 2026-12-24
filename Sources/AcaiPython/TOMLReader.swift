@@ -1,6 +1,6 @@
 /// A TOML reader scoped to what `pyproject.toml`'s package-layout tables need: table headers,
 /// arrays of tables, dotted keys, strings, arrays and inline tables. It exists instead of a
-/// dependency because that is the whole of what is read here — see issue #340.
+/// dependency because that is the whole of what is read here.
 struct TOMLReader: Sendable {
     private enum Step: Equatable {
         case key(String)

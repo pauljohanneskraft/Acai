@@ -1,7 +1,7 @@
 /// Infers a type's structural relationship edges from its declared members. Instantiate with the
 /// language's type-name classification and an id resolver, then ask for a type's ``edges(for:)``:
 ///
-/// - properties/subscripts → composition (scalar) or aggregation (collection),
+/// - properties/subscripts → the ownership the language's configuration gives the reference,
 /// - method/initializer parameter & return types → dependency (deduped per type),
 /// - a `typealias` target → dependency on its underlying type.
 struct StructuralEdgeInference {
@@ -22,15 +22,13 @@ struct StructuralEdgeInference {
         var edges: [Relationship] = []
         for member in type.members where member.kind == .property || member.kind == .subscript {
             guard let typeRef = member.type else { continue }
-            for refName in referencedTypeNames(from: typeRef) {
+            for (refName, ownership) in heldTypeNames(from: typeRef) {
                 let targetId = resolveId(refName)
                 guard targetId != type.id else { continue }
-                let isCollection = typeRef.isArray || configuration.isCollectionType(typeRef.name)
-                let multiplicity: String = isCollection ? "*" : (typeRef.isOptional ? "0..1" : "1")
                 edges.append(Relationship(
-                    kind: isCollection ? .aggregation : .composition,
+                    kind: ownership.kind,
                     source: type.id, target: targetId,
-                    targetLabel: multiplicity, label: member.name,
+                    targetLabel: ownership.multiplicity, label: member.name,
                     origin: member.location?.filePath, originLine: member.location?.line))
             }
         }
@@ -71,14 +69,22 @@ struct StructuralEdgeInference {
     }
 
     /// Type names referenced by a `TypeReference` (incl. generic args), excluding names the language's
-    /// `configuration` classifies as primitives or collection containers.
+    /// `configuration` classifies as primitives, collection containers or ownership wrappers.
     func referencedTypeNames(from ref: TypeReference) -> [String] {
-        var names: [String] = []
-        if !configuration.isPrimitive(ref.name) && !configuration.isCollectionType(ref.name) {
-            names.append(ref.name)
+        heldTypeNames(from: ref).map(\.name)
+    }
+
+    private func heldTypeNames(
+        from ref: TypeReference, through outer: ReferenceOwnership = .byValue
+    ) -> [(name: String, ownership: ReferenceOwnership)] {
+        let held = outer.holding(configuration.ownership(of: ref))
+        var names: [(name: String, ownership: ReferenceOwnership)] = []
+        if !configuration.isPrimitive(ref.name) && !configuration.isCollectionType(ref.name)
+            && configuration.ownership(wrapping: ref.name) == nil {
+            names.append((ref.name, held))
         }
         for arg in ref.genericArguments {
-            names.append(contentsOf: referencedTypeNames(from: arg))
+            names.append(contentsOf: heldTypeNames(from: arg, through: held))
         }
         return names
     }

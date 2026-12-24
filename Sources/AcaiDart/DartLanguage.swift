@@ -38,10 +38,10 @@ extension DartCodeParser {
                         "didchangedependencies", "didupdatewidget"
                     ]
                 ]),
-            // `Thing()` now resolves through `CallSiteScope.bareCall`'s constructor opt-in, and
-            // `Thing.named()` already resolved like any other `TypeName.method()` static call — both
-            // target the constructor, named after the type itself (or the named-constructor suffix).
-            // An `operator []` is extracted as a method and is scanned as one.
+            // `Thing()` resolves through `CallSiteScope.bareCall`'s constructor opt-in and
+            // `Thing.named()` like any other `TypeName.method()` static call — both target the
+            // constructor, named after the type (or the named-constructor suffix). An `operator []`
+            // is a method.
             deadCodeMemberKinds: [.method, .initializer]
         )
     }

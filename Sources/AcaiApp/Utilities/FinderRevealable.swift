@@ -1,14 +1,10 @@
 import SwiftUI
 
-/// Reveals a codebase-relative file path in Finder (macOS only) — a value you instantiate and call
-/// `reveal()` on, factored out of `FinderRevealable`'s button wrapper so the same action can also
-/// be offered as a **secondary** menu item alongside `CodeElementReferenceActions`' "Open in…"
-/// resolution.
+/// Reveals a codebase-relative file path in Finder (macOS only).
 struct FinderReveal {
     let codebase: Codebase?
     let relativePath: String?
-    /// Reveal can now fail for a reason worth telling the user about (the codebase's folder is
-    /// gone, or the sandbox denies it) rather than silently doing nothing.
+    /// Called when the codebase's folder is gone or the sandbox denies access.
     var onFailure: ((Error) -> Void)?
 
     var isAvailable: Bool { codebase != nil && relativePath != nil }

@@ -100,10 +100,14 @@ Two more shared collaborators cover the rest of a declaration's syntax:
 - `LiteralClassifier(context:literals:)`, given a `LiteralNodeTypes` table of your grammar's node
   types for booleans/numbers/strings/nil, classifies an assignment's right-hand side — falling back
   to `node.expressionSnippet(in:context)` (an opaque expression) when nothing matches.
-- `ModifierClassifier(defaultAccessLevel:annotationNodeTypes:classify:postProcess:)` builds a
+- `ModifierClassifier(defaultAccessLevel:annotations:classify:postProcess:)` builds a
   declaration's access level, modifiers and annotations from its `modifiers` node in one call to
   `.modifierInfo(for:in:)` — `AcaiJVM`'s `JavaExtractor` and `KotlinExtractor` each hold their own
-  instance with a different lookup table.
+  instance with a different lookup table and annotation reader. Build each
+  [Annotation](/documentation/acaicore/annotation) from the annotation's syntax nodes — its simple
+  name, and its argument list without the parentheses — never by cutting its source text: a use-site
+  target, generic arguments or a trailing comment would end up in the name. A grammar whose decorator
+  is an ordinary expression (`@name`, `@module.name(args)`) can use `DecoratorSyntax` for this.
 - `DocumentationReader(convention:commentNodeTypes:transparentParentTypes:skippedSiblingTypes:)`
   finds the comment run directly above a declaration (a blank line ends it) and hands it to a
   [DocumentationComment](/documentation/acaicore/documentationcomment) — your language's convention
@@ -166,6 +170,11 @@ contract documented on [CodeParser](/documentation/acaicore/codeparser) — and 
 parser golden suite, which pins a parser's whole encoded artifact so a later refactor of the shared
 layer has to reproduce your output exactly. Both are a few lines, and both then guard your plugin
 without you maintaining them.
+
+A Tree-sitter plugin also needs a node-kind inventory in `Tests/AcaiNodeCoverageTests`: one entry
+per grammar node kind your corpus produces, saying whether the extractor turns it into a declaration,
+skips it for a stated reason, or it declares nothing. The suite fails on a registered language with no
+inventory and on any kind left unclassified, so syntax the extractor silently drops cannot slip in.
 
 > The fastest path is the `/add-language` workflow, which scaffolds the module, the test target,
 > and the registration. Read `Sources/AcaiPython/` first — it is the plugin shaped the way a new one

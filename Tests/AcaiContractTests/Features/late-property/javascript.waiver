@@ -1,0 +1,1 @@
+JavaScript carries no type annotation and no field modifier beyond `static`, so nothing in a declaration marks a field non-null and assigned later.

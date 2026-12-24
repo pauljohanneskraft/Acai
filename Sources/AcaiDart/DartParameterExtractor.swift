@@ -71,8 +71,6 @@ struct DartParameterExtractor {
             } else {
                 name = childText
             }
-        case "type_identifier", "generic_type", "function_type", "void_type":
-            paramType = typeReferences.typeReference(child)
         case "final_builtin":
             modifiers.append(.final)
         case "covariant":
@@ -80,7 +78,8 @@ struct DartParameterExtractor {
         case "required":
             modifiers.append(.required)
         default:
-            if paramType == nil, let ref = typeReferences.typeReference(child) {
+            if !typeReferences.fold(child, nodeType: childType, into: &paramType),
+               paramType == nil, let ref = typeReferences.typeReference(child) {
                 paramType = ref
             }
         }

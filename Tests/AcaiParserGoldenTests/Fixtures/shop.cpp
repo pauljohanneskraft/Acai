@@ -1,4 +1,7 @@
+#include <memory>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 namespace shop {
@@ -13,9 +16,17 @@ struct Money {
     std::string currency;
 };
 
+using Price = Money;
+
+template <typename T>
+using Boxed = std::vector<T>;
+
 class Logger {
 public:
+    using Sink = Money;
+
     void log(const std::string &message);
+    Logger *clone() const;
 };
 
 class Priced {
@@ -42,6 +53,12 @@ private:
 public:
     double discount;
     static const std::string defaultCurrency;
+    std::unique_ptr<Money> owned;
+    std::shared_ptr<Logger> sharedAudit;
+    std::weak_ptr<Logger> observer;
+    std::pair<int, Money> pricing;
+    Logger *external;
+    char shortCode[4];
 
     class Builder {
     public:
