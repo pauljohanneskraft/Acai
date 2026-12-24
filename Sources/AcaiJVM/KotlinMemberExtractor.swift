@@ -179,16 +179,6 @@ struct KotlinMemberExtractor {
         )
     }
 
-    /// Records an `init { … }` block's calls on an `.initializer` member (Kotlin's constructor body),
-    /// so calls made only during construction aren't lost.
-    func anonymousInitializer(_ node: Node, scope: CallSiteScope) -> Member {
-        Member(
-            name: "init", kind: .initializer, accessLevel: .internal,
-            location: node.location(in: context),
-            callSites: callSites.callSites(in: node, scope: scope)
-        )
-    }
-
     /// The property's initializer expression node (the node after the anonymous `=`), if present.
     private func initializerNode(of node: Node) -> Node? {
         var foundEq = false
