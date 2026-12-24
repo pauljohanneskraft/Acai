@@ -25,6 +25,9 @@ protocol CanvasInteraction: ObservableObject, DiagramHistoryHosting {
     /// Move a node's center to `position`.
     func moveNode(_ id: String, to position: CGPoint)
 
+    /// A requirement so a conformer can apply a whole drag step as one change.
+    func moveNodes(_ positions: [String: CGPoint])
+
     /// The size used for hit-testing, edges and resize handles (user-resized > measured > estimated).
     func effectiveSize(for id: String) -> CGSize
 
@@ -49,6 +52,27 @@ protocol CanvasInteraction: ObservableObject, DiagramHistoryHosting {
 
 extension CanvasInteraction {
     func selectionWillReplace() {}
+
+    func moveNodes(_ positions: [String: CGPoint]) {
+        for (id, position) in positions {
+            moveNode(id, to: position)
+        }
+    }
+
+    var selectedNodePositions: [String: CGPoint] {
+        selectedNodeIDs.reduce(into: [:]) { positions, id in
+            positions[id] = nodePosition(id)
+        }
+    }
+
+    func moveSelection(from startPositions: [String: CGPoint], by translation: CGSize) {
+        var positions: [String: CGPoint] = [:]
+        for id in selectedNodeIDs {
+            guard let start = startPositions[id] else { continue }
+            positions[id] = CGPoint(x: start.x + translation.width, y: start.y + translation.height)
+        }
+        moveNodes(positions)
+    }
 
     func selectNode(_ id: String, extending: Bool) {
         if extending {

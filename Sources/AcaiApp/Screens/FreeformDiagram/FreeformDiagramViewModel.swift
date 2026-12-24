@@ -73,12 +73,10 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
 
     func persistAfterHistoryChange() { save() }
 
-    private let nodeStore: FreeformNodeStoring
+    let nodeStore = FreeformNodeStore()
     private let fallbackNodeSize = CGSize(width: 120, height: 60)
 
-    init(nodeStore: FreeformNodeStoring = FreeformNodeStore()) {
-        self.nodeStore = nodeStore
-    }
+    init() {}
 
     func configure(diagramID: UUID, browserModel: ProjectBrowserViewModel) {
         self.diagramID = diagramID
@@ -167,14 +165,23 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     }
 
     func moveNode(_ nodeID: String, to position: CGPoint) {
-        if let idx = indexOfNode(nodeID) {
-            nodes[idx].positionX = Double(position.x)
+        moveNodes([nodeID: position])
+    }
+
+    func moveNodes(_ positions: [String: CGPoint]) {
+        var moved = nodes
+        var didMove = false
+        for (nodeID, position) in positions {
+            guard let idx = indexOfNode(nodeID) else { continue }
+            didMove = true
+            moved[idx].positionX = Double(position.x)
             // Lifelines slide horizontally only — vertically they are pinned to the shared
             // header row, exactly like the generated sequence view.
-            if case .lifeline = nodes[idx].content {} else {
-                nodes[idx].positionY = Double(position.y)
+            if case .lifeline = moved[idx].content {} else {
+                moved[idx].positionY = Double(position.y)
             }
         }
+        if didMove { nodes = moved }
     }
 
     func resizeNode(_ nodeID: String, width: CGFloat, height: CGFloat) {

@@ -4,34 +4,9 @@ import Testing
 import AcaiCore
 @testable import AcaiApp
 
-/// Pins the cost of the freeform edge layer's lookups, which resolve two node rects per edge.
 @Suite("Freeform Node Store")
 @MainActor
 struct FreeformNodeStoreTests {
-
-    /// Indexes as ``FreeformNodeStore`` does, counting lookups and index builds separately.
-    @MainActor
-    final class CountingNodeStore: FreeformNodeStoring {
-        private var offsets: [String: Int]?
-        private(set) var lookups = 0
-        private(set) var indexBuilds = 0
-
-        func invalidate() {
-            offsets = nil
-        }
-
-        func index(of nodeID: String, in nodes: [FreeformDiagram.Node]) -> Int? {
-            lookups += 1
-            if offsets == nil {
-                indexBuilds += 1
-                offsets = Dictionary(
-                    nodes.enumerated().map { ($0.element.id, $0.offset) },
-                    uniquingKeysWith: { first, _ in first }
-                )
-            }
-            return offsets?[nodeID]
-        }
-    }
 
     private func makeNodes(_ count: Int) -> [FreeformDiagram.Node] {
         (0..<count).map { index in
@@ -56,34 +31,52 @@ struct FreeformNodeStoreTests {
         }
     }
 
-    /// Drives the edge layer's lookups for all 1,000 edges of a diagram of `nodeCount` nodes.
-    private func lookupsDrawingEveryEdge(nodeCount: Int) -> (lookups: Int, indexBuilds: Int, edges: Int) {
-        let store = CountingNodeStore()
-        let viewModel = FreeformDiagramViewModel(nodeStore: store)
+    private func makeViewModel(nodeCount: Int) -> FreeformDiagramViewModel {
+        let viewModel = FreeformDiagramViewModel()
         let nodes = makeNodes(nodeCount)
         viewModel.nodes = nodes
         viewModel.edges = makeEdges(1_000, over: Array(nodes.prefix(1_000)))
+        return viewModel
+    }
+
+    private func drawEveryEdge(of viewModel: FreeformDiagramViewModel) {
         for edge in viewModel.edges {
             _ = viewModel.nodeRect(edge.sourceNodeID)
             _ = viewModel.nodeRect(edge.targetNodeID)
         }
-        return (store.lookups, store.indexBuilds, viewModel.edges.count)
     }
 
-    @Test("Drawing every edge costs two lookups per edge and one index build")
+    @Test("Drawing every edge costs two indexed lookups per edge and one index build")
     func drawingEveryEdgeCostsTwoLookupsPerEdge() {
-        let drawn = lookupsDrawingEveryEdge(nodeCount: 1_000)
-        #expect(drawn.edges == 1_000)
-        #expect(drawn.lookups == drawn.edges * 2)
-        #expect(drawn.indexBuilds == 1)
+        let viewModel = makeViewModel(nodeCount: 1_000)
+        drawEveryEdge(of: viewModel)
+        #expect(viewModel.edges.count == 1_000)
+        #expect(viewModel.nodeStore.lookupCount == viewModel.edges.count * 2)
+        #expect(viewModel.nodeStore.buildCount == 1)
     }
 
     @Test("The lookup count does not grow with the number of nodes")
     func lookupCountDoesNotGrowWithNodeCount() {
-        let small = lookupsDrawingEveryEdge(nodeCount: 1_000)
-        let large = lookupsDrawingEveryEdge(nodeCount: 4_000)
-        #expect(small.lookups == large.lookups)
-        #expect(small.indexBuilds == large.indexBuilds)
+        let small = makeViewModel(nodeCount: 1_000)
+        let large = makeViewModel(nodeCount: 4_000)
+        drawEveryEdge(of: small)
+        drawEveryEdge(of: large)
+        #expect(small.nodeStore.lookupCount == large.nodeStore.lookupCount)
+        #expect(large.nodeStore.buildCount == 1)
+    }
+
+    @Test("Dragging the whole selection rebuilds the index once per drag step, not once per node")
+    func draggingTheSelectionRebuildsTheIndexOnce() {
+        let viewModel = makeViewModel(nodeCount: 1_000)
+        viewModel.selectAll()
+        let starts = viewModel.selectedNodePositions
+        let builds = viewModel.nodeStore.buildCount
+        for step in 1...3 {
+            viewModel.moveSelection(from: starts, by: CGSize(width: step, height: step))
+            drawEveryEdge(of: viewModel)
+        }
+        #expect(viewModel.nodeStore.buildCount == builds + 3)
+        #expect(viewModel.nodePosition("n999") == CGPoint(x: 9_993, y: 19_983))
     }
 
     @Test("The store resolves every id to its offset, and nothing for an unknown id")
@@ -122,7 +115,6 @@ struct FreeformNodeStoreTests {
         #expect(viewModel.node("n2") != nil)
     }
 
-    /// Removing an earlier node shifts every later offset, so a stale map answers with the wrong node.
     @Test("A node still resolves to itself after an earlier node is removed")
     func removingAnEarlierNodeDoesNotShiftLaterLookups() {
         let viewModel = FreeformDiagramViewModel()
