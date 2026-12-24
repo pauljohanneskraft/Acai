@@ -38,11 +38,34 @@ struct CallGraphConstructionTests {
         #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init()", weight: 1)])
     }
 
-    @Test func aMissingInitializerOnATypeThatDeclaresOthersStaysUnresolved() {
+    @Test func aConstructionResolvesToTheInitializerWhateverTheSiteNames() {
+        for siteName in ["B", "init", "__init__", "constructor"] {
+            let graph = CallGraphBuilder().build(from: artifact(
+                constructedMembers: [Member(name: "init", kind: .initializer, accessLevel: .internal)],
+                site: CallSite(receiver: .type("B"), methodName: siteName, isConstruction: true)))
+            #expect(graph.coverage.resolved == 1, "\(siteName) went unresolved")
+            #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init()", weight: 1)])
+        }
+    }
+
+    @Test func anOrdinaryCallNamingTheTypeDoesNotReachItsInitializer() {
         let graph = CallGraphBuilder().build(from: artifact(
             constructedMembers: [Member(name: "init", kind: .initializer, accessLevel: .internal)],
-            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
+            site: CallSite(receiver: .type("B"), methodName: "B")))
         #expect(graph.coverage.resolved == 0)
+        #expect(graph.edges.isEmpty)
+    }
+
+    @Test func aConstructionPicksTheInitializerOverloadMatchingItsArity() {
+        let graph = CallGraphBuilder().build(from: artifact(
+            constructedMembers: [
+                Member(name: "init", kind: .initializer, accessLevel: .internal),
+                Member(
+                    name: "init", kind: .initializer, accessLevel: .internal,
+                    parameters: [Parameter(internalName: "x", type: TypeReference(name: "Int"))])
+            ],
+            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true, arguments: [nil])))
+        #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init(Int)", weight: 1)])
     }
 
     @Test func anOrdinaryCallToAMissingMemberStaysUnresolved() {
@@ -93,5 +116,34 @@ struct CallGraphConstructionTests {
         #expect(try JSONDecoder().decode(CallSite.self, from: encoder.encode(call)) == call)
         let encodedCall = try #require(String(bytes: encoder.encode(call), encoding: .utf8))
         #expect(!encodedCall.contains("isConstruction"))
+    }
+
+    @Test func aConstructionDoesNotReachANamedConstructorOfTheSameType() {
+        let graph = CallGraphBuilder().build(from: artifact(
+            constructedMembers: [
+                Member(name: "B", kind: .initializer, accessLevel: .internal),
+                Member(name: "named", kind: .initializer, accessLevel: .internal)
+            ],
+            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
+        #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.B()", weight: 1)])
+    }
+
+    @Test func aConstructionDoesNotFallBackToANamedConstructor() {
+        let graph = CallGraphBuilder().build(from: artifact(
+            constructedMembers: [
+                Member(name: "_internal", kind: .initializer, accessLevel: .private, isNamedConstructor: true)
+            ],
+            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
+        #expect(graph.edges.isEmpty)
+    }
+
+    @Test func aConstructionFallsBackToTheUnnamedConstructorBesideANamedOne() {
+        let graph = CallGraphBuilder().build(from: artifact(
+            constructedMembers: [
+                Member(name: "init", kind: .initializer, accessLevel: .internal),
+                Member(name: "named", kind: .initializer, accessLevel: .internal, isNamedConstructor: true)
+            ],
+            site: CallSite(receiver: .type("B"), methodName: "B", isConstruction: true)))
+        #expect(graph.edges == [CallGraph.Edge(from: "A.run()", to: "B.init()", weight: 1)])
     }
 }
