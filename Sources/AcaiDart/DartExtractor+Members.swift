@@ -62,6 +62,7 @@ extension DartExtractor {
         // Call sites are resolved after the loop so the scope reflects the type's full member set.
         var pendingBodies: [(index: Int, body: Node)] = []
         var pendingAnnotations: [String] = []
+        var accessors = PropertyAccessors()
         for child in node.children() {
             guard let nodeType = child.nodeType else { continue }
             if nodeType == "annotation" {
@@ -94,6 +95,7 @@ extension DartExtractor {
                 above: child, members: &members, from: countBefore,
                 nestedTypes: &nestedTypes, from: nestedBefore)
             previousChildAddedMember = members.count == countBefore + 1
+            recordAccessor(child, at: countBefore, of: members, in: &accessors)
             // A constructor's initializer list (`: x = compute()`) lives inside `method_signature`;
             // walk it so its calls aren't lost. Runs before `this`, so file-level type names resolve
             // its static/top-level receivers.
@@ -104,6 +106,7 @@ extension DartExtractor {
         attachCallSites(pendingBodies, to: &members)
         markBodylessMethodsAbstract(&members, bodiedIndices: Set(pendingBodies.map(\.index)))
         resolveFieldFormalParameterTypes(in: &members)
+        members = accessors.folding(members)
     }
 
     /// Handles `declaration` nodes inside class bodies: `[modifiers] [type] [nullable_type?]
@@ -184,6 +187,7 @@ extension DartExtractor {
         var previousChildAddedMember = false
         var pendingBodies: [(index: Int, body: Node)] = []
         var pendingAnnotations: [String] = []
+        var accessors = PropertyAccessors()
         for child in node.children() {
             guard let nodeType = child.nodeType else { continue }
             if nodeType == "annotation" {
@@ -219,6 +223,7 @@ extension DartExtractor {
                 above: child, members: &members, from: countBefore,
                 nestedTypes: &ignored, from: ignoredBefore)
             previousChildAddedMember = members.count == countBefore + 1
+            recordAccessor(child, at: countBefore, of: members, in: &accessors)
             // A constructor's initializer list (`: x = compute()`) lives inside `method_signature`;
             // walk it so its calls aren't lost. Runs before `this`, so file-level type names resolve
             // its static/top-level receivers.
@@ -227,6 +232,15 @@ extension DartExtractor {
             }
         }
         attachCallSites(pendingBodies, to: &members)
+        members = accessors.folding(members)
+    }
+
+    private func recordAccessor(
+        _ child: Node, at index: Int, of members: [Member], in accessors: inout PropertyAccessors
+    ) {
+        guard members.count == index + 1, members[index].isComputed,
+              let role = memberExtractor.accessorRole(of: child) else { return }
+        accessors.record(role, at: index)
     }
 
     // MARK: - Body References

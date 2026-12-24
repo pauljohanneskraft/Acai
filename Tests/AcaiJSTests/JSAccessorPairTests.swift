@@ -26,7 +26,6 @@ struct JSAccessorPairTests {
         #expect(width.first?.isComputed == true)
         #expect(width.first?.type?.name == "number")
         #expect(width.first?.modifiers.contains(.readonly) == false)
-        // The getter is declared first, so the property reports the getter's line.
         #expect(width.first?.location?.line == 3)
         #expect(width.first?.parameters.isEmpty == true)
     }
@@ -59,7 +58,6 @@ struct JSAccessorPairTests {
         #expect(width.first?.parameters.isEmpty == true)
     }
 
-    /// The getter states no type, so the setter's parameter is the only one the source gives.
     @Test func anUntypedGetterTakesTheSettersParameterType() {
         let source = """
         class Box {
@@ -86,7 +84,6 @@ struct JSAccessorPairTests {
         #expect(width.first?.modifiers.contains(.readonly) == false)
     }
 
-    /// Both bodies belong to the one property, so neither accessor's calls are lost.
     @Test func bothAccessorBodiesContributeTheirCalls() {
         let source = """
         class Box {
@@ -101,5 +98,69 @@ struct JSAccessorPairTests {
         let called = Set(width.first?.callSites.map(\.methodName) ?? [])
         #expect(called.contains("measure"))
         #expect(called.contains("validate"))
+    }
+
+    @Test func aStaticAndAnInstanceGetterOfOneNameStayApart() {
+        let source = """
+        class Box {
+            static get size(): number { return 1 }
+            get size(): string { return "one" }
+        }
+        """
+        let size = members(named: "size", in: source)
+        #expect(size.count == 2)
+        #expect(Set(size.map { $0.modifiers.contains(.static) }) == [true, false])
+    }
+
+    @Test func aFoldedPropertyCountsItsBasePathOnce() {
+        let source = """
+        class Box {
+            get width(): number { if (this.w) { return this.w } return 0 }
+            set width(value: number) { if (value > 0) { this.w = value } }
+        }
+        """
+        #expect(members(named: "width", in: source).first?.cyclomaticComplexity == 3)
+    }
+
+    @Test func abstractAccessorsFold() {
+        let source = """
+        abstract class Box {
+            abstract get width(): number;
+            abstract set width(value: number);
+        }
+        """
+        let width = members(named: "width", in: source)
+        #expect(width.count == 1)
+        #expect(width.first?.kind == .property)
+        #expect(width.first?.modifiers.contains(.readonly) == false)
+        #expect(width.first?.modifiers.contains(.abstract) == true)
+    }
+
+    @Test func interfaceAccessorsFold() {
+        let source = """
+        interface Box {
+            get width(): number;
+            set width(value: number);
+            get height(): number;
+        }
+        """
+        let members = typescript.parse(source: source, fileName: "box.ts").types[0].members
+        #expect(members.map(\.name) == ["width", "height"])
+        #expect(members.allSatisfy { $0.kind == .property && $0.isComputed })
+        #expect(members.first?.modifiers.contains(.readonly) == false)
+        #expect(members.last?.modifiers.contains(.readonly) == true)
+    }
+
+    @Test func declaredClassAccessorsFold() {
+        let source = """
+        declare class Box {
+            get width(): number;
+            set width(value: number);
+        }
+        """
+        let width = members(named: "width", in: source)
+        #expect(width.count == 1)
+        #expect(width.first?.kind == .property)
+        #expect(width.first?.type?.name == "number")
     }
 }

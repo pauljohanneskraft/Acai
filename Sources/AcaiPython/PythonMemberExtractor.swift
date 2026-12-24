@@ -33,23 +33,22 @@ struct PythonMemberExtractor {
 
     func callable(_ node: Node, signature: Signature, references: ResolvedReferences) -> Member {
         let name = node.child(byFieldName: "name").map { $0.text(in: context) } ?? "_anonymous"
+        let decoratorTails = Set(signature.decorators.map { $0.components(separatedBy: ".").last ?? $0 })
+        let isProperty = declaresProperty(decorators: signature.decorators)
         var params = signature.parameters
-        if let first = params.first, first.internalName == "self" || first.internalName == "cls" {
+        if let first = params.first, isProperty || first.internalName == "self" || first.internalName == "cls" {
             params.removeFirst()
         }
 
-        let decoratorTails = Set(signature.decorators.map { $0.components(separatedBy: ".").last ?? $0 })
         var kind: MemberKind = (name == "__init__") ? .initializer : .method
         var modifiers: [Modifier] = []
         var isComputed = false
 
-        if decoratorTails.contains("property") || decoratorTails.contains("cached_property")
-            || decoratorTails.contains("setter") || decoratorTails.contains("getter") {
+        if isProperty {
             kind = .property
             isComputed = true
         }
         if decoratorTails.contains("staticmethod") { modifiers.append(.static) }
-        // A class method receives `cls` rather than an instance.
         if decoratorTails.contains("classmethod") { modifiers.append(.class) }
         if decoratorTails.contains("abstractmethod") { modifiers.append(.abstract) }
         if decoratorTails.contains("final") { modifiers.append(.final) }
@@ -78,6 +77,20 @@ struct PythonMemberExtractor {
             referencedTypeNames: body?.referencedTypeNames(in: context) ?? [],
             cyclomaticComplexity: body?.cyclomaticComplexity(branchKinds: Self.branchNodeKinds)
         )
+    }
+
+    /// A `cached_property` is no accessor: Python lets an instance assign over its cached value.
+    func accessorRole(decorators: [String]) -> AccessorRole? {
+        let tails = Set(decorators.map { $0.components(separatedBy: ".").last ?? $0 })
+        if tails.contains("property") || tails.contains("getter") { return .getter }
+        if tails.contains("setter") { return .setter }
+        if tails.contains("deleter") { return .deleter }
+        return nil
+    }
+
+    func declaresProperty(decorators: [String]) -> Bool {
+        accessorRole(decorators: decorators) != nil
+            || decorators.contains { ($0.components(separatedBy: ".").last ?? $0) == "cached_property" }
     }
 
     func field(

@@ -16,14 +16,18 @@ extension JSExtractor {
             knownMethodReturnTypes: memberExtractor.methodReturnTypeMap(fromBody: bodyNode)
         )
 
+        var accessors = PropertyAccessors()
         for child in bodyNode.children() {
             guard let childType = child.nodeType else { continue }
             if var member = extractClassBodyMember(child, childType: childType, scope: scope, typeDecl: &typeDecl) {
                 member.documentation = documentation.documentation(above: child, in: context)
+                if member.isComputed, let role = memberExtractor.accessorRole(child) {
+                    accessors.record(role, at: typeDecl.members.count)
+                }
                 typeDecl.members.append(member)
             }
         }
-        typeDecl.members = typeDecl.members.collapsingAccessorPairs
+        typeDecl.members = accessors.folding(typeDecl.members)
     }
 
     private func extractClassBodyMember(
