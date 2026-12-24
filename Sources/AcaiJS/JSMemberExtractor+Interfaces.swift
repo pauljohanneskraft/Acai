@@ -82,7 +82,8 @@ extension JSMemberExtractor {
                 kind: .property,
                 accessLevel: accessMod ?? .public,
                 modifiers: modifiers,
-                type: paramType
+                type: paramType,
+                location: child.location(in: context)
             ))
         }
         return members

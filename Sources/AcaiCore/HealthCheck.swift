@@ -3,13 +3,12 @@
 /// artifact is correspondingly untrustworthy — surface it before interpreting cycles/metrics/dead-code.
 public struct HealthCheck: Sendable {
     public struct Report: Codable, Equatable, Sendable {
-        /// Heuristic trust score in `0...1` (1 = no diagnostics). Defined as
-        /// `1 - min(1, diagnostics / max(1, types))`: one diagnostic per type drives it to 0.
-        /// Only a kind whose ``ParseDiagnostic/Kind/lowersTrust`` is true is scored here.
+        /// `1 - min(1, scored / max(1, types))`, scoring the kinds whose ``ParseDiagnostic/Kind/lowersTrust`` is true.
         public var score: Double
-        /// Name-resolution score in `0...1`, scored like ``score`` over the kinds whose
-        /// ``ParseDiagnostic/Kind/lowersResolution`` is true: an edge may be missing, not the parse.
+        /// Scored like ``score``, over the kinds whose ``ParseDiagnostic/Kind/lowersResolution`` is true.
         public var resolutionScore: Double = 1
+        /// Distinct names among ``resolutionDiagnostics``, which report each name once per referencing file.
+        public var ambiguousNameCount = 0
         public var typeCount: Int
         public var diagnosticCount: Int
         /// Diagnostic counts keyed by kind (`error`, `missing`, `unresolvedReference`).
@@ -24,7 +23,6 @@ public struct HealthCheck: Sendable {
             !discoveredRoots.isEmpty && discoveredRoots.allSatisfy(\.isFallback)
         }
 
-        /// The diagnostics ``resolutionScore`` is built from, in ``diagnostics`` order.
         public var resolutionDiagnostics: [ParseDiagnostic] {
             diagnostics.filter(\.kind.lowersResolution)
         }
@@ -63,20 +61,20 @@ public struct HealthCheck: Sendable {
 
     public var report: Report {
         let scores = scores
+        let diagnostics = artifact.metadata.parseDiagnostics
         return Report(
             score: scores.trust,
             resolutionScore: scores.resolution,
+            ambiguousNameCount: Set(diagnostics.filter(\.kind.lowersResolution).map(\.message)).count,
             typeCount: scores.typeCount,
-            diagnosticCount: artifact.metadata.parseDiagnostics.count,
+            diagnosticCount: diagnostics.count,
             countsByKind: scores.countsByKind,
-            diagnostics: artifact.metadata.parseDiagnostics.sorted {
+            diagnostics: diagnostics.sorted {
                 ($0.location.filePath, $0.location.line) < ($1.location.filePath, $1.location.line)
             },
             discoveredRoots: artifact.metadata.discoveredRoots)
     }
 
-    /// Reads ``scores`` directly, so an embedded summary pays for neither the diagnostic sort nor
-    /// the discovered-root copy.
     public var summary: Summary {
         let scores = scores
         return Summary(

@@ -246,11 +246,13 @@ name several declared types share, so an edge may be missing even though every f
 are reported side by side rather than folded together, because an ambiguous name is not a parse
 failure; `--format human` prints them as *Parse health* and *Name resolution*.
 
-An ambiguous name is reported **once per file that references it**, at that file's own `file:line`,
-however many edges mention it. The remaining kinds are reported but lower neither score:
-`invalidPattern` (a `.gitignore` line no rule could be read from), `incompleteDiscovery` (a build
-manifest that couldn't be read or fully interpreted, so discovery fell back to probing the
-filesystem) and `lossyDecoding` (a source that isn't valid UTF-8, analysed with each invalid byte
+An ambiguous name is reported **once per file that references it**, at the `file:line` of a
+declaration there that mentions it (a member, an extension, or the type itself), however many edges
+mention it. `ambiguousNameCount` counts distinct names, so one name referenced from three files is
+three diagnostics but one ambiguous name; that count is what *Name resolution* prints. The remaining
+kinds are reported but lower neither score: `invalidPattern` (a `.gitignore` line no rule could be
+read from), `incompleteDiscovery` (a build manifest that couldn't be read or fully interpreted, so
+discovery fell back to probing the filesystem) and `lossyDecoding` (a source that isn't valid UTF-8, analysed with each invalid byte
 replaced by U+FFFD). See [What gets parsed](#What-gets-parsed).
 
 The report also carries the scope the parse ran over, under `discoveredRoots`: one entry per project

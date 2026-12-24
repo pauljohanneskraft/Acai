@@ -45,12 +45,11 @@ extension CodeArtifact {
         let resolver = TypeIdentityResolver(types: types)
         // `source` is already the referencing type's own id/qualified name, so its module locates
         // the reference for both endpoints — `target` is what that type's own file/module wrote.
-        // Its declaration site locates both: an edge carries no line of its own.
         let scopeByID = Dictionary(
             types.flattenedTree(counting: counter).map { ($0.id, (module: $0.idScope.module, location: $0.location)) },
             uniquingKeysWith: { first, _ in first })
         var copy = self
-        var reporter = AmbiguityReporter()
+        var reporter = AmbiguityReporter(recorded: metadata.parseDiagnostics)
 
         copy.relationships = relationships.map { rel in
             var resolved = rel
@@ -61,21 +60,16 @@ extension CodeArtifact {
             resolved.target = target.canonicalName
             // Only ambiguous names (shared by several declared types, left unresolved) are flagged;
             // genuinely external references (`.external`) are the normal case.
-            let location = scope?.location ?? rel.origin.map { SourceLocation(filePath: $0, line: 0, column: 0) }
+            let location = rel.referenceLocation(declaredAt: scope?.location)
             for endpoint in [source, target] {
                 if case .ambiguous(let name) = endpoint {
-                    reporter.record(name, at: location)
+                    reporter.recordEdge(name, from: resolved.source, at: location)
                 }
             }
             return resolved
         }
         copy.types = types.resolvingInheritedTypeNames(using: resolver, reporting: &reporter)
-        // Only diagnostics this pass hasn't already recorded: enrichment is documented as idempotent
-        // and re-running it must not grow the list. `reporter` collapses each ambiguous name to one
-        // finding per file under a message naming only that name, so a second pass is filtered whole.
-        let alreadyRecorded = Set(metadata.parseDiagnostics)
-        copy.metadata.parseDiagnostics.append(
-            contentsOf: reporter.diagnostics.filter { !alreadyRecorded.contains($0) })
+        copy.metadata.parseDiagnostics.append(contentsOf: reporter.diagnostics)
         return copy
     }
 
@@ -289,9 +283,7 @@ private struct CallSiteReceiverResolver {
 }
 
 extension Array where Element == TypeDeclaration {
-    /// Rewrites each type's `inheritedTypes[].name` to its canonical id where known, recursing into
-    /// `nestedTypes`. Names with no mapping (external supertypes) are left untouched; a name shared
-    /// by several declared types is left as-is and reported at the subtype's own declaration site.
+    /// Rewrites each `inheritedTypes[].name`, nested types included, to its canonical id where one is known.
     func resolvingInheritedTypeNames(
         using resolver: TypeIdentityResolver, reporting reporter: inout AmbiguityReporter
     ) -> [TypeDeclaration] {
@@ -303,7 +295,7 @@ extension Array where Element == TypeDeclaration {
                 let identity = resolver.resolve(ref.name, referencingModule: module)
                 resolved.name = identity.canonicalName
                 if case .ambiguous(let name) = identity {
-                    reporter.record(name, at: type.location)
+                    reporter.recordSupertype(name, of: type)
                 }
                 return resolved
             }
@@ -311,5 +303,13 @@ extension Array where Element == TypeDeclaration {
                 using: resolver, reporting: &reporter)
             return copy
         }
+    }
+}
+
+private extension Relationship {
+    func referenceLocation(declaredAt declaration: SourceLocation?) -> SourceLocation? {
+        guard let origin else { return declaration }
+        if let originLine { return SourceLocation(filePath: origin, line: originLine, column: 0) }
+        return declaration?.filePath == origin ? declaration : SourceLocation(filePath: origin, line: 0, column: 0)
     }
 }

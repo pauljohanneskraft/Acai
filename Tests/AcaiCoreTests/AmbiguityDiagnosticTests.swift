@@ -42,8 +42,7 @@ struct AmbiguityDiagnosticTests {
         #expect(report.resolutionDiagnostics.first?.message.contains("'Order'") == true)
     }
 
-    /// The same name in two files is two findings: the fix is per file, so each needs its own target.
-    @Test func theSameAmbiguousNameInTwoFilesIsReportedOncePerFile() {
+    @Test func theSameAmbiguousNameInTwoFilesIsReportedOncePerFileAndCountedOnce() {
         let catalog = type("Catalog", "Catalog", file: "Catalog.swift", line: 12)
         let invoice = type("Invoice", "Invoice", file: "Invoice.swift", line: 7)
         let edges = ["Catalog", "Invoice"].flatMap { source in
@@ -55,28 +54,28 @@ struct AmbiguityDiagnosticTests {
         }
         let enriched = artifact(relationships: edges, extraTypes: [catalog, invoice])
             .enriched(configuration: .test)
-        let paths = HealthCheck(artifact: enriched).report.resolutionDiagnostics.map(\.location.filePath)
+        let report = HealthCheck(artifact: enriched).report
 
-        #expect(paths.sorted() == ["Catalog.swift", "Invoice.swift"])
+        #expect(report.resolutionDiagnostics.map(\.location.filePath).sorted() == ["Catalog.swift", "Invoice.swift"])
+        #expect(report.ambiguousNameCount == 1)
     }
 
-    /// An edge carries no line of its own, so the referencing type's declaration supplies one.
-    @Test func anEndpointIsReportedAtTheReferencingDeclarationsOwnLine() {
+    @Test func anEdgeIsReportedAtTheLineThatProducedIt() {
         let catalog = type("Catalog", "Catalog", file: "Catalog.swift", line: 12)
         let enriched = artifact(
             relationships: [
-                Relationship(kind: .dependency, source: "Catalog", target: "Order", origin: "Catalog.swift")
+                Relationship(
+                    kind: .dependency, source: "Catalog", target: "Order", origin: "Catalog.swift", originLine: 40)
             ],
             extraTypes: [catalog]
         ).enriched(configuration: .test)
         let diagnostic = HealthCheck(artifact: enriched).report.resolutionDiagnostics.first
 
         #expect(diagnostic?.location.filePath == "Catalog.swift")
-        #expect(diagnostic?.location.line == 12)
+        #expect(diagnostic?.location.line == 40)
     }
 
-    /// An inferred edge has no `origin` at all; the referencing declaration still locates it.
-    @Test func anEndpointWithoutAnOriginIsStillLocated() {
+    @Test func aParsedEdgeWithoutAnOriginIsReportedAtTheReferencingDeclaration() {
         let catalog = type("Catalog", "Catalog", file: "Catalog.swift", line: 12)
         let enriched = artifact(
             relationships: [Relationship(kind: .dependency, source: "Catalog", target: "Order")],
@@ -88,7 +87,34 @@ struct AmbiguityDiagnosticTests {
         #expect(diagnostic?.location.line == 12)
     }
 
-    /// Reported at the subtype's own declaration site.
+    @Test func aConformanceDeclaredInAnExtensionIsReportedInTheExtensionsFileOnly() {
+        let catalog = type("Catalog", "Catalog", file: "Catalog.swift", line: 12)
+        let extensionDeclaration = TypeDeclaration(
+            id: "extension.Catalog", name: "Catalog", qualifiedName: "Catalog", kind: .extension,
+            accessLevel: .internal, inheritedTypes: [TypeReference(name: "Order")], extensionOf: "Catalog",
+            location: SourceLocation(filePath: "Catalog+Order.swift", line: 5, column: 1))
+        let enriched = artifact(relationships: [], extraTypes: [catalog, extensionDeclaration])
+            .enriched(configuration: .test)
+        let locations = HealthCheck(artifact: enriched).report.resolutionDiagnostics
+            .map { "\($0.location.filePath):\($0.location.line)" }
+
+        #expect(locations == ["Catalog+Order.swift:5"])
+    }
+
+    @Test("A name met as a supertype by one pass and as an inferred property by the next is one diagnostic")
+    func aNameReachedByBothEnrichmentPassesIsReportedOnce() {
+        let shipment = type("Shipment", "Shipment", file: "Shipping.swift", line: 10, inherits: ["Order"])
+        var carrier = type("Carrier", "Carrier", file: "Shipping.swift", line: 40)
+        carrier.members = [
+            Member(
+                name: "order", kind: .property, accessLevel: .internal, type: TypeReference(name: "Order"),
+                location: SourceLocation(filePath: "Shipping.swift", line: 44, column: 5))
+        ]
+        let enriched = artifact(relationships: [], extraTypes: [shipment, carrier]).enriched(configuration: .test)
+
+        #expect(HealthCheck(artifact: enriched).report.resolutionDiagnostics.count == 1)
+    }
+
     @Test func anAmbiguousSupertypeIsReportedAtTheSubtypeSite() {
         let shipment = type("Shipment", "Shipment", file: "Shipment.swift", line: 30, inherits: ["Order"])
         let enriched = artifact(relationships: [], extraTypes: [shipment])

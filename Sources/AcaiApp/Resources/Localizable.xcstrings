@@ -21322,7 +21322,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld %% · %#@names@"
+            "value" : "Namensauflösung: %1$lld %% · %#@names@"
           },
           "substitutions" : {
             "names" : {
@@ -21350,7 +21350,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld%% · %#@names@"
+            "value" : "Name resolution: %1$lld%% · %#@names@"
           },
           "substitutions" : {
             "names" : {
@@ -21378,7 +21378,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld %% · %#@names@"
+            "value" : "Résolution des noms : %1$lld %% · %#@names@"
           },
           "substitutions" : {
             "names" : {

@@ -43,7 +43,6 @@ struct HealthCheckTests {
         #expect(report.diagnostics.map(\.location.filePath) == ["A.swift", "B.swift"])
     }
 
-    /// An ambiguous name and a half-read manifest both leave the parse intact, so neither scores.
     @Test func ambiguityAndIncompleteDiscoveryLeaveTrustUntouched() {
         let diagnostics = [
             ParseDiagnostic(
@@ -60,12 +59,11 @@ struct HealthCheckTests {
             artifact: artifact([type("A"), type("B")], diagnostics: diagnostics)).report
         #expect(report.score == 1)
         #expect(report.diagnosticCount == 3)
-        // 2 ambiguous names / 2 types → the resolution penalty is total, and lands only there.
+        // 2 resolution diagnostics / 2 types → resolution penalty 1.0.
         #expect(report.resolutionScore == 0)
         #expect(report.resolutionDiagnostics.map(\.location.filePath) == ["A.swift", "B.swift"])
     }
 
-    /// An unreadable `.gitignore` rule leaves the files that were found parsed fine.
     @Test func anUnreadableIgnoreRuleScoresOnNeitherAxis() {
         let report = HealthCheck(artifact: artifact([type("A")], diagnostics: [
             ParseDiagnostic(
@@ -141,8 +139,6 @@ struct HealthCheckTests {
         #expect(!report.isFallbackOnly)
     }
 
-    /// The memberwise initializer stays callable with the scores and counts alone, so a field added
-    /// without a default cannot break a caller in a macOS-only target Linux never compiles.
     @Test func aReportCanBeBuiltWithoutAnyRoots() {
         let report = HealthCheck.Report(
             score: 1, typeCount: 1, diagnosticCount: 0, countsByKind: [:], diagnostics: [])

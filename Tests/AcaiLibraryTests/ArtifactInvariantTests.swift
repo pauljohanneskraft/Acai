@@ -60,8 +60,6 @@ struct ArtifactInvariantTests {
             .metadata.parseDiagnostics)
     }
 
-    /// A diagnostic with no path is not a jump target: the CLI prints `:0:` and the app's row leads
-    /// nowhere. Asserted over the whole generated corpus, which is where the pathless ones came from.
     @Test("Every diagnostic the generated corpus produces carries a file path")
     func everyDiagnosticCarriesAFilePath() {
         for seed in ArtifactInvariantSeeds.standard.seeds {

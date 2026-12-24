@@ -57,7 +57,6 @@ struct TypeIdentityModuleScopingTests {
         #expect(appUser?.inheritedTypes.first?.name == "Node")
         let diagnostics = resolved.metadata.parseDiagnostics.filter { $0.kind == .unresolvedReference }
         #expect(diagnostics.count == 1)
-        // The message names the ambiguous name; the location names who referenced it.
         #expect(diagnostics.first?.message.contains("'Node'") == true)
         #expect(diagnostics.first?.location.filePath == "Sources/App/AppUser.swift")
     }

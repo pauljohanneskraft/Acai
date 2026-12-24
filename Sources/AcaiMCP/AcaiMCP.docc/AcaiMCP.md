@@ -128,8 +128,8 @@ Index a codebase and return a summary: languages, type and relationship counts, 
 The report carries two scores. `score` is parse trust, lowered only by `error`, `missing`,
 `unreadable` and `skipped`; `resolutionScore` is scored the same way over `unresolvedReference`
 alone, so a name several declared types share shows up as a resolution problem rather than dragging
-parse trust down. An ambiguous name is reported once per file that references it, at that file's own
-`file:line`.
+parse trust down. An ambiguous name is reported once per file that references it, at the `file:line`
+of a declaration there that mentions it; `ambiguousNameCount` counts the distinct names.
 
 The `health: true` report also says which scope the parse ran over, under `discoveredRoots`: one
 entry per project root discovery claimed, each with its `path` (relative to the analysed folder,

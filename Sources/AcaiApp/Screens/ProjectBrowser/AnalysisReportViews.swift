@@ -156,10 +156,9 @@ struct HealthReportView: View {
         }
     }
 
-    /// Apart from the parse score: an ambiguous name means an edge may be missing, not a bad parse.
     private var resolution: some View {
         let percent = Int((report.resolutionScore * 100).rounded())
-        let ambiguous = report.resolutionDiagnostics.count
+        let ambiguous = report.ambiguousNameCount
         return Label {
             Text(.app("View.HealthReportView.NameResolution \(percent) \(ambiguous)"))
         } icon: {
