@@ -153,16 +153,9 @@ extension DartMemberExtractor {
             info.genericParameters = typeReferences.typeParameterList(child)
         case "formal_parameter_list":
             info.parameters = parameterExtractor.parameters(child)
-        case "type_identifier", "void_type", "function_type":
-            if info.returnType == nil {
-                info.returnType = typeReferences.typeReference(child)
-            }
-        case "type_arguments":
-            if let base = info.returnType {
-                info.returnType = typeReferences.applying(child, to: base)
-            }
         default:
-            if info.returnType == nil, let ref = typeReferences.typeReference(child) {
+            if !typeReferences.fold(child, nodeType: nodeType, into: &info.returnType),
+               info.returnType == nil, let ref = typeReferences.typeReference(child) {
                 info.returnType = ref
             }
         }
@@ -247,12 +240,8 @@ extension DartMemberExtractor {
             switch nodeType {
             case "identifier":
                 name = child.text(in: context)
-            case "type_identifier", "void_type":
-                returnType = typeReferences.typeReference(child)
-            case "type_arguments":
-                if let base = returnType { returnType = typeReferences.applying(child, to: base) }
             default:
-                break
+                typeReferences.fold(child, nodeType: nodeType, into: &returnType)
             }
         }
         guard !name.isEmpty else { return nil }
@@ -306,17 +295,13 @@ extension DartMemberExtractor {
         for child in node.children() {
             guard let nodeType = child.nodeType else { continue }
             switch nodeType {
-            case "type_identifier", "void_type":
-                if returnType == nil { returnType = typeReferences.typeReference(child) }
-            case "type_arguments":
-                if let base = returnType { returnType = typeReferences.applying(child, to: base) }
             case "binary_operator", "unary_prefix_operator", "unary_postfix_operator",
                  "tilde_operator", "minus_operator", "negation_operator":
                 operatorName = child.text(in: context).trimmingCharacters(in: .whitespacesAndNewlines)
             case "formal_parameter_list":
                 parameters = parameterExtractor.parameters(child)
             default:
-                break
+                typeReferences.fold(child, nodeType: nodeType, into: &returnType)
             }
         }
 

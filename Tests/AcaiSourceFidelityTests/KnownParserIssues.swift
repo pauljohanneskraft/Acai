@@ -16,28 +16,7 @@ struct KnownParserIssues {
         }
     }
 
-    let entries: [Entry]
-
-    init() {
-        let nullability = "#614: the Dart signature readers fold a name's type arguments but not a `?` after them, "
-            + "so a nullable parameter type reports isOptional: false"
-        let arguments = "The same Dart signature readers drop a parameter type's arguments outright, so `List<T> xs` "
-            + "reports `List` with none. Unfiled: #614 covers the `?`, not this, and this suite found it"
-        entries = Self.unlocated + [
-            Entry(
-                subject: "golden/members.dart", declaration: "member Counter.withCallback",
-                rule: .type, detail: "parameter 'at'", issue: nullability
-            ),
-            Entry(
-                subject: "golden/types.dart", declaration: "member Matrix.Matrix",
-                rule: .type, detail: "parameter 'values'", issue: arguments
-            ),
-            Entry(
-                subject: "golden/types.dart", declaration: "member Matrix.compareTo",
-                rule: .type, detail: "parameter 'other'", issue: arguments
-            )
-        ]
-    }
+    let entries = Self.unlocated
 
     func entries(for subject: SourceFidelityCorpus.Subject) -> [Entry] {
         entries.filter { $0.subject == subject.label }
