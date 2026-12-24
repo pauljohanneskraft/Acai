@@ -29,10 +29,7 @@ struct CppNodeKinds {
                     "function_definition": "A local is not a member; its writes and calls are read instead."
                 ]
             ),
-            "alias_declaration": .init(
-                name: NamePath(.field("name")),
-                knownIssue: "#517"
-            )
+            "alias_declaration": .init(name: NamePath(.field("name")))
         ]
     }
 
@@ -47,6 +44,8 @@ struct CppNodeKinds {
             "parameter_declaration": "A parameter belongs to its function's signature.",
             "optional_parameter_declaration": "A defaulted parameter belongs to its function's signature.",
             "init_declarator": "A declarator's name site, reached through the `declaration` that holds it.",
+            "array_declarator": "Part of a declarator chain, reached through the declaration it names.",
+            "pointer_declarator": "Part of a declarator chain, reached through the declaration it names.",
             "function_declarator": "Part of a declarator chain, reached through the declaration it names.",
             "reference_declarator": "Part of a declarator chain, reached through the declaration it names."
         ]

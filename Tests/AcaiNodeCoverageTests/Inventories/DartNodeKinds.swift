@@ -25,7 +25,7 @@ struct DartNodeKinds {
             "enum_constant": .init(name: NamePath(.field("name"))),
             "function_signature": .init(name: NamePath(.field("name"))),
             "getter_signature": .init(name: NamePath(.field("name"))),
-            "setter_signature": .init(name: NamePath(.field("name"))),
+            "setter_signature": .init(name: NamePath(.field("name")), foldsIntoNamesake: true),
             "constructor_signature": .init(name: NamePath(.last(["identifier"]))),
             "constant_constructor_signature": .init(name: NamePath(.last(["identifier", "qualified"]))),
             "factory_constructor_signature": .init(

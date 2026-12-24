@@ -55,7 +55,8 @@ enum CFamilyDialect: Sendable {
                 // C has neither constructors nor subscript members, so neither kind can be declared.
                 // Everything callable arrives as a method: a `struct`'s function-pointer fields, and
                 // C's own freestanding functions.
-                deadCodeMemberKinds: [.method]
+                deadCodeMemberKinds: [.method],
+                pointerOwnership: Self.pointerOwnership
             )
         case .cpp:
             LanguageConfiguration(
@@ -77,7 +78,9 @@ enum CFamilyDialect: Sendable {
                 // (`Thing t;`, `Thing t(1);`) rather than a `call_expression`, so a constructor
                 // does have caller edges. An `operator[]` is extracted as a method and is scanned
                 // as one.
-                deadCodeMemberKinds: [.method, .initializer]
+                deadCodeMemberKinds: [.method, .initializer],
+                pointerOwnership: Self.pointerOwnership,
+                ownershipWrapperTypeNames: Self.cppOwnershipWrappers
             )
         }
     }
@@ -116,9 +119,28 @@ enum CFamilyDialect: Sendable {
             "unordered_map", "unordered_multimap", "stack", "queue", "priority_queue",
             // `optional` is absent on purpose: `CFamilyTypeReferenceResolver` unwraps
             // `std::optional<T>` to `T?`, so it never reaches collection classification.
-            "pair", "tuple", "variant", "span", "initializer_list",
-            "unique_ptr", "shared_ptr", "weak_ptr"
+            "span", "initializer_list"
         ]
         return Set(bare).union(bare.map { "std::\($0)" })
+    }()
+
+    /// A pointer names a type the owner only refers to, and C/C++ let it be null.
+    private static let pointerOwnership = ReferenceOwnership(kind: .aggregation, multiplicity: "0..1")
+
+    /// Handle and product types that are never a node of their own, with how each holds its argument.
+    private static let cppOwnershipWrappers: [String: ReferenceOwnership] = {
+        let owning = ReferenceOwnership(kind: .composition, multiplicity: "0..1")
+        let byValue = ReferenceOwnership(kind: .composition, multiplicity: "1")
+        let wrappers: [String: ReferenceOwnership] = [
+            "unique_ptr": owning,
+            "shared_ptr": pointerOwnership,
+            "weak_ptr": pointerOwnership,
+            "pair": byValue,
+            "tuple": byValue,
+            "variant": byValue
+        ]
+        return wrappers.reduce(into: wrappers) { qualified, entry in
+            qualified["std::\(entry.key)"] = entry.value
+        }
     }()
 }

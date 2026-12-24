@@ -12,10 +12,7 @@ struct JavaNodeKinds {
             "record_declaration": .init(name: NamePath(.field("name"))),
             "enum_constant": .init(name: NamePath(.field("name"))),
             "constructor_declaration": .init(name: NamePath(.field("name"))),
-            "method_declaration": .init(
-                name: NamePath(.field("name")),
-                knownIssueInside: ["enum_constant": "#610"]
-            ),
+            "method_declaration": .init(name: NamePath(.field("name"))),
             "field_declaration": .init(name: NamePath(.field("declarator"), .field("name")))
         ]
     }
@@ -34,7 +31,8 @@ struct JavaNodeKinds {
 
     private var notDeclarations: Set<String> {
         [
-            "argument_list", "assignment_expression", "binary_expression", "block", "block_comment",
+            "annotation", "annotation_argument_list", "argument_list", "assignment_expression", "binary_expression",
+            "block", "block_comment",
             "boolean_type", "class_body", "constructor_body", "decimal_floating_point_literal",
             "decimal_integer_literal", "enum_body", "enum_body_declarations", "explicit_constructor_invocation",
             "expression_statement", "field_access", "floating_point_type", "for_statement", "formal_parameters",

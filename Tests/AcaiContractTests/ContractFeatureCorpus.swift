@@ -22,12 +22,35 @@ struct ContractFeatureCorpus {
         let stem: String
         let fileExtension: String
         let parser: any CodeParser
+        let lineComment: String
+        /// Another parser's extension the engine also routes this language's files through.
+        let foreignRoutes: [Route]
+
+        init(
+            stem: String, fileExtension: String, parser: any CodeParser, lineComment: String = "//",
+            foreignRoutes: [Route] = []
+        ) {
+            self.stem = stem
+            self.fileExtension = fileExtension
+            self.parser = parser
+            self.lineComment = lineComment
+            self.foreignRoutes = foreignRoutes
+        }
 
         var description: String { stem }
+
+        var routes: [Route] {
+            parser.fileExtensions.map { Route(parser: parser, fileExtension: $0) } + foreignRoutes
+        }
 
         var configuration: LanguageConfiguration {
             AnalysisService.standard.registry.configuration(for: parser.language) ?? parser.configuration
         }
+    }
+
+    struct Route: Sendable {
+        let parser: any CodeParser
+        let fileExtension: String
     }
 
     enum Failure: Error, CustomStringConvertible {
@@ -72,9 +95,11 @@ struct ContractFeatureCorpus {
         Language(stem: "typescript", fileExtension: "ts", parser: JSCodeParser(isTypeScript: true)),
         Language(stem: "javascript", fileExtension: "js", parser: JSCodeParser(isTypeScript: false)),
         Language(stem: "dart", fileExtension: "dart", parser: DartCodeParser()),
-        Language(stem: "python", fileExtension: "py", parser: PythonCodeParser()),
+        Language(stem: "python", fileExtension: "py", parser: PythonCodeParser(), lineComment: "#"),
         Language(stem: "c", fileExtension: "c", parser: CCodeParser()),
-        Language(stem: "cpp", fileExtension: "cpp", parser: CppCodeParser())
+        Language(
+            stem: "cpp", fileExtension: "cpp", parser: CppCodeParser(),
+            foreignRoutes: [Route(parser: CCodeParser(), fileExtension: "h")])
     ]
 
     /// Derived from the directory listing, so adding a feature folder is all it takes to hold every
@@ -152,10 +177,30 @@ struct ContractFeatureCorpus {
     /// The shape `language` produces for `feature`, through the same parse → enrich path the engine
     /// runs, then the normaliser.
     func shape(feature: String, language: Language) throws -> ContractShape {
-        let snippet = try self.snippet(feature: feature, language: language)
-        let parsed = language.parser.parse(source: snippet.source, fileName: snippet.fileName)
-        let enriched = parsed.enriched(configuration: language.configuration)
+        let enriched = try artifact(feature: feature, language: language)
         return ContractNormalizer(configuration: language.configuration).shape(of: enriched)
+    }
+
+    func artifact(feature: String, language: Language) throws -> CodeArtifact {
+        let snippet = try self.snippet(feature: feature, language: language)
+        return artifact(source: snippet.source, fileName: snippet.fileName, language: language)
+    }
+
+    func artifact(source: String, fileName: String, language: Language) -> CodeArtifact {
+        artifact(source: source, fileName: fileName, language: language, parser: language.parser)
+    }
+
+    func artifact(source: String, fileName: String, language: Language, parser: any CodeParser) -> CodeArtifact {
+        parser
+            .parse(source: source, fileName: fileName)
+            .enriched(configuration: language.configuration)
+    }
+
+    func contractSnippet(feature: String, language: Language) throws -> ContractSnippet {
+        let snippet = try snippet(feature: feature, language: language)
+        return ContractSnippet(
+            feature: feature, language: language, source: snippet.source, fileName: snippet.fileName,
+            parser: language.parser)
     }
 
     private func relativePath(of url: URL) -> String {

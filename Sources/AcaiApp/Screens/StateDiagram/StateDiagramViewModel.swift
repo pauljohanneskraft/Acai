@@ -66,10 +66,8 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     @Published var positionOverrides: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
-    /// The selected transition, keyed by its position in `diagram.transitions` (also
-    /// `StateLayoutModel.EdgeLayout.id`) — the Inspector tab. Positional, not a stable identity;
-    /// safe because `applyConfiguration` always clears this alongside the node selection.
-    @Published var selectedTransitionID: Int?
+    /// The Inspector's transition, held by value so it survives a rebuild that reorders or drops others.
+    @Published private(set) var selectedTransition: StateDiagram.Transition?
 
     private(set) var configuration: StateDiagramConfiguration?
     private var diff: StateDiagramDiff?
@@ -110,7 +108,6 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
         rebuild(configuration: configuration)
         positionOverrides = [:]
         selectedNodeIDs = []
-        selectedTransitionID = nil
         history.clear()
     }
 
@@ -118,7 +115,16 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
         let built = build(configuration: configuration)
         result = built.result
         diff = built.diff
+        dropSelectionThatIsGone()
         resolveEmptiness(configuration: configuration)
+    }
+
+    private func dropSelectionThatIsGone() {
+        if let selected = selectedTransition, diagram?.transitions.contains(selected) != true {
+            selectedTransition = nil
+        }
+        let stateIDs = Set(diagram?.states.map(\.id) ?? [])
+        if !selectedNodeIDs.isSubset(of: stateIDs) { selectedNodeIDs.formIntersection(stateIDs) }
     }
 
     /// In delta mode, renders the union of both revisions (via `StateDiagramDiff`) so removed
@@ -163,7 +169,7 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
         rebuild(configuration: newConfiguration)
         positionOverrides = [:]
         selectedNodeIDs = []
-        selectedTransitionID = nil
+        selectedTransition = nil
         history.clear()
     }
 
@@ -187,8 +193,7 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     /// Feeds `StateEnsembleView`'s `edgeColor` hook, keyed on `StateLayoutModel.EdgeLayout.id` —
     /// the index into `diagram.transitions` both the layout and the union diagram share.
     func transitionDeltaColor(_ edge: StateLayoutModel.EdgeLayout) -> Color? {
-        guard let diff, let transitions = diagram?.transitions, transitions.indices.contains(edge.id),
-              let hex = diff.status(of: transitions[edge.id]).deltaHex
+        guard let diff, let transition = transition(at: edge.id), let hex = diff.status(of: transition).deltaHex
         else { return nil }
         return Color(hex: hex)
     }
@@ -200,7 +205,21 @@ final class StateDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     }
 
     func selectionWillReplace() {
-        selectedTransitionID = nil
+        selectedTransition = nil
+    }
+
+    /// `id` indexes the current diagram's `transitions`, as `StateLayoutModel.EdgeLayout.id` does.
+    func transition(at id: Int) -> StateDiagram.Transition? {
+        diagram?.transitions[safe: id]
+    }
+
+    func selectTransition(at id: Int?) {
+        selectedTransition = id.flatMap(transition(at:))
+    }
+
+    func isSelectedTransition(at id: Int) -> Bool {
+        guard let selectedTransition else { return false }
+        return transition(at: id) == selectedTransition
     }
 
     func stateName(_ id: String) -> String? {

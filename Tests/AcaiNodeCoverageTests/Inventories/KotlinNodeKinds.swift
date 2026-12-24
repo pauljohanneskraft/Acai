@@ -45,14 +45,17 @@ struct KotlinNodeKinds {
 
     private var notDeclarations: Set<String> {
         [
-            "additive_expression", "annotation", "assignment", "binding_pattern_kind", "call_expression",
+            "additive_expression", "annotated_lambda", "annotation", "assignment", "binding_pattern_kind",
+            "call_expression",
             "call_suffix", "class_body", "class_modifier", "comparison_expression", "constructor_invocation",
             "control_structure_body", "delegation_specifier", "directly_assignable_expression",
             "enum_class_body", "for_statement", "function_body", "function_modifier",
             "function_value_parameters", "identifier", "if_expression", "infix_expression",
             "inheritance_modifier", "integer_literal", "interpolated_expression", "interpolated_identifier",
-            "jump_expression", "member_modifier", "modifiers", "multiline_comment", "navigation_expression",
-            "navigation_suffix", "nullable_type", "real_literal", "simple_identifier", "source_file",
+            "jump_expression", "lambda_literal", "member_modifier", "modifiers", "multiline_comment",
+            "navigation_expression",
+            "navigation_suffix", "nullable_type", "property_delegate", "real_literal", "simple_identifier",
+            "source_file",
             "statements", "string_content", "string_literal", "type_arguments", "type_constraint",
             "this_expression", "type_constraints", "type_identifier", "type_parameters", "type_projection",
             "user_type", "value_argument", "value_arguments", "visibility_modifier"

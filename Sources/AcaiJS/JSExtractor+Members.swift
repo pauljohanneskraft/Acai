@@ -8,21 +8,22 @@ extension JSExtractor {
     // MARK: - Class Body
 
     func parseClassBody(_ bodyNode: Node, into typeDecl: inout TypeDeclaration) {
-        let properties = memberExtractor.propertyIndex(fromBody: bodyNode)
-        let scope = CallSiteScope(
-            knownProperties: properties.types,
-            knownTypeNames: declarations.declaredTypeNames,
-            knownPropertyNames: properties.names,
-            knownMethodReturnTypes: memberExtractor.methodReturnTypeMap(fromBody: bodyNode)
-        )
+        var scope = TypeBodyContext(members: memberExtractor.properties(fromBody: bodyNode))
+            .callSiteScope(knownTypeNames: declarations.declaredTypeNames)
+        scope.knownMethodReturnTypes = memberExtractor.methodReturnTypeMap(fromBody: bodyNode)
 
+        var accessors = PropertyAccessors()
         for child in bodyNode.children() {
             guard let childType = child.nodeType else { continue }
             if var member = extractClassBodyMember(child, childType: childType, scope: scope, typeDecl: &typeDecl) {
                 member.documentation = documentation.documentation(above: child, in: context)
+                if member.isComputed, let role = memberExtractor.accessorRole(child) {
+                    accessors.record(role, at: typeDecl.members.count)
+                }
                 typeDecl.members.append(member)
             }
         }
+        typeDecl.members = accessors.folding(typeDecl.members)
     }
 
     private func extractClassBodyMember(

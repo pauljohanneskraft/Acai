@@ -102,8 +102,8 @@ extension JavaExtractor {
             id: typeId(name), name: name, qualifiedName: qualifiedTypeName, kind: .class,
             accessLevel: modifierInfo.accessLevel, modifiers: modifierInfo.modifiers,
             genericParameters: genericParams, inheritedTypes: inheritedTypes,
-            members: bodyContext.members, enumCases: bodyContext.enumCases,
-            nestedTypes: bodyContext.nestedTypes,
+            members: bodyContext.body.members, enumCases: bodyContext.body.enumCases,
+            nestedTypes: bodyContext.body.nestedTypes,
             annotations: modifierInfo.annotations, namespace: declarations.currentNamespace, location: nodeLoc
         )
     }
@@ -137,8 +137,8 @@ extension JavaExtractor {
             id: typeId(name), name: name, qualifiedName: qualifiedTypeName, kind: .interface,
             accessLevel: modifierInfo.accessLevel, modifiers: modifierInfo.modifiers,
             genericParameters: genericParams, inheritedTypes: inheritedTypes,
-            members: bodyContext.members, enumCases: bodyContext.enumCases,
-            nestedTypes: bodyContext.nestedTypes,
+            members: bodyContext.body.members, enumCases: bodyContext.body.enumCases,
+            nestedTypes: bodyContext.body.nestedTypes,
             annotations: modifierInfo.annotations, namespace: declarations.currentNamespace, location: nodeLoc
         )
     }
@@ -168,8 +168,8 @@ extension JavaExtractor {
         return TypeDeclaration(
             id: typeId(name), name: name, qualifiedName: qualifiedTypeName, kind: .enum,
             accessLevel: modifierInfo.accessLevel, modifiers: modifierInfo.modifiers,
-            inheritedTypes: inheritedTypes, members: bodyContext.members,
-            enumCases: bodyContext.enumCases, nestedTypes: bodyContext.nestedTypes,
+            inheritedTypes: inheritedTypes, members: bodyContext.body.members,
+            enumCases: bodyContext.body.enumCases, nestedTypes: bodyContext.body.nestedTypes,
             annotations: modifierInfo.annotations, namespace: declarations.currentNamespace, location: nodeLoc
         )
     }
@@ -194,7 +194,7 @@ extension JavaExtractor {
         var bodyContext = BodyExtractionContext(parentQualifiedName: qualifiedTypeName)
         if let paramsNode = node.child(byFieldName: "parameters") {
             for component in parameterExtractor.recordComponents(paramsNode) {
-                bodyContext.members.append(Member(
+                bodyContext.body.members.append(Member(
                     name: component.internalName, kind: .property,
                     accessLevel: .public, type: component.type, location: nodeLoc
                 ))
@@ -209,8 +209,8 @@ extension JavaExtractor {
             id: typeId(name), name: name, qualifiedName: qualifiedTypeName, kind: .record,
             accessLevel: modifierInfo.accessLevel, modifiers: modifierInfo.modifiers,
             genericParameters: genericParams, inheritedTypes: inheritedTypes,
-            members: bodyContext.members, enumCases: bodyContext.enumCases,
-            nestedTypes: bodyContext.nestedTypes,
+            members: bodyContext.body.members, enumCases: bodyContext.body.enumCases,
+            nestedTypes: bodyContext.body.nestedTypes,
             annotations: modifierInfo.annotations, namespace: declarations.currentNamespace, location: nodeLoc
         )
     }
@@ -233,7 +233,7 @@ extension JavaExtractor {
         return TypeDeclaration(
             id: typeId(name), name: name, qualifiedName: qualifiedTypeName, kind: .annotation,
             accessLevel: modifierInfo.accessLevel, modifiers: modifierInfo.modifiers,
-            members: bodyContext.members, nestedTypes: bodyContext.nestedTypes,
+            members: bodyContext.body.members, nestedTypes: bodyContext.body.nestedTypes,
             annotations: modifierInfo.annotations, namespace: declarations.currentNamespace, location: nodeLoc
         )
     }

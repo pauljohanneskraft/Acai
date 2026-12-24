@@ -74,6 +74,81 @@ struct JavaEnumTests {
         #expect(artifact.types[0].enumCases.first?.rawValue == "1, \"food\"")
     }
 
+    @Test func enumConstantBodyBecomesANestedClassInheritingTheEnum() throws {
+        let source = """
+        package com.example;
+
+        public enum Op {
+            ADD {
+                private final int bias = 1;
+
+                int apply(int a, int b) {
+                    return Util.helper(a + b + bias);
+                }
+            };
+
+            abstract int apply(int a, int b);
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Op.java")
+        let op = artifact.types[0]
+        #expect(op.kind == .enum)
+        #expect(op.enumCases.map(\.name) == ["ADD"])
+
+        let add = try #require(op.nestedTypes.first)
+        #expect(op.nestedTypes.count == 1)
+        #expect(add.name == "ADD")
+        #expect(add.kind == .class)
+        #expect(add.qualifiedName == "com.example.Op.ADD")
+        #expect(add.inheritedTypes.map(\.name) == ["com.example.Op"])
+
+        #expect(add.members.map(\.name).sorted() == ["apply", "bias"])
+        let apply = try #require(add.members.first { $0.name == "apply" })
+        #expect(apply.kind == .method)
+        #expect(apply.callSites.map(\.methodName) == ["helper"])
+        #expect(apply.callSites.first?.receiver == .unresolvedTypeName("Util"))
+
+        let bias = try #require(add.members.first { $0.name == "bias" })
+        #expect(bias.kind == .property)
+        #expect(bias.type?.name == "int")
+
+        let inheritance = artifact.relationships.filter { $0.kind == .inheritance }
+        #expect(inheritance.map(\.source) == ["com.example.Op.ADD"])
+        #expect(inheritance.map(\.target) == ["com.example.Op"])
+    }
+
+    @Test func sameNamedEnumsInOneFileEachKeepTheirConstantBodysSupertype() {
+        let source = """
+        package com.example;
+
+        class Circle {
+            enum Kind { ROUND { int sides() { return 0; } } }
+        }
+
+        class Square {
+            enum Kind { ANGULAR { int sides() { return 4; } } }
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Shapes.java")
+        let inheritance = artifact.relationships.filter { $0.kind == .inheritance }
+        #expect(inheritance.map(\.source) == ["com.example.Circle.Kind.ROUND", "com.example.Square.Kind.ANGULAR"])
+        #expect(inheritance.map(\.target) == ["com.example.Circle.Kind", "com.example.Square.Kind"])
+    }
+
+    @Test func enumConstantWithoutABodyAddsNoNestedType() {
+        let source = """
+        public enum Op {
+            ADD, SUBTRACT;
+
+            abstract int apply(int a, int b);
+        }
+        """
+        let artifact = parser.parse(source: source, fileName: "Op.java")
+        #expect(artifact.types[0].enumCases.map(\.name) == ["ADD", "SUBTRACT"])
+        #expect(artifact.types[0].nestedTypes.isEmpty)
+        #expect(artifact.relationships.isEmpty)
+    }
+
     @Test func enumWithInterfaces() {
         let source = """
         public enum Operation implements Calculator {

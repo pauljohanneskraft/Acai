@@ -105,7 +105,7 @@
       "target" : "Meters"
     }
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 4,
   "types" : [
     {
       "accessLevel" : "public",
@@ -159,7 +159,7 @@
             "line" : 4
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "id",
           "parameters" : [
@@ -404,7 +404,7 @@
             "line" : 16
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "name",
           "parameters" : [
@@ -1097,7 +1097,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 
@@ -1564,7 +1566,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 
@@ -1588,7 +1592,8 @@
             "line" : 54
           },
           "modifiers" : [
-            "override"
+            "override",
+            "readonly"
           ],
           "name" : "id",
           "parameters" : [
@@ -1824,7 +1829,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 
@@ -1954,7 +1961,7 @@
             "line" : 71
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "first",
           "parameters" : [
@@ -2131,7 +2138,7 @@
             "line" : 77
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "shouted",
           "parameters" : [
@@ -2282,7 +2289,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "@override"
+            {
+              "name" : "override"
+            }
           ],
           "assignments" : [
 

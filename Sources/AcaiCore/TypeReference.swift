@@ -16,16 +16,49 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
     public var isOptional: Bool
     /// Whether the reference is an array/collection of ``name`` (`[Foo]`) — surfaces as `*` multiplicity.
     public var isArray: Bool
+    /// Levels of indirection in a language that spells them (`Foo **` → `2`), `0` where there are none.
+    public var pointerDepth: Int
+    /// Per dimension, outermost first (`int[3][4]` → `[3, 4]`); `nil` where unsized or not a literal.
+    public var arrayExtents: [Int?]
 
     public init(
         name: String,
         genericArguments: [TypeReference] = [],
         isOptional: Bool = false,
-        isArray: Bool = false
+        isArray: Bool = false,
+        pointerDepth: Int = 0,
+        arrayExtents: [Int?] = []
     ) {
         self.name = name
         self.genericArguments = genericArguments
         self.isOptional = isOptional
         self.isArray = isArray
+        self.pointerDepth = pointerDepth
+        self.arrayExtents = arrayExtents
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case name, genericArguments, isOptional, isArray, pointerDepth, arrayExtents
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        name = try container.decode(String.self, forKey: .name)
+        genericArguments = try container.decode([TypeReference].self, forKey: .genericArguments)
+        isOptional = try container.decode(Bool.self, forKey: .isOptional)
+        isArray = try container.decode(Bool.self, forKey: .isArray)
+        pointerDepth = try container.decodeIfPresent(Int.self, forKey: .pointerDepth) ?? 0
+        arrayExtents = try container.decodeIfPresent([Int?].self, forKey: .arrayExtents) ?? []
+    }
+
+    /// Indirection is written only when non-default, so a language without pointers never carries it.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(name, forKey: .name)
+        try container.encode(genericArguments, forKey: .genericArguments)
+        try container.encode(isOptional, forKey: .isOptional)
+        try container.encode(isArray, forKey: .isArray)
+        if pointerDepth != 0 { try container.encode(pointerDepth, forKey: .pointerDepth) }
+        if !arrayExtents.isEmpty { try container.encode(arrayExtents, forKey: .arrayExtents) }
     }
 }

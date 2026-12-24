@@ -40,6 +40,8 @@ struct ExtractedKind: Sendable {
     let knownIssueInside: [String: String]
     /// A `receiver.x` name declares member `x` in any scope; only its first write is recorded, so any line counts.
     let memberReceiver: String?
+    /// Merged into the same-named declaration it pairs with, so it may be recorded on that one's line.
+    let foldsIntoNamesake: Bool
 
     init(
         name: NamePath,
@@ -48,7 +50,8 @@ struct ExtractedKind: Sendable {
         knownIssue: String? = nil,
         ignoredInside: [String: String] = [:],
         knownIssueInside: [String: String] = [:],
-        memberReceiver: String? = nil
+        memberReceiver: String? = nil,
+        foldsIntoNamesake: Bool = false
     ) {
         self.name = name
         self.requiredChildren = requiredChildren
@@ -57,6 +60,7 @@ struct ExtractedKind: Sendable {
         self.ignoredInside = ignoredInside
         self.knownIssueInside = knownIssueInside
         self.memberReceiver = memberReceiver
+        self.foldsIntoNamesake = foldsIntoNamesake
     }
 
     func expectation(of name: String, inside enclosing: String?) -> Expectation {
@@ -70,7 +74,8 @@ struct ExtractedKind: Sendable {
         if let enclosing, let issue = knownIssueInside[enclosing] {
             return .knownGap(issue)
         }
-        return knownIssue.map(Expectation.knownGap) ?? .declared
+        if let knownIssue { return .knownGap(knownIssue) }
+        return foldsIntoNamesake ? .declaredAnywhere : .declared
     }
 
     enum Expectation: Sendable, Equatable {
