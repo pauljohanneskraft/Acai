@@ -53,20 +53,18 @@ struct ToolRegistry: Sendable {
         switch try await tool.run(arguments: ToolArguments(arguments), cache: cache) {
         case .json(let value):
             return try CallTool.Result(
-                content: [.text(text: prettyJSON(value), annotations: nil, _meta: nil)],
+                content: [.text(prettyJSON(value))],
                 structuredContent: value.asStructuredContent)
         case .content(let content):
             return CallTool.Result(content: content)
         }
     }
 
-    @discardableResult
-    func registerHandlers(on server: Server) async -> Server {
-        await server
-            .withMethodHandler(ListTools.self) { _ in ListTools.Result(tools: descriptors) }
-            .withMethodHandler(CallTool.self) { params in
-                try await call(name: params.name, arguments: params.arguments)
-            }
+    func registerHandlers(on server: Server) async {
+        await server.setHandler(for: ListTools.self) { _, _ in ListTools.Result(tools: descriptors) }
+        await server.setHandler(for: CallTool.self) { params, _ in
+            try await call(name: params.name, arguments: params.arguments)
+        }
     }
 
     /// Matches the CLI's `JSONReport` output shape, so a tool call and its 1:1 CLI command read identically.

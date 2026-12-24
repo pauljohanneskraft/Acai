@@ -32,7 +32,7 @@ struct DependentsTool: AnalysisTool {
             rootType: try arguments.requiredString("type"),
             maxDepth: try arguments.int("depth")).report
         let payload = Payload(impact: report, health: HealthCheck(artifact: artifact).summary)
-        return .json(try Value(payload))
+        return .json(try Value(encoding: payload))
     }
 
     /// The `impact` key is the published output shape, so it outlives the tool's old name.

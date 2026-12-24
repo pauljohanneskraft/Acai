@@ -28,7 +28,7 @@ struct AnalyzeTool: AnalysisTool {
         let artifact = try await analysisArtifact(arguments, cache)
         let health = HealthCheck(artifact: artifact).report
         if try arguments.bool("health") ?? false {
-            return .json(try Value(health))
+            return .json(try Value(encoding: health))
         }
         let snapshot = Snapshot(
             path: try arguments.requiredString("path"),
@@ -38,7 +38,7 @@ struct AnalyzeTool: AnalysisTool {
             relationshipCount: artifact.relationships.count,
             parseHealthScore: health.score,
             hasParseErrors: artifact.metadata.hasParseErrors)
-        return .json(try Value(snapshot))
+        return .json(try Value(encoding: snapshot))
     }
 
     private struct Snapshot: Codable {

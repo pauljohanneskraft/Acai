@@ -15,7 +15,7 @@ struct MetricsTool: AnalysisTool {
     func run(arguments: ToolArguments, cache: AnalysisSnapshotCache) async throws -> ToolOutput {
         let artifact = try await analysisArtifact(arguments, cache)
         let payload = Payload(metrics: artifact.computeMetrics(), health: HealthCheck(artifact: artifact).summary)
-        return .json(try Value(payload))
+        return .json(try Value(encoding: payload))
     }
 
     private struct Payload: Codable {

@@ -46,9 +46,9 @@ struct DiagramTool: AnalysisTool {
             let export = try export(kind, for: arguments, artifact: artifact)
             var content: [Tool.Content] = []
             if let notice = HealthCheck(artifact: artifact).summary.lowTrustNotice {
-                content.append(.text(text: notice, annotations: nil, _meta: nil))
+                content.append(.text(notice))
             }
-            content.append(.text(text: export.render(format), annotations: nil, _meta: nil))
+            content.append(.text(export.render(format)))
             return .content(content)
         } catch let error as DiagramRequestError {
             throw MCPError.invalidParams(error.message)

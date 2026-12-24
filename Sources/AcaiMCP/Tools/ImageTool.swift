@@ -44,9 +44,7 @@ struct ImageTool: AnalysisTool {
         let artifact = try await resolveArtifact(arguments, cache)
         do {
             let data = try await renderData(kind, theme: theme, arguments, artifact: artifact)
-            return .content([
-                .image(data: data.base64EncodedString(), mimeType: "image/png", annotations: nil, _meta: nil)
-            ])
+            return .content([.image(data, mimeType: "image/png")])
         } catch let error as DiagramRequestError {
             throw MCPError.invalidParams(error.message)
         }
