@@ -60,12 +60,6 @@ struct SourceFidelityDifferences {
                 reason: "an optional property or parameter carries its `?` on the name, before the annotation"
             )
         ]),
-        .c: DeclaredLanguageDifference(allowances: [
-            .init(
-                kind: .unmodelledTypeSuffix("*"),
-                reason: "pointer declarators are stripped, so a pointer carries the pointee's type"
-            )
-        ]),
         .cpp: DeclaredLanguageDifference(allowances: [
             .init(
                 kind: .unmodelledTypeSuffix("&"),

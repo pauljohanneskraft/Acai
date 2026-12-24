@@ -29,7 +29,7 @@
       "target" : "com.example.shop.Item"
     }
   ],
-  "schemaVersion" : 3,
+  "schemaVersion" : 4,
   "types" : [
     {
       "accessLevel" : "packagePrivate",

@@ -78,7 +78,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 3,
+  "schemaVersion" : 4,
   "types" : [
     {
       "accessLevel" : "public",

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import AcaiDiagram
 @testable import AcaiCore
@@ -49,6 +50,27 @@ struct MermaidRendererTests {
         // Angle-bracket generics become Mermaid tilde notation so they don't break parsing.
         #expect(mermaid.contains("Array~String~"))
         #expect(!mermaid.contains("Array<String>"))
+    }
+
+    @Test func aPointerTypeIsNotReadAsTheAbstractClassifier() {
+        let artifact = CodeArtifact(
+            metadata: .init(sourceLanguage: .swift, filePaths: ["Logger.h"]),
+            types: [
+                TypeDeclaration(
+                    id: "Logger", name: "Logger", qualifiedName: "Logger", kind: .class, accessLevel: .public,
+                    members: [
+                        Member(name: "next", kind: .property, accessLevel: .public,
+                               type: TypeReference(name: "Logger", pointerDepth: 1)),
+                        Member(name: "clone", kind: .method, accessLevel: .public, modifiers: [.abstract],
+                               type: TypeReference(name: "Logger", pointerDepth: 2))
+                    ]
+                )
+            ]
+        )
+        let lines = ClassDiagramMermaidRenderer().generate(from: artifact)
+            .split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        #expect(lines.contains("+next Logger #42;"))
+        #expect(lines.contains("+clone() Logger #42;#42;*"))
     }
 
     @Test func classDiagramRelationshipsKeepOrientation() {

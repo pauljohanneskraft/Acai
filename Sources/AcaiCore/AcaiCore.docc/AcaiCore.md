@@ -109,6 +109,7 @@ the existing plugins for a template.
 - ``LanguageRegistry``
 - ``GeneratedCodeFilter``
 - ``NamePattern``
+- ``ReferenceOwnership``
 
 ### Project discovery
 

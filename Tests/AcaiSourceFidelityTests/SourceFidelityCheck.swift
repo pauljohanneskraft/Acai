@@ -137,7 +137,9 @@ struct SourceFidelityCheck {
 
     private func accepts(_ following: Character?, of reference: TypeReference) -> Bool {
         guard let following, following.continuesType else { return true }
-        return (following == "[" && reference.isArray) || difference.allowsUnmodelledSuffix(following)
+        return (following == "[" && reference.isArray)
+            || (following == "*" && reference.pointerDepth > 0)
+            || difference.allowsUnmodelledSuffix(following)
     }
 
     private func violation(
