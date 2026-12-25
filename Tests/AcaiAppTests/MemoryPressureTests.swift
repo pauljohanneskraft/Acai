@@ -64,6 +64,7 @@ struct MemoryPressureTests {
         for ref in ["one", "two"] {
             let snapshot = ProjectBrowserViewModel.ComparisonKey(directory: "/tmp/demo", ref: ref)
             browser.comparisonArtifacts[snapshot] = artifact
+            browser.comparisonAnalyses[snapshot] = CodebaseAnalysis(artifact: artifact, configuration: nil)
             browser.comparisonRecency.use(snapshot)
             let mergeBase = ProjectBrowserViewModel.MergeBaseKey(directory: "/tmp/demo", base: "main", head: ref)
             browser.resolvedMergeBases[mergeBase] = ref
@@ -116,6 +117,20 @@ struct MemoryPressureTests {
         #expect(storeChanges <= 1)
         #expect(browserChanges == 1)
         #expect(browser.derivedCaches.entryCount == 0)
+    }
+
+    @Test func aPurgeKeepsTheDisplayedAnalysisAndTheOnesInFlight() async throws {
+        let browser = ProjectBrowserViewModel(store: makeStore())
+        try await fillCaches(of: browser)
+        let ids = try #require(browser.store.projects.first?.codebases.map(\.id))
+        let inFlight = UUID()
+        browser.derivedCaches.analyses[inFlight] = .computing(browser.analysisToken(for: inFlight))
+        browser.selection = .codebase(ids[0])
+
+        pressure.post()
+
+        #expect(Set(browser.derivedCaches.analyses.keys) == [ids[0], inFlight])
+        #expect(browser.analysis(for: ids[0]) != nil)
     }
 
     @Test func aPurgeWithNothingToDropPublishesNothing() {
