@@ -63,11 +63,21 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     private(set) var artifact: CodeArtifact
     private var comparisonArtifact: CodeArtifact?
 
-    @Published private(set) var diagram: SequenceDiagram { didSet { rotorPlanCache.invalidate() } }
+    @Published private(set) var diagram: SequenceDiagram {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
+    }
     @Published private(set) var isEmpty = false
     @Published private(set) var emptyReason: DiagramEmptyReason = .codebase
     /// Per-participant centre overrides, keyed by `Participant.id`. Only `x` is honoured.
-    @Published var positionOverrides: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
+    @Published var positionOverrides: [String: CGPoint] = [:] {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidatePositions()
+        }
+    }
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
     /// The selected message, keyed by its `SequenceLayoutModel.MessageLayout.id` (a positional index
@@ -89,6 +99,7 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
+    let layoutStore: DiagramLayoutStore<SequenceLayoutModel>
 
     // MARK: - Init
 
@@ -96,11 +107,13 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
         artifact: CodeArtifact,
         configuration: SequenceDiagramConfiguration,
         restoredPositions: [String: CGPoint] = [:],
-        comparisonArtifact: CodeArtifact? = nil
+        comparisonArtifact: CodeArtifact? = nil,
+        layoutStore: DiagramLayoutStore<SequenceLayoutModel> = DiagramLayoutStore()
     ) {
         self.artifact = artifact
         self.comparisonArtifact = comparisonArtifact
         self.configuration = configuration
+        self.layoutStore = layoutStore
         self.configLookups = SequenceConfigModel(artifact: artifact)
         // Lifelines move horizontally only; `moveNode` already pins every override's `y` to 0, so
         // restored positions round-trip cleanly with no normalization needed here.
@@ -205,11 +218,11 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     // MARK: - Layout
 
     var layout: SequenceLayoutModel {
-        SequenceLayoutModel(diagram: diagram, positionOverrides: positionOverrides.mapValues(\.x))
-    }
-
-    private var frameByID: [String: SequenceLayoutModel.ParticipantFrame] {
-        Dictionary(layout.participants.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        layoutStore.layout {
+            SequenceLayoutModel(diagram: diagram, positionOverrides: positionOverrides.mapValues(\.x))
+        } repositioning: {
+            $0.applying(positionOverrides: positionOverrides.mapValues(\.x))
+        }
     }
 
     /// The time-ordered messages, in the same order `SequenceLayoutModel.MessageLayout.id` indexes
@@ -226,14 +239,14 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     var allNodeIDs: [String] { layout.participants.map(\.id) }
 
-    func nodeFrame(_ id: String) -> CGRect? { frameByID[id]?.headerRect }
+    func nodeFrame(_ id: String) -> CGRect? { layout.participant(for: id)?.headerRect }
 
     var defaultNodeSize: CGSize { CGSize(width: 120, height: SequenceLayoutModel.headerHeight) }
 
     /// Lifelines slide horizontally only — pin the override's `y` to 0 so nothing meaningless is
     /// persisted (the layout ignores `y`, and the saved positions round-trip cleanly).
-    func moveNode(_ id: String, to position: CGPoint) {
-        positionOverrides[id] = CGPoint(x: position.x, y: 0)
+    func moveNodes(_ positions: [String: CGPoint]) {
+        positionOverrides.merge(positions.mapValues { CGPoint(x: $0.x, y: 0) }) { _, new in new }
     }
 
     // MARK: - Image Export

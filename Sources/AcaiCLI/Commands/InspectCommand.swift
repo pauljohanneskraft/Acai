@@ -6,7 +6,7 @@ import AcaiLibrary
 extension AcaiCommand {
     struct Inspect: AsyncParsableCommand {
         static let configuration = CommandConfiguration(
-            abstract: "Enumerate types and members as JSON/human, filtered by a selector"
+            abstract: "Enumerate types and members, filtered by a selector"
         )
 
         @OptionGroup var artifactSource: ArtifactSource
@@ -29,8 +29,8 @@ extension AcaiCommand {
             "List enum cases with their raw and associated values instead of types/members."))
         var enums = false
 
-        @Option(name: .long, help: "Report format: json (default) or human.")
-        var format: ReportFormatOption = .json
+        @Option(name: .long, help: "Report format: human (default) or json.")
+        var format: ReportFormatOption = .human
 
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?

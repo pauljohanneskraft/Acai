@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 import Testing
 import AcaiCore
 @testable import AcaiApp
@@ -41,10 +41,10 @@ struct ReindexOutcomeTests {
         let (model, codebaseID) = modelWithCodebase(at: source, baseDir: dir, backgroundTask: assertion)
         var savedAtRelease: Bool?
         assertion.onEnd = { savedAtRelease = model.codebase(for: codebaseID)?.lastIndexed != nil }
-        let backgrounding = model.store.activityCenter.$operations.sink { operations in
-            if !operations.isEmpty { model.store.activityCenter.continueInBackground() }
+        let center = model.store.activityCenter
+        withObservationTracking { _ = center.operations } onChange: {
+            MainActor.assumeIsolated { center.continueInBackground() }
         }
-        defer { backgrounding.cancel() }
 
         #expect(await model.editing.reindex(codebaseID: codebaseID) == .completed)
         #expect(assertion.beginCount == 1)

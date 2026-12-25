@@ -52,18 +52,16 @@ struct ProjectCodebaseEditorRemoteSyncTests {
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"), backgroundTask: assertion)
         let editor = makeEditor(store: store)
         let projectID = editor.addProject(title: "Demo", subtitle: "")
-        var indexStartedWhileHeld = false
+        var indexedAtRelease: Bool?
+        assertion.onEnd = { indexedAtRelease = store.projects.first?.codebases.first?.lastIndexed != nil }
         let backgrounding = store.repositoryChanges.sink { _ in store.activityCenter.continueInBackground() }
-        let indexing = store.activityCenter.$operations.sink { operations in
-            if operations.contains(where: { $0.kind == .reindex }) { indexStartedWhileHeld = assertion.isHeld }
-        }
-        defer { backgrounding.cancel(); indexing.cancel() }
+        defer { backgrounding.cancel() }
 
         await editor.addRemoteCodebase(
-            to: projectID, name: "widgets", remoteURL: remote.directory, ref: "main", refKind: .branch)
+            to: projectID, name: "widgets", remoteURL: remote.directory, ref: "feature", refKind: .branch)
 
         #expect(assertion.beginCount == 1)
-        #expect(indexStartedWhileHeld)
+        #expect(indexedAtRelease == true)
         #expect(!assertion.isHeld)
     }
 

@@ -48,13 +48,16 @@ extension JSMemberExtractor {
             params = []
         }
         let returnType = typeReferences.extractReturnTypeAnnotation(node)
+        let isAccessor = accessorRole(node) != nil
 
         return Member(
-            name: name, kind: .method,
+            name: name, kind: isAccessor ? .property : .method,
             accessLevel: accessLevel ?? .public,
+            modifiers: isStatic(node) ? [.static] : [],
             type: returnType,
             parameters: params,
             genericParameters: generics,
+            isComputed: isAccessor,
             location: node.location(in: context)
         )
     }
@@ -82,7 +85,8 @@ extension JSMemberExtractor {
                 kind: .property,
                 accessLevel: accessMod ?? .public,
                 modifiers: modifiers,
-                type: paramType
+                type: paramType,
+                location: child.location(in: context)
             ))
         }
         return members

@@ -8,7 +8,7 @@
 #   1. A local build under .build (debug first — what `swift build` produces during development —
 #      then release, then the stripped artifact from Scripts/mcp_create.sh).
 #   2. `acai-mcp` on PATH (a released tarball / Homebrew / Scripts/mcp_install.sh — the end-user path).
-#   3. Build from source with SwiftPM (requires a Swift 6 toolchain) and run that.
+#   3. Build from source with SwiftPM (requires a Swift 6.2.3 toolchain) and run that.
 #
 # The server speaks JSON-RPC over stdio, so exec keeps stdin/stdout wired straight through.
 
@@ -32,6 +32,6 @@ if command -v acai-mcp >/dev/null 2>&1; then
 fi
 
 # 3. Build from source. Stderr only — stdout is the JSON-RPC channel.
-echo "acai-mcp: no local or installed binary found; building from source (needs a Swift 6 toolchain)…" >&2
+echo "acai-mcp: no local or installed binary found; building from source (needs a Swift 6.2.3 toolchain)…" >&2
 swift build -c release --product AcaiMCP --package-path "$ROOT" >&2
 exec "$ROOT/.build/release/AcaiMCP" "$@"

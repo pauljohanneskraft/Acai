@@ -26,19 +26,32 @@ public struct CallGraphLayoutModel: Sendable {
     public let contentSize: CGSize
 
     private let framesByID: [String: CGRect]
+    private let graph: CallGraph
+    private let placement: DirectedGraphPlacement
 
     public init(graph: CallGraph, positionOverrides: [String: CGPoint] = [:]) {
-        let layout = DirectedGraphLayout(
+        let placement = DirectedGraphPlacement(
             nodeSizes: graph.nodes.map { ($0.id, Self.estimatedSize(for: $0)) },
-            edges: graph.edges.map { ($0.from, $0.to) },
-            positionOverrides: positionOverrides
+            edges: graph.edges.map { ($0.from, $0.to) }
         )
+        self.init(graph: graph, placement: placement, positionOverrides: positionOverrides)
+    }
+
+    private init(graph: CallGraph, placement: DirectedGraphPlacement, positionOverrides: [String: CGPoint]) {
+        let layout = DirectedGraphLayout(placement: placement, positionOverrides: positionOverrides)
+        self.graph = graph
+        self.placement = placement
         framesByID = layout.framesByID
         contentSize = layout.contentSize
         nodes = graph.nodes.map { NodeFrame(id: $0.id, node: $0, rect: layout.framesByID[$0.id] ?? .zero) }
         edges = graph.edges.enumerated().map { index, edge in
             EdgeLayout(id: index, from: edge.from, to: edge.to, weight: edge.weight)
         }
+    }
+
+    /// Reuses this layout's engine pass, so only the overrides and normalisation are recomputed.
+    public func applying(positionOverrides: [String: CGPoint]) -> CallGraphLayoutModel {
+        CallGraphLayoutModel(graph: graph, placement: placement, positionOverrides: positionOverrides)
     }
 
     public func frame(for id: String) -> CGRect? {

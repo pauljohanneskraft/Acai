@@ -88,7 +88,7 @@ public struct ProjectBrowserView: View {
                     // tappable element. The iPad sidebar fits three bar items before it overflows too,
                     // which is why the diagram theme and keyboard shortcuts live in Settings.
                     ToolbarItem(placement: .topBarTrailing) {
-                        ActivityIndicatorView(activityCenter: model.store.activityCenter)
+                        ActivityIndicatorView()
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
@@ -109,7 +109,7 @@ public struct ProjectBrowserView: View {
         #if os(macOS)
         .toolbar {
             ToolbarItem {
-                ActivityIndicatorView(activityCenter: model.store.activityCenter)
+                ActivityIndicatorView()
             }
         }
         .modifier(ComparePopoverPresentation(presenter: comparePopover, model: model))
@@ -203,6 +203,7 @@ public struct ProjectBrowserView: View {
         } message: { _ in
             Text(.app("View.ProjectBrowserView.DeletesDiagramsCachedAnalysis"))
         }
+        .environment(model.store.activityCenter)
     }
 
     #if !os(macOS)

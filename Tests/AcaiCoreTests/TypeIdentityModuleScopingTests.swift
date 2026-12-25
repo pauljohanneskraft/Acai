@@ -57,6 +57,7 @@ struct TypeIdentityModuleScopingTests {
         #expect(appUser?.inheritedTypes.first?.name == "Node")
         let diagnostics = resolved.metadata.parseDiagnostics.filter { $0.kind == .unresolvedReference }
         #expect(diagnostics.count == 1)
-        #expect(diagnostics.first?.message.contains("AppUser") == true)
+        #expect(diagnostics.first?.message.contains("'Node'") == true)
+        #expect(diagnostics.first?.location.filePath == "Sources/App/AppUser.swift")
     }
 }

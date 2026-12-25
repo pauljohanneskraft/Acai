@@ -24,7 +24,8 @@ struct AtlasDiagramSetTests {
         let artifact = try await AnalysisService.standard.analyzeProject(at: dir, allowedLanguages: [.swift])
 
         let pages = await AtlasDiagramSet(
-            scale: 1, palette: .light, languages: artifact.standardLanguageResolver, maxNodes: 1
+            scale: 1, palette: .light, languages: artifact.standardLanguageResolver, maxNodes: 1,
+            includeGenerated: false
         ).pages(for: artifact)
 
         let callGraph = try #require(pages.first { $0.name == "Call Graph" })

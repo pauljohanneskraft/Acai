@@ -210,4 +210,13 @@ struct SequenceLayoutModelTests {
         #expect(ret.fromX == beta.lifelineX - half)
         #expect(ret.toX == alpha.lifelineX + half)
     }
+
+    @Test func applyingOverridesMatchesAFullLayout() throws {
+        let overrides: [String: CGFloat] = ["A": 600, "C": -40]
+        let applied = SequenceLayoutModel(diagram: diagram()).applying(positionOverrides: overrides)
+        let full = SequenceLayoutModel(diagram: diagram(), positionOverrides: overrides)
+        #expect(applied.participants.map(\.headerRect) == full.participants.map(\.headerRect))
+        #expect(applied.messages.map(\.fromX) == full.messages.map(\.fromX))
+        #expect(try #require(applied.participant(for: "A")).headerRect.midX == 600)
+    }
 }

@@ -86,8 +86,8 @@ extension EnumArgument where Option == ImageDiagramKind {
 }
 
 extension EnumArgument where Option == DiagramFormat {
-    static let format = EnumArgument(
-        name: "format", description: "Output format (default mermaid).")
+    static let notation = EnumArgument(
+        name: "notation", description: "Diagram notation (default mermaid).")
 }
 
 extension EnumArgument where Option == CallGraphMode {

@@ -148,6 +148,8 @@ struct CFamilyExtractor {
             if let decl = extractRecord(node) { declarations.types.append(decl) }
         case "enum_specifier":
             if let decl = extractEnum(node) { declarations.types.append(decl) }
+        case "alias_declaration":
+            if let decl = aliasDeclaration(node) { declarations.types.append(decl) }
         default:
             break
         }
@@ -204,6 +206,11 @@ struct CFamilyExtractor {
                 }
             case "declaration":
                 visitTopLevelDeclaration(child)
+            case "alias_declaration":
+                if var decl = aliasDeclaration(child) {
+                    decl.genericParameters = generics + decl.genericParameters
+                    declarations.types.append(decl)
+                }
             default:
                 break
             }
@@ -235,27 +242,25 @@ extension CFamilyExtractor {
         let inheritedTypes = baseClasses(of: node)
         declarations.recordSupertypeRelationships(from: typeId, to: inheritedTypes, kind: .inheritance)
 
-        var members: [Member] = []
-        var nestedTypes: [TypeDeclaration] = []
-        if let body = node.child(byFieldName: "body") {
+        var body = TypeBodyContext()
+        if let bodyNode = node.child(byFieldName: "body") {
             // Qualify nested records/enums against this record's id so `struct Inner` nested in
             // `Outer` becomes `Outer.Inner` rather than colliding with a top-level `Inner`.
             let outer = declarations.enter(namespace: typeId)
             defer { declarations.leave(outer) }
-            extractRecordBody(body, ownerName: name, defaultAccess: defaultAccess,
-                              members: &members, nestedTypes: &nestedTypes)
+            extractRecordBody(bodyNode, ownerName: name, defaultAccess: defaultAccess, body: &body)
         }
 
         // A C++ record with a pure-virtual member (`… = 0;`, recorded as an `.abstract` method) is
         // an abstract base class — the C++ idiom for an interface/protocol. Lift that onto the type
         // so the agnostic abstractness metric counts it like a Java interface.
-        let isAbstract = members.contains { $0.modifiers.contains(.abstract) }
+        let isAbstract = body.members.contains { $0.modifiers.contains(.abstract) }
 
         return TypeDeclaration(
             id: typeId, name: name, qualifiedName: typeId, kind: kind,
             accessLevel: .public, modifiers: isAbstract ? [.abstract] : [],
             inheritedTypes: inheritedTypes,
-            members: members, nestedTypes: nestedTypes,
+            members: body.members, nestedTypes: body.nestedTypes,
             namespace: declarations.currentNamespace, location: node.location(in: context)
         )
     }
@@ -327,14 +332,29 @@ extension CFamilyExtractor {
             break
         }
 
-        let underlying = typeReferences.baseTypeReference(typeNode)
+        let underlying = typeReferences.typeReference(from: typeNode, declarator: declarator)
+        declarations.types.append(typeAlias(named: aliasName, of: underlying, declaredBy: node))
+    }
+
+    /// `using Alias = T;` — C++'s spelling of a typedef, and the only one that can be templated.
+    func aliasDeclaration(_ node: Node) -> TypeDeclaration? {
+        guard let nameNode = node.child(byFieldName: "name") else { return nil }
+        let aliasName = typeReferences.lastComponent(of: nameNode.text(in: context))
+        guard !aliasName.isEmpty else { return nil }
+        let underlying = node.child(byFieldName: "type").flatMap { typeReferences.typeReference(fromDescriptor: $0) }
+        return typeAlias(named: aliasName, of: underlying, declaredBy: node)
+    }
+
+    private func typeAlias(
+        named aliasName: String, of underlying: TypeReference?, declaredBy node: Node
+    ) -> TypeDeclaration {
         let aliasId = declarations.qualifiedName(aliasName)
-        declarations.types.append(TypeDeclaration(
+        return TypeDeclaration(
             id: aliasId, name: aliasName, qualifiedName: aliasId, kind: .typeAlias,
             accessLevel: .public,
             inheritedTypes: underlying.map { [$0] } ?? [],
             namespace: declarations.currentNamespace, location: node.location(in: context)
-        ))
+        )
     }
 
     /// Whether a bodyless `typedef struct Node Node;` would declare the id its record already carries.

@@ -228,7 +228,7 @@ A realistic loop:
 | JavaScript | Tree-sitter | ⚠️ Thin: no type annotations, so little beyond inheritance. |
 | Dart | Tree-sitter | Mixins, abstract classes; filters `*.g.dart`, `*.freezed.dart` and friends. |
 | Python | Tree-sitter | Attributes from `self.x =` in `__init__`; types from hints; `ABC` → abstract. |
-| C | Tree-sitter | ⚠️ Structs + composition — C has no classes. See below. |
+| C | Tree-sitter | ⚠️ Structs + composition/aggregation — C has no classes. See below. |
 | C++ | Tree-sitter | Classes, namespaces, templates; pure-virtual → abstract. |
 
 Mix freely — Açaí produces one unified model across all of them. C and C++ share the `.h` extension, so each header is content-sniffed for structural C++ markers (`::`, `class`, `template`, access labels…) and routed to the right grammar; ambiguous headers stay on C.
@@ -241,10 +241,10 @@ Adding a language is a self-contained plugin — see [Contributing](#contributin
 
 No tool is magic. Worth knowing up front:
 
-- **PNG rendering is Apple-only.** `acai image`, `acai atlas` and the app's Export Image all go through SwiftUI's `ImageRenderer`, which needs a window-server session. On Linux neither command exists at all — emit DOT with `acai diagram --format dot` and render it with Graphviz (`dot -Tpng`), which runs everywhere.
+- **PNG rendering is Apple-only.** `acai image`, `acai atlas` and the app's Export Image all go through SwiftUI's `ImageRenderer`, which needs a window-server session. On Linux neither command exists at all — emit DOT with `acai diagram --notation dot` and render it with Graphviz (`dot -Tpng`), which runs everywhere.
 - **It's static analysis.** Açaí reads source text. It does not run your build, resolve your package graph, or execute anything. Relationships are inferred from what the code *says*, not from a compiler's resolved symbol table — so dynamic dispatch, reflection and code generation are invisible to it.
 - **Plain JavaScript is thin.** With no type annotations to read, a JS-only diagram shows little beyond inheritance. TypeScript gives the full picture.
-- **C reads differently.** C has no classes, so its domain appears as structs plus composition, and free functions are attributed to the type they mutate by pointer. Faithful, but its abstractions are concrete structs — they don't count toward abstractness the way a C++ pure-virtual class does.
+- **C reads differently.** C has no classes, so its domain appears as structs related by value (composition) or by pointer (aggregation), and free functions are attributed to the type they mutate by pointer. Faithful, but its abstractions are concrete structs — they don't count toward abstractness the way a C++ pure-virtual class does.
 - **Source locations are line-only.** No column information.
 - **Dead code is a candidate list, not a verdict.** Always read the reported resolution coverage — low coverage means more false positives.
 
@@ -357,7 +357,7 @@ On Apple platforms, `AcaiRender`'s `DiagramImageRenderer` takes it the rest of t
 
 ## Requirements
 
-- **Swift 6** toolchain.
+- **Swift 6.2.3** toolchain or later (Xcode 26.2+).
 - **Libraries + CLI**: macOS 15+, iOS 17+, tvOS 16+, watchOS 9+, visionOS 1+, and Linux.
 - **`acai image` / `acai atlas` / PNG export**: macOS only (needs a window-server session).
 - **The apps**: macOS 26 / iOS 26.

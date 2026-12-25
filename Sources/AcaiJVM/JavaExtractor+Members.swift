@@ -16,35 +16,22 @@ extension JavaExtractor {
         return children + nested.children()
     }
 
-    /// `fieldName → typeName`, so a call through a typed field (`this.cache.process()`) resolves.
-    /// `existingMembers` lets a record's already-collected component properties count too.
-    private func propertyMap(existingMembers: [Member], fromBody node: Node) -> [String: String] {
-        var knownProperties: [String: String] = [:]
-        for member in existingMembers where member.kind == .property {
-            if let typeName = member.type?.name { knownProperties[member.name] = typeName }
-        }
-        for child in declarationChildren(ofBody: node) {
-            guard let nodeType = child.nodeType, Self.fieldNodeTypes.contains(nodeType) else { continue }
-            for field in fieldMembers(from: child, scope: nil) where field.kind == .property {
-                if let typeName = field.type?.name { knownProperties[field.name] = typeName }
-            }
-        }
-        return knownProperties
+    private func fields(inBody node: Node) -> [Member] {
+        declarationChildren(ofBody: node)
+            .filter { $0.nodeType.map(Self.fieldNodeTypes.contains) == true }
+            .flatMap { fieldMembers(from: $0, scope: nil) }
     }
 
-    /// A `methodName → returnTypeName` map from the type's own method declarations (a one-level
-    /// pre-pass, mirroring `propertyMap` above), so a same-type method call with an unambiguous
-    /// return type can seed a local's type. Overloaded names with differing return types are dropped.
-    private func methodReturnTypeMap(fromBody node: Node) -> [String: String] {
-        var typesByName: [String: Set<String>] = [:]
+    private func methodReturnTypes(inBody node: Node) -> [String: String] {
+        var returnTypes = UnambiguousTypeNames()
         for child in declarationChildren(ofBody: node) where child.nodeType == "method_declaration" {
             guard let nameNode = child.child(byFieldName: "name"),
                   let typeNode = child.child(byFieldName: "type"),
                   let typeName = typeReferences.extractTypeReference(typeNode)?.name
             else { continue }
-            typesByName[nameNode.text(in: context), default: []].insert(typeName)
+            returnTypes.record(typeName, for: nameNode.text(in: context))
         }
-        return typesByName.compactMapValues { $0.count == 1 ? $0.first : nil }
+        return returnTypes.resolved
     }
 
     mutating func extractNestedTypeFromChild(
@@ -135,9 +122,7 @@ extension JavaExtractor {
     }
 
     struct BodyExtractionContext {
-        var members: [Member] = []
-        var nestedTypes: [TypeDeclaration] = []
-        var enumCases: [EnumCase] = []
+        var body = TypeBodyContext()
         let parentQualifiedName: String
         var scope: CallSiteScope = CallSiteScope()
         var memberDefaults: JavaMemberDefaults = .classBody
@@ -160,23 +145,10 @@ extension JavaExtractor {
         nodeType: String,
         context: inout BodyExtractionContext
     ) {
-        let before = (
-            members: context.members.count,
-            nestedTypes: context.nestedTypes.count,
-            enumCases: context.enumCases.count
-        )
+        let mark = context.body.mark
         appendBodyChild(role, child: child, nodeType: nodeType, context: &context)
-        guard context.members.count > before.members || context.nestedTypes.count > before.nestedTypes
-            || context.enumCases.count > before.enumCases,
-            let prose = documentation.documentation(above: child, in: self.context) else { return }
-        for index in before.members..<context.members.count {
-            context.members[index].documentation = prose
-        }
-        for index in before.nestedTypes..<context.nestedTypes.count {
-            context.nestedTypes[index].documentation = prose
-        }
-        for index in before.enumCases..<context.enumCases.count {
-            context.enumCases[index].documentation = prose
+        context.body.attachDocumentation(since: mark) {
+            documentation.documentation(above: child, in: self.context)
         }
     }
 
@@ -190,18 +162,18 @@ extension JavaExtractor {
         case .method:
             appendIfPresent(
                 extractMethodDeclaration(child, scope: context.scope, defaults: context.memberDefaults),
-                to: &context.members
+                to: &context.body.members
             )
         case .constructor:
-            context.members.append(extractConstructorDeclaration(child, scope: context.scope))
+            context.body.members.append(extractConstructorDeclaration(child, scope: context.scope))
         case .field:
-            context.members.append(
+            context.body.members.append(
                 contentsOf: fieldMembers(from: child, scope: context.scope, defaults: context.memberDefaults)
             )
         case .initializerBlock:
             // A `static { … }` / instance `{ … }` initializer block. Its calls run during
             // construction, so record them on an `.initializer` member, never a dead-code candidate.
-            context.members.append(
+            context.body.members.append(
                 Member(
                     name: "init", kind: .initializer, accessLevel: .internal,
                     location: child.location(in: self.context),
@@ -214,16 +186,20 @@ extension JavaExtractor {
                     child, nodeType: nodeType,
                     parentQualifiedName: context.parentQualifiedName
                 ).map { context.memberDefaults.nestedType($0) },
-                to: &context.nestedTypes
+                to: &context.body.nestedTypes
             )
         case .enumConstant:
-            appendIfPresent(extractEnumConstant(child), to: &context.enumCases)
+            appendIfPresent(extractEnumConstant(child), to: &context.body.enumCases)
+            appendIfPresent(
+                extractEnumConstantBody(child, enumQualifiedName: context.parentQualifiedName),
+                to: &context.body.nestedTypes
+            )
         case .enumBodyDeclarations:
             extractClassBody(child, context: &context)
         case .annotationTypeElement:
             appendIfPresent(
                 extractAnnotationTypeElement(child, defaults: context.memberDefaults),
-                to: &context.members
+                to: &context.body.members
             )
         }
     }
@@ -266,11 +242,9 @@ extension JavaExtractor {
         dispatch: [String: BodyChildRole],
         defaults: JavaMemberDefaults
     ) {
-        context.scope = CallSiteScope(
-            knownProperties: propertyMap(existingMembers: context.members, fromBody: node),
-            knownTypeNames: declarations.declaredTypeNames,
-            knownMethodReturnTypes: methodReturnTypeMap(fromBody: node)
-        )
+        context.scope = TypeBodyContext(members: context.body.members + fields(inBody: node))
+            .callSiteScope(knownTypeNames: declarations.declaredTypeNames)
+        context.scope.knownMethodReturnTypes = methodReturnTypes(inBody: node)
         context.memberDefaults = defaults
         extractBodyMembers(node, context: &context, dispatch: dispatch)
     }
@@ -292,6 +266,34 @@ extension JavaExtractor {
             name: name,
             rawValue: node.child(byFieldName: "arguments")?.argumentListText(in: context),
             location: node.location(in: context)
+        )
+    }
+
+    private mutating func extractEnumConstantBody(_ node: Node, enumQualifiedName: String) -> TypeDeclaration? {
+        guard let bodyNode = node.child(byFieldName: "body"),
+              let nameNode = node.child(byFieldName: "name")
+        else { return nil }
+        let name = nameNode.text(in: context)
+        guard !name.isEmpty else { return nil }
+
+        let outer = declarations.enter(namespace: enumQualifiedName)
+        defer { declarations.leave(outer) }
+
+        let qualifiedTypeName = declarations.qualifiedName(name)
+        let superType = TypeReference(name: enumQualifiedName)
+        declarations.recordSupertypeRelationships(
+            from: qualifiedTypeName, to: [superType], kind: .inheritance
+        )
+
+        var bodyContext = BodyExtractionContext(parentQualifiedName: qualifiedTypeName)
+        extractClassBody(bodyNode, context: &bodyContext)
+
+        return TypeDeclaration(
+            id: qualifiedTypeName, name: name, qualifiedName: qualifiedTypeName, kind: .class,
+            accessLevel: .public, modifiers: [.static, .final], inheritedTypes: [superType],
+            members: bodyContext.body.members, enumCases: bodyContext.body.enumCases,
+            nestedTypes: bodyContext.body.nestedTypes,
+            namespace: declarations.currentNamespace, location: node.location(in: context)
         )
     }
 

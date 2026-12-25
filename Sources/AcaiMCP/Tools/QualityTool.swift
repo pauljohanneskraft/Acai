@@ -32,6 +32,7 @@ struct QualityTool: AnalysisTool {
             ]
         ]) { $1 }
         properties.merge(EnumArgument<CycleScope>.scope.property) { $1 }
+        properties.merge(generatedScopeProperty) { $1 }
         return objectSchema(extraProperties: properties)
     }
 
@@ -53,7 +54,7 @@ struct QualityTool: AnalysisTool {
             quality: report,
             drift: baseline.map { ArtifactDiffer().diff(old: $0, new: artifact) },
             health: HealthCheck(artifact: artifact).summary)
-        return .json(try Value(payload))
+        return .json(try Value(encoding: payload))
     }
 
     private struct Payload: Codable {

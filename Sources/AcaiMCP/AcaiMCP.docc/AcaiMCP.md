@@ -64,7 +64,7 @@ The plugin launches the server through `Scripts/mcp_launch.sh`, which resolves a
 
 1. A local build in the checkout — `.build/artifacts/acai-mcp`, then `.build/debug/AcaiMCP`, then `.build/release/AcaiMCP`. **Local wins first**, so a `swift build` during development is picked up immediately and an installed copy never shadows work in progress.
 2. `acai-mcp` on your `PATH`.
-3. Otherwise it builds from source on demand (needs a Swift 6 toolchain), logging to stderr so the stdout JSON-RPC channel stays clean.
+3. Otherwise it builds from source on demand (needs a Swift 6.2.3 toolchain), logging to stderr so the stdout JSON-RPC channel stays clean.
 
 ### Any other MCP client
 
@@ -125,6 +125,12 @@ Index a codebase and return a summary: languages, type and relationship counts, 
 | `includeGenerated` | boolean | |
 | `health` | boolean | Return the full parse-health report (trust score + diagnostics with `file:line`) instead of the summary. |
 
+The report carries two scores. `score` is parse trust, lowered only by `error`, `missing`,
+`unreadable` and `skipped`; `resolutionScore` is scored the same way over `unresolvedReference`
+alone, so a name several declared types share shows up as a resolution problem rather than dragging
+parse trust down. An ambiguous name is reported once per file that references it, at the `file:line`
+of a declaration there that mentions it; `ambiguousNameCount` counts the distinct names.
+
 The `health: true` report also says which scope the parse ran over, under `discoveredRoots`: one
 entry per project root discovery claimed, each with its `path` (relative to the analysed folder,
 `"."` for the folder itself), the `detector` that claimed it, its `languages`, the `sourceDirs` it
@@ -149,9 +155,9 @@ extra leading text block naming the diagnostic count before the diagram text.
 
 Per-module coupling and instability; per-type fan-in/out, weighted methods, inheritance depth, cohesion (LCOM), data-class score and physical lines of code. Use it to find god classes and coupling hotspots before a refactor.
 
-Properties: `path` *, `languages`, `refresh`, `includeGenerated`.
+Properties: `path` *, `languages`, `refresh`, `includeGenerated`, `top`.
 
-Rank client-side: high `fanOut` means too many collaborators (an SRP risk), high `fanIn` means a change-magnet hub, high `weightedMethods` means a god class — it is the textbook WMC, the summed cyclomatic complexity of every method and initialiser, so `numberOfMethods` is the number to read when you want the plain declaration count. `linesOfCode` is reported per type, per module and across the codebase (`counts.linesOfCode`), and is the natural denominator when comparing two types' other numbers.
+`top` reports only that many types, ranked by `fanOut` as `acai metrics --top` is by default. `counts` and `modules` still describe the whole codebase. Rank client-side for any other order: high `fanOut` means too many collaborators (an SRP risk), high `fanIn` means a change-magnet hub, high `weightedMethods` means a god class — it is the textbook WMC, the summed cyclomatic complexity of every method and initialiser, so `numberOfMethods` is the number to read when you want the plain declaration count. `linesOfCode` is reported per type, per module and across the codebase (`counts.linesOfCode`), and is the natural denominator when comparing two types' other numbers.
 
 Result shape: `{ "metrics": <CodeMetrics>, "health": <HealthCheck.Summary> }`.
 
@@ -164,6 +170,7 @@ Check against a declarative rules file: forbidden dependencies, cycles, layering
 | `path` * | string | |
 | `languages` | string[] | |
 | `refresh` | boolean | |
+| `includeGenerated` | boolean | ORed with the rules' own `includeGenerated`: it widens a rules file that excludes generated types, never narrows one that opted in. Default `false`. |
 | `rules` | string | Path to the YAML rules file. Omit for the built-in smell budgets. |
 | `explore` | boolean | Rank findings and additionally list dependency cycles, with no pass/fail gate. |
 | `scope` | `modules` \| `types` \| `all` | Cycle scope in explore mode. Default `all`. |
@@ -181,8 +188,6 @@ A module cycle carries the reference behind every hop, so it can be acted on wit
 ```
 
 > **This tool cannot gate CI.** It returns a verdict but never a non-zero exit status. Use `acai quality` on the CLI for that.
-
-Note it has no `includeGenerated` — generated-type filtering goes through the rules' own `includeGeneratedTypes` key instead.
 
 #### Proving a movement with `baseline`
 
@@ -214,6 +219,7 @@ Three cuts of the static call graph.
 | `languages`, `refresh`, `includeGenerated` | | |
 | `mode` | `metrics` \| `cycles` \| `deadcode` | Default `metrics`. |
 | `scope` | string | `type:Name` or `module:Name`. Ignored in `deadcode` mode. |
+| `top` | integer | `metrics` mode: report only the top N hottest methods. `nodeCount`/`edgeCount` still describe the whole graph. |
 
 - **`metrics`** — per-method fan-in/out, recursion, resolution coverage. Finds hot methods.
 - **`cycles`** — method-level mutual recursion and tangled clusters.
@@ -231,7 +237,8 @@ Enumerate types and members matching a selector, each with a `file:line` jump ta
 | `module`, `type` | string — glob (`*`, `?`) |
 | `kind` | `class` \| `actor` \| `struct` \| `enum` \| `protocol` \| `interface` \| `trait` \| `typeAlias` \| `object` \| `extension` \| `annotation` \| `module` \| `record` \| `mixin` |
 | `minAccess` | `public` \| `open` \| `internal` \| `protected` \| `private` \| `filePrivate` \| `packagePrivate` |
-| `stereotype`, `annotation` | string |
+| `stereotype` | string |
+| `annotation` | string — matched case-insensitively on the annotation's simple name: `Entity`, `@Entity` and `javax.persistence.Entity` all select `@Entity(name = "x")` |
 | `minMembers`, `minNesting` | integer |
 | `memberKind` | `property` \| `method` \| `initializer` \| `deinitializer` \| `subscript` |
 | `minParameters` | integer |
@@ -257,9 +264,7 @@ The blast radius of a type: every type that transitively depends on it, with `fi
 
 The only tool with two required properties.
 
-Result shape: `{ "impact": <ImpactAnalysis.Report>, "health": <HealthCheck.Summary> }` — the key keeps its original name, so the result shape is unchanged by the rename.
-
-> **`acai_impact` still answers.** It is a deprecated alias for `acai_dependents`, identical in schema and result. It is left out of `tools/list`, so an agent only ever discovers the current name, and it will be removed in a later major release.
+Result shape: `{ "dependents": <ImpactAnalysis.Report>, "health": <HealthCheck.Summary> }`.
 
 ### `acai_diff`
 
@@ -286,9 +291,9 @@ Render a diagram as DOT or Mermaid text you can embed in a reply.
 | Property | Type | Notes |
 | --- | --- | --- |
 | `path` * | string | |
-| `languages`, `refresh` | | |
+| `languages`, `refresh`, `includeGenerated` | | |
 | `kind` | `class` \| `package` \| `moduleCoupling` \| `sequence` \| `state` \| `callgraph` | Default `class`. |
-| `format` | `dot` \| `mermaid` | **Default `mermaid`**, as on the CLI. |
+| `notation` | `dot` \| `mermaid` | **Default `mermaid`**, as `acai diagram --notation` is. |
 | `focus`, `focusDepth` | string, integer | Class diagram only. |
 | `scope` | string | Call graph: `type:Name` or `module:Name`. |
 | `sequenceFrom` | string | Required for `kind: sequence`. |
@@ -327,12 +332,13 @@ Result shape: `{ "churnThreshold": <median>, "complexityThreshold": <median>, "c
 
 The same diagram families rendered to a PNG the agent can actually see. Use it when a visual beats text: hairballs, layout, hot nodes.
 
-Identical to `acai_diagram`, minus `format`, plus:
+Identical to `acai_diagram`, minus `notation`, plus:
 
 | Property | Type | Notes |
 | --- | --- | --- |
 | `kind` | `class` \| `package` \| `sequence` \| `state` \| `callgraph` | Default `class`. No `moduleCoupling` — it has no image renderer, as `acai image` also rejects `--module-coupling`. Render it as text with `acai_diagram`. |
 | `scale` | number | Resolution factor, default `2`. |
+| `includeGenerated` | boolean | Include machine-generated types. Default `false`. |
 | `theme` | `light` \| `dark` | Default light. `default` is still parsed as a deprecated spelling of `light`, but the schema no longer advertises it. |
 
 Returns base64 PNG image content.
@@ -346,6 +352,7 @@ The whole picture as one PDF, for when someone wants a document rather than an a
 | `output` | string | **Required.** Path to write the PDF to. A relative path resolves against the server's working directory. |
 | `name` | string | Title-page name. Defaults to the analyzed directory's name. |
 | `rules` | string | YAML rules file the findings section is judged by. Omit for the built-in smell budgets. An unreadable file is `invalidParams`. |
+| `includeGenerated` | boolean | ORed with the rules' own `includeGenerated`, as on `acai_quality`. Default `false`. |
 | `scale` | number | Diagram resolution factor, greater than `0` (default `2`). |
 | `theme` | `light` \| `dark` | Default light. |
 | `maxNodes` | integer | Node ceiling per graph diagram before its page reports it could not render, `1`–`1000000` (default `2000`). |
@@ -363,7 +370,7 @@ One parse per project path, shared by every tool in the process. This is what ma
 - **`refresh: true`** forces a re-parse. Rarely needed, since the signature detects edits on its own. It bypasses the per-file cache below as well.
 - **Lifetime is the process.** No eviction, no expiry. Cross-session baselines have to go through `acai store` on the CLI.
 - **Concurrent calls serialise safely.** Two simultaneous calls on an uncached project queue rather than parsing twice.
-- **A whole-tree signature miss doesn't mean a full reparse.** Underneath it, a per-file cache keyed on each file's own path, modification time and size lives alongside the project's entry in `~/.acai/analysis` — editing one file in a large project reparses only that file on the next call. Enrichment and cross-file resolution still run over the whole project, so a warm result is identical to a cold one. The cache is discarded wholesale whenever the tool is upgraded or rebuilt, and removed with the project's entry.
+- **A whole-tree signature miss doesn't mean a full reparse.** Underneath it, a per-file cache keyed on each file's own path, modification time and size lives alongside the project's entry in `~/.acai/analysis` (`$ACAI_HOME/analysis` when `ACAI_HOME` is set) — editing one file in a large project reparses only that file on the next call. Enrichment and cross-file resolution still run over the whole project, so a warm result is identical to a cold one. The cache is discarded wholesale whenever the tool is upgraded or rebuilt, and removed with the project's entry.
 - `path` may be a `.json` artifact instead of a directory — that's how `acai_diff` consumes baselines.
 
 > ⚠️ **`languages` is not part of the cache key.** Calling `acai_analyze(path: X, languages: ["swift"])` and then `acai_metrics(path: X, languages: ["kotlin"])` silently returns the **Swift-filtered** artifact — the language filter only takes effect on a cache miss. If you need to switch language filters on the same path, pass `refresh: true`. (`includeGenerated` is applied after the cache and is safe to vary freely.)
@@ -406,8 +413,8 @@ The tools mirror CLI commands closely, but not exactly. Where they diverge:
 | --- | --- |
 | `acai_analyze` | Returns a compact summary, not the full model. `health: true` does mirror `acai analyze --health`. |
 | `acai_quality` | Never exits non-zero — it can't gate CI. `baseline: <dir>` analyzes that directory's *current* contents, so it must be a different checkout or a `.json` written before the edit; `--baseline <dir>` instead reads that directory's *stored* analysis, and also accepts a stored analysis name. |
-| `acai_metrics` | No `--sort` / `--top`; rank client-side. JSON only. |
-| `acai_callgraph` | No `--top`, no `--no-fail`. JSON only. |
+| `acai_metrics` | No `--sort` — `top` ranks by `fanOut`; rank client-side for any other order. JSON only. |
+| `acai_callgraph` | No `--no-fail` — it never exits non-zero. JSON only. |
 | `acai_diff` | Both sides must be filesystem paths. No delta-diagram rendering. |
 | `acai_diagram` | Exposes none of the class-diagram flags, no theme, no config file, no focus direction/relationship control. |
 | `acai_image` | No `--grouping`, `--hide-members`, `--min-access`, or delta-image inputs. |

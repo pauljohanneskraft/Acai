@@ -19,18 +19,13 @@ extension CanvasInteraction {
                     if !self.selectedNodeIDs.contains(id) {
                         self.selectedNodeIDs = [id]
                     }
-                    for nodeID in self.selectedNodeIDs {
-                        dragStartPositions.wrappedValue[nodeID] = self.nodePosition(nodeID)
-                    }
+                    dragStartPositions.wrappedValue = self.selectedNodePositions
                 }
-                let tx = value.translation.width
-                let ty = value.translation.height
-                for nodeID in self.selectedNodeIDs {
-                    guard let start = dragStartPositions.wrappedValue[nodeID] else { continue }
-                    self.moveNode(nodeID, to: CGPoint(x: start.x + tx, y: start.y + ty))
-                }
+                self.moveSelection(from: dragStartPositions.wrappedValue, by: value.translation)
                 if let start = dragStartPositions.wrappedValue[id] {
-                    activeDragCanvasLocation.wrappedValue = CGPoint(x: start.x + tx, y: start.y + ty)
+                    activeDragCanvasLocation.wrappedValue = CGPoint(
+                        x: start.x + value.translation.width, y: start.y + value.translation.height
+                    )
                 }
             }
             .onEnded { _ in

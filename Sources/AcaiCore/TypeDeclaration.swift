@@ -34,7 +34,7 @@ public struct TypeDeclaration: Codable, Equatable, Hashable, Sendable {
     public var enumCases: [EnumCase]
     /// Types declared inside this one; each nested id must be prefixed by ``id``.
     public var nestedTypes: [TypeDeclaration]
-    public var annotations: [String]
+    public var annotations: [Annotation]
     /// When this declaration is an extension/category, the identity of the type it augments. Must
     /// match a target's ``qualifiedName``/``id``/``name`` *after generics are stripped* (`Foo<T>` →
     /// `Foo`), or the extension — and its conformances — are silently dropped during merging.
@@ -65,7 +65,7 @@ public struct TypeDeclaration: Codable, Equatable, Hashable, Sendable {
         members: [Member] = [],
         enumCases: [EnumCase] = [],
         nestedTypes: [TypeDeclaration] = [],
-        annotations: [String] = [],
+        annotations: [Annotation] = [],
         extensionOf: String? = nil,
         namespace: String? = nil,
         location: SourceLocation? = nil,

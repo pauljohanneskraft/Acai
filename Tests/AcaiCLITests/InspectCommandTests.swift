@@ -19,7 +19,7 @@ struct InspectCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
             var cmd = try CLITestSupport.parseInspect(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"qualifiedName\""))
@@ -65,7 +65,7 @@ struct InspectCommandTests {
             try CLITestSupport.writeDocumentedSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
             var cmd = try CLITestSupport.parseInspect(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"documentation\""))
@@ -81,7 +81,7 @@ struct InspectCommandTests {
             // No member has 5+ parameters, so the active member filter drops every type.
             var cmd = try CLITestSupport.parseInspect(
                 ["--source", dir.path, "--language", "swift",
-                 "--member-kind", "method", "--min-parameters", "5", "--output", output.path])
+                 "--member-kind", "method", "--min-parameters", "5", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"types\""))
@@ -94,7 +94,7 @@ struct InspectCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
             var cmd = try CLITestSupport.parseInspect(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
@@ -108,7 +108,7 @@ struct InspectCommandTests {
             try CLITestSupport.writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
             var cmd = try CLITestSupport.parseInspect(
-                ["--source", dir.path, "--language", "swift", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))

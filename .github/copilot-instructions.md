@@ -3,6 +3,13 @@
 `CLAUDE.md` at the repository root is the source of truth for this codebase's conventions; review
 against it.
 
+For any change that adds or changes a test, other than a journey or screenshot golden, check rule 3 of
+its "Before a change is done" section, run at least one break the PR doesn't list, and flag:
+
+- a new or changed test missing from the PR's break → failing test list, with no reason given
+- a listed break that doesn't make the named test fail on its own expectation
+- a test that still passes under a break it should catch
+
 For any change under `App/AcaiUITests/`, or any app change a journey drives, check the rules in its
 "Writing a UI journey" section and flag:
 

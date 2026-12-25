@@ -37,18 +37,33 @@ public struct PackageLayoutModel: Sendable {
     private static let titleStrip: CGFloat = 30
 
     private let framesByID: [String: CGRect]
+    private let diagram: PackageDiagram
+    private let placement: DirectedGraphPlacement
+    private let margin: CGFloat
 
     public init(diagram: PackageDiagram, positionOverrides: [String: CGPoint] = [:]) {
         let projects = diagram.nodes.reduce(into: [String: String]()) { groups, node in
             if let project = node.project { groups[node.id] = project }
         }
-        let layout = DirectedGraphLayout(
+        let placement = DirectedGraphPlacement(
             nodeSizes: diagram.nodes.map { ($0.id, Self.estimatedSize(for: $0)) },
             edges: diagram.edges.map { ($0.from, $0.to) },
-            positionOverrides: positionOverrides,
-            groups: projects,
-            margin: projects.isEmpty ? 0 : Self.titleStrip
+            groups: projects
         )
+        self.init(
+            diagram: diagram, placement: placement, margin: projects.isEmpty ? 0 : Self.titleStrip,
+            positionOverrides: positionOverrides
+        )
+    }
+
+    private init(
+        diagram: PackageDiagram, placement: DirectedGraphPlacement, margin: CGFloat,
+        positionOverrides: [String: CGPoint]
+    ) {
+        let layout = DirectedGraphLayout(placement: placement, positionOverrides: positionOverrides, margin: margin)
+        self.diagram = diagram
+        self.placement = placement
+        self.margin = margin
         framesByID = layout.framesByID
         contentSize = layout.contentSize
         nodes = diagram.nodes.map { NodeFrame(id: $0.id, node: $0, rect: layout.framesByID[$0.id] ?? .zero) }
@@ -65,6 +80,11 @@ public struct PackageLayoutModel: Sendable {
         projectBoxes = bounds.sorted { $0.key < $1.key }.map {
             ProjectBox(id: $0.key, label: $0.key, rect: $0.value.insetBy(dx: -strip, dy: -strip))
         }
+    }
+
+    /// Reuses this layout's engine pass, so only the overrides and normalisation are recomputed.
+    public func applying(positionOverrides: [String: CGPoint]) -> PackageLayoutModel {
+        PackageLayoutModel(diagram: diagram, placement: placement, margin: margin, positionOverrides: positionOverrides)
     }
 
     public func frame(for id: String) -> CGRect? {
