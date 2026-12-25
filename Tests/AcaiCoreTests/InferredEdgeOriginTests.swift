@@ -166,4 +166,29 @@ struct InferredEdgeOriginTests {
 
         #expect(enriched.relationships.map(\.target) == ["Core.Widget"])
     }
+
+    @Test func aPrivateTypeIsNamedOnlyInItsOwnFile() {
+        func target(privateIn file: String) -> [String] {
+            var hidden = type("Widget", id: "\(file):Widget", module: "Feature")
+            hidden.accessLevel = .private
+            hidden.location = SourceLocation(filePath: file, line: 1, column: 1)
+            return artifact([
+                type("Widget", id: "Core.Widget", module: "Core"), hidden,
+                type("Host", module: "Core", members: [member("use", .method, of: "Widget", file: away)])
+            ]).relationships.map(\.target)
+        }
+
+        #expect(target(privateIn: "Sources/Feature/Widget.swift") == ["Core.Widget"])
+        #expect(target(privateIn: away) == ["\(away):Widget"])
+    }
+
+    @Test func aTypeNestedInTheMembersOwnerHidesOneInTheMembersModule() {
+        let enriched = artifact([
+            type("Widget", id: "Core.Host.Widget", module: "Core"),
+            type("Widget", id: "Feature.Widget", module: "Feature"),
+            type("Host", id: "Core.Host", module: "Core", members: [member("use", .method, of: "Widget", file: away)])
+        ])
+
+        #expect(enriched.relationships.map(\.target) == ["Core.Host.Widget"])
+    }
 }

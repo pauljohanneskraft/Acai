@@ -27,17 +27,25 @@ public struct ArtifactIndex: Sendable {
         identity.resolvedID(for: name).flatMap { type(id: $0.value) }
     }
 
-    /// Tries the module of the file the name is written in, by a type's full source name, then `owner`'s module.
+    /// Tries the module of the file the name is written in, unless `owner` nests such a type, then `owner`'s module.
     func canonicalName(
         for name: String, writtenAt location: SourceLocation?, in owner: TypeDeclaration, modules: ModuleMap
     ) -> String {
         let scope = owner.idScope
         if let filePath = location?.filePath, filePath != scope.filePath,
-           let local = identity.moduleLocalID(for: name, in: modules.module(forFilePath: filePath)),
-           type(id: local.value)?.unqualifiedID == name {
-            return local.value
+           identity.moduleLocalID(for: "\(owner.unqualifiedID).\(name)", in: scope.module) == nil,
+           let local = topLevelType(named: name, visibleIn: filePath, modules: modules) {
+            return local.id
         }
         return identity.canonicalName(for: name, referencingModule: scope.module)
+    }
+
+    private func topLevelType(named name: String, visibleIn filePath: String, modules: ModuleMap) -> TypeDeclaration? {
+        guard let id = identity.moduleLocalID(for: name, in: modules.module(forFilePath: filePath)),
+              let type = type(id: id.value), type.unqualifiedID == name,
+              !type.isFileScoped || type.location?.filePath == filePath
+        else { return nil }
+        return type
     }
 
     /// Rewrites each `inheritedTypes[].name` to its canonical id where one is known.

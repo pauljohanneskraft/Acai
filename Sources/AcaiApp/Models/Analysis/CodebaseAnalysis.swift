@@ -58,7 +58,7 @@ extension CodebaseAnalysis {
         let index = ArtifactIndex(types: artifact.types)
         self.metrics = artifact.computeMetrics(index: index)
         try checkpoint()
-        self.guidedRoute = GuidedRouteBuilder(artifact: artifact, metrics: metrics).stops
+        self.guidedRoute = GuidedRouteBuilder(artifact: artifact, metrics: metrics, index: index).stops
         self.deadCode = DeadCodeScan(
             artifact: artifact,
             languages: artifact.standardLanguageResolver,
