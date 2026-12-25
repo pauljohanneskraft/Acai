@@ -16,7 +16,7 @@ struct KnownGoldenDefects {
         let name: String
     }
 
-    let entries = swift + java + kotlin + javaScript + cFamily
+    let entries = swift + java + kotlin + javaScript + cFamily + dart + python
 
     private static let swift: [Entry] = [
         .init(fileName: "Members.swift", defect: "a setter's writes are dropped", issue: 668) {
@@ -26,7 +26,7 @@ struct KnownGoldenDefects {
             try $0.member("deposit", of: "Ledger").reads("journal")
         },
         .init(fileName: "Members.swift", defect: "a closure parameter named like a method is a call", issue: 668) {
-            try !$0.member("settle", of: "Ledger").callSites.contains { $0.methodName == "total" }
+            try !$0.member("settle", of: "Ledger").calls("total")
         },
         .init(fileName: "Members.swift", defect: "a subscript parameter gets an argument label", issue: 668) {
             try $0.member("subscript", of: "Ledger").parameter("index").externalName == nil
@@ -75,6 +75,22 @@ struct KnownGoldenDefects {
         },
         .init(fileName: "members.ts", defect: "a rest parameter is not variadic", issue: 671) {
             try $0.member("settle", of: "Ledger").onlyParameter().isVariadic
+        },
+        .init(fileName: "shop.ts", defect: "a free function's call on a typed parameter is dropped", issue: 671) {
+            try $0.function("topLevelDiscount").calls("price")
+        },
+        .init(fileName: "edges.ts", defect: "a superclass loses its generic arguments", issue: 671) {
+            let grid = try $0.type("Graph").nested("Layout").nested("Grid")
+            return grid.inheritedTypes.first?.genericArguments.map(\.name) == ["Edge"]
+        },
+        .init(fileName: "storefront.tsx", defect: "a superclass loses its generic arguments", issue: 671) {
+            try $0.type("Storefront").inheritedTypes.first?.genericArguments.count == 2
+        },
+        .init(fileName: "edges.ts", defect: "an exported interface's call signature is internal", issue: 671) {
+            try $0.member("call", of: "Visitor").accessLevel == .public
+        },
+        .init(fileName: "edges.ts", defect: "an exported interface's construct signature is internal", issue: 671) {
+            try $0.member("new", of: "Visitor").accessLevel == .public
         }
     ]
 
@@ -99,6 +115,75 @@ struct KnownGoldenDefects {
         },
         .init(fileName: "edges.cpp", defect: "a trailing return type is recorded as `auto`", issue: 672) {
             try $0.function("unit").type?.name != "auto"
+        },
+        .init(fileName: "shop.cpp", defect: "a member template's body is not analysed", issue: 672) {
+            try $0.member("identity", of: "Product").cyclomaticComplexity != nil
+        }
+    ]
+
+    private static let dart: [Entry] = [
+        .init(fileName: "types.dart", defect: "a generic interface's argument becomes a second supertype", issue: 673) {
+            try $0.type("Matrix").inheritedTypes.map(\.name) == ["Vector", "Serializable", "Comparable"]
+        },
+        .init(fileName: "types.dart", defect: "an enum's generic interface is split too", issue: 673) {
+            try $0.type("Priority").inheritedTypes.map(\.name) == ["Serializable", "Comparable"]
+        },
+        .init(fileName: "types.dart", defect: "an extension type's generic interface is split too", issue: 673) {
+            try $0.type("Meters").inheritedTypes.map(\.name) == ["Comparable"]
+        },
+        .init(fileName: "globals.dart", defect: "a top-level function's calls are dropped", issue: 673) {
+            try $0.function("bootstrap").calls("refresh")
+        },
+        .init(fileName: "shop.dart", defect: "a top-level function's calls are dropped", issue: 673) {
+            try $0.function("topLevelDiscount").calls("price")
+        },
+        .init(fileName: "globals.dart", defect: "a top-level function's writes are dropped", issue: 673) {
+            try $0.function("refresh").writes("counter")
+        },
+        .init(fileName: "types.dart", defect: "a call in a local's initializer is dropped", issue: 673) {
+            try $0.member("run", of: "Handler").calls("load")
+        },
+        .init(fileName: "members.dart", defect: "a call in a local's initializer is dropped", issue: 673) {
+            try $0.member("reset", of: "Counter").calls("copy")
+        },
+        .init(fileName: "types.dart", defect: "a construction followed by a call is dropped", issue: 673) {
+            try $0.member("run", of: "Handler").calls("Vector")
+        },
+        .init(fileName: "globals.dart", defect: "a call in a global's initializer is dropped", issue: 673) {
+            try $0.globalVariable("registry").calls("Registry")
+        },
+        .init(fileName: "types.dart", defect: "an extension type's representation field is dropped", issue: 673) {
+            try $0.type("Meters").members.contains { $0.name == "value" }
+        },
+        .init(fileName: "types.dart", defect: "an extension's type parameters are dropped", issue: 673) {
+            try !$0.type("VectorMath").genericParameters.isEmpty
+        },
+        .init(fileName: "globals.dart", defect: "a top-level `final` variable is also `const`", issue: 673) {
+            try !$0.globalVariable("storeName").modifiers.contains(.const)
+        },
+        .init(fileName: "members.dart", defect: "an `external` method is abstract", issue: 673) {
+            try $0.member("nativeHook", of: "Counter").modifiers == [.external]
+        },
+        .init(fileName: "members.dart", defect: "a named parameter's default is dropped", issue: 673) {
+            try $0.member("withCallback", of: "Counter").parameter("repeat").defaultValue == "1"
+        },
+        .init(fileName: "types.dart", defect: "an enum constructor's `this.` parameter has no type", issue: 673) {
+            try $0.type("Priority").initializer().parameter("weight").type?.name == "int"
+        },
+        .init(fileName: "globals.dart", defect: "a field's initializer text counts as a type name", issue: 673) {
+            try !$0.member("size", of: "Registry").referencedTypeNames.contains("size = 0")
+        },
+        .init(fileName: "members.dart", defect: "a field's initializer text counts as a type name", issue: 673) {
+            try !$0.member("_count", of: "Counter").referencedTypeNames.contains("_count = 0")
+        },
+        .init(fileName: "shop.dart", defect: "a field's initializer text counts as a type name", issue: 673) {
+            try !$0.member("discount", of: "Product").referencedTypeNames.contains("discount = 0")
+        }
+    ]
+
+    private static let python: [Entry] = [
+        .init(fileName: "classes.py", defect: "`cls(…)` is a call to a method named `cls`", issue: 674) {
+            try !$0.member("square", of: "Rectangle").calls("cls")
         }
     ]
 }
@@ -122,7 +207,22 @@ private extension CodeArtifact {
     }
 }
 
+private extension TypeDeclaration {
+
+    func nested(_ name: String) throws -> TypeDeclaration {
+        try nestedTypes.first { $0.name == name }.orMissing("\(self.name).\(name)")
+    }
+
+    func initializer() throws -> Member {
+        try members.first { $0.kind == .initializer }.orMissing("\(name)'s initializer")
+    }
+}
+
 private extension Member {
+
+    func calls(_ method: String) -> Bool {
+        callSites.contains { $0.methodName == method }
+    }
 
     func writes(_ target: String) -> Bool {
         assignments.contains { $0.targetName == target }
