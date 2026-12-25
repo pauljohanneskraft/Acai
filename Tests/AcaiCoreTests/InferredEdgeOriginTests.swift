@@ -101,6 +101,21 @@ struct InferredEdgeOriginTests {
         #expect(enriched.computeMetrics().modules.map(\.efferentCoupling) == [1, 1, 0])
     }
 
+    @Test func aCoveringEdgeWithoutAnOriginStillCountsForItsTypesOwnModule() {
+        let enriched = CodeArtifact(
+            metadata: .init(sourceLanguage: .swift),
+            types: [
+                type("Base", module: "Shared"), type("Local", module: "Feature"),
+                type("Host", module: "Core", members: [member("used", .method, of: "Base", file: away, line: 7)])
+            ],
+            relationships: [Relationship(kind: .inheritance, source: "Host", target: "Base")]
+        ).enriched()
+
+        #expect(enriched.relationships.map(\.kind) == [.inheritance])
+        #expect(enriched.relationships.map(\.origins) == [[.init(filePath: away, line: 7)]])
+        #expect(enriched.computeMetrics().modules.map(\.efferentCoupling) == [1, 1, 0])
+    }
+
     @Test func theStrongestEdgeOfAPairTakesTheOrigins() {
         func edge(_ kind: Relationship.Kind, line: Int) -> Relationship {
             Relationship(kind: kind, source: "Host", target: "Target", origin: home, originLine: line)
