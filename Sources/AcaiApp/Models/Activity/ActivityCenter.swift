@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// **Cancellation:** `run` always gives its `operation` a real `Task` to cooperate with, so
 /// cancelling here stops the work itself, not just whether its result gets applied.
@@ -6,18 +7,20 @@ import Foundation
 /// **Interruption:** a resumable operation stays in the on-disk ledger while it runs, so one a killed
 /// process never finished is reported at the next launch as `interruptedOperations`.
 @MainActor
-final class ActivityCenter: ObservableObject {
-    @Published private(set) var operations: [ActivityOperation] = []
+@Observable
+final class ActivityCenter {
+    private(set) var operations: [ActivityOperation] = []
     /// Work an earlier launch started and never finished, oldest first.
-    @Published private(set) var interruptedOperations: [InterruptedOperationRecord] = []
+    private(set) var interruptedOperations: [InterruptedOperationRecord] = []
 
     /// Where a failed ledger write is reported.
-    var onPersistenceFailure: (@MainActor (any Error) -> Void)?
+    @ObservationIgnored var onPersistenceFailure: (@MainActor (any Error) -> Void)?
 
     private let store: InterruptedOperationStore?
+    /// Observed, not ignored: a banner's body reads it through `isRedoing`.
     private var ledger = ActivityLedger()
     /// Each write awaits the one before it, so an older snapshot never lands last.
-    private var lastWrite: Task<Void, Never>?
+    @ObservationIgnored private var lastWrite: Task<Void, Never>?
 
     /// A `nil` store keeps the ledger in memory only.
     init(store: InterruptedOperationStore? = nil) {

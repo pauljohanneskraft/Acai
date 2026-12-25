@@ -339,7 +339,7 @@ private extension ProjectDetailView {
     }
 
     var interruptedClonesBanner: some View {
-        InterruptedClonesBanner(activityCenter: model.store.activityCenter, projectID: projectID) { record in
+        InterruptedClonesBanner(projectID: projectID) { record in
             await model.editing.retryClone(record)
         }
     }
@@ -443,7 +443,7 @@ extension ProjectDetailView {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            CodebaseIndexStatusBadge(activityCenter: model.store.activityCenter, codebase: codebase)
+            CodebaseIndexStatusBadge(codebase: codebase)
         }
         .contentShape(Rectangle())
     }
