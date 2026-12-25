@@ -27,13 +27,35 @@ extension DartMemberExtractor {
         }
     }
 
+    func accessorRole(of node: Node) -> AccessorRole? {
+        switch node.nodeType {
+        case "getter_signature":
+            return .getter
+        case "setter_signature":
+            return .setter
+        case "method_signature", "declaration":
+            return node.children().lazy.compactMap { child -> AccessorRole? in
+                switch child.nodeType {
+                case "getter_signature":
+                    return .getter
+                case "setter_signature":
+                    return .setter
+                default:
+                    return nil
+                }
+            }.first
+        default:
+            return nil
+        }
+    }
+
     private func wrapPropertyMember(_ member: Member, isStatic: Bool, at node: Node) -> Member {
         var mods = member.modifiers
         if isStatic, !mods.contains(.static) { mods.append(.static) }
         return Member(
             name: member.name, kind: member.kind,
             accessLevel: member.accessLevel, modifiers: mods,
-            type: member.type, isComputed: member.isComputed,
+            type: member.type, parameters: member.parameters, isComputed: member.isComputed,
             location: node.location(in: context)
         )
     }
@@ -131,16 +153,9 @@ extension DartMemberExtractor {
             info.genericParameters = typeReferences.typeParameterList(child)
         case "formal_parameter_list":
             info.parameters = parameterExtractor.parameters(child)
-        case "type_identifier", "void_type", "function_type":
-            if info.returnType == nil {
-                info.returnType = typeReferences.typeReference(child)
-            }
-        case "type_arguments":
-            if let base = info.returnType {
-                info.returnType = typeReferences.applying(child, to: base)
-            }
         default:
-            if info.returnType == nil, let ref = typeReferences.typeReference(child) {
+            if !typeReferences.fold(child, nodeType: nodeType, into: &info.returnType),
+               info.returnType == nil, let ref = typeReferences.typeReference(child) {
                 info.returnType = ref
             }
         }
@@ -187,7 +202,8 @@ extension DartMemberExtractor {
             accessLevel: DartName(name).accessLevel,
             modifiers: modifiers,
             parameters: parameters,
-            location: node.location(in: context)
+            location: node.location(in: context),
+            isNamedConstructor: name != parentName
         )
     }
 
@@ -224,12 +240,8 @@ extension DartMemberExtractor {
             switch nodeType {
             case "identifier":
                 name = child.text(in: context)
-            case "type_identifier", "void_type":
-                returnType = typeReferences.typeReference(child)
-            case "type_arguments":
-                if let base = returnType { returnType = typeReferences.applying(child, to: base) }
             default:
-                break
+                typeReferences.fold(child, nodeType: nodeType, into: &returnType)
             }
         }
         guard !name.isEmpty else { return nil }
@@ -248,7 +260,7 @@ extension DartMemberExtractor {
 
     func setterSignature(_ node: Node) -> Member? {
         var name = ""
-        var paramType: TypeReference?
+        var parameters: [Parameter] = []
 
         for child in node.children() {
             guard let nodeType = child.nodeType else { continue }
@@ -256,7 +268,7 @@ extension DartMemberExtractor {
             case "identifier":
                 name = child.text(in: context)
             case "formal_parameter_list":
-                paramType = parameterExtractor.parameters(child).first?.type
+                parameters = parameterExtractor.parameters(child)
             default:
                 break
             }
@@ -270,7 +282,7 @@ extension DartMemberExtractor {
             name: name, kind: .property,
             accessLevel: DartName(name).accessLevel,
             modifiers: modifiers,
-            type: paramType, isComputed: true,
+            parameters: parameters, isComputed: true,
             location: node.location(in: context)
         )
     }
@@ -283,17 +295,13 @@ extension DartMemberExtractor {
         for child in node.children() {
             guard let nodeType = child.nodeType else { continue }
             switch nodeType {
-            case "type_identifier", "void_type":
-                if returnType == nil { returnType = typeReferences.typeReference(child) }
-            case "type_arguments":
-                if let base = returnType { returnType = typeReferences.applying(child, to: base) }
             case "binary_operator", "unary_prefix_operator", "unary_postfix_operator",
                  "tilde_operator", "minus_operator", "negation_operator":
                 operatorName = child.text(in: context).trimmingCharacters(in: .whitespacesAndNewlines)
             case "formal_parameter_list":
                 parameters = parameterExtractor.parameters(child)
             default:
-                break
+                typeReferences.fold(child, nodeType: nodeType, into: &returnType)
             }
         }
 

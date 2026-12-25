@@ -56,11 +56,7 @@ struct ArtifactSource: ParsableArguments {
         return artifact
     }
 
-    /// Resolves `--from` against, in order: a path to a `.json` artifact file (today's behavior,
-    /// kept as-is), a path to a source directory that has a stored entry, and the name of a stored
-    /// analysis. A `DecodingError` on a direct file, or a named entry that exists but fails to
-    /// decode as either the current or the legacy shape, is reported as "regenerate it" rather
-    /// than a raw decode dump.
+    /// Tries `--from` as a `.json` path, then a source directory with a stored entry, then a stored name.
     static func loadStored(_ value: String) throws -> CodeArtifact {
         let directURL = URL(fileURLWithPath: value)
         var isDirectory: ObjCBool = false
@@ -68,17 +64,20 @@ struct ArtifactSource: ParsableArguments {
         let description = "Stored analysis '\(value)'"
 
         if exists, !isDirectory.boolValue {
-            let artifact: CodeArtifact
+            let data = try Data(contentsOf: directURL)
+            let header = try? JSONDecoder().decode(StoredSchemaVersion.self, from: data)
+            try header?.validate(describedAs: description)
             do {
-                artifact = try JSONDecoder().decode(CodeArtifact.self, from: Data(contentsOf: directURL))
+                return try JSONDecoder().decode(CodeArtifact.self, from: data)
             } catch is DecodingError {
+                if let header, header.schemaVersion != CodeArtifact.currentSchemaVersion {
+                    throw header.mismatch(describedAs: description)
+                }
                 throw ValidationError(
-                    "Stored analysis '\(value)' was produced by an older Açaí version and can no longer be read. "
-                    + "Re-run `acai analyze` / `acai store` to regenerate it."
+                    "'\(value)' is not an Açaí analysis. Pass a .json file written by "
+                    + "`acai analyze --output <file>.json`, or the name of a stored analysis."
                 )
             }
-            try artifact.validatingSchemaVersion(describedAs: description)
-            return artifact
         }
 
         let store = AnalysisStore.standard
@@ -125,14 +124,28 @@ struct ArtifactSource: ParsableArguments {
 }
 
 extension CodeArtifact {
-    /// Rejects a stored analysis newer than this build understands, naming both versions rather than
+    /// Rejects a stored analysis this build's schema doesn't cover, naming both versions rather than
     /// letting the mismatch surface later as some unrelated decode or usage failure.
     fileprivate func validatingSchemaVersion(describedAs description: String) throws {
-        guard schemaVersion <= Self.currentSchemaVersion else {
-            throw ValidationError(
-                "\(description) has schema version \(schemaVersion), but this build of Açaí supports up to "
-                + "\(Self.currentSchemaVersion). Update Açaí to read it."
-            )
+        try StoredSchemaVersion(schemaVersion: schemaVersion).validate(describedAs: description)
+    }
+}
+
+/// Read before the whole artifact, so a newer build's changed shape is reported as a version mismatch.
+private struct StoredSchemaVersion: Decodable {
+    let schemaVersion: Int
+
+    func validate(describedAs description: String) throws {
+        guard schemaVersion <= CodeArtifact.currentSchemaVersion else {
+            throw mismatch(describedAs: description)
         }
+    }
+
+    func mismatch(describedAs description: String) -> ValidationError {
+        ValidationError(
+            "\(description) was produced by a different Açaí version: it has schema version "
+            + "\(schemaVersion) and this build reads up to \(CodeArtifact.currentSchemaVersion). "
+            + "Update Açaí to read it, or regenerate it with this build."
+        )
     }
 }

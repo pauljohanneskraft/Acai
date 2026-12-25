@@ -5,10 +5,10 @@ import AcaiLibrary
 
 /// The in-process parse cache behind every tool: one enriched `CodeArtifact` per project path, reused
 /// across a task until the tree changes (or a tool passes `refresh`). On an in-memory miss it consults
-/// the shared `AnalysisStore` before re-analyzing — so a second MCP session over the same tree, or one
-/// already indexed by the CLI or the app, starts warm — and writes back what it analyzes so the next
-/// session (in this process or another) can do the same. An `actor` so concurrent tool calls serialize
-/// safely on the cache.
+/// the shared `AnalysisStore` before re-analyzing, and writes back what it analyzes. A stored entry is
+/// reused only if this same executable wrote it, so a later MCP session starts warm but an entry the
+/// CLI or the app wrote is analyzed again and overwritten. An `actor` so concurrent tool calls
+/// serialize safely on the cache.
 actor AnalysisSnapshotCache {
     private struct Entry {
         let fingerprint: CodeStateFingerprint
@@ -42,9 +42,8 @@ actor AnalysisSnapshotCache {
         if !refresh, let cached = entries[key], cached.fingerprint == fingerprint {
             return cached.artifact
         }
-        let toolVersion = AcaiConstants.standard.toolVersion
         if !refresh, case .entry(let stored) = store.lookup(forResolvedPath: key),
-           stored.isCurrent(sourcePath: key, fingerprint: fingerprint, toolVersion: toolVersion) {
+           stored.isCurrent(sourcePath: key, fingerprint: fingerprint) {
             try validateSchemaVersion(of: stored.artifact, at: key)
             entries[key] = Entry(fingerprint: fingerprint, artifact: stored.artifact)
             return stored.artifact

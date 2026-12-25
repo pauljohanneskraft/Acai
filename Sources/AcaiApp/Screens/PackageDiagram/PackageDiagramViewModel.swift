@@ -18,17 +18,28 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     private var artifact: CodeArtifact
     private var comparisonArtifact: CodeArtifact?
 
-    @Published private(set) var diagram: PackageDiagram { didSet { rotorPlanCache.invalidate() } }
+    @Published private(set) var diagram: PackageDiagram {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidate()
+        }
+    }
     @Published private(set) var filter: AcaiQuality.Selector?
     @Published private(set) var emptyReason: DiagramEmptyReason = .codebase
 
     /// Per-module centre overrides, keyed by module id.
-    @Published var positionOverrides: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
+    @Published var positionOverrides: [String: CGPoint] = [:] {
+        didSet {
+            rotorPlanCache.invalidate()
+            layoutStore.invalidatePositions()
+        }
+    }
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
 
     let history = DiagramHistoryManager<[String: CGPoint]>()
     let rotorPlanCache = DiagramRotorPlanCache()
+    let layoutStore: DiagramLayoutStore<PackageLayoutModel>
 
     private var diff: PackageDiagramDiff?
 
@@ -36,9 +47,11 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     init(
         artifact: CodeArtifact, filter: AcaiQuality.Selector? = nil,
-        restoredPositions: [String: CGPoint] = [:], comparisonArtifact: CodeArtifact? = nil
+        restoredPositions: [String: CGPoint] = [:], comparisonArtifact: CodeArtifact? = nil,
+        layoutStore: DiagramLayoutStore<PackageLayoutModel> = DiagramLayoutStore()
     ) {
         self.artifact = artifact
+        self.layoutStore = layoutStore
         self.comparisonArtifact = comparisonArtifact
         self.filter = filter
         self.diagram = PackageDiagram()
@@ -114,7 +127,11 @@ final class PackageDiagramViewModel: ObservableObject, LayoutBackedCanvas {
     // MARK: - Layout
 
     var layout: PackageLayoutModel {
-        PackageLayoutModel(diagram: diagram, positionOverrides: positionOverrides)
+        layoutStore.layout {
+            PackageLayoutModel(diagram: diagram, positionOverrides: positionOverrides)
+        } repositioning: {
+            $0.applying(positionOverrides: positionOverrides)
+        }
     }
 
     // MARK: - LayoutBackedCanvas

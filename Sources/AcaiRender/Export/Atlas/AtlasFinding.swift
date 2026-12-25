@@ -96,14 +96,15 @@ extension AtlasFinding {
 
     public init(diagnostic: ParseDiagnostic) {
         let location = diagnostic.location
+        // Reported once per name and file, so its line would only let a suppression break on an edit above it.
+        let position = diagnostic.kind == .unresolvedReference ? "" : "-\(location.line)-\(location.column)"
         self.init(
             kind: .health,
             severity: diagnostic.kind == .error ? .critical : .warning,
             title: diagnostic.message,
             message: diagnostic.kind.rawValue,
             location: location,
-            identity: "\(location.filePath)-\(location.line)-\(location.column)"
-                + "-\(diagnostic.kind.rawValue)-\(diagnostic.message)")
+            identity: "\(location.filePath)\(position)-\(diagnostic.kind.rawValue)-\(diagnostic.message)")
     }
 }
 

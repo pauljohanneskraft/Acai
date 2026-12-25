@@ -66,7 +66,7 @@
             "filePath" : "classes.py",
             "line" : 8
           },
-          "methodName" : "__init__",
+          "methodName" : "TypeVar",
           "receiver" : {
             "unresolvedTypeName" : {
               "_0" : "TypeVar"
@@ -165,7 +165,7 @@
       "target" : "Drawable"
     }
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 4,
   "types" : [
     {
       "accessLevel" : "public",
@@ -307,7 +307,9 @@
     {
       "accessLevel" : "public",
       "annotations" : [
-        "dataclass"
+        {
+          "name" : "dataclass"
+        }
       ],
       "associatedTypes" : [
 
@@ -443,7 +445,7 @@
                 "filePath" : "classes.py",
                 "line" : 28
               },
-              "methodName" : "__init__",
+              "methodName" : "Money",
               "receiver" : {
                 "type" : {
                   "_0" : "Money"
@@ -544,7 +546,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "abstractmethod"
+            {
+              "name" : "abstractmethod"
+            }
           ],
           "assignments" : [
 
@@ -589,7 +593,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "abstractmethod"
+            {
+              "name" : "abstractmethod"
+            }
           ],
           "assignments" : [
 
@@ -1067,7 +1073,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "property"
+            {
+              "name" : "property"
+            }
           ],
           "assignments" : [
 
@@ -1108,7 +1116,7 @@
             "line" : 56
           },
           "modifiers" : [
-
+            "readonly"
           ],
           "name" : "is_square",
           "parameters" : [
@@ -1131,7 +1139,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "staticmethod"
+            {
+              "name" : "staticmethod"
+            }
           ],
           "assignments" : [
 
@@ -1149,7 +1159,7 @@
                 "filePath" : "classes.py",
                 "line" : 61
               },
-              "methodName" : "__init__",
+              "methodName" : "Rectangle",
               "receiver" : {
                 "type" : {
                   "_0" : "Rectangle"
@@ -1194,7 +1204,9 @@
         {
           "accessLevel" : "public",
           "annotations" : [
-            "classmethod"
+            {
+              "name" : "classmethod"
+            }
           ],
           "assignments" : [
 
@@ -1235,7 +1247,7 @@
             "line" : 64
           },
           "modifiers" : [
-
+            "class"
           ],
           "name" : "square",
           "parameters" : [

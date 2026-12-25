@@ -134,7 +134,7 @@ struct SwiftParserFixesTests {
     @Test func actorHasActorKind() {
         let artifact = parser.parse(source: "actor Store {}", fileName: "S.swift")
         #expect(artifact.types[0].kind == .actor)
-        #expect(!artifact.types[0].annotations.contains("@actor"))
+        #expect(!artifact.types[0].annotations.contains { $0.matchKey == "actor" })
     }
 
     // MARK: GAP-4 — associatedtype + primary associated types
@@ -202,7 +202,9 @@ struct SwiftParserFixesTests {
         struct Modern {}
         """
         let artifact = parser.parse(source: source, fileName: "M.swift")
-        #expect(artifact.types[0].annotations.contains { $0.hasPrefix("@available") && $0.contains("iOS 15") })
+        #expect(artifact.types[0].annotations.contains {
+            $0.name == "available" && $0.arguments?.contains("iOS 15") == true
+        })
     }
 
     // MARK: GAP-11 — Array<T> / Optional<T> normalization

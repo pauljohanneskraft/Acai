@@ -3,7 +3,7 @@ import Testing
 import AcaiCore
 import AcaiQuality
 
-/// `QualityRules.includeGeneratedTypes` controls whether machine-generated types are analysed. Default
+/// `QualityRules.includeGenerated` controls whether machine-generated types are analysed. Default
 /// (`false`) drops them before evaluation, matching the CLI's `--include-generated` default and the
 /// app's statistics pane, so every surface reports the same numbers.
 @Suite("Quality: generated-type scope")
@@ -33,7 +33,7 @@ struct GeneratedTypeScopeTests {
     private func violationSubjects(includeGenerated: Bool) -> Set<String> {
         let rules = QualityRules(
             budgets: [MetricBudget(metric: .numberOfProperties, max: 0)],
-            includeGeneratedTypes: includeGenerated)
+            includeGenerated: includeGenerated)
         let report = QualityEvaluator(rules: rules, languageResolver: resolver).evaluate(artifact())
         return Set(report.violations.map(\.subject))
     }
@@ -49,9 +49,9 @@ struct GeneratedTypeScopeTests {
     @Test func rulesDecodeIncludeGeneratedTypesDefaultingToFalse() throws {
         let decoder = JSONDecoder()
         let bare = try decoder.decode(QualityRules.self, from: Data("{}".utf8))
-        #expect(bare.includeGeneratedTypes == false)
+        #expect(bare.includeGenerated == false)
         let opted = try decoder.decode(
-            QualityRules.self, from: Data(#"{"includeGeneratedTypes": true}"#.utf8))
-        #expect(opted.includeGeneratedTypes == true)
+            QualityRules.self, from: Data(#"{"includeGenerated": true}"#.utf8))
+        #expect(opted.includeGenerated == true)
     }
 }

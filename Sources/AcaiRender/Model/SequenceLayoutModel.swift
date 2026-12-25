@@ -104,6 +104,9 @@ public struct SequenceLayoutModel {
     public let fragments: [FragmentFrame]
     public let contentSize: CGSize
 
+    private let diagram: SequenceDiagram
+    private let frameByID: [String: ParticipantFrame]
+
     // MARK: - Init
 
     public init(diagram: SequenceDiagram, positionOverrides: [String: CGFloat] = [:]) {
@@ -138,6 +141,8 @@ public struct SequenceLayoutModel {
             frameByID[participant.id] = frame
         }
         self.participants = frames
+        self.diagram = diagram
+        self.frameByID = Dictionary(frames.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         // A call pushes an activation on the receiver; the matching return pops it. Arrow
         // endpoints sit on the active bars' edges (UML 2 notation). Endpoints resolve by
@@ -170,6 +175,14 @@ public struct SequenceLayoutModel {
         // Reserve room for a self-loop hanging off the right-most lifeline.
         let width = max(headerMaxX + Self.selfLoopWidth, fragmentMaxX + 8)
         self.contentSize = CGSize(width: width, height: lifelineBottom)
+    }
+
+    public func applying(positionOverrides: [String: CGFloat]) -> SequenceLayoutModel {
+        SequenceLayoutModel(diagram: diagram, positionOverrides: positionOverrides)
+    }
+
+    public func participant(for id: String) -> ParticipantFrame? {
+        frameByID[id]
     }
 
     private static func rowYs(

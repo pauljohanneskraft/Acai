@@ -31,7 +31,7 @@ struct InspectEnumsCommandTests {
                 to: dir.appendingPathComponent("Enums.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("enums.json")
             var cmd = try CLITestSupport.parseInspect(
-                ["--source", dir.path, "--language", "swift", "--enums", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--enums", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("Suit"))
@@ -66,7 +66,7 @@ struct InspectEnumsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("enums.json")
             var cmd = try CLITestSupport.parseInspect(
-                ["--source", dir.path, "--language", "swift", "--enums", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--enums", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"enums\""))
@@ -79,7 +79,7 @@ struct InspectEnumsCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("enums.json")
             var cmd = try CLITestSupport.parseInspect(
-                ["--source", dir.path, "--language", "swift", "--enums", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--enums", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))

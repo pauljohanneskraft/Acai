@@ -129,6 +129,63 @@ struct DiffCommandTests {
         }
     }
 
+    // MARK: - Delta diagram
+
+    private func deltaSides(in dir: URL) throws -> (old: URL, new: URL) {
+        let before = dir.appendingPathComponent("before", isDirectory: true)
+        let after = dir.appendingPathComponent("after", isDirectory: true)
+        try FileManager.default.createDirectory(at: before, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: after, withIntermediateDirectories: true)
+        try CLITestSupport.writeSampleSwiftSource(in: before)
+        try CLITestSupport.writeSampleSwiftSource(in: after)
+        try "class Added {}\n".write(
+            to: after.appendingPathComponent("Added.swift"), atomically: true, encoding: .utf8)
+        return (before, after)
+    }
+
+    private func deltaDiagram(_ extra: [String], outputNamed name: String, in dir: URL) async throws -> String {
+        let (before, after) = try deltaSides(in: dir)
+        let outURL = dir.appendingPathComponent(name)
+        var cmd = try parseDiff([
+            "--source-old", before.path, "--source-new", after.path, "--language", "swift",
+            "--diagram", "--output", outURL.path
+        ] + extra)
+        try await cmd.run()
+        return try String(contentsOf: outURL, encoding: .utf8)
+    }
+
+    @Test func diagramIsAFlagAndTakesItsNotationFromNotation() async throws {
+        try await CLITestSupport.withTempDirectory { dir in
+            let dot = try await deltaDiagram(["--notation", "dot"], outputNamed: "delta.txt", in: dir)
+            #expect(dot.contains("digraph"))
+        }
+    }
+
+    @Test func aDeltaDiagramWithoutANotationInfersItFromTheOutputExtension() async throws {
+        try await CLITestSupport.withTempDirectory { dir in
+            let dot = try await deltaDiagram([], outputNamed: "delta.dot", in: dir)
+            let mermaid = try await deltaDiagram([], outputNamed: "delta.mmd", in: dir)
+            #expect(dot.contains("digraph"))
+            #expect(!mermaid.contains("digraph"))
+        }
+    }
+
+    @Test func aDiagramKindFlagWithoutDiagramIsAUsageError() throws {
+        #expect {
+            _ = try parseDiff(["a", "b", "--package"])
+        } throws: { error in
+            CLITestSupport.message(for: error).contains("requires --diagram")
+        }
+    }
+
+    @Test func notationWithoutDiagramIsAUsageError() throws {
+        #expect {
+            _ = try parseDiff(["a", "b", "--notation", "dot"])
+        } throws: { error in
+            CLITestSupport.message(for: error).contains("--notation requires --diagram")
+        }
+    }
+
     // MARK: - Generated scope
 
     /// Dart is the fixture language because its `LanguageConfiguration` carries a

@@ -23,7 +23,9 @@ struct SelectorOption: ParsableArguments {
     @Option(name: .long, help: "Only types carrying this UML stereotype (e.g. entity, repository).")
     var stereotype: String?
 
-    @Option(name: .long, help: "Only types carrying this annotation marker (e.g. Entity).")
+    @Option(
+        name: .long,
+        help: "Only types with this annotation, by simple name, case-insensitive (Entity, @Entity, a.b.Entity).")
     var annotation: String?
 
     @Option(name: .long, help: "Only types with at least this many members (find god types).")

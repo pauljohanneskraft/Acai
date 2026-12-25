@@ -20,8 +20,15 @@ public struct AcaiRootScene: Scene {
     // The one scene's Quick Open — see `QuickOpenPresenter` for why macOS's is per window instead.
     @StateObject private var quickOpenPresenter = QuickOpenPresenter()
     #endif
+    #if os(iOS)
+    @Environment(\.scenePhase) private var scenePhase
+    #endif
 
     public init() {
+        // A journey keeps the app frontmost, and a permission prompt would interrupt it.
+        if UITestFixtureResolver().resolveBaseDir() == nil {
+            ProjectStore.app.activityCenter.announceFinishedOperations(namingCodebasesFrom: .app)
+        }
         #if os(iOS)
         // A text cursor blinks, so any capture of a focused field alternates forever and never
         // settles — the caret is per-run content in the same way a clock is. Hidden for a UI-test
@@ -45,6 +52,17 @@ public struct AcaiRootScene: Scene {
                 #if os(iOS)
                 // The clock, date and battery would otherwise differ in every UI-test screenshot.
                 .statusBarHidden(UITestFixtureResolver().resolveBaseDir() != nil)
+                // Only iOS suspends a backgrounded app, so only iOS asks for time to finish started work.
+                .onChange(of: scenePhase) { _, phase in
+                    switch phase {
+                    case .background:
+                        projectStore.activityCenter.continueInBackground()
+                    case .active:
+                        projectStore.activityCenter.stopContinuingInBackground()
+                    default:
+                        break
+                    }
+                }
                 #endif
         }
         // A shortcut bound only in a macOS-only command is silently missing from an iPad's hardware

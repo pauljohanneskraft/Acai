@@ -141,6 +141,7 @@ struct KotlinMemberExtractor {
         let isVal = modifiers.bindingKind(of: node) == "val"
         var memberModifiers = modifierInfo.modifiers
         if isVal { memberModifiers.append(.readonly) }
+        if modifiers.isLazyDelegated(node) { memberModifiers.append(.lazy) }
 
         var name = ""
         var typeRef: TypeReference?
@@ -176,16 +177,6 @@ struct KotlinMemberExtractor {
             callSites: propertyCallSites,
             initialValue: initializerValue(of: node),
             referencedTypeNames: initializerNode(of: node)?.referencedTypeNames(in: context) ?? []
-        )
-    }
-
-    /// Records an `init { … }` block's calls on an `.initializer` member (Kotlin's constructor body),
-    /// so calls made only during construction aren't lost.
-    func anonymousInitializer(_ node: Node, scope: CallSiteScope) -> Member {
-        Member(
-            name: "init", kind: .initializer, accessLevel: .internal,
-            location: node.location(in: context),
-            callSites: callSites.callSites(in: node, scope: scope)
         )
     }
 

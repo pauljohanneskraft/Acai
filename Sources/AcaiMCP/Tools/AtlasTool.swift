@@ -34,7 +34,9 @@ struct AtlasTool: AnalysisTool {
                     "type": "integer",
                     "description": .string(maxNodesDescription)
                 ]
-            ]) { _, new in new }.merging(EnumArgument<ThemeOption>.theme.property) { $1 },
+            ]) { _, new in new }
+                .merging(EnumArgument<ThemeOption>.theme.property) { $1 }
+                .merging(generatedScopeProperty) { $1 },
             required: ["path", "output"])
     }
 
@@ -71,7 +73,8 @@ struct AtlasTool: AnalysisTool {
             scale: scale,
             palette: theme.palette,
             languages: languages,
-            maxNodes: maxNodes
+            maxNodes: maxNodes,
+            includeGenerated: rules.includeGenerated
         ).pages(for: artifact)
 
         let document = AtlasDocument(
@@ -83,7 +86,7 @@ struct AtlasTool: AnalysisTool {
         } catch {
             throw MCPError.invalidParams("Could not write the atlas to \(output.path): \(error.localizedDescription)")
         }
-        return .json(try Value(Payload(
+        return .json(try Value(encoding: Payload(
             path: output.path, formatVersion: AtlasDocument.formatVersion,
             diagramCount: diagrams.count, findingCount: analysis.findings.count, byteCount: data.count,
             unrenderedDiagrams: diagrams.compactMap { page in

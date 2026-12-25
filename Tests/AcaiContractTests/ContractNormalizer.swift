@@ -16,23 +16,26 @@ import AcaiCore
 ///    `constructor` (a destructor likewise).
 /// 4. **Primitives and collections resolve through the language's own configuration** — never a table
 ///    in this test — so `Int`/`int`/`number`/`double` is `#primitive` and `[X]`/`List<X>`/
-///    `std::vector<X>` is `#collection`.
+///    `std::vector<X>` is `#collection<X>`. Generic arguments are kept on every type, so a wrapper left
+///    in place (`Promise<number>`) differs from what it wraps. An array of a collection reads as that
+///    collection, because Swift and Dart flag `[X]` and `List<X>` themselves as arrays. Pointer depth
+///    and array sizes are dropped: only C and C++ spell them.
 /// 5. **Access becomes its UML symbol**, the closed vocabulary the diagram layer consumes: Swift
 ///    `internal` and Java package-private are the same `~`, `fileprivate` and `private` the same `-`.
 /// 6. **A type's kind becomes its UML stereotype.** `TypeKind.stereotypeString` is how the diagram
 ///    layer names a kind, and it is the level at which a Swift `protocol` and a Java `interface` are
 ///    the same declaration. It still distinguishes `class` from `struct` from `enumeration`, so a
 ///    class mis-parsed as a struct is not hidden.
-/// 7. **`open` is dropped from a type's and a member's modifiers, and `abstract` from an interface
-///    and from its members.** Inheritability is spelled by *presence* in Kotlin and Swift and by the
-///    *absence* of `final` everywhere else, so the same inheritable class carries opposite markers;
-///    and an interface and its requirements are abstract by definition, which Dart's `abstract
-///    interface class` and Java's implicitly-abstract interface method must say out loud and a Swift
-///    `protocol` or a Kotlin `interface` must not. `abstract` on a *class* is kept, as it is on a
-///    *class*'s member — there it is a real choice the author made. `static` is dropped
-///    from a *nested type* for the same reason: a nested type that does not capture its enclosing
-///    instance is `static class` in Java and an unmarked `class` in Kotlin, C++, Python and Swift.
-///    `static` on a *member* is kept — that is a feature of its own.
+/// 7. **`open` and `virtual` are dropped from a type's and a member's modifiers, and `abstract` from an
+///    interface and from its members.** Inheritability is spelled by *presence* in Kotlin, Swift and
+///    C++ (`open`, `virtual`) and by the *absence* of `final` everywhere else, so the same overridable
+///    method carries opposite markers; and an interface and its requirements are abstract by
+///    definition, which Dart's `abstract interface class` and Java's implicitly-abstract interface
+///    method must say out loud and a Swift `protocol` or a Kotlin `interface` must not. `abstract` on a
+///    *class* is kept, as it is on a *class*'s member — there it is a real choice the author made.
+///    `static` is dropped from a *nested type* for the same reason: a nested type that does not capture
+///    its enclosing instance is `static class` in Java and an unmarked `class` in Kotlin, C++, Python
+///    and Swift. `static` on a *member* is kept — that is a feature of its own.
 /// 8. **An annotation that restates a modifier already present is dropped.** Java and Dart spell
 ///    override as `@override` *and* Kotlin/Swift/C++ as a keyword; Python spells abstract and static
 ///    as `@abstractmethod`/`@staticmethod`. The modifier is the shared fact, so the duplicate
@@ -81,7 +84,7 @@ struct ContractNormalizer {
 
     private func declaration(of type: TypeDeclaration, isNested: Bool = false) -> ContractShape.Declaration {
         let isInterface = type.kind == .interface || type.kind == .protocol
-        var implied: Set<Modifier> = isInterface ? [.open, .abstract] : [.open]
+        var implied: Set<Modifier> = isInterface ? [.open, .virtual, .abstract] : [.open, .virtual]
         // `static` is implied for a nested *type* only; on a member it is a feature of its own.
         let impliedForMembers = implied
         if isNested { implied.insert(.static) }
@@ -105,7 +108,7 @@ struct ContractNormalizer {
     }
 
     private func signature(
-        of member: Member, impliedModifiers: Set<Modifier> = [.open]
+        of member: Member, impliedModifiers: Set<Modifier> = [.open, .virtual]
     ) -> ContractShape.Signature {
         // A stored property's initializer expression is per-language — `[]` in Swift, `listOf()` in
         // Kotlin, absent in Java and C++ — so the calls it makes are not a shared property. A
@@ -237,17 +240,15 @@ struct ContractNormalizer {
 
     // MARK: - Names
 
-    /// Rule 4, then rule 2: classification runs on the name the parser produced (a C++ primitive is
-    /// spelled `std::string`), and only what survives it is reduced to a simple name.
+    /// Rule 4 runs before rule 2, because a configuration may list a qualified name (`std::string`).
     func typeName(of reference: TypeReference) -> String {
         let optional = reference.isOptional ? "?" : ""
         let base = classify(reference.name)
-        guard base == Self.collectionToken || reference.isArray else { return base + optional }
-        var elements = reference.genericArguments.map { typeName(of: $0) }
-        // `Item[]` names its element in `name` with no generic arguments; `List<Item>` the other way.
-        if elements.isEmpty, base != Self.collectionToken { elements = [base] }
-        let inner = elements.isEmpty ? "" : "<\(elements.joined(separator: ","))>"
-        return Self.collectionToken + inner + optional
+        let arguments = reference.genericArguments.map { typeName(of: $0) }.joined(separator: ",")
+        let named = arguments.isEmpty ? base : "\(base)<\(arguments)>"
+        // `Item[]` flags the element's own name as an array; `List<Item>` already names the collection.
+        guard reference.isArray, base != Self.collectionToken else { return named + optional }
+        return "\(Self.collectionToken)<\(named)>\(optional)"
     }
 
     private func classify(_ name: String) -> String {
@@ -263,21 +264,13 @@ struct ContractNormalizer {
         name.replacingOccurrences(of: "::", with: ".").components(separatedBy: ".").last ?? name
     }
 
-    /// Kotlin/Java write `@Deprecated`, Python `@dataclass`, Dart `@override`, TypeScript `@Component()`
-    /// — the marker is the name, not its punctuation or argument list.
-    private func annotationName(of annotation: String) -> String {
-        let withoutAt = annotation.hasPrefix("@") ? String(annotation.dropFirst()) : annotation
-        let withoutArguments = withoutAt.components(separatedBy: "(").first ?? withoutAt
-        return simpleName(withoutArguments.trimmingCharacters(in: .whitespaces))
-    }
-
     /// Rule 8: `@abstractmethod` beside `.abstract`, `@override` beside `.override` — the annotation is
     /// the language's spelling of a modifier already recorded, so only the modifier survives. The
     /// `method`/`property` suffix covers Python's `@staticmethod`/`@abstractmethod`.
-    private func annotationNames(_ annotations: [String], restating modifiers: [Modifier]) -> [String] {
+    private func annotationNames(_ annotations: [Annotation], restating modifiers: [Modifier]) -> [String] {
         let present = Set(modifiers.map { $0.rawValue.lowercased() })
         return annotations
-            .map(annotationName(of:))
+            .map(\.name)
             .filter { name in
                 let lowered = name.lowercased()
                 let stem = ["method", "property"].reduce(lowered) { stem, suffix in

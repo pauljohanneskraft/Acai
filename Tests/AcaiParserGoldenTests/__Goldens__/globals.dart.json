@@ -806,7 +806,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 2,
+  "schemaVersion" : 4,
   "types" : [
     {
       "accessLevel" : "public",
