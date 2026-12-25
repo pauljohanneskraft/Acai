@@ -16,7 +16,10 @@ import AcaiCore
 ///    `constructor` (a destructor likewise).
 /// 4. **Primitives and collections resolve through the language's own configuration** — never a table
 ///    in this test — so `Int`/`int`/`number`/`double` is `#primitive` and `[X]`/`List<X>`/
-///    `std::vector<X>` is `#collection`.
+///    `std::vector<X>` is `#collection<X>`. Generic arguments are kept on every type, so a wrapper left
+///    in place (`Promise<number>`) differs from what it wraps. An array of a collection reads as that
+///    collection, because Swift and Dart flag `[X]` and `List<X>` themselves as arrays. Pointer depth
+///    and array sizes are dropped: only C and C++ spell them.
 /// 5. **Access becomes its UML symbol**, the closed vocabulary the diagram layer consumes: Swift
 ///    `internal` and Java package-private are the same `~`, `fileprivate` and `private` the same `-`.
 /// 6. **A type's kind becomes its UML stereotype.** `TypeKind.stereotypeString` is how the diagram
@@ -237,17 +240,15 @@ struct ContractNormalizer {
 
     // MARK: - Names
 
-    /// Rule 4, then rule 2: classification runs on the name the parser produced (a C++ primitive is
-    /// spelled `std::string`), and only what survives it is reduced to a simple name.
+    /// Rule 4 runs before rule 2, because a configuration may list a qualified name (`std::string`).
     func typeName(of reference: TypeReference) -> String {
         let optional = reference.isOptional ? "?" : ""
         let base = classify(reference.name)
-        guard base == Self.collectionToken || reference.isArray else { return base + optional }
-        var elements = reference.genericArguments.map { typeName(of: $0) }
-        // `Item[]` names its element in `name` with no generic arguments; `List<Item>` the other way.
-        if elements.isEmpty, base != Self.collectionToken { elements = [base] }
-        let inner = elements.isEmpty ? "" : "<\(elements.joined(separator: ","))>"
-        return Self.collectionToken + inner + optional
+        let arguments = reference.genericArguments.map { typeName(of: $0) }.joined(separator: ",")
+        let named = arguments.isEmpty ? base : "\(base)<\(arguments)>"
+        // `Item[]` flags the element's own name as an array; `List<Item>` already names the collection.
+        guard reference.isArray, base != Self.collectionToken else { return named + optional }
+        return "\(Self.collectionToken)<\(named)>\(optional)"
     }
 
     private func classify(_ name: String) -> String {
