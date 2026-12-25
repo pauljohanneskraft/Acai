@@ -67,6 +67,26 @@ struct MultiProjectModuleAttributionTests {
         }
     }
 
+    @Test("an extension member resolves names in its own file's module of its own project")
+    func extensionMemberResolvesInItsOwnProjectModule() async throws {
+        try await withTempDir { root in
+            try writeTwoPackagesEachWithCore(in: root)
+            try write("app-ios/Sources/Core/Host.swift", in: root, contents: """
+            public struct Host {}
+            public struct Widget {}
+            """)
+            try write("app-ios/Sources/Feature/Host+Feature.swift", in: root, contents: """
+            struct Widget {}
+            extension Host { func show(_ widget: Widget) {} }
+            """)
+
+            let artifact = try await AnalysisService.standard.analyzeProject(at: root, allowedLanguages: [])
+            let targets = artifact.relationships.filter { $0.source == "app-ios/Core.Host" }.map(\.target)
+
+            #expect(targets == ["app-ios/Feature.Widget"])
+        }
+    }
+
     @Test("two roots each declaring Core.Foo get ids scoped by the module ModuleMap reports")
     func sameTypeInSameNamedModulesOfTwoProjects() async throws {
         try await withTempDir { root in

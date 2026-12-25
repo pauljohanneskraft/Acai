@@ -66,7 +66,7 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
         origin.map { Origin(filePath: $0, line: originLine) }
     }
 
-    /// Identity ignores `origin`, `originLine` and `furtherOrigins` (provenance metadata, not part of what the edge *is*).
+    /// Identity ignores the origins (provenance metadata, not part of what the edge *is*).
     public static func == (lhs: Relationship, rhs: Relationship) -> Bool {
         lhs.kind == rhs.kind && lhs.source == rhs.source && lhs.target == rhs.target
             && lhs.sourceLabel == rhs.sourceLabel && lhs.targetLabel == rhs.targetLabel

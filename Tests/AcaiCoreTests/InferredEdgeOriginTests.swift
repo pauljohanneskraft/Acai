@@ -1,0 +1,107 @@
+import Foundation
+import Testing
+@testable import AcaiCore
+
+@Suite("Core: Inferred edge origins")
+struct InferredEdgeOriginTests {
+
+    private func type(_ name: String, id: String? = nil, module: String, members: [Member] = []) -> TypeDeclaration {
+        TypeDeclaration(
+            id: id ?? name, name: name, qualifiedName: id ?? name, kind: .struct, accessLevel: .public,
+            members: members, location: SourceLocation(filePath: "Sources/\(module)/\(name).swift", line: 1, column: 1))
+    }
+
+    private func member(
+        _ name: String, _ kind: MemberKind, of type: String, file: String, line: Int = 1
+    ) -> Member {
+        Member(
+            name: name, kind: kind, accessLevel: .internal, type: TypeReference(name: type),
+            location: SourceLocation(filePath: file, line: line, column: 1))
+    }
+
+    private func artifact(_ types: [TypeDeclaration]) -> CodeArtifact {
+        CodeArtifact(metadata: .init(sourceLanguage: .swift), types: types).enriched()
+    }
+
+    private let home = "Sources/Core/Host.swift"
+    private let away = "Sources/Feature/Host+Feature.swift"
+
+    @Test(arguments: [MemberKind.method, .property])
+    func everyContributingMemberKeepsItsOrigin(memberKind: MemberKind) throws {
+        let enriched = artifact([
+            type("Target", module: "Shared"),
+            type("Host", module: "Core", members: [
+                member("first", memberKind, of: "Target", file: home, line: 3),
+                member("second", memberKind, of: "Target", file: home, line: 5),
+                member("third", memberKind, of: "Target", file: away, line: 7)
+            ])
+        ])
+
+        try #require(enriched.relationships.count == 1)
+        let edge = enriched.relationships[0]
+        #expect(edge.origin == home)
+        #expect(edge.originLine == 3)
+        #expect(edge.furtherOrigins == [.init(filePath: home, line: 5), .init(filePath: away, line: 7)])
+    }
+
+    @Test func enrichingAgainAddsNoOrigins() {
+        let once = artifact([
+            type("Target", module: "Shared"),
+            type("Host", module: "Core", members: [
+                member("first", .method, of: "Target", file: home),
+                member("second", .method, of: "Target", file: away)
+            ])
+        ])
+        let twice = once.enriched()
+
+        #expect(once.relationships.map(\.origins) == twice.relationships.map(\.origins))
+        #expect(twice.relationships.map(\.origins.count) == [2])
+    }
+
+    @Test func anEdgeWithOneOriginEncodesNoFurtherOrigins() throws {
+        let enriched = artifact([
+            type("Target", module: "Shared"),
+            type("Host", module: "Core", members: [member("only", .method, of: "Target", file: home)])
+        ])
+        let json = try #require(String(bytes: JSONEncoder().encode(enriched.relationships), encoding: .utf8))
+
+        #expect(json.contains("originLine"))
+        #expect(!json.contains("furtherOrigins"))
+    }
+
+    /// `Core` and `Feature` each declare from their own file that `Host` needs `Shared.Target`.
+    @Test func couplingCountsEveryModuleThatDeclaresTheEdge() throws {
+        let metrics = artifact([
+            type("Target", module: "Shared"), type("Local", module: "Feature"),
+            type("Host", module: "Core", members: [
+                member("first", .method, of: "Target", file: home),
+                member("second", .method, of: "Target", file: away)
+            ])
+        ]).computeMetrics()
+
+        #expect(metrics.modules.map(\.name) == ["Core", "Feature", "Shared"])
+        #expect(metrics.modules.map(\.efferentCoupling) == [1, 1, 0])
+    }
+
+    private func colliding(member: Member) -> CodeArtifact {
+        artifact([
+            type("Widget", id: "Core.Widget", module: "Core"),
+            type("Widget", id: "Feature.Widget", module: "Feature"),
+            type("Host", module: "Core", members: [member])
+        ])
+    }
+
+    @Test(arguments: [MemberKind.method, .property])
+    func aMemberResolvesInTheModuleOfItsOwnFile(kind: MemberKind) {
+        #expect(colliding(member: member("use", kind, of: "Widget", file: away)).relationships.map(\.target)
+            == ["Feature.Widget"])
+        #expect(colliding(member: member("use", kind, of: "Widget", file: home)).relationships.map(\.target)
+            == ["Core.Widget"])
+    }
+
+    @Test func aMemberFallsBackToItsTypesModule() {
+        let elsewhere = member("use", .method, of: "Widget", file: "Sources/Other/Host+Other.swift")
+
+        #expect(colliding(member: elsewhere).relationships.map(\.target) == ["Core.Widget"])
+    }
+}
