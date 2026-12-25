@@ -5,20 +5,22 @@ import SwiftUI
 /// user-resized.
 private struct MeasuredNodeModifier: ViewModifier {
     let id: String
+    let pass: Int
 
     func body(content: Content) -> some View {
         content
             .fixedSize()
             .background(
                 GeometryReader { geo in
-                    Color.clear.preference(key: NodeSizePreferenceKey.self, value: [id: geo.size])
+                    Color.clear.preference(
+                        key: NodeSizePreferenceKey.self, value: .init(pass: pass, sizes: [id: geo.size]))
                 }
             )
     }
 }
 
 extension View {
-    func measuredNode(id: String) -> some View {
-        modifier(MeasuredNodeModifier(id: id))
+    func measuredNode(id: String, pass: Int) -> some View {
+        modifier(MeasuredNodeModifier(id: id, pass: pass))
     }
 }

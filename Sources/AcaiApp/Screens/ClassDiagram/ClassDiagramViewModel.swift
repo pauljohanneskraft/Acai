@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftUI
 import AcaiCore
@@ -23,6 +24,9 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     @Published var nodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     @Published var userNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     let rotorPlanCache = DiagramRotorPlanCache()
+    /// Counts the purges of `nodeSizes`; the view measures every node again for each one.
+    private(set) var measurementPass = 0
+    private var memoryPressureObservation: AnyCancellable?
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
     @Published private(set) var hasPerformedMeasuredLayout = false
@@ -234,6 +238,11 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
 
     /// Called when actual rendered sizes are reported via preference keys.
     func updateMeasuredSizes(_ measured: [String: CGSize]) {
+        // Laying out again after a purge would discard the positions the user dragged nodes to.
+        if measurementPass > 0, nodeSizes.isEmpty {
+            nodeSizes = measured
+            return
+        }
         var changed = false
         for (id, size) in measured {
             if let existing = nodeSizes[id] {
@@ -413,5 +422,18 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
             context: RenderingContext(scale: scale),
             colors: ClassColorOverrides(edge: edgeColor, node: nodeColor, badge: nodeBadge)
         )
+    }
+}
+
+// MARK: - Memory Pressure
+
+extension ClassDiagramViewModel {
+    func observe(_ memoryPressure: MemoryPressureSource) {
+        memoryPressureObservation = memoryPressure.observe { [weak self] in self?.purgeMeasuredSizes() }
+    }
+
+    private func purgeMeasuredSizes() {
+        measurementPass += 1
+        nodeSizes = [:]
     }
 }

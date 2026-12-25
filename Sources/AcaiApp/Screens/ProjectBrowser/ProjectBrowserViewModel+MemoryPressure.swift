@@ -1,42 +1,58 @@
-import Combine
 import Foundation
-#if canImport(UIKit)
-import UIKit
-#endif
-
-#if os(macOS)
-extension Notification.Name {
-    /// Posted by the macOS memory-pressure source, which has no system notification of its own.
-    static let memoryPressure = Notification.Name("AcaiMemoryPressure")
-}
-#endif
+import AcaiCore
 
 extension ProjectBrowserViewModel {
-    func observeMemoryPressure() {
-        #if os(macOS)
-        let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
-        // The handler is `@Sendable`, so it posts rather than reaching back into the view model.
-        source.setEventHandler { NotificationCenter.default.post(name: .memoryPressure, object: nil) }
-        source.activate()
-        storeSubscriptions.insert(AnyCancellable { source.cancel() })
-        let pressure = NotificationCenter.default.publisher(for: .memoryPressure)
-        #else
-        let pressure = NotificationCenter.default
-            .publisher(for: UIApplication.didReceiveMemoryWarningNotification)
-        #endif
-        pressure
-            .sink { [weak self] _ in
-                MainActor.assumeIsolated { self?.purgeCachesUnderMemoryPressure() }
+    /// Published as one value, so dropping entries from several caches is a single update.
+    struct DerivedCaches {
+        var comparisonArtifacts: [ComparisonKey: CodeArtifact] = [:]
+        var resolvedMergeBases: [MergeBaseKey: String] = [:]
+        var comparisonAnalyses: [ComparisonKey: CodebaseAnalysis] = [:]
+        var analyses: [UUID: AnalysisState] = [:]
+
+        var entryCount: Int {
+            comparisonArtifacts.count + resolvedMergeBases.count + comparisonAnalyses.count + analyses.count
+        }
+
+        mutating func drop(snapshots: [ComparisonKey], mergeBases: [MergeBaseKey]) {
+            for key in snapshots {
+                comparisonArtifacts.removeValue(forKey: key)
+                comparisonAnalyses.removeValue(forKey: key)
             }
-            .store(in: &storeSubscriptions)
+            for key in mergeBases {
+                resolvedMergeBases.removeValue(forKey: key)
+            }
+        }
+
+        /// An in-flight analysis is kept: dropping its marker would only start a duplicate recompute.
+        mutating func dropAnalyses(notIn displayed: Set<UUID>) {
+            analyses = analyses.filter { entry in
+                if case .computing = entry.value { return true }
+                return displayed.contains(entry.key)
+            }
+        }
+    }
+
+    /// Publishes once, and not at all when `drop` finds nothing to remove.
+    func dropFromDerivedCaches(_ drop: (inout DerivedCaches) -> Void) {
+        var remaining = derivedCaches
+        drop(&remaining)
+        guard remaining.entryCount != derivedCaches.entryCount else { return }
+        derivedCaches = remaining
     }
 
     /// Keeps only what the current selection renders from; the rest reloads or re-derives on next access.
     func purgeCachesUnderMemoryPressure() {
-        purgeComparisonCaches()
-        purgeAnalysesNotOnScreen()
+        memoryPressurePurges += 1
+        let displayed = displayedComparison
         let displayedCodebases = displayedCodebaseIDs
+        let snapshots = comparisonRecency.purge(retaining: displayed.snapshots)
+        let mergeBases = mergeBaseRecency.purge(retaining: displayed.mergeBases)
+        snapshots.forEach { comparisonDisplayCache.removeValue(forKey: $0) }
         displayArtifactCache = displayArtifactCache.filter { displayedCodebases.contains($0.key) }
+        dropFromDerivedCaches {
+            $0.drop(snapshots: snapshots, mergeBases: mergeBases)
+            $0.dropAnalyses(notIn: displayedCodebases)
+        }
     }
 
     var displayedCodebaseIDs: Set<UUID> {
