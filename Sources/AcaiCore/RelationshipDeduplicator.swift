@@ -48,7 +48,7 @@ private extension Relationship.Kind {
             1
         case .dependency:
             0
-        case .association:
+        case .association, .nesting:
             nil
         }
     }
