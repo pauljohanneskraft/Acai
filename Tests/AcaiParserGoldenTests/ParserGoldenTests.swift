@@ -90,6 +90,15 @@ struct ParserGoldenTests {
         #expect(diagnostics.isEmpty, "\(fixture.fileName): \(diagnostics)")
     }
 
+    @Test("every wrong value a golden pins is still wrong", arguments: KnownGoldenDefects().entries)
+    func knownDefectPersists(entry: KnownGoldenDefects.Entry) throws {
+        let fixture = try #require(Self.fixtures.first { $0.fileName == entry.fileName })
+        let isFixed = try entry.isFixed(try ParserGoldenCorpus().artifact(of: fixture))
+        withKnownIssue("#\(entry.issue): \(entry.defect)") {
+            #expect(isFixed)
+        }
+    }
+
     @Test("every language covers types, members and edge cases in at least three fixtures",
           arguments: AnalysisService.standardParsers.map(\.language))
     func languageIsCoveredInDepth(language: CodeArtifact.SourceLanguage) throws {

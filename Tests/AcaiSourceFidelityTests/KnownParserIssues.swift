@@ -32,11 +32,11 @@ struct KnownParserIssues {
         ("contract/enum-raw-value/typescript.ts", ["case Genre.pop"], unlocatedTypeScriptEnumCase),
         ("golden/edges.ts", ["case Direction.Up", "case Direction.Down"], unlocatedTypeScriptEnumCase),
         ("golden/edges.ts", ["member Visitor.call", "member Visitor.new"],
-         "Unfiled: the TypeScript parser gives a call or construct signature no location"),
+         "#671: the TypeScript parser gives a call or construct signature no location"),
         ("golden/edges.ts", ["type Graph", "type Graph.Layout", "type \"remote\""],
-         "Unfiled: the TypeScript parser gives a namespace or module no location"),
+         "#671: the TypeScript parser gives a namespace or module no location"),
         ("golden/shop.js", ["type Legacy", "member Legacy.describe"],
-         "Unfiled: the JavaScript parser gives a prototype-built type and its methods no location")
+         "#671: the JavaScript parser gives a prototype-built type and its methods no location")
     ].flatMap { subject, declarations, issue in
         declarations.map {
             Entry(subject: subject, declaration: $0, rule: .location, detail: "has no location", issue: issue)
@@ -48,13 +48,13 @@ struct KnownParserIssues {
         ("golden/Edges.java", "member Tree.accept", "'Visitor<? super R<R>>'", doubledWildcardBound),
         ("golden/Edges.java", "member Tree.accept", "'Function<T,? extends R<R>>'", doubledWildcardBound),
         ("golden/Edges.swift", "member Tree.pair", "'(Value, Value)<Value,Value?>'",
-         "Unfiled: the Swift parser names a tuple by its elements and repeats them as generic arguments"),
+         "#668: the Swift parser names a tuple by its elements and repeats them as generic arguments"),
         ("golden/Edges.swift", "member Tree.transform", "'(Value) -> Tree'",
-         "Unfiled: the Swift parser drops a function type's `throws` and its result's generic arguments"),
+         "#668: the Swift parser drops a function type's `throws` and its result's generic arguments"),
         ("golden/edges.cpp", "member Tree.visit", "'std::function<void>'",
-         "Unfiled: the C++ parser drops the parameter list of a function type used as a template argument"),
+         "#672: the C++ parser drops the parameter list of a function type used as a template argument"),
         ("golden/edges.kt", "member Tree.transform", "'(T, Int) -> Tree<T>?'",
-         "Unfiled: the Kotlin parser drops the parentheses that make a function type nullable"),
+         "#670: the Kotlin parser drops the parentheses that make a function type nullable"),
         ("golden/edges.kt", "member Listener.changed", "'Tree' is followed by '<'", droppedStarProjection),
         ("golden/edges.kt", "member Leaf.changed", "'Tree' is followed by '<'", droppedStarProjection)
     ].map { subject, declaration, detail, issue in
@@ -62,14 +62,14 @@ struct KnownParserIssues {
     }
 
     private static let doubledWildcardBound =
-        "Unfiled: the Java parser spells a bounded wildcard's bound and repeats it as a generic argument"
+        "#669: the Java parser spells a bounded wildcard's bound and repeats it as a generic argument"
 
     private static let droppedStarProjection =
-        "Unfiled: the Kotlin parser drops a star projection"
+        "#670: the Kotlin parser drops a star projection"
 
     private static let unlocatedKotlinConstructorProperty =
-        "Unfiled: the Kotlin parser gives a property declared in a primary constructor no location"
+        "#670: the Kotlin parser gives a property declared in a primary constructor no location"
 
     private static let unlocatedTypeScriptEnumCase =
-        "Unfiled: the TypeScript parser gives an enum case no location"
+        "#671: the TypeScript parser gives an enum case no location"
 }

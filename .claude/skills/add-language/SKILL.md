@@ -176,12 +176,11 @@ Adding language `<Lang>` (e.g. `Rust`) means, in order:
      just one bare record: the checker can only bite what the fixture declares.
    - `Tests/AcaiParserGoldenTests/` — add at least three fixtures to `ParserGoldenTests.fixtures`
      (types; members and bodies; edge cases such as nesting and generics), pin every file extension
-     your parser claims in `GrammarRouteTests.pinnedFixtures`, and record the goldens with `ACAI_RECORD_PARSER_GOLDENS=1 swift test --filter AcaiParserGoldenTests`. Each
-     fixture pins **two** snapshots: the raw parser output (`<file>.json`) and the same artifact after
-     enrichment (`<file>.enriched.json`), the latter run with the configuration the *registry* holds
-     for the language your parser reports. Read both recorded files once before committing them: they
-     are what a later refactor has to reproduce exactly, and the enriched one is also the corpus
-     `AcaiContractFixtures` hands to consumers that must not link a parser.
+     your parser claims in `GrammarRouteTests.pinnedFixtures`, and record the goldens with
+     `ACAI_RECORD_PARSER_GOLDENS=1 swift test --filter AcaiParserGoldenTests`. Each golden is the raw
+     parser output (`__Goldens__/<file>.json`). Read it against its fixture before committing it: it is
+     what a later refactor has to reproduce exactly, so list any wrong value it pins in
+     `KnownGoldenDefects`, with the issue that tracks it.
    - `Tests/AcaiContractTests/Features/` — **the cross-language feature matrix**, and the one suite
      that checks your language produces the *same* `CodeArtifact` shape as the others for the *same*
      construct. Every feature directory needs either `<lang>.<ext>`, an idiomatic snippet of that
