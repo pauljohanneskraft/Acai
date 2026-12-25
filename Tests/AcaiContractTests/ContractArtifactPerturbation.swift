@@ -75,6 +75,9 @@ struct ContractLocationShift {
         shifted.relationships = artifact.relationships.map { relationship in
             var shiftedRelationship = relationship
             shiftedRelationship.originLine = relationship.originLine.map { $0 + lines }
+            shiftedRelationship.furtherOrigins = relationship.furtherOrigins?.map { origin in
+                Relationship.Origin(filePath: origin.filePath, line: origin.line.map { $0 + lines })
+            }
             return shiftedRelationship
         }
         return shifted

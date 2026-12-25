@@ -46,12 +46,16 @@ public struct FocusedSubsetBuilder {
     let types: [TypeDeclaration]
     let relationships: [Relationship]
     let configuration: FocusConfiguration
+    private let index: ArtifactIndex
 
+    /// `index` must describe `types`; one is built when it is omitted.
     public init(
         types: [TypeDeclaration],
         relationships: [Relationship],
-        configuration: FocusConfiguration
+        configuration: FocusConfiguration,
+        index: ArtifactIndex? = nil
     ) {
+        self.index = index ?? ArtifactIndex(types: types)
         self.types = types
         self.relationships = relationships
         self.configuration = configuration
@@ -63,7 +67,7 @@ public struct FocusedSubsetBuilder {
     /// whether or not the caller already resolved relationship names. An unresolvable root yields an
     /// empty subset.
     public var subset: (types: [TypeDeclaration], relationships: [Relationship]) {
-        let identity = TypeIdentityResolver(types: types)
+        let identity = index.identity
         guard let rootId = identity.resolvedID(for: configuration.rootTypeName)?.value else {
             return (types: [], relationships: [])
         }

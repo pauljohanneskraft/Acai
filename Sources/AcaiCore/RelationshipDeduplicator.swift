@@ -1,4 +1,4 @@
-/// Collapses a relationship list to its canonical edges: drops exact duplicates, then drops weaker
+/// Collapses a relationship list to its canonical edges: merges exact duplicates, then drops weaker
 /// inferred edges where a stronger explicit relationship already covers the same ordered pair.
 struct RelationshipDeduplicator {
 
@@ -7,10 +7,9 @@ struct RelationshipDeduplicator {
     }
 
     private func deduplicated(_ relationships: [Relationship]) -> [Relationship] {
-        var seen = Set<String>()
-        return relationships.filter { rel in
-            seen.insert("\(rel.source)→\(rel.target):\(rel.kind.rawValue)").inserted
-        }
+        var merger = RelationshipMerger()
+        for relationship in relationships { merger.insert(relationship) }
+        return merger.merged
     }
 
     /// Drops weaker inferred edges when a stronger relationship already covers the pair.

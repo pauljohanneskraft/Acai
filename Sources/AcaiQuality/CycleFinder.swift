@@ -137,18 +137,18 @@ public struct CycleFinder: Sendable {
     private var moduleHops: ModuleHopIndex {
         var index = ModuleHopIndex()
         for edge in graph.relationships {
-            guard let sourceModule = attribution.sourceModule(of: edge),
-                  let targetModule = attribution.targetModule(of: edge),
-                  sourceModule != targetModule else { continue }
+            guard let targetModule = attribution.targetModule(of: edge) else { continue }
             let location = graph.node(id: edge.source)?.location
-            index.insert(Cycle.Witness(
-                from: sourceModule,
-                to: targetModule,
-                sourceType: edge.source,
-                targetType: edge.target,
-                kind: edge.kind,
-                location: location,
-                referenceFile: edge.origin == location?.filePath ? nil : edge.origin))
+            for source in attribution.sources(of: edge) where source.module != targetModule {
+                index.insert(Cycle.Witness(
+                    from: source.module,
+                    to: targetModule,
+                    sourceType: edge.source,
+                    targetType: edge.target,
+                    kind: edge.kind,
+                    location: location,
+                    referenceFile: source.filePath == location?.filePath ? nil : source.filePath))
+            }
         }
         return index
     }

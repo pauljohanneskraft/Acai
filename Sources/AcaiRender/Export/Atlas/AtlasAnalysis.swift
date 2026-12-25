@@ -14,10 +14,11 @@ public struct AtlasAnalysis {
         let artifact = rules.includeGenerated
             ? rawArtifact
             : rawArtifact.filteringGeneratedTypes(using: languages)
-        self.metrics = artifact.computeMetrics()
+        let index = ArtifactIndex(types: artifact.types)
+        self.metrics = artifact.computeMetrics(index: index)
         self.findings = AtlasFindings(
             quality: QualityEvaluator(rules: rules, languageResolver: languages).evaluate(artifact),
-            deadCode: DeadCodeScan(artifact: artifact, languages: languages).report,
+            deadCode: DeadCodeScan(artifact: artifact, languages: languages, index: index).report,
             health: HealthCheck(artifact: artifact).report
         ).findings
     }

@@ -125,12 +125,17 @@ public struct TypeIdentityResolver: Sendable {
     /// module; only a name with no (or more than one) same-module match falls through to the global
     /// rule.
     public func resolve(_ name: String, referencingModule: String? = nil) -> ResolvedTypeIdentity {
-        if let module = referencingModule, let id = idByModuleAndSimpleName[module]?[name] {
-            return .resolved(TypeID(id))
+        if let module = referencingModule, let id = moduleLocalID(for: name, in: module) {
+            return .resolved(id)
         }
         if let id = idByName[name] { return .resolved(TypeID(id)) }
         if ambiguousSimpleNames.contains(name) { return .ambiguous(name) }
         return .external(name)
+    }
+
+    /// The type `name` names uniquely within `module`; `nil` when none or several there do.
+    func moduleLocalID(for name: String, in module: String) -> TypeID? {
+        idByModuleAndSimpleName[module]?[name].map { TypeID($0) }
     }
 
     /// The canonical id string for `name` — the resolved id, or `name` unchanged when it is ambiguous

@@ -25,8 +25,9 @@ public struct MethodCycles: Sendable {
     /// Every non-trivial call cycle, each a cluster of methods sorted by id; clusters are ordered by
     /// their first member for deterministic output.
     public var clusters: [Cluster] {
-        let graph = CallGraphBuilder(scope: scope).build(from: artifact)
-        let locations = MethodLocationIndex(artifact: artifact)
+        let index = ArtifactIndex(types: artifact.types)
+        let graph = CallGraphBuilder(scope: scope).build(from: artifact, index: index)
+        let locations = MethodLocationIndex(artifact: artifact, index: index)
 
         var adjacency: [String: Set<String>] = [:]
         for edge in graph.edges {
