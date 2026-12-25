@@ -1,0 +1,1 @@
+C has no deferred-initialisation modifier; a struct member is allocated with the struct and nothing in its declaration marks it as assigned later.

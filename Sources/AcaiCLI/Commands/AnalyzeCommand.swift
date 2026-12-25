@@ -42,8 +42,10 @@ extension AcaiCommand {
             + " A low score means an audit built on this artifact is untrustworthy — run it first."))
         var health = false
 
-        @Option(name: .long, help: "Health-report format when --health is set: json (default) or human.")
-        var format: ReportFormatOption = .json
+        @Option(name: .long, help: ArgumentHelp(
+            "Health-report format when --health is set: human (default) or json. Without --health,"
+            + " the artifact JSON is written, because it is the --from input rather than a report."))
+        var format: ReportFormatOption = .human
 
         @Option(name: .long, help: "Output file path for the result. Prints to stdout if omitted.")
         var output: String?

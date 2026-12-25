@@ -41,4 +41,10 @@ extension String {
         replacingOccurrences(of: "<", with: "~")
             .replacingOccurrences(of: ">", with: "~")
     }
+
+    /// Mermaid reads a member line's trailing `*`/`$` as its abstract/static classifier.
+    var mermaidClassifiersEscaped: String {
+        replacingOccurrences(of: "*", with: "#42;")
+            .replacingOccurrences(of: "$", with: "#36;")
+    }
 }

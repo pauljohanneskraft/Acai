@@ -10,19 +10,24 @@ public struct AtlasDiagramSet: Sendable {
     public let languages: LanguageConfigurationResolver
     /// `nil` means unlimited.
     public let maxNodes: Int?
+    public let includeGenerated: Bool
 
     public init(
-        scale: Double, palette: DiagramPalette, languages: LanguageConfigurationResolver, maxNodes: Int? = nil
+        scale: Double, palette: DiagramPalette, languages: LanguageConfigurationResolver, maxNodes: Int? = nil,
+        includeGenerated: Bool
     ) {
         self.scale = scale
         self.palette = palette
         self.languages = languages
         self.maxNodes = maxNodes
+        self.includeGenerated = includeGenerated
     }
 
-    public func pages(for artifact: CodeArtifact) async -> [AtlasDiagramPage] {
+    public func pages(for rawArtifact: CodeArtifact) async -> [AtlasDiagramPage] {
+        let artifact = includeGenerated ? rawArtifact : rawArtifact.filteringGeneratedTypes(using: languages)
         var configuration = ClassDiagramConfiguration()
         configuration.maxNodes = maxNodes
+        configuration.hideGeneratedTypes = !includeGenerated
         return [
             await page(named: "Class Diagram", subtitle: "Whole codebase") {
                 try await ClassImageExporter(

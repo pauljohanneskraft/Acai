@@ -91,4 +91,12 @@ struct StateLayoutModelTests {
         let layout = StateLayoutModel(diagram: cyclic)
         #expect(layout.nodes.count == 2)
     }
+
+    @Test func applyingOverridesMatchesAFullLayout() {
+        let overrides = ["state_idle": CGPoint(x: -200, y: -90), "state_loaded": CGPoint(x: 500, y: 20)]
+        let applied = StateLayoutModel(diagram: diagram()).applying(positionOverrides: overrides)
+        let full = StateLayoutModel(diagram: diagram(), positionOverrides: overrides)
+        #expect(applied.nodes.map(\.rect) == full.nodes.map(\.rect))
+        #expect(applied.contentSize == full.contentSize)
+    }
 }

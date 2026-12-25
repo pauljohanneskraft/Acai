@@ -29,7 +29,7 @@ Not every language can express every diagram, and where one bows out there's a r
 
 | Diagram      | Languages                                   | Why |
 | ------------ | ------------------------------------------- | --- |
-| **Class**    | Swift, Kotlin, Java, TypeScript, Dart, Python, C, C++ | JavaScript is omitted: with no type annotations its diagram shows only inheritance — see the [`StateDiagram`](StateDiagram) example for JS instead. Python carries types via hints, and its instance attributes come from `self.x = …` in `__init__`. C models the domain with `struct`s + composition; C++ with classes + inheritance. |
+| **Class**    | Swift, Kotlin, Java, TypeScript, Dart, Python, C, C++ | JavaScript is omitted: with no type annotations its diagram shows only inheritance — see the [`StateDiagram`](StateDiagram) example for JS instead. Python carries types via hints, and its instance attributes come from `self.x = …` in `__init__`. C models the domain with `struct`s related by value (composition) or by pointer (aggregation); C++ with classes + inheritance. |
 | **Sequence** | Swift, Kotlin, Java, TypeScript, Dart, Python, C, C++  | Needs callable receivers. The OO languages enter on a method (`Checkout.placeOrder`); C has no methods, so it enters on the free function `place_order` and renders the same call chain as `<<control>>` lifelines. Only plain JavaScript stays out (no typed call data). |
 | **State**    | Swift, Kotlin, Java, TypeScript, JavaScript, Dart, Python, C, C++ | Value-flow analysis only needs assignments, which every parser extracts. C has no methods, so its transitions live in free functions that mutate the struct by pointer (`d->state = …`); the analysis attributes those writes to `Download` by receiver type. (C has no in-struct initializer, so it omits the `idle` initial-only state the others show.) |
 | **Package**  | Swift, Kotlin, Java, TypeScript, Dart, Python, C, C++ | Module grouping is path-based (`BuildProduct`); each parser's cross-module relationships are exercised. The same `Core` abstraction counts toward abstractness, so the seven that express it as an abstract type — Swift/Kotlin/Java/TS `protocol`/`interface`, Dart `abstract class`, Python `ABC`, C++ pure-virtual `class` — report `A=0.33`. Only C reports `A=0.00`: its abstraction is a struct of function pointers, a concrete type. |
@@ -53,13 +53,13 @@ Five little domains, each chosen to exercise a different corner of the analysis:
 
 Run these from the repository root with the CLI built (`swift build`, then use `.build/debug/AcaiCLI`, or install it as `acai` via `./Scripts/cli_install.sh`). Substitute each language the diagram supports (see the coverage table) for `<lang>`.
 
-Each golden names its format and is generated with an explicit `--format`, so the commands keep producing the same file whatever the CLI's default is (it is `mermaid`). The `.dot` and `.mmd` siblings differ only in that flag and the extension — same source, entry point and variable. Every `acai image` command renders the light theme by default; add `--theme dark` and write to the `<lang>.dark.png` sibling to regenerate the dark-palette proof image (e.g. `acai image --source Examples/ClassDiagram --language swift --grouping none --theme dark --output Examples/ClassDiagram/Exports/swift.dark.png --scale 2`).
+Each golden names its notation and is generated with an explicit `--notation`, so the commands keep producing the same file whatever the CLI's default is (it is `mermaid`). The `.dot` and `.mmd` siblings differ only in that flag and the extension — same source, entry point and variable. Every `acai image` command renders the light theme by default; add `--theme dark` and write to the `<lang>.dark.png` sibling to regenerate the dark-palette proof image (e.g. `acai image --source Examples/ClassDiagram --language swift --grouping none --theme dark --output Examples/ClassDiagram/Exports/swift.dark.png --scale 2`).
 
 ```sh
 # Class diagram — DOT + Mermaid + PNG per language (swift kotlin java typescript dart python c cpp), macOS only for images
-acai diagram --source Examples/ClassDiagram --language <lang> --format dot \
+acai diagram --source Examples/ClassDiagram --language <lang> --notation dot \
     --output Examples/ClassDiagram/Exports/<lang>.dot
-acai diagram --source Examples/ClassDiagram --language <lang> --format mermaid \
+acai diagram --source Examples/ClassDiagram --language <lang> --notation mermaid \
     --output Examples/ClassDiagram/Exports/<lang>.mmd
 acai image   --source Examples/ClassDiagram --language <lang> --grouping none \
     --output Examples/ClassDiagram/Exports/<lang>.png --scale 2
@@ -67,10 +67,10 @@ acai image   --source Examples/ClassDiagram --language <lang> --grouping none \
 # Sequence diagram (swift | kotlin | java | typescript | dart | python | cpp). The entry point is
 # "Checkout.placeOrder" for every language EXCEPT c, whose entry is the dotless free function
 # "place_order" (substitute it below when --language c).
-acai diagram --source Examples/SequenceDiagram --language <lang> --format dot \
+acai diagram --source Examples/SequenceDiagram --language <lang> --notation dot \
     --sequence-from "Checkout.placeOrder" \
     --output Examples/SequenceDiagram/Exports/<lang>.dot
-acai diagram --source Examples/SequenceDiagram --language <lang> --format mermaid \
+acai diagram --source Examples/SequenceDiagram --language <lang> --notation mermaid \
     --sequence-from "Checkout.placeOrder" \
     --output Examples/SequenceDiagram/Exports/<lang>.mmd
 acai image   --source Examples/SequenceDiagram --language <lang> \
@@ -78,10 +78,10 @@ acai image   --source Examples/SequenceDiagram --language <lang> \
     --output Examples/SequenceDiagram/Exports/<lang>.png --scale 2
 
 # State diagram — uniform variable
-acai diagram --source Examples/StateDiagram --language <lang> --format dot \
+acai diagram --source Examples/StateDiagram --language <lang> --notation dot \
     --state-from "Download.state" \
     --output Examples/StateDiagram/Exports/<lang>.dot
-acai diagram --source Examples/StateDiagram --language <lang> --format mermaid \
+acai diagram --source Examples/StateDiagram --language <lang> --notation mermaid \
     --state-from "Download.state" \
     --output Examples/StateDiagram/Exports/<lang>.mmd
 acai image   --source Examples/StateDiagram --language <lang> \
@@ -92,23 +92,23 @@ acai image   --source Examples/StateDiagram --language <lang> \
 # Core/Banking directories become modules. <Lang> is the dir name (Swift, Kotlin, Java,
 # TypeScript, Dart, Python, C, Cpp); <lang> the lower-case stem (note: TypeScript dir vs typescript
 # stem, and Cpp dir vs cpp stem).
-acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --package --format dot \
+acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --package --notation dot \
     --output Examples/PackageDiagram/Exports/<lang>.dot
-acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --package --format mermaid \
+acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --package --notation mermaid \
     --output Examples/PackageDiagram/Exports/<lang>.mmd
 acai image   --source Examples/PackageDiagram/<Lang> --language <lang> --package \
     --output Examples/PackageDiagram/Exports/<lang>.png --scale 2
 
 # Module coupling view — same sources, DOT + Mermaid only (no PNG: acai image has no --module-coupling)
-acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --module-coupling --format dot \
+acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --module-coupling --notation dot \
     --output Examples/PackageDiagram/Exports/<lang>.coupling.dot
-acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --module-coupling --format mermaid \
+acai diagram --source Examples/PackageDiagram/<Lang> --language <lang> --module-coupling --notation mermaid \
     --output Examples/PackageDiagram/Exports/<lang>.coupling.mmd
 
 # Call graph (swift kotlin java typescript dart python c cpp) — whole-codebase scope.
-acai diagram --source Examples/CallGraph/<Lang> --language <lang> --call-graph --format dot \
+acai diagram --source Examples/CallGraph/<Lang> --language <lang> --call-graph --notation dot \
     --output Examples/CallGraph/Exports/<lang>.dot
-acai diagram --source Examples/CallGraph/<Lang> --language <lang> --call-graph --format mermaid \
+acai diagram --source Examples/CallGraph/<Lang> --language <lang> --call-graph --notation mermaid \
     --output Examples/CallGraph/Exports/<lang>.mmd
 acai image   --source Examples/CallGraph/<Lang> --language <lang> --call-graph \
     --output Examples/CallGraph/Exports/<lang>.png --scale 2
@@ -121,25 +121,25 @@ acai image   --source Examples/CallGraph/<Lang> --language <lang> --call-graph \
 # uncolored, the class form still tinting nodes via `style`; the `.delta.dot` and `.delta.png`
 # carry the full colour for every type.)
 acai diff --source-old Examples/ClassDiagramDiff/<Lang>/Before \
-    --source-new Examples/ClassDiagramDiff/<Lang>/After --language <lang> --diagram dot \
-    --output Examples/ClassDiagramDiff/Exports/<lang>.delta.dot   # repeat with --diagram mermaid
+    --source-new Examples/ClassDiagramDiff/<Lang>/After --language <lang> --diagram --notation dot \
+    --output Examples/ClassDiagramDiff/Exports/<lang>.delta.dot   # repeat with --notation mermaid
 
 acai diff --source-old Examples/SequenceDiagramDiff/<Lang>/Before \
     --source-new Examples/SequenceDiagramDiff/<Lang>/After --language <lang> \
-    --sequence-from "Checkout.placeOrder" --diagram dot \
+    --sequence-from "Checkout.placeOrder" --diagram --notation dot \
     --output Examples/SequenceDiagramDiff/Exports/<lang>.delta.dot   # C: --sequence-from place_order
 
 acai diff --source-old Examples/StateDiagramDiff/<Lang>/Before \
     --source-new Examples/StateDiagramDiff/<Lang>/After --language <lang> \
-    --state-from "Download.state" --diagram dot \
+    --state-from "Download.state" --diagram --notation dot \
     --output Examples/StateDiagramDiff/Exports/<lang>.delta.dot
 
 acai diff --source-old Examples/PackageDiagramDiff/<Lang>/Before \
-    --source-new Examples/PackageDiagramDiff/<Lang>/After --language <lang> --package --diagram dot \
+    --source-new Examples/PackageDiagramDiff/<Lang>/After --language <lang> --package --diagram --notation dot \
     --output Examples/PackageDiagramDiff/Exports/<lang>.delta.dot
 
 acai diff --source-old Examples/CallGraphDiff/<Lang>/Before \
-    --source-new Examples/CallGraphDiff/<Lang>/After --language <lang> --call-graph --diagram dot \
+    --source-new Examples/CallGraphDiff/<Lang>/After --language <lang> --call-graph --diagram --notation dot \
     --output Examples/CallGraphDiff/Exports/<lang>.delta.dot
 
 # Delta PNGs (macOS only) — `acai image` with --source-old renders the union with the same colour

@@ -19,6 +19,7 @@ extension AcaiCommand {
         )
 
         @OptionGroup var artifactSource: ArtifactSource
+        @OptionGroup var generatedScope: GeneratedScopeOption
 
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?
@@ -28,11 +29,12 @@ extension AcaiCommand {
         }
 
         mutating func run() async throws {
-            let artifact = try await artifactSource.resolve()
+            let artifact = try await generatedScope.applied(to: artifactSource.resolve())
             let graph = GraphView(
                 artifact: artifact,
                 languageResolver: artifact.standardLanguageResolver)
-            try StarterQualityRules(graph: graph).yaml.writeOutput(to: output, label: "rules")
+            try StarterQualityRules(graph: graph, includeGenerated: generatedScope.includeGenerated).yaml
+                .writeOutput(to: output, label: "rules")
         }
     }
 }

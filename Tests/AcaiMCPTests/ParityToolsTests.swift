@@ -11,7 +11,6 @@ import AcaiRender
 /// enums mode, diagram, (macOS) image and atlas, and `acai_quality`'s baseline / movement verification.
 @Suite("Parity Tools")
 struct ParityToolsTests {
-
     @Test func diffReportsAddedTypes() async throws {
         try await MCPTestSupport.withTempDirectory { old in
             try await MCPTestSupport.withTempDirectory { new in
@@ -125,10 +124,10 @@ struct ParityToolsTests {
             try MCPTestSupport.writeSampleSwiftSource(in: dir)
             let registry = MCPTestSupport.testRegistry
             let mermaid = try await MCPTestSupport.callResult(
-                "acai_diagram", on: registry, path: dir, ["kind": .string("class"), "format": .string("mermaid")])
+                "acai_diagram", on: registry, path: dir, ["kind": .string("class"), "notation": .string("mermaid")])
             #expect(MCPTestSupport.firstText(mermaid).contains("classDiagram"))
             let dot = try await MCPTestSupport.callResult(
-                "acai_diagram", on: registry, path: dir, ["kind": .string("class"), "format": .string("dot")])
+                "acai_diagram", on: registry, path: dir, ["kind": .string("class"), "notation": .string("dot")])
             #expect(MCPTestSupport.firstText(dot).contains("digraph"))
         }
     }
@@ -138,7 +137,7 @@ struct ParityToolsTests {
             try MCPTestSupport.writeLowTrustSwiftSource(in: dir)
             let result = try await MCPTestSupport.callResult(
                 "acai_diagram", on: MCPTestSupport.testRegistry, path: dir,
-                ["kind": .string("class"), "format": .string("dot")])
+                ["kind": .string("class"), "notation": .string("dot")])
             #expect(result.content.count == 2)
             #expect(MCPTestSupport.firstText(result).contains("Parse health"))
             guard case let .text(diagram, _, _) = result.content.last else {
@@ -268,7 +267,7 @@ struct ParityToolsTests {
                 return
             }
             #expect(mimeType == "image/png")
-            #expect(Data(base64Encoded: data)?.isEmpty == false)
+            #expect(!data.isEmpty)
         }
     }
 

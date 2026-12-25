@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CodebaseIndexStatusBadge: View {
-    @ObservedObject var activityCenter: ActivityCenter
+    @Environment(ActivityCenter.self) private var activityCenter
     let codebase: Codebase
 
     private var busyOperation: ActivityOperation? { activityCenter.operation(for: .codebase(codebase.id)) }

@@ -1,0 +1,1 @@
+Swift has no deferred-initialisation modifier; the idiom is an implicitly unwrapped optional (`var token: String!`), which marks the type optional instead of declaring the property assigned after construction, and Swift's own `lazy` means computed on first access.

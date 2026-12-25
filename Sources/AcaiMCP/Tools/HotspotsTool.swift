@@ -46,7 +46,7 @@ struct HotspotsTool: AnalysisTool {
         let churn = try churnByFile(at: url, limit: commits)
         let report = Hotspots.Report(
             hotspots: Hotspots(artifact: artifact, churnByFile: churn), commitWindow: commits, top: top)
-        return .json(try Value(report))
+        return .json(try Value(encoding: report))
     }
 
     private func churnByFile(at url: URL, limit: Int) throws -> [String: Int] {

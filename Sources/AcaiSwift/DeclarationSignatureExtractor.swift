@@ -134,13 +134,19 @@ struct DeclarationSignatureExtractor {
 
     // MARK: - Attributes
 
-    func extractAttributes(from attributes: AttributeListSyntax) -> [String] {
+    func extractAttributes(from attributes: AttributeListSyntax) -> [Annotation] {
         attributes.compactMap { element in
-            if let attr = element.as(AttributeSyntax.self) {
-                return attr.trimmedDescription
-            }
-            return nil
+            element.as(AttributeSyntax.self).map(annotation(from:))
         }
+    }
+
+    private func annotation(from attribute: AttributeSyntax) -> Annotation {
+        let type = attribute.attributeName
+        let name = type.as(IdentifierTypeSyntax.self)?.name.text
+            ?? type.as(MemberTypeSyntax.self)?.name.text
+            ?? type.trimmedDescription
+        let arguments = attribute.arguments?.trimmedDescription
+        return Annotation(name: name, arguments: arguments?.isEmpty == false ? arguments : nil)
     }
 
     // MARK: - Function Signature

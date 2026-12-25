@@ -45,7 +45,7 @@ struct DiffTool: AnalysisTool {
             await cache.artifact(path: newPath, languageNames: languages, refresh: refresh), arguments)
         let diff = ArtifactDiffer().diff(old: old, new: new)
         let health = HealthCheck(artifact: old).summary.combined(with: HealthCheck(artifact: new).summary)
-        return .json(try Value(Payload(diff: diff, health: health)))
+        return .json(try Value(encoding: Payload(diff: diff, health: health)))
     }
 
     private struct Payload: Codable {

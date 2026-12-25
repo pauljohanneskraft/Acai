@@ -144,7 +144,7 @@ final class SequenceEditor {
         operands: [SequenceDiagram.Fragment.Operand]? = nil,
         coalescingKey: AnyHashable? = nil
     ) {
-        guard let idx = context.nodes.firstIndex(where: { $0.id == nodeID }),
+        guard let idx = context.indexOfNode(nodeID),
               case .fragment(var content) = context.nodes[idx].content else { return }
         context.recordUndo(coalescingKey: coalescingKey)
         if let kind { content.kind = kind }
@@ -154,7 +154,7 @@ final class SequenceEditor {
     }
 
     func updateLifelineKind(_ nodeID: String, kind: SequenceDiagram.Participant.Kind) {
-        guard let idx = context.nodes.firstIndex(where: { $0.id == nodeID }),
+        guard let idx = context.indexOfNode(nodeID),
               case .lifeline = context.nodes[idx].content else { return }
         context.recordUndo(coalescingKey: nil)
         context.nodes[idx].content = .lifeline(kind)

@@ -41,10 +41,7 @@ extension EnumCase {
 }
 
 extension TypeReference {
-    /// The display string: `Name<Args>?[]` — generic arguments, optionality, and an array suffix
-    /// unless the name is already a collection spelling in `collectionTypeNames` (so `Array<T>` /
-    /// `List<T>` don't render with a trailing `[]`). The collection vocabulary is injected, never
-    /// hardcoded here.
+    /// `Name<Args> *?[n][m]`, with no array suffix for a name in `collectionTypeNames` (`List<T>`).
     public func umlDisplayString(collectionTypeNames: Set<String> = []) -> String {
         var typeString = name
         if !genericArguments.isEmpty {
@@ -52,8 +49,12 @@ extension TypeReference {
                 .map { $0.umlDisplayString(collectionTypeNames: collectionTypeNames) }
                 .joined(separator: ", ") + ">"
         }
+        if pointerDepth > 0 { typeString += " " + String(repeating: "*", count: pointerDepth) }
         if isOptional { typeString += "?" }
-        if isArray && !collectionTypeNames.contains(name) { typeString += "[]" }
+        if isArray && !collectionTypeNames.contains(name) {
+            let dimensions = arrayExtents.isEmpty ? [nil] : arrayExtents
+            typeString += dimensions.map { "[\($0.map(String.init) ?? "")]" }.joined()
+        }
         return typeString
     }
 }

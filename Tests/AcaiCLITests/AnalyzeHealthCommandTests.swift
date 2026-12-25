@@ -1,3 +1,4 @@
+import AcaiCore
 import ArgumentParser
 import Foundation
 import Testing
@@ -11,7 +12,7 @@ struct AnalyzeHealthCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("health.json")
             var cmd = try CLITestSupport.parseAnalyze(
-                ["--source", dir.path, "--language", "swift", "--health", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--health", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"score\" : 1"))
@@ -27,7 +28,7 @@ struct AnalyzeHealthCommandTests {
             try CLITestSupport.writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("health.json")
             var cmd = try CLITestSupport.parseAnalyze(
-                ["--source", dir.path, "--language", "swift", "--health", "--output", output.path])
+                ["--source", dir.path, "--language", "swift", "--health", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"discoveredRoots\""))
@@ -76,5 +77,22 @@ struct AnalyzeHealthCommandTests {
             #expect(contents.contains("sources: Sources"))
             #expect(!contents.contains("No build system recognised"))
         }
+    }
+
+    @Test func humanOutputCountsDistinctAmbiguousNamesRatherThanDiagnostics() {
+        let ambiguous = { (name: String, file: String) in
+            ParseDiagnostic(
+                location: SourceLocation(filePath: file, line: 1, column: 1),
+                kind: .unresolvedReference, message: "Ambiguous type reference '\(name)'")
+        }
+        let artifact = CodeArtifact(
+            metadata: .init(
+                sourceLanguage: .init(rawValue: "swift"),
+                parseDiagnostics: [
+                    ambiguous("Order", "A.swift"), ambiguous("Order", "B.swift"), ambiguous("Item", "A.swift")
+                ]))
+        let text = HealthTextReport(report: HealthCheck(artifact: artifact).report).render()
+
+        #expect(text.contains("(2 ambiguous name(s))"))
     }
 }

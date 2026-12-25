@@ -216,11 +216,12 @@ private struct SequenceTraversal {
         switch site.receiver {
         case .type(let receiver):
             let concrete = typeMapping[receiver] ?? receiver
+            let decl = lookups.typesByName[concrete]
+            let member = site.isConstruction
+                ? OverloadResolver(candidates: decl?.initializers(named: site.methodName) ?? []).targets(of: site).first
+                : lookups.membersByKey["\(concrete).\(site.methodName)"]
             return ResolvedTarget(
-                id: concrete, name: concrete,
-                member: lookups.membersByKey["\(concrete).\(site.methodName)"],
-                decl: lookups.typesByName[concrete],
-                isFreeFunction: false
+                id: concrete, name: concrete, member: member, decl: decl, isFreeFunction: false
             )
         case .selfDispatch:
             let concreteCaller = typeMapping[callerId] ?? callerId

@@ -133,4 +133,16 @@ struct PackageLayoutModelTests {
         #expect(long.width > short.width)
         #expect(short.height == long.height)
     }
+
+    @Test(arguments: [false, true])
+    func applyingOverridesMatchesAFullLayout(grouped: Bool) {
+        let diagram = grouped ? twoProjects() : diagram()
+        let ids = diagram.nodes.map(\.id)
+        let overrides = [ids[0]: CGPoint(x: -250, y: -120), ids[1]: CGPoint(x: 600, y: 300)]
+        let applied = PackageLayoutModel(diagram: diagram).applying(positionOverrides: overrides)
+        let full = PackageLayoutModel(diagram: diagram, positionOverrides: overrides)
+        #expect(applied.nodes.map(\.rect) == full.nodes.map(\.rect))
+        #expect(applied.projectBoxes.map(\.rect) == full.projectBoxes.map(\.rect))
+        #expect(applied.contentSize == full.contentSize)
+    }
 }
