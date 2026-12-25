@@ -75,7 +75,7 @@ final class TypeMemberEditor {
     // MARK: - Inline Editing
 
     func updateNodeName(_ nodeID: String, name: String) {
-        guard let idx = context.nodes.firstIndex(where: { $0.id == nodeID }),
+        guard let idx = context.indexOfNode(nodeID),
               context.nodes[idx].name != name else { return }
         // Coalesce consecutive keystrokes in the same name field into one undo step.
         context.recordUndo(coalescingKey: TextEditField.name(nodeID))
@@ -84,7 +84,7 @@ final class TypeMemberEditor {
     }
 
     func updateNoteText(_ nodeID: String, text: String) {
-        guard let idx = context.nodes.firstIndex(where: { $0.id == nodeID }),
+        guard let idx = context.indexOfNode(nodeID),
               case .note(let existing) = context.nodes[idx].content, existing != text else { return }
         // Coalesce consecutive keystrokes in the same note field into one undo step.
         context.recordUndo(coalescingKey: TextEditField.note(nodeID))

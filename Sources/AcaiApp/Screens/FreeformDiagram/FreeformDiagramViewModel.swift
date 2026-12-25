@@ -21,7 +21,12 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     lazy var members = TypeMemberEditor(context: self)
     lazy var clipboard = SelectionClipboard(context: self)
 
-    @Published var nodes: [FreeformDiagram.Node] = [] { didSet { rotorPlanCache.invalidate() } }
+    @Published var nodes: [FreeformDiagram.Node] = [] {
+        didSet {
+            nodeStore.invalidate()
+            rotorPlanCache.invalidate()
+        }
+    }
     @Published var edges: [FreeformDiagram.Edge] = [] { didSet { rotorPlanCache.invalidate() } }
     let rotorPlanCache = DiagramRotorPlanCache()
     @Published var isMultiSelectActive = false
@@ -67,6 +72,9 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     }
 
     func persistAfterHistoryChange() { save() }
+
+    let nodeStore = FreeformNodeStore()
+    private let fallbackNodeSize = CGSize(width: 120, height: 60)
 
     init() {}
 
@@ -157,25 +165,34 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     }
 
     func moveNode(_ nodeID: String, to position: CGPoint) {
-        if let idx = nodes.firstIndex(where: { $0.id == nodeID }) {
-            nodes[idx].positionX = Double(position.x)
+        moveNodes([nodeID: position])
+    }
+
+    func moveNodes(_ positions: [String: CGPoint]) {
+        var moved = nodes
+        var didMove = false
+        for (nodeID, position) in positions {
+            guard let idx = indexOfNode(nodeID) else { continue }
+            didMove = true
+            moved[idx].positionX = Double(position.x)
             // Lifelines slide horizontally only — vertically they are pinned to the shared
             // header row, exactly like the generated sequence view.
-            if case .lifeline = nodes[idx].content {} else {
-                nodes[idx].positionY = Double(position.y)
+            if case .lifeline = moved[idx].content {} else {
+                moved[idx].positionY = Double(position.y)
             }
         }
+        if didMove { nodes = moved }
     }
 
     func resizeNode(_ nodeID: String, width: CGFloat, height: CGFloat) {
-        if let idx = nodes.firstIndex(where: { $0.id == nodeID }) {
+        if let idx = indexOfNode(nodeID) {
             nodes[idx].width = max(80, Double(width))
             nodes[idx].height = max(50, Double(height))
         }
     }
 
     func moveNodeHigher(_ nodeID: String) {
-        guard let idx = nodes.firstIndex(where: { $0.id == nodeID }) else { return }
+        guard let idx = indexOfNode(nodeID) else { return }
         let isContainer = nodes[idx].isResizable
         let siblings = nodes.filter { $0.isResizable == isContainer && $0.id != nodeID }
         let maxOrder = siblings.map(\.drawOrder).max() ?? 0
@@ -186,7 +203,7 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     }
 
     func moveNodeLower(_ nodeID: String) {
-        guard let idx = nodes.firstIndex(where: { $0.id == nodeID }) else { return }
+        guard let idx = indexOfNode(nodeID) else { return }
         let isContainer = nodes[idx].isResizable
         let siblings = nodes.filter { $0.isResizable == isContainer && $0.id != nodeID }
         let minOrder = siblings.map(\.drawOrder).min() ?? 0
@@ -197,7 +214,7 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     }
 
     func updateNode(_ nodeID: String, name: String? = nil, kind: FreeformDiagramNodeKind? = nil) {
-        if let idx = nodes.firstIndex(where: { $0.id == nodeID }) {
+        if let idx = indexOfNode(nodeID) {
             recordUndo()
             if let name { nodes[idx].name = name }
             if let kind {
@@ -347,8 +364,17 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
 
     // MARK: - Helpers
 
+    func node(_ nodeID: String) -> FreeformDiagram.Node? {
+        guard let index = indexOfNode(nodeID) else { return nil }
+        return nodes[index]
+    }
+
+    func indexOfNode(_ nodeID: String) -> Int? {
+        nodeStore.index(of: nodeID, in: nodes)
+    }
+
     func nodePosition(_ nodeID: String) -> CGPoint? {
-        guard let node = nodes.first(where: { $0.id == nodeID }) else { return nil }
+        guard let node = node(nodeID) else { return nil }
         return CGPoint(x: node.positionX, y: node.positionY)
     }
 
@@ -358,12 +384,12 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     }
 
     func nodeSize(_ nodeID: String) -> CGSize {
-        guard let node = nodes.first(where: { $0.id == nodeID }) else {
-            return CGSize(width: 120, height: 60)
-        }
+        guard let node = node(nodeID) else { return fallbackNodeSize }
         return nodeSize(of: node)
     }
+}
 
+extension FreeformDiagramViewModel {
     func nodeSize(of node: FreeformDiagram.Node) -> CGSize {
         if let w = node.width, let h = node.height {
             return CGSize(width: w, height: h)
@@ -415,12 +441,22 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
             return CGSize(width: width, height: 60)
         }
     }
-}
 
-extension FreeformDiagramViewModel {
     func nodeRect(_ nodeID: String) -> CGRect {
-        let pos = nodePosition(nodeID) ?? .zero
-        let size = nodeSize(nodeID)
-        return CGRect(x: pos.x - size.width / 2, y: pos.y - size.height / 2, width: size.width, height: size.height)
+        guard let node = node(nodeID) else {
+            return CGRect(
+                x: -fallbackNodeSize.width / 2, y: -fallbackNodeSize.height / 2,
+                width: fallbackNodeSize.width, height: fallbackNodeSize.height
+            )
+        }
+        return nodeRect(of: node)
+    }
+
+    func nodeRect(of node: FreeformDiagram.Node) -> CGRect {
+        let size = nodeSize(of: node)
+        return CGRect(
+            x: node.positionX - size.width / 2, y: node.positionY - size.height / 2,
+            width: size.width, height: size.height
+        )
     }
 }
