@@ -17,19 +17,34 @@ final class ActivityCenter {
     @ObservationIgnored var onPersistenceFailure: (@MainActor (any Error) -> Void)?
 
     private let store: InterruptedOperationStore?
+    private let backgroundTask: (any BackgroundTaskAsserting)?
+    @ObservationIgnored private var openUserActions = 0
+    @ObservationIgnored private var reclaimed: Set<ActivityOperation.ID> = []
     /// Observed, not ignored: a banner's body reads it through `isRedoing`.
     private var ledger = ActivityLedger()
     /// Each write awaits the one before it, so an older snapshot never lands last.
     @ObservationIgnored private var lastWrite: Task<Void, Never>?
 
     /// A `nil` store keeps the ledger in memory only.
-    init(store: InterruptedOperationStore? = nil) {
+    init(store: InterruptedOperationStore? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil) {
         self.store = store
+        self.backgroundTask = backgroundTask
         guard let store else { return }
         let loaded = store.load()
         ledger = reconciled(loaded)
         interruptedOperations = ledger.interrupted
         if ledger != loaded { persist() }
+    }
+
+    /// A `nil` `backgroundTask` takes the platform's own.
+    convenience init(baseDir: URL, backgroundTask: (any BackgroundTaskAsserting)? = nil) {
+        #if os(iOS)
+        self.init(
+            store: InterruptedOperationStore(baseDir: baseDir),
+            backgroundTask: backgroundTask ?? UIKitBackgroundTaskAssertion())
+        #else
+        self.init(store: InterruptedOperationStore(baseDir: baseDir), backgroundTask: backgroundTask)
+        #endif
     }
 
     func isBusy(_ subject: ActivityOperation.Subject) -> Bool {
@@ -73,30 +88,32 @@ final class ActivityCenter {
         priority: TaskPriority = .userInitiated,
         _ operation: @escaping @Sendable (@escaping @Sendable (Double) -> Void) async throws -> T
     ) async throws -> T? {
-        let id = UUID()
-        let gate = ActivityProgressGate()
-        let onProgress: @Sendable (Double) -> Void = { [weak self] progress in
-            guard gate.advance(to: progress) else { return }
-            Task(priority: priority) { @MainActor in self?.updateProgress(id, progress: progress) }
+        try await performUserAction {
+            let id = UUID()
+            let gate = ActivityProgressGate()
+            let onProgress: @Sendable (Double) -> Void = { [weak self] progress in
+                guard gate.advance(to: progress) else { return }
+                Task(priority: priority) { @MainActor in self?.updateProgress(id, progress: progress) }
+            }
+            let task = Task<T, any Error>(priority: priority) { try await operation(onProgress) }
+            let registered = ActivityOperation(
+                id: id, title: title, kind: kind, subject: subject, progress: nil,
+                requestCancel: { task.cancel() }
+            )
+            operations.append(registered)
+            if let resumption {
+                begin(InterruptedOperationRecord(
+                    id: id, kind: kind, resumption: resumption, startedAt: registered.startedAt))
+            }
+            var succeeded = false
+            defer {
+                operations.removeAll { $0.id == id }
+                end(id, succeeded: succeeded)
+            }
+            let result = try await awaitCancellable(task)
+            succeeded = result != nil
+            return result
         }
-        let task = Task<T, any Error>(priority: priority) { try await operation(onProgress) }
-        let registered = ActivityOperation(
-            id: id, title: title, kind: kind, subject: subject, progress: nil,
-            requestCancel: { task.cancel() }
-        )
-        operations.append(registered)
-        if let resumption {
-            begin(InterruptedOperationRecord(
-                id: id, kind: kind, resumption: resumption, startedAt: registered.startedAt))
-        }
-        var succeeded = false
-        defer {
-            operations.removeAll { $0.id == id }
-            end(id, succeeded: succeeded)
-        }
-        let result = try await awaitCancellable(task)
-        succeeded = result != nil
-        return result
     }
 
     private func awaitCancellable<T: Sendable>(_ task: Task<T, any Error>) async throws -> T? {
@@ -121,6 +138,43 @@ final class ActivityCenter {
     /// Awaits the ledger writes already scheduled; tests read the file only after this.
     func flushPersistence() async {
         await lastWrite?.value
+    }
+
+    // MARK: - Background Continuation
+
+    /// Background time is held until the whole action, its chained operations and ledger writes included, is done.
+    func performUserAction<T>(_ action: () async throws -> T) async rethrows -> T {
+        openUserActions += 1
+        do {
+            let result = try await action()
+            await finishUserAction()
+            return result
+        } catch {
+            await finishUserAction()
+            throw error
+        }
+    }
+
+    private func finishUserAction() async {
+        await flushPersistence()
+        openUserActions -= 1
+        if openUserActions == 0 { backgroundTask?.end() }
+    }
+
+    func continueInBackground() {
+        guard openUserActions > 0 else { return }
+        backgroundTask?.begin { [weak self] in self?.interruptForReclaimedBackgroundTime() }
+    }
+
+    func stopContinuingInBackground() {
+        backgroundTask?.end()
+    }
+
+    private func interruptForReclaimedBackgroundTime() {
+        reclaimed.formUnion(ledger.inFlight.map(\.id))
+        for operation in operations {
+            operation.requestCancel()
+        }
     }
 
     // MARK: - Interruption Ledger
@@ -193,10 +247,14 @@ final class ActivityCenter {
 
     /// Finishing also clears the unfinished records it leaves consistent again.
     private func end(_ id: ActivityOperation.ID, succeeded: Bool) {
+        let wasReclaimed = reclaimed.remove(id) != nil
         guard let record = ledger.inFlight.first(where: { $0.id == id }) else { return }
         ledger.inFlight.removeAll { $0.id == id }
         if succeeded {
             ledger.interrupted.removeAll { record.resumption.resolves($0.resumption) }
+            interruptedOperations = ledger.interrupted
+        } else if wasReclaimed {
+            ledger.interrupted = withoutSuperseded(ledger.interrupted + [record])
             interruptedOperations = ledger.interrupted
         }
         persist()

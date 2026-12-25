@@ -44,6 +44,10 @@ extension ProjectCodebaseEditor {
     /// revision's tree read from the repository's history into a temporary directory — the folder
     /// itself, its index and its HEAD are never written to.
     func reindexOutcome(codebaseID: UUID) async throws -> ReindexOutcome {
+        try await store.activityCenter.performUserAction { try await indexAndApply(codebaseID: codebaseID) }
+    }
+
+    private func indexAndApply(codebaseID: UUID) async throws -> ReindexOutcome {
         guard let codebase = codebase(for: codebaseID) else { throw ReindexFailure.codebaseNotFound }
         let wasFirstIndex = !codebase.hasArtifact
         let path = codebase.directoryPath

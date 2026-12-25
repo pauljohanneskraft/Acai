@@ -106,7 +106,7 @@ final class ProjectStore: ObservableObject {
     init(
         baseDir: URL? = nil, analysisStore: AnalysisStore? = nil,
         diagramWriter: DebouncedDiagramWriter = DebouncedDiagramWriter(),
-        widgetPublisher: CodebaseWidgetPublisher? = nil
+        widgetPublisher: CodebaseWidgetPublisher? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil
     ) {
         self.diagramWriter = diagramWriter
         let fileManager = FileManager.default
@@ -138,7 +138,7 @@ final class ProjectStore: ObservableObject {
                 .appendingPathComponent("AcaiApp", isDirectory: true)
             #endif
         }
-        self.activityCenter = ActivityCenter(store: InterruptedOperationStore(baseDir: self.baseDir))
+        self.activityCenter = ActivityCenter(baseDir: self.baseDir, backgroundTask: backgroundTask)
         for directory in [self.baseDir, projectsDir, diagramsDir, rulesDir, gitRepositoriesDir, gitWorktreesDir] {
             try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         }
