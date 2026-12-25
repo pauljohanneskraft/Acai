@@ -124,17 +124,21 @@ struct MemoryPressureTests {
         #expect(publishCount(of: browser) { pressure.post() } == 0)
     }
 
-    @Test func diagramsPublishOncePerPurgeAndOncePerRemeasurement() {
-        let browser = ProjectBrowserViewModel(store: makeStore())
-        let classDiagram = makeClassDiagram()
-        let freeform = makeFreeformDiagram(in: browser)
+    @Test func aClassDiagramPublishesOncePerPurgeAndOncePerRemeasurement() {
+        let diagram = makeClassDiagram()
 
-        #expect(publishCount(of: classDiagram) { pressure.post() } == 1)
-        #expect(publishCount(of: classDiagram) { classDiagram.updateMeasuredSizes(measured) } == 1)
-        #expect(publishCount(of: freeform) { pressure.post() } == 1)
-        #expect(publishCount(of: freeform) { freeform.updateMeasuredSizes(measured) } == 1)
-        #expect(classDiagram.nodeSizes == measured)
-        #expect(freeform.measuredNodeSizes == measured)
+        #expect(publishCount(of: diagram) { pressure.post() } == 1)
+        #expect(publishCount(of: diagram) { diagram.updateMeasuredSizes(measured) } == 1)
+        #expect(diagram.nodeSizes == measured)
+    }
+
+    @Test func aFreeformDiagramPublishesOncePerPurgeAndOncePerRemeasurement() {
+        let browser = ProjectBrowserViewModel(store: makeStore())
+        let diagram = makeFreeformDiagram(in: browser)
+
+        #expect(publishCount(of: diagram) { pressure.post() } == 1)
+        #expect(publishCount(of: diagram) { diagram.updateMeasuredSizes(measured) } == 1)
+        #expect(diagram.measuredNodeSizes == measured)
     }
 
     @Test func remeasuringAfterAPurgeKeepsDraggedNodesInPlace() {
