@@ -85,6 +85,35 @@ struct InferredEdgeOriginTests {
         #expect(metrics.modules.map(\.efferentCoupling) == [1, 1, 0])
     }
 
+    @Test func aCoveringEdgeKeepsTheOriginsOfTheWeakerOnes() {
+        let enriched = artifact([
+            type("Target", module: "Shared"), type("Local", module: "Feature"),
+            type("Host", module: "Core", members: [
+                member("held", .property, of: "Target", file: home, line: 3),
+                member("used", .method, of: "Target", file: away, line: 7)
+            ])
+        ])
+
+        #expect(enriched.relationships.map(\.kind) == [.composition])
+        #expect(enriched.relationships.map(\.origins)
+            == [[.init(filePath: home, line: 3), .init(filePath: away, line: 7)]])
+        #expect(enriched.enriched().relationships.map(\.origins) == enriched.relationships.map(\.origins))
+        #expect(enriched.computeMetrics().modules.map(\.efferentCoupling) == [1, 1, 0])
+    }
+
+    @Test func theStrongestEdgeOfAPairTakesTheOrigins() {
+        func edge(_ kind: Relationship.Kind, line: Int) -> Relationship {
+            Relationship(kind: kind, source: "Host", target: "Target", origin: home, originLine: line)
+        }
+        let reduced = RelationshipDeduplicator().reduced([
+            edge(.dependency, line: 1), edge(.association, line: 2), edge(.composition, line: 3),
+            edge(.conformance, line: 4), edge(.inheritance, line: 5)
+        ])
+
+        #expect(reduced.map(\.kind) == [.association, .conformance, .inheritance])
+        #expect(reduced.map { $0.origins.map(\.line) } == [[2], [4, 1, 3], [5]])
+    }
+
     private func colliding(member: Member) -> CodeArtifact {
         artifact([
             type("Widget", id: "Core.Widget", module: "Core"),

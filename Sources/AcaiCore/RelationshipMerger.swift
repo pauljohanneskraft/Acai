@@ -17,16 +17,11 @@ struct RelationshipMerger {
         } else {
             offsetByKey[key] = edges.count
             edges.append(edge)
-            origins.append(edge.origins)
+            origins.append([])
         }
     }
 
     var merged: [Relationship] {
-        zip(edges, origins).map { edge, origins in
-            var merged = edge
-            let further = origins.uniqued().filter { $0 != edge.primaryOrigin }
-            merged.furtherOrigins = further.isEmpty ? nil : further
-            return merged
-        }
+        zip(edges, origins).map { $0.addingOrigins($1) }
     }
 }

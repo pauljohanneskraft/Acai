@@ -45,6 +45,14 @@ struct SharedArtifactIndexTests {
         #expect(index.type(id: "Client")?.inheritedTypes.map(\.name) == ["Client.Inner"])
     }
 
+    @Test func theFirstOfSeveralTypesSharingAnIDIsLookedUp() {
+        let types = [TypeKind.class, .struct].map {
+            TypeDeclaration(id: "Twin", name: "Twin", qualifiedName: "Twin", kind: $0, accessLevel: .internal)
+        }
+
+        #expect(ArtifactIndex(types: types).type(id: "Twin")?.kind == .class)
+    }
+
     /// The artifact's own types are gone, so an analysis that indexed them again would find nothing.
     @Test func downstreamAnalysesReadTheIndexTheyAreGiven() {
         var (enriched, index) = artifact().enrichedAndIndexed(using: languages, counting: nil)

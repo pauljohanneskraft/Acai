@@ -22,7 +22,7 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
     public var origin: String?
     /// Line in ``origin`` of the declaration that produced this edge. Provenance only, like ``origin``.
     public var originLine: Int?
-    /// The other declarations that produce this same edge, beyond ``origin``. Provenance only, like ``origin``.
+    /// The other declarations behind this edge or a weaker one it covers. Provenance only, like ``origin``.
     public var furtherOrigins: [Origin]?
 
     public struct Origin: Codable, Equatable, Hashable, Sendable {
@@ -62,8 +62,15 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
         [primaryOrigin].compactMap { $0 } + (furtherOrigins ?? [])
     }
 
-    var primaryOrigin: Origin? {
+    private var primaryOrigin: Origin? {
         origin.map { Origin(filePath: $0, line: originLine) }
+    }
+
+    func addingOrigins(_ origins: [Origin]) -> Relationship {
+        var copy = self
+        let further = ((furtherOrigins ?? []) + origins).uniqued().filter { $0 != primaryOrigin }
+        copy.furtherOrigins = further.isEmpty ? nil : further
+        return copy
     }
 
     /// Identity ignores the origins (provenance metadata, not part of what the edge *is*).
