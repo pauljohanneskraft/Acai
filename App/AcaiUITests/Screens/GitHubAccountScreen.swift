@@ -31,10 +31,9 @@ final class GitHubAccountScreen {
         signInWithTokenButton.waitUntilEnabled("Sign In with Token, once a token is entered", file: file, line: line)
         signInWithTokenButton.waitUntilReady("Sign In with Token", file: file, line: line)
         for _ in 0..<attempts {
-            SystemBanners().dismiss(file: file, line: line)
             guard !outcome.exists, signInWithTokenButton.exists, signInWithTokenButton.isEnabled else { break }
             signInWithTokenButton.tapDelivered("Sign In with Token", file: file, line: line)
-            if outcome.waitForExistence(timeout: .uiTransition / Double(attempts)) { break }
+            if outcome.appears(within: .uiTransition / Double(attempts)) { break }
         }
         outcome.waitOrFail("the outcome of signing in with a token", file: file, line: line)
         if signInError.exists {
@@ -58,7 +57,6 @@ final class GitHubAccountScreen {
         // Inside the Settings sheet but off the dialog: a tap outside the sheet dismisses it too on iPad.
         let scopeChecklist = app.descendants(matching: .any)["github.scopeChecklist"].firstMatch
         scopeChecklist.waitOrFail("the scope checklist beside the sign-out confirmation", file: file, line: line)
-        SystemBanners().dismiss(file: file, line: line)
         scopeChecklist.tapDelivered(
             "the scope checklist", atNormalizedOffset: CGVector(dx: 0.5, dy: 0.5), file: file, line: line)
         #else
@@ -75,10 +73,9 @@ final class GitHubAccountScreen {
         let presentationWindow: TimeInterval = 3
         let checklist = scopeChecklist.firstMatch
         checklist.waitOrFail("the scope checklist in the account row", file: file, line: line)
-        SystemBanners().dismiss(file: file, line: line)
         checklist.tapDelivered(
             "the account row", atNormalizedOffset: CGVector(dx: 0.5, dy: 0.5), file: file, line: line)
-        if signOutConfirmButton.waitForExistence(timeout: presentationWindow) {
+        if signOutConfirmButton.appears(within: presentationWindow) {
             XCTFail("Tapping the account row beside Sign Out asked to sign out", file: file, line: line)
         }
     }

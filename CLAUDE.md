@@ -309,7 +309,10 @@ copy.
   loses the panel the same way.
 - `waitUntilEnabled` before relying on a control that input enables (a typed token, a picked option):
   it updates a render pass after that input, so an instant `isEnabled` read races it.
-- `appears(within:)` only inside a retry loop that recovers from a miss by itself (retyping a query)
+- Never XCTest's own `waitForExistence`/`waitForNonExistence`: they sleep a second before their first
+  look, which cost each iOS shard about five minutes. `appears(within:)` and `disappears(within:)`, which
+  every helper is built on, look first; `JourneyBudgetTests` fails on the raw calls.
+- `appears(within:)` directly only inside a retry loop that recovers from a miss by itself (retyping a query)
   and reports the final miss through `waitOrFail`.
 - Timeouts are `.uiTransition` (UI following an interaction) or `.uiWork` (real indexing, cloning,
   comparing). They are sized for CI query latency (a single query was measured at ~9s on a loaded
@@ -320,8 +323,9 @@ copy.
   out, so wait with one query that encodes the condition (a predicate on the query, like
   `AsyncOperation`'s loaded-or-error match) rather than polling several properties in a loop.
 - iOS drops system notification banners onto the simulator whenever it likes (on CI: "Ready for Apple
-  Intelligence"). `SystemBanners` swipes them away before every helper tap and every screenshot; a
-  journey that taps outside the helpers must call it too.
+  Intelligence"). XCTest waits one out before any tap, press, swipe or typing by itself, so only a
+  screenshot needs `SystemBanners`, which `validateScreenshot` calls. Don't ask it anywhere else: each
+  question is a query to SpringBoard, and one stalled for 75s on CI.
 - No `Thread.sleep` in a journey, no bare `.exists` to choose a branch before the screen has settled,
   and no coordinate taps near a screen edge (the home indicator swallows them).
 

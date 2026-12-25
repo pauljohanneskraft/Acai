@@ -59,8 +59,13 @@ final class ClassDiagramScreen: DiagramScreenBase {
             format: "identifier == 'diagram.search.matchSummary' AND (label == %@ OR value == %@)", text, text
         )).firstMatch
     }
+
+    func searchField(holding text: String) -> XCUIElement {
+        app.textFields.matching(NSPredicate(
+            format: "identifier == 'diagram.search.field' AND value == %@", text
+        )).firstMatch
+    }
     var searchNextButton: XCUIElement { app.buttons["diagram.search.nextButton"] }
-    var searchPreviousButton: XCUIElement { app.buttons["diagram.search.previousButton"] }
     var searchDismissButton: XCUIElement { app.buttons["diagram.search.dismissButton"] }
 
     func openSearch(file: StaticString = #filePath, line: UInt = #line) {

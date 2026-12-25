@@ -26,5 +26,6 @@ For any change under `App/AcaiUITests/`, or any app change a journey drives, che
 - selecting a just-created item directly instead of through `ProjectBrowserViewModel.open(_:)`
 - a journey waiting on a signal inside a transient presentation (menu, popover, sheet), or view state
   that must survive an identity reset kept below that reset
-- a tap or capture outside the shared helpers that doesn't clear `SystemBanners` first
+- a capture outside `validateScreenshot` that doesn't clear `SystemBanners` first, or a `SystemBanners` check
+  before a tap
 - polling several accessibility properties in a loop instead of one query that encodes the condition
