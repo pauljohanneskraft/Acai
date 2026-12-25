@@ -1,0 +1,678 @@
+{
+  "freestandingFunctions" : [
+
+  ],
+  "globalVariables" : [
+
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "canvas.h"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "cpp"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "canvas.Shape",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 14,
+        "filePath" : "canvas.h",
+        "line" : 10
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "deinitializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 12,
+            "filePath" : "canvas.h",
+            "line" : 12
+          },
+          "modifiers" : [
+            "virtual"
+          ],
+          "name" : "~Shape",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 13,
+            "filePath" : "canvas.h",
+            "line" : 13
+          },
+          "modifiers" : [
+            "virtual",
+            "abstract",
+            "const"
+          ],
+          "name" : "area",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "double"
+          }
+        }
+      ],
+      "modifiers" : [
+        "abstract"
+      ],
+      "name" : "Shape",
+      "namespace" : "canvas",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "canvas.Shape"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        }
+      ],
+      "id" : "canvas.Layer",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 26,
+        "filePath" : "canvas.h",
+        "line" : 17
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 19,
+            "filePath" : "canvas.h",
+            "line" : 19
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "Layer",
+          "parameters" : [
+            {
+              "internalName" : "name",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "std::string"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 20,
+            "filePath" : "canvas.h",
+            "line" : 20
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "item",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "std::unique_ptr"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 40,
+                "endLine" : 21,
+                "filePath" : "canvas.h",
+                "line" : 21
+              },
+              "methodName" : "size",
+              "receiver" : {
+                "type" : {
+                  "_0" : "std::vector"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 40,
+                "endLine" : 21,
+                "filePath" : "canvas.h",
+                "line" : 21
+              },
+              "name" : "items"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 21,
+            "filePath" : "canvas.h",
+            "line" : 21
+          },
+          "modifiers" : [
+            "const"
+          ],
+          "name" : "count",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "items",
+            "size"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::size_t"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 24,
+            "filePath" : "canvas.h",
+            "line" : 24
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "name",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::string"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 25,
+            "filePath" : "canvas.h",
+            "line" : 25
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "items",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "std::unique_ptr"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::vector"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Layer",
+      "namespace" : "canvas",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "canvas.Layer"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "canvas.Canvas",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 35,
+        "filePath" : "canvas.h",
+        "line" : 28
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 30,
+            "filePath" : "canvas.h",
+            "line" : 30
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "layer",
+          "parameters" : [
+            {
+              "internalName" : "index",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Shape"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Layer"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 31,
+            "filePath" : "canvas.h",
+            "line" : 31
+          },
+          "modifiers" : [
+            "const"
+          ],
+          "name" : "area",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "double"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 34,
+            "filePath" : "canvas.h",
+            "line" : 34
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "layers",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Shape"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Layer"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::vector"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Canvas",
+      "namespace" : "canvas",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "canvas.Canvas"
+    }
+  ]
+}

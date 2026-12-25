@@ -1,0 +1,1655 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 96,
+            "filePath" : "members.kt",
+            "line" : 96
+          },
+          "op" : "compound",
+          "targetName" : "opened",
+          "value" : {
+            "kind" : "expression",
+            "text" : "opened += 1"
+          }
+        }
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null
+          ],
+          "location" : {
+            "column" : 12,
+            "endLine" : 97,
+            "filePath" : "members.kt",
+            "line" : 97
+          },
+          "methodName" : "Ledger",
+          "receiver" : {
+            "selfDispatch" : {
+
+            }
+          }
+        }
+      ],
+      "cyclomaticComplexity" : 1,
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 98,
+        "filePath" : "members.kt",
+        "line" : 95
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "openLedger",
+      "parameters" : [
+        {
+          "internalName" : "balance",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+        "Ledger",
+        "balance",
+        "opened"
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "Ledger"
+      }
+    }
+  ],
+  "globalVariables" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "numericLiteral",
+        "text" : "0"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 93,
+        "filePath" : "members.kt",
+        "line" : 93
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "opened",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "Int"
+      }
+    }
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "members.kt"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "kotlin"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.ledger.Journal",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 12,
+        "filePath" : "members.kt",
+        "line" : 3
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 4,
+            "filePath" : "members.kt",
+            "line" : 4
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "entries",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 7,
+                "filePath" : "members.kt",
+                "line" : 7
+              },
+              "op" : "compound",
+              "targetName" : "entries",
+              "value" : {
+                "kind" : "expression",
+                "text" : "entries += 1"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 7,
+                "filePath" : "members.kt",
+                "line" : 7
+              },
+              "name" : "entries"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 9,
+            "filePath" : "members.kt",
+            "line" : 6
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "append",
+          "parameters" : [
+            {
+              "internalName" : "line",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "entries"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 11,
+            "filePath" : "members.kt",
+            "line" : 11
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "close",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Journal",
+      "namespace" : "com.example.ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.ledger.Journal"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.ledger.Clock",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "object",
+      "location" : {
+        "column" : 1,
+        "endLine" : 17,
+        "filePath" : "members.kt",
+        "line" : 14
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 15,
+            "filePath" : "members.kt",
+            "line" : 15
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "ticks",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 16,
+            "filePath" : "members.kt",
+            "line" : 16
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "now",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Long"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Clock",
+      "namespace" : "com.example.ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.ledger.Clock"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.ledger.Ledger",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 91,
+        "filePath" : "members.kt",
+        "line" : 19
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 28,
+                "endLine" : 20,
+                "filePath" : "members.kt",
+                "line" : 20
+              },
+              "methodName" : "Journal",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "Journal()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 20,
+            "filePath" : "members.kt",
+            "line" : 20
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "journal",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "protected",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 21,
+            "filePath" : "members.kt",
+            "line" : 21
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "balance",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "10"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 22,
+            "filePath" : "members.kt",
+            "line" : 22
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "reserve",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "booleanLiteral",
+            "text" : "false"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 23,
+            "filePath" : "members.kt",
+            "line" : 23
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "locked",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Boolean"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "nilLiteral",
+            "text" : "null"
+          },
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 24,
+            "filePath" : "members.kt",
+            "line" : 24
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "note",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 27,
+            "filePath" : "members.kt",
+            "line" : 27
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "available",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 39,
+                "filePath" : "members.kt",
+                "line" : 39
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 40,
+                "filePath" : "members.kt",
+                "line" : 40
+              },
+              "op" : "compound",
+              "targetName" : "ticks",
+              "targetReceiver" : "Clock",
+              "value" : {
+                "kind" : "expression",
+                "text" : "Clock.ticks += 1"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 39,
+                "filePath" : "members.kt",
+                "line" : 39
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 24,
+                "endLine" : 39,
+                "filePath" : "members.kt",
+                "line" : 39
+              },
+              "name" : "balance"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 41,
+            "filePath" : "members.kt",
+            "line" : 38
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "init",
+          "parameters" : [
+            {
+              "internalName" : "balance",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 47,
+                "filePath" : "members.kt",
+                "line" : 47
+              },
+              "op" : "compound",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance += amount"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 48,
+                "filePath" : "members.kt",
+                "line" : 48
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.reserve -= amount"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 19,
+                "endLine" : 45,
+                "filePath" : "members.kt",
+                "line" : 45
+              },
+              "methodName" : "IllegalStateException",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 50,
+                "filePath" : "members.kt",
+                "line" : 50
+              },
+              "methodName" : "settle",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Ledger"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 51,
+                "filePath" : "members.kt",
+                "line" : 51
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 2,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 44,
+                "filePath" : "members.kt",
+                "line" : 44
+              },
+              "name" : "locked"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 47,
+                "filePath" : "members.kt",
+                "line" : 47
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 48,
+                "filePath" : "members.kt",
+                "line" : 48
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 51,
+                "filePath" : "members.kt",
+                "line" : 51
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 52,
+            "filePath" : "members.kt",
+            "line" : 43
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "deposit",
+          "parameters" : [
+            {
+              "internalName" : "amount",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            },
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "IllegalStateException",
+            "amount",
+            "append",
+            "balance",
+            "journal",
+            "locked",
+            "note",
+            "other",
+            "reserve",
+            "settle"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 59,
+                "filePath" : "members.kt",
+                "line" : 59
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "reserve++"
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 62,
+                "filePath" : "members.kt",
+                "line" : 62
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "reserve--"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 67,
+                "filePath" : "members.kt",
+                "line" : 64
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "expression",
+                "text" : "when (balance) {             0 -> \"empty\"             else -> \"settled\"      ..."
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 71,
+                "filePath" : "members.kt",
+                "line" : 71
+              },
+              "op" : "assign",
+              "targetName" : "locked",
+              "value" : {
+                "kind" : "booleanLiteral",
+                "text" : "true"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 56,
+                "filePath" : "members.kt",
+                "line" : 56
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 69,
+                "filePath" : "members.kt",
+                "line" : 69
+              },
+              "methodName" : "deposit",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            },
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 73,
+                "filePath" : "members.kt",
+                "line" : 73
+              },
+              "methodName" : "close",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 75,
+                "filePath" : "members.kt",
+                "line" : 75
+              },
+              "methodName" : "forEach",
+              "receiver" : {
+                "type" : {
+                  "_0" : "String"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 37,
+                "endLine" : 75,
+                "filePath" : "members.kt",
+                "line" : 75
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 6,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 56,
+                "filePath" : "members.kt",
+                "line" : 56
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
+                "column" : 16,
+                "endLine" : 58,
+                "filePath" : "members.kt",
+                "line" : 58
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 59,
+                "filePath" : "members.kt",
+                "line" : 59
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 62,
+                "filePath" : "members.kt",
+                "line" : 62
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 63,
+                "filePath" : "members.kt",
+                "line" : 63
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 64,
+                "filePath" : "members.kt",
+                "line" : 64
+              },
+              "name" : "note"
+            },
+            {
+              "location" : {
+                "column" : 22,
+                "endLine" : 64,
+                "filePath" : "members.kt",
+                "line" : 64
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 21,
+                "endLine" : 69,
+                "filePath" : "members.kt",
+                "line" : 69
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 71,
+                "filePath" : "members.kt",
+                "line" : 71
+              },
+              "name" : "locked"
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 73,
+                "filePath" : "members.kt",
+                "line" : 73
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 76,
+            "filePath" : "members.kt",
+            "line" : 54
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "settle",
+          "parameters" : [
+            {
+              "internalName" : "reasons",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "IllegalStateException",
+            "LIMIT",
+            "append",
+            "balance",
+            "close",
+            "deposit",
+            "error",
+            "forEach",
+            "journal",
+            "locked",
+            "note",
+            "reason",
+            "reasons",
+            "reserve"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 16,
+                "endLine" : 79,
+                "filePath" : "members.kt",
+                "line" : 79
+              },
+              "methodName" : "now",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Clock"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 80,
+            "filePath" : "members.kt",
+            "line" : 78
+          },
+          "modifiers" : [
+            "async"
+          ],
+          "name" : "load",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Clock",
+            "now"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Long"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+            {
+              "arguments" : "\"use settle\"",
+              "name" : "Deprecated"
+            }
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 86,
+            "filePath" : "members.kt",
+            "line" : 82
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "audit",
+          "parameters" : [
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "balance",
+            "entries",
+            "journal",
+            "other",
+            "seen"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 35,
+                "filePath" : "members.kt",
+                "line" : 35
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 12,
+            "endLine" : 19,
+            "filePath" : "members.kt",
+            "line" : 19
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "init",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+        "open"
+      ],
+      "name" : "Ledger",
+      "namespace" : "com.example.ledger",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "com.example.ledger.Ledger.Companion",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "object",
+          "location" : {
+            "column" : 5,
+            "endLine" : 90,
+            "filePath" : "members.kt",
+            "line" : 88
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "initialValue" : {
+                "kind" : "numericLiteral",
+                "text" : "100"
+              },
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 89,
+                "filePath" : "members.kt",
+                "line" : 89
+              },
+              "modifiers" : [
+                "const",
+                "readonly"
+              ],
+              "name" : "LIMIT",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            }
+          ],
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "Companion",
+          "namespace" : "com.example.ledger.Ledger",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "com.example.ledger.Ledger.Companion"
+        }
+      ],
+      "qualifiedName" : "com.example.ledger.Ledger"
+    }
+  ]
+}

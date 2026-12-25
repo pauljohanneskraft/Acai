@@ -1,0 +1,1603 @@
+{
+  "freestandingFunctions" : [
+
+  ],
+  "globalVariables" : [
+
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "Members.java"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "java"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.ledger.Journal",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 20,
+        "filePath" : "Members.java",
+        "line" : 6
+      },
+      "members" : [
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 7,
+            "filePath" : "Members.java",
+            "line" : 7
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "entries",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 16,
+                "endLine" : 10,
+                "filePath" : "Members.java",
+                "line" : 10
+              },
+              "methodName" : "Journal",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 11,
+            "filePath" : "Members.java",
+            "line" : 9
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "open",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 14,
+                "filePath" : "Members.java",
+                "line" : 14
+              },
+              "op" : "compound",
+              "targetName" : "entries",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.entries++"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 14,
+                "filePath" : "Members.java",
+                "line" : 14
+              },
+              "name" : "entries"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 16,
+            "filePath" : "Members.java",
+            "line" : 13
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "append",
+          "parameters" : [
+            {
+              "internalName" : "line",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "entries"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 19,
+            "filePath" : "Members.java",
+            "line" : 18
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "close",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Journal",
+      "namespace" : "com.example.ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.ledger.Journal"
+    },
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.ledger.Ledger",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 93,
+        "filePath" : "Members.java",
+        "line" : 22
+      },
+      "members" : [
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "100"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 23,
+            "filePath" : "Members.java",
+            "line" : 23
+          },
+          "modifiers" : [
+            "static",
+            "final"
+          ],
+          "name" : "LIMIT",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 24,
+            "filePath" : "Members.java",
+            "line" : 24
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "opened",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 36,
+                "endLine" : 26,
+                "filePath" : "Members.java",
+                "line" : 26
+              },
+              "methodName" : "open",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "Journal.open()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 26,
+            "filePath" : "Members.java",
+            "line" : 26
+          },
+          "modifiers" : [
+            "final"
+          ],
+          "name" : "journal",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal",
+            "open"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "protected",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 27,
+            "filePath" : "Members.java",
+            "line" : 27
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "balance",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "accessLevel" : "protected",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "10L"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 27,
+            "filePath" : "Members.java",
+            "line" : 27
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "reserve",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 28,
+            "filePath" : "Members.java",
+            "line" : 28
+          },
+          "modifiers" : [
+            "volatile"
+          ],
+          "name" : "locked",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "boolean"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 29,
+            "filePath" : "Members.java",
+            "line" : 29
+          },
+          "modifiers" : [
+            "transient"
+          ],
+          "name" : "note",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "{1, 2, 3}"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 30,
+            "filePath" : "Members.java",
+            "line" : 30
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "totals",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : true,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 34,
+            "filePath" : "Members.java",
+            "line" : 32
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "init",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 38,
+            "filePath" : "Members.java",
+            "line" : 36
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "Ledger",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 41,
+                "filePath" : "Members.java",
+                "line" : 41
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 42,
+                "filePath" : "Members.java",
+                "line" : 42
+              },
+              "op" : "compound",
+              "targetName" : "opened",
+              "value" : {
+                "kind" : "expression",
+                "text" : "opened += 1"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 41,
+                "filePath" : "Members.java",
+                "line" : 41
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 24,
+                "endLine" : 41,
+                "filePath" : "Members.java",
+                "line" : 41
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 42,
+                "filePath" : "Members.java",
+                "line" : 42
+              },
+              "name" : "opened"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 43,
+            "filePath" : "Members.java",
+            "line" : 40
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "Ledger",
+          "parameters" : [
+            {
+              "internalName" : "balance",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "long"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "balance",
+            "opened"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 49,
+                "filePath" : "Members.java",
+                "line" : 49
+              },
+              "op" : "compound",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance += amount"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 50,
+                "filePath" : "Members.java",
+                "line" : 50
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.reserve -= amount"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "isConstruction" : true,
+              "isSpeculative" : true,
+              "location" : {
+                "column" : 19,
+                "endLine" : 47,
+                "filePath" : "Members.java",
+                "line" : 47
+              },
+              "methodName" : "IllegalStateException",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "IllegalStateException"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 51,
+                "filePath" : "Members.java",
+                "line" : 51
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 2,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 46,
+                "filePath" : "Members.java",
+                "line" : 46
+              },
+              "name" : "locked"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 49,
+                "filePath" : "Members.java",
+                "line" : 49
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 50,
+                "filePath" : "Members.java",
+                "line" : 50
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 51,
+                "filePath" : "Members.java",
+                "line" : 51
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 52,
+            "filePath" : "Members.java",
+            "line" : 45
+          },
+          "modifiers" : [
+            "synchronized"
+          ],
+          "name" : "deposit",
+          "parameters" : [
+            {
+              "internalName" : "amount",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "long"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "IllegalStateException",
+            "amount",
+            "append",
+            "balance",
+            "journal",
+            "locked",
+            "reserve"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "protected",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 59,
+                "filePath" : "Members.java",
+                "line" : 59
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "reserve++"
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 62,
+                "filePath" : "Members.java",
+                "line" : 62
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "--reserve"
+              }
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 66,
+                "filePath" : "Members.java",
+                "line" : 66
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "stringLiteral",
+                "text" : "\"empty\""
+              }
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 69,
+                "filePath" : "Members.java",
+                "line" : 69
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "nilLiteral",
+                "text" : "null"
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 74,
+                "filePath" : "Members.java",
+                "line" : 74
+              },
+              "op" : "assign",
+              "targetName" : "locked",
+              "value" : {
+                "kind" : "booleanLiteral",
+                "text" : "true"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 56,
+                "filePath" : "Members.java",
+                "line" : 56
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 72,
+                "filePath" : "Members.java",
+                "line" : 72
+              },
+              "methodName" : "deposit",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            },
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 76,
+                "filePath" : "Members.java",
+                "line" : 76
+              },
+              "methodName" : "close",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 6,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 56,
+                "filePath" : "Members.java",
+                "line" : 56
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
+                "column" : 16,
+                "endLine" : 58,
+                "filePath" : "Members.java",
+                "line" : 58
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 26,
+                "endLine" : 58,
+                "filePath" : "Members.java",
+                "line" : 58
+              },
+              "name" : "LIMIT"
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 59,
+                "filePath" : "Members.java",
+                "line" : 59
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 15,
+                "endLine" : 62,
+                "filePath" : "Members.java",
+                "line" : 62
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 63,
+                "filePath" : "Members.java",
+                "line" : 63
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 28,
+                "endLine" : 63,
+                "filePath" : "Members.java",
+                "line" : 63
+              },
+              "name" : "LIMIT"
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 64,
+                "filePath" : "Members.java",
+                "line" : 64
+              },
+              "name" : "totals"
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 66,
+                "filePath" : "Members.java",
+                "line" : 66
+              },
+              "name" : "note"
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 69,
+                "filePath" : "Members.java",
+                "line" : 69
+              },
+              "name" : "note"
+            },
+            {
+              "location" : {
+                "column" : 21,
+                "endLine" : 72,
+                "filePath" : "Members.java",
+                "line" : 72
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 74,
+                "filePath" : "Members.java",
+                "line" : 74
+              },
+              "name" : "locked"
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 76,
+                "filePath" : "Members.java",
+                "line" : 76
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 78,
+            "filePath" : "Members.java",
+            "line" : 54
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "settle",
+          "parameters" : [
+            {
+              "internalName" : "reasons",
+              "isVariadic" : true,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "IllegalStateException",
+            "LIMIT",
+            "String",
+            "append",
+            "close",
+            "deposit",
+            "error",
+            "journal",
+            "length",
+            "locked",
+            "note",
+            "reason",
+            "reasons",
+            "reserve",
+            "totals"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "isSpeculative" : true,
+              "location" : {
+                "column" : 30,
+                "endLine" : 81,
+                "filePath" : "Members.java",
+                "line" : 81
+              },
+              "methodName" : "ArrayList",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "ArrayList"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 82,
+                "filePath" : "Members.java",
+                "line" : 82
+              },
+              "methodName" : "add",
+              "receiver" : {
+                "type" : {
+                  "_0" : "ArrayList<>"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 31,
+                "endLine" : 84,
+                "filePath" : "Members.java",
+                "line" : 84
+              },
+              "methodName" : "settle",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Ledger"
+                }
+              }
+            },
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 85,
+                "filePath" : "Members.java",
+                "line" : 85
+              },
+              "methodName" : "run",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Runnable"
+                }
+              }
+            },
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 33,
+                "endLine" : 86,
+                "filePath" : "Members.java",
+                "line" : 86
+              },
+              "methodName" : "of",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "List"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 38,
+                "endLine" : 83,
+                "filePath" : "Members.java",
+                "line" : 83
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
+                "column" : 16,
+                "endLine" : 86,
+                "filePath" : "Members.java",
+                "line" : 86
+              },
+              "name" : "locked"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 87,
+            "filePath" : "Members.java",
+            "line" : 80
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "audit",
+          "parameters" : [
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "ArrayList",
+            "List",
+            "Runnable",
+            "String",
+            "add",
+            "entries",
+            "journal",
+            "lines",
+            "locked",
+            "note",
+            "of",
+            "other",
+            "run",
+            "settle",
+            "task"
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "List"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+            {
+              "name" : "Deprecated"
+            }
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 92,
+            "filePath" : "Members.java",
+            "line" : 89
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "total",
+          "parameters" : [
+            {
+              "internalName" : "ledger",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "balance",
+            "ledger",
+            "reserve"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Ledger",
+      "namespace" : "com.example.ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.ledger.Ledger"
+    }
+  ]
+}

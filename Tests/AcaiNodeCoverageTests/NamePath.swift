@@ -58,9 +58,15 @@ extension Node {
         }
     }
 
+    /// What a `(*name)` or `&name` declarator wraps, which its grammar binds to no field.
+    private var unfieldedDeclarator: Node? {
+        guard ["parenthesized_declarator", "reference_declarator"].contains(nodeType) else { return nil }
+        return children().last { $0.isNamed }
+    }
+
     fileprivate func followingChain(of field: String) -> Node? {
         guard var node = children(boundTo: field).first else { return nil }
-        while let next = node.children(boundTo: field).first {
+        while let next = node.children(boundTo: field).first ?? node.unfieldedDeclarator {
             node = next
         }
         return node

@@ -12,8 +12,23 @@ struct ParserGoldenCorpus {
         /// Also the `fileName` handed to the parser, so every `SourceLocation.filePath` in the
         /// golden is this relative name and not an absolute path that differs per machine.
         let fileName: String
+        let covers: Set<Aspect>
+
+        init(parser: any CodeParser, fileName: String, covers: Aspect...) {
+            self.parser = parser
+            self.fileName = fileName
+            self.covers = Set(covers)
+        }
 
         var description: String { fileName }
+    }
+
+    enum Aspect: CaseIterable {
+        case types
+        /// Members with bodies: call sites, assignments and field reads.
+        case members
+        /// Nesting and generics, or their nearest equivalent.
+        case edgeCases
     }
 
     let directory: URL

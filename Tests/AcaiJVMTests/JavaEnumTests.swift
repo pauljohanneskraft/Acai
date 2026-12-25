@@ -101,6 +101,7 @@ struct JavaEnumTests {
         #expect(add.kind == .class)
         #expect(add.qualifiedName == "com.example.Op.ADD")
         #expect(add.inheritedTypes.map(\.name) == ["com.example.Op"])
+        #expect(add.modifiers == [.static, .final])
 
         #expect(add.members.map(\.name).sorted() == ["apply", "bias"])
         let apply = try #require(add.members.first { $0.name == "apply" })

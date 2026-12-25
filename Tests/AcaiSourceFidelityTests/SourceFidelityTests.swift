@@ -28,7 +28,7 @@ struct SourceFidelityTests {
 
     @Test("every fixture and snippet is checked")
     func corpusCoversBothSets() {
-        #expect(Self.corpus.goldenSubjects.count >= 17, "the golden fixtures are not being found")
+        #expect(Self.corpus.goldenSubjects.count >= 35, "the golden fixtures are not being found")
         #expect(Self.corpus.contractSubjects.count >= 200, "the contract snippets are not being found")
         #expect(
             Set(Self.subjects.map(\.parser.language)).count == AnalysisService.standardParsers.count,

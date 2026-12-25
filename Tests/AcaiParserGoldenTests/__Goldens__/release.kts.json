@@ -1,0 +1,624 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null
+          ],
+          "location" : {
+            "column" : 31,
+            "endLine" : 17,
+            "filePath" : "release.kts",
+            "line" : 17
+          },
+          "methodName" : "listOf",
+          "receiver" : {
+            "selfDispatch" : {
+
+            }
+          }
+        },
+        {
+          "arguments" : [
+            null,
+            null
+          ],
+          "location" : {
+            "column" : 38,
+            "endLine" : 17,
+            "filePath" : "release.kts",
+            "line" : 17
+          },
+          "methodName" : "Target",
+          "receiver" : {
+            "selfDispatch" : {
+
+            }
+          }
+        }
+      ],
+      "cyclomaticComplexity" : 1,
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 17,
+        "filePath" : "release.kts",
+        "line" : 17
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "targets",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+        "Target",
+        "listOf"
+      ],
+      "type" : {
+        "genericArguments" : [
+          {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Target"
+          }
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "List"
+      }
+    }
+  ],
+  "globalVariables" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "stringLiteral",
+        "text" : "\"acai\""
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 3,
+        "filePath" : "release.kts",
+        "line" : 3
+      },
+      "modifiers" : [
+        "readonly"
+      ],
+      "name" : "releaseName",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "String"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "numericLiteral",
+        "text" : "0"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 4,
+        "filePath" : "release.kts",
+        "line" : 4
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "uploads",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ]
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+
+          ],
+          "location" : {
+            "column" : 16,
+            "endLine" : 19,
+            "filePath" : "release.kts",
+            "line" : 19
+          },
+          "methodName" : "Uploader",
+          "receiver" : {
+            "selfDispatch" : {
+
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "expression",
+        "text" : "Uploader()"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 19,
+        "filePath" : "release.kts",
+        "line" : 19
+      },
+      "modifiers" : [
+        "readonly"
+      ],
+      "name" : "uploader",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+        "Uploader"
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "Uploader"
+      }
+    }
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "release.kts"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "kotlin"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Target",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 6,
+        "filePath" : "release.kts",
+        "line" : 6
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "name",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "archive",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 18,
+            "endLine" : 6,
+            "filePath" : "release.kts",
+            "line" : 6
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "init",
+          "parameters" : [
+            {
+              "internalName" : "name",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            },
+            {
+              "internalName" : "archive",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+        "data"
+      ],
+      "name" : "Target",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Target"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Uploader",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 15,
+        "filePath" : "release.kts",
+        "line" : 8
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "3"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 9,
+            "filePath" : "release.kts",
+            "line" : 9
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "retries",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 12,
+                "filePath" : "release.kts",
+                "line" : 12
+              },
+              "op" : "compound",
+              "targetName" : "retries",
+              "value" : {
+                "kind" : "expression",
+                "text" : "retries -= 1"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 16,
+                "endLine" : 13,
+                "filePath" : "release.kts",
+                "line" : 13
+              },
+              "methodName" : "File",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 12,
+                "filePath" : "release.kts",
+                "line" : 12
+              },
+              "name" : "retries"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 14,
+            "filePath" : "release.kts",
+            "line" : 11
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "upload",
+          "parameters" : [
+            {
+              "internalName" : "target",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Target"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "File",
+            "archive",
+            "exists",
+            "retries",
+            "target"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Boolean"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Uploader",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Uploader"
+    }
+  ]
+}
