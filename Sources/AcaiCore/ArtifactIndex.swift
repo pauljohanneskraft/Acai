@@ -5,6 +5,7 @@ public struct ArtifactIndex: Sendable {
     public let identity: TypeIdentityResolver
     /// The first type wins where several share an id.
     private let offsetByID: [String: Int]
+    private let offsetsByUnqualifiedID: [String: [Int]]
 
     public init(types: [TypeDeclaration]) {
         self.init(types: types, counting: nil)
@@ -16,6 +17,7 @@ public struct ArtifactIndex: Sendable {
         identity = TypeIdentityResolver(types: flattened)
         offsetByID = Dictionary(
             flattened.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
+        offsetsByUnqualifiedID = Dictionary(grouping: flattened.indices) { flattened[$0].unqualifiedID }
     }
 
     public func type(id: String) -> TypeDeclaration? {
@@ -31,21 +33,24 @@ public struct ArtifactIndex: Sendable {
     func canonicalName(
         for name: String, writtenAt location: SourceLocation?, in owner: TypeDeclaration, modules: ModuleMap
     ) -> String {
-        let scope = owner.idScope
-        if let filePath = location?.filePath, filePath != scope.filePath,
-           identity.moduleLocalID(for: "\(owner.unqualifiedID).\(name)", in: scope.module) == nil,
-           let local = topLevelType(named: name, visibleIn: filePath, modules: modules) {
-            return local.id
+        let home = owner.idScope.module
+        if let filePath = location?.filePath {
+            let module = modules.module(forFilePath: filePath)
+            if module != home, identity.moduleLocalID(for: "\(owner.unqualifiedID).\(name)", in: home) == nil,
+               let local = topLevelID(named: name, in: module, visibleIn: filePath) {
+                return local
+            }
         }
-        return identity.canonicalName(for: name, referencingModule: scope.module)
+        return identity.canonicalName(for: name, referencingModule: home)
     }
 
-    private func topLevelType(named name: String, visibleIn filePath: String, modules: ModuleMap) -> TypeDeclaration? {
-        guard let id = identity.moduleLocalID(for: name, in: modules.module(forFilePath: filePath)),
-              let type = type(id: id.value), type.unqualifiedID == name,
-              !type.isFileScoped || type.location?.filePath == filePath
-        else { return nil }
-        return type
+    /// The only type `filePath` can mean by a bare `name`: nested types and other files' private ones don't count.
+    private func topLevelID(named name: String, in module: String, visibleIn filePath: String) -> String? {
+        let visible = offsetsByUnqualifiedID[name, default: []].map { types[$0] }.filter {
+            $0.idScope.module == module && (!$0.isFileScoped || $0.location?.filePath == filePath)
+        }
+        let ids = Set(visible.map(\.id))
+        return ids.count == 1 ? ids.first : nil
     }
 
     /// Rewrites each `inheritedTypes[].name` to its canonical id where one is known.

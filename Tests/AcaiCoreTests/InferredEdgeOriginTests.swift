@@ -182,6 +182,57 @@ struct InferredEdgeOriginTests {
         #expect(target(privateIn: away) == ["\(away):Widget"])
     }
 
+    @Test(arguments: ["Feature.Other.Widget", "Sources/Feature/Private.swift:Widget"])
+    func aTypeTheMemberCannotNameDoesNotHideTheOneItNames(unreachableID: String) {
+        var unreachable = type("Widget", id: unreachableID, module: "Feature")
+        if unreachableID.contains(":") {
+            unreachable.accessLevel = .private
+            unreachable.location = SourceLocation(filePath: "Sources/Feature/Private.swift", line: 1, column: 1)
+        }
+        let enriched = artifact([
+            type("Widget", id: "Core.Widget", module: "Core"),
+            type("Widget", id: "Feature.Widget", module: "Feature"), unreachable,
+            type("Host", module: "Core", members: [member("use", .method, of: "Widget", file: away)])
+        ])
+
+        #expect(enriched.relationships.map(\.target) == ["Feature.Widget"])
+    }
+
+    /// Branches of an `#if` share one id; the same name in two files gets an id per file.
+    @Test(arguments: [
+        (["Feature.Widget", "Feature.Widget"], "Feature.Widget"),
+        (["Sources/Feature/A.swift:Widget", "Sources/Feature/B.swift:Widget"], "Core.Widget")
+    ])
+    func onlyOneIDInTheMembersModuleIsBoundTo(ids: [String], target: String) {
+        let declared = ids.map { id in
+            var widget = type("Widget", id: id, module: "Feature")
+            if id.contains(":") {
+                widget.location = SourceLocation(filePath: String(id.dropLast(":Widget".count)), line: 1, column: 1)
+            }
+            return widget
+        }
+        let enriched = artifact(declared + [
+            type("Widget", id: "Core.Widget", module: "Core"),
+            type("Host", module: "Core", members: [member("use", .method, of: "Widget", file: away)])
+        ])
+
+        #expect(enriched.relationships.map(\.target) == [target])
+    }
+
+    @Test func aNameMeansTheSameInEveryFileOfTheOwnersModule() {
+        func target(in file: String) -> [String] {
+            artifact([
+                type("Widget", id: "Core.Widget", module: "Core"),
+                type("Widget", id: "Core.Other.Widget", module: "Core"),
+                type("Widget", id: "Feature.Widget", module: "Feature"),
+                type("Host", module: "Core", members: [member("use", .method, of: "Widget", file: file)])
+            ]).relationships.map(\.target)
+        }
+
+        #expect(target(in: home) == ["Widget"])
+        #expect(target(in: "Sources/Core/Host+More.swift") == ["Widget"])
+    }
+
     @Test func aTypeNestedInTheMembersOwnerHidesOneInTheMembersModule() {
         let enriched = artifact([
             type("Widget", id: "Core.Host.Widget", module: "Core"),
