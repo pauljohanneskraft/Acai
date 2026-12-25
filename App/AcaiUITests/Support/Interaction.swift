@@ -183,7 +183,13 @@ extension XCUIElement {
         for _ in 0..<attempts {
             waitUntilReady(description, file: file, line: line)
             // The app may have focused the field itself.
-            if focused.evaluate(with: self) { return }
+            if focused.evaluate(with: self) {
+                #if os(macOS)
+                // The pointer still highlights the button that opened the field.
+                hover()
+                #endif
+                return
+            }
             tapDelivered(description, file: file, line: line)
             let expectation = XCTNSPredicateExpectation(predicate: focused, object: self)
             if XCTWaiter().wait(for: [expectation], timeout: .uiTransition / Double(attempts)) == .completed {
