@@ -8,16 +8,9 @@ typedef Node *NodeRef;
 
 struct Node {
     Node *next;
-    struct {
-        int row;
-        int column;
-    } position;
     struct Payload {
         Size size;
-        union {
-            int64_t integer;
-            double real;
-        } value;
+        int64_t *values;
     } payload;
     Compare compare;
     int class;

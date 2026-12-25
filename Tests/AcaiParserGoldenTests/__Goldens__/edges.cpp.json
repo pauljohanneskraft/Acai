@@ -21,9 +21,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 47,
+        "endLine" : 46,
         "filePath" : "edges.cpp",
-        "line" : 45
+        "line" : 44
       },
       "modifiers" : [
 
@@ -79,9 +79,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 88,
+        "endLine" : 87,
         "filePath" : "edges.cpp",
-        "line" : 86
+        "line" : 85
       },
       "modifiers" : [
 
@@ -129,9 +129,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 92,
+        "endLine" : 91,
         "filePath" : "edges.cpp",
-        "line" : 90
+        "line" : 89
       },
       "modifiers" : [
 
@@ -224,7 +224,7 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 42,
+        "endLine" : 41,
         "filePath" : "edges.cpp",
         "line" : 10
       },
@@ -1151,9 +1151,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 53,
+        "endLine" : 52,
         "filePath" : "edges.cpp",
-        "line" : 50
+        "line" : 49
       },
       "members" : [
         {
@@ -1177,9 +1177,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 52,
+            "endLine" : 51,
             "filePath" : "edges.cpp",
-            "line" : 52
+            "line" : 51
           },
           "modifiers" : [
 
@@ -1232,9 +1232,9 @@
       "kind" : "struct",
       "location" : {
         "column" : 1,
-        "endLine" : 58,
+        "endLine" : 57,
         "filePath" : "edges.cpp",
-        "line" : 56
+        "line" : 55
       },
       "members" : [
         {
@@ -1258,9 +1258,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 57,
+            "endLine" : 56,
             "filePath" : "edges.cpp",
-            "line" : 57
+            "line" : 56
           },
           "modifiers" : [
 
@@ -1313,9 +1313,9 @@
       "kind" : "struct",
       "location" : {
         "column" : 1,
-        "endLine" : 64,
+        "endLine" : 63,
         "filePath" : "edges.cpp",
-        "line" : 61
+        "line" : 60
       },
       "members" : [
         {
@@ -1339,9 +1339,9 @@
           "kind" : "deinitializer",
           "location" : {
             "column" : 5,
-            "endLine" : 62,
+            "endLine" : 61,
             "filePath" : "edges.cpp",
-            "line" : 62
+            "line" : 61
           },
           "modifiers" : [
             "virtual"
@@ -1375,9 +1375,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 63,
+            "endLine" : 62,
             "filePath" : "edges.cpp",
-            "line" : 63
+            "line" : 62
           },
           "modifiers" : [
             "virtual",
@@ -1432,9 +1432,9 @@
       "kind" : "struct",
       "location" : {
         "column" : 1,
-        "endLine" : 68,
+        "endLine" : 67,
         "filePath" : "edges.cpp",
-        "line" : 66
+        "line" : 65
       },
       "members" : [
         {
@@ -1458,9 +1458,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 67,
+            "endLine" : 66,
             "filePath" : "edges.cpp",
-            "line" : 67
+            "line" : 66
           },
           "modifiers" : [
 
@@ -1528,9 +1528,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 75,
+        "endLine" : 74,
         "filePath" : "edges.cpp",
-        "line" : 70
+        "line" : 69
       },
       "members" : [
         {
@@ -1558,9 +1558,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 71,
+            "endLine" : 70,
             "filePath" : "edges.cpp",
-            "line" : 71
+            "line" : 70
           },
           "modifiers" : [
 
@@ -1597,9 +1597,9 @@
             {
               "location" : {
                 "column" : 43,
-                "endLine" : 74,
+                "endLine" : 73,
                 "filePath" : "edges.cpp",
-                "line" : 74
+                "line" : 73
               },
               "name" : "radius"
             }
@@ -1611,9 +1611,9 @@
           "kind" : "method",
           "location" : {
             "column" : 5,
-            "endLine" : 74,
+            "endLine" : 73,
             "filePath" : "edges.cpp",
-            "line" : 74
+            "line" : 73
           },
           "modifiers" : [
             "override",
@@ -1689,9 +1689,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 79,
+        "endLine" : 78,
         "filePath" : "edges.cpp",
-        "line" : 77
+        "line" : 76
       },
       "members" : [
 
@@ -1734,9 +1734,9 @@
       "kind" : "typeAlias",
       "location" : {
         "column" : 1,
-        "endLine" : 83,
+        "endLine" : 82,
         "filePath" : "edges.cpp",
-        "line" : 83
+        "line" : 82
       },
       "members" : [
 

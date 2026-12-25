@@ -2433,7 +2433,7 @@
           "genericParameters" : [
 
           ],
-          "id" : "com.example.graph.Leaf.Factory",
+          "id" : "com.example.graph.Leaf.Companion",
           "inheritedTypes" : [
 
           ],
@@ -2511,12 +2511,12 @@
           "modifiers" : [
             "static"
           ],
-          "name" : "Factory",
+          "name" : "Companion",
           "namespace" : "com.example.graph.Leaf",
           "nestedTypes" : [
 
           ],
-          "qualifiedName" : "com.example.graph.Leaf.Factory"
+          "qualifiedName" : "com.example.graph.Leaf.Companion"
         }
       ],
       "qualifiedName" : "com.example.graph.Leaf"

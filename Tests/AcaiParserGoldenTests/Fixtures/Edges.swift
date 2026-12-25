@@ -48,8 +48,8 @@ extension Tree where Value == String {
     var joined: String { "" }
 }
 
-extension Tree: CustomStringConvertible {
-    var description: String { "tree" }
+extension Outer: CustomStringConvertible {
+    var description: String { "outer" }
 }
 
 actor Registry<Key: Hashable & Sendable> {

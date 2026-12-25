@@ -174,8 +174,9 @@ Adding language `<Lang>` (e.g. `Rust`) means, in order:
      endpoint is either a declared id or a genuinely external name. Make the fixture cover your
      language's real constructs — inheritance, a constructor, a nested type, a member call — and not
      just one bare record: the checker can only bite what the fixture declares.
-   - `Tests/AcaiParserGoldenTests/` — add one broad fixture to `ParserGoldenTests.fixtures` and record
-     its goldens with `ACAI_RECORD_PARSER_GOLDENS=1 swift test --filter AcaiParserGoldenTests`. Each
+   - `Tests/AcaiParserGoldenTests/` — add at least three fixtures to `ParserGoldenTests.fixtures`
+     (types; members and bodies; edge cases such as nesting and generics), pin every file extension
+     your parser claims in `GrammarRouteTests.pinnedFixtures`, and record the goldens with `ACAI_RECORD_PARSER_GOLDENS=1 swift test --filter AcaiParserGoldenTests`. Each
      fixture pins **two** snapshots: the raw parser output (`<file>.json`) and the same artifact after
      enrichment (`<file>.enriched.json`), the latter run with the configuration the *registry* holds
      for the language your parser reports. Read both recorded files once before committing them: they

@@ -1112,20 +1112,7 @@
 
           ],
           "assignments" : [
-            {
-              "location" : {
-                "column" : 9,
-                "endLine" : 42,
-                "filePath" : "members.ts",
-                "line" : 42
-              },
-              "op" : "assign",
-              "targetName" : "balance",
-              "value" : {
-                "kind" : "expression",
-                "text" : "value + this.reserve"
-              }
-            }
+
           ],
           "callSites" : [
 
@@ -1149,7 +1136,65 @@
                 "line" : 38
               },
               "name" : "reserve"
-            },
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 39,
+            "filePath" : "members.ts",
+            "line" : 37
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "available",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "balance",
+            "reserve"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 42,
+                "filePath" : "members.ts",
+                "line" : 42
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "value + this.reserve"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
             {
               "location" : {
                 "column" : 14,
@@ -1176,14 +1221,14 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 39,
+            "endLine" : 43,
             "filePath" : "members.ts",
-            "line" : 37
+            "line" : 41
           },
           "modifiers" : [
 
           ],
-          "name" : "available",
+          "name" : "floor",
           "parameters" : [
 
           ],

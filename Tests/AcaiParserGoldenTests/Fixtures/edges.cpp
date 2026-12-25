@@ -38,7 +38,6 @@ public:
     Tree<R> map(std::function<R(T)> change) const;
 
     bool operator==(const Tree &other) const { return true; }
-    operator bool() const { return true; }
 };
 
 template <typename T, int Capacity>

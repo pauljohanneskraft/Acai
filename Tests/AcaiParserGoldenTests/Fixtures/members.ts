@@ -38,7 +38,7 @@ export class Ledger {
         return this.balance - this.reserve;
     }
 
-    set available(value: number) {
+    set floor(value: number) {
         this.balance = value + this.reserve;
     }
 

@@ -1578,11 +1578,11 @@
       "enumCases" : [
 
       ],
-      "extensionOf" : "Tree",
+      "extensionOf" : "Outer",
       "genericParameters" : [
 
       ],
-      "id" : "extension.Tree",
+      "id" : "extension.Outer",
       "inheritedTypes" : [
         {
           "genericArguments" : [
@@ -1649,11 +1649,11 @@
       "modifiers" : [
 
       ],
-      "name" : "Tree",
+      "name" : "Outer",
       "nestedTypes" : [
 
       ],
-      "qualifiedName" : "Tree"
+      "qualifiedName" : "Outer"
     },
     {
       "accessLevel" : "internal",

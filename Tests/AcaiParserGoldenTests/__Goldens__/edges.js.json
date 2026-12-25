@@ -16,14 +16,14 @@
           "isConstruction" : true,
           "location" : {
             "column" : 16,
-            "endLine" : 73,
+            "endLine" : 58,
             "filePath" : "edges.js",
-            "line" : 73
+            "line" : 58
           },
-          "methodName" : "Local",
+          "methodName" : "Document",
           "receiver" : {
             "type" : {
-              "_0" : "Local"
+              "_0" : "Document"
             }
           }
         },
@@ -33,9 +33,9 @@
           ],
           "location" : {
             "column" : 12,
-            "endLine" : 76,
+            "endLine" : 61,
             "filePath" : "edges.js",
-            "line" : 76
+            "line" : 61
           },
           "methodName" : "inner",
           "receiver" : {
@@ -55,9 +55,9 @@
       "kind" : "method",
       "location" : {
         "column" : 1,
-        "endLine" : 77,
+        "endLine" : 62,
         "filePath" : "edges.js",
-        "line" : 65
+        "line" : 56
       },
       "modifiers" : [
 
@@ -137,23 +137,7 @@
 
       ],
       "callSites" : [
-        {
-          "arguments" : [
-            null
-          ],
-          "location" : {
-            "column" : 20,
-            "endLine" : 57,
-            "filePath" : "edges.js",
-            "line" : 57
-          },
-          "methodName" : "stringify",
-          "receiver" : {
-            "unresolvedTypeName" : {
-              "_0" : "JSON"
-            }
-          }
-        }
+
       ],
       "fieldReads" : [
 
@@ -163,15 +147,15 @@
       ],
       "initialValue" : {
         "kind" : "expression",
-        "text" : "(Base) =>     class extends Base {         serialize() {             return J..."
+        "text" : "(Base) => class extends Base {}"
       },
       "isComputed" : false,
       "kind" : "property",
       "location" : {
         "column" : 7,
-        "endLine" : 59,
+        "endLine" : 50,
         "filePath" : "edges.js",
-        "line" : 54
+        "line" : 50
       },
       "modifiers" : [
 
@@ -181,10 +165,7 @@
 
       ],
       "referencedTypeNames" : [
-        "Base",
-        "JSON",
-        "serialize",
-        "stringify"
+        "Base"
       ]
     },
     {
@@ -203,14 +184,33 @@
           "isConstruction" : true,
           "location" : {
             "column" : 11,
-            "endLine" : 80,
+            "endLine" : 65,
             "filePath" : "edges.js",
-            "line" : 80
+            "line" : 65
           },
           "methodName" : "Tree",
           "receiver" : {
             "type" : {
               "_0" : "Tree"
+            }
+          }
+        },
+        {
+          "arguments" : [
+
+          ],
+          "isConstruction" : true,
+          "isSpeculative" : true,
+          "location" : {
+            "column" : 11,
+            "endLine" : 66,
+            "filePath" : "edges.js",
+            "line" : 66
+          },
+          "methodName" : "Leaf",
+          "receiver" : {
+            "unresolvedTypeName" : {
+              "_0" : "Leaf"
             }
           }
         }
@@ -223,15 +223,15 @@
       ],
       "initialValue" : {
         "kind" : "expression",
-        "text" : "{     tree: new Tree(),     lookup(name) {         return this.tree;     }, }"
+        "text" : "{     tree: new Tree(),     leaf: new Leaf(), }"
       },
       "isComputed" : false,
       "kind" : "property",
       "location" : {
         "column" : 7,
-        "endLine" : 84,
+        "endLine" : 67,
         "filePath" : "edges.js",
-        "line" : 79
+        "line" : 64
       },
       "modifiers" : [
 
@@ -241,9 +241,9 @@
 
       ],
       "referencedTypeNames" : [
+        "Leaf",
         "Tree",
-        "lookup",
-        "name",
+        "leaf",
         "tree"
       ]
     }
@@ -264,11 +264,6 @@
     {
       "kind" : "inheritance",
       "source" : "_Anonymous",
-      "target" : "Tree"
-    },
-    {
-      "kind" : "inheritance",
-      "source" : "NamedTree",
       "target" : "Tree"
     },
     {
@@ -803,89 +798,6 @@
       "genericParameters" : [
 
       ],
-      "id" : "NamedTree",
-      "inheritedTypes" : [
-        {
-          "genericArguments" : [
-
-          ],
-          "isArray" : false,
-          "isOptional" : false,
-          "name" : "Tree"
-        }
-      ],
-      "kind" : "class",
-      "location" : {
-        "column" : 15,
-        "endLine" : 52,
-        "filePath" : "edges.js",
-        "line" : 50
-      },
-      "members" : [
-        {
-          "accessLevel" : "public",
-          "annotations" : [
-
-          ],
-          "assignments" : [
-
-          ],
-          "callSites" : [
-
-          ],
-          "fieldReads" : [
-
-          ],
-          "genericParameters" : [
-
-          ],
-          "initialValue" : {
-            "kind" : "stringLiteral",
-            "text" : "\"named\""
-          },
-          "isComputed" : false,
-          "kind" : "property",
-          "location" : {
-            "column" : 5,
-            "endLine" : 51,
-            "filePath" : "edges.js",
-            "line" : 51
-          },
-          "modifiers" : [
-
-          ],
-          "name" : "label",
-          "parameters" : [
-
-          ],
-          "referencedTypeNames" : [
-
-          ]
-        }
-      ],
-      "modifiers" : [
-
-      ],
-      "name" : "NamedTree",
-      "nestedTypes" : [
-
-      ],
-      "qualifiedName" : "NamedTree"
-    },
-    {
-      "accessLevel" : "internal",
-      "annotations" : [
-
-      ],
-      "associatedTypes" : [
-
-      ],
-      "enumCases" : [
-
-      ],
-      "genericParameters" : [
-
-      ],
       "id" : "Document",
       "inheritedTypes" : [
         {
@@ -900,9 +812,9 @@
       "kind" : "class",
       "location" : {
         "column" : 1,
-        "endLine" : 63,
+        "endLine" : 54,
         "filePath" : "edges.js",
-        "line" : 61
+        "line" : 52
       },
       "members" : [
         {
@@ -930,9 +842,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 62,
+            "endLine" : 53,
             "filePath" : "edges.js",
-            "line" : 62
+            "line" : 53
           },
           "modifiers" : [
 
@@ -985,9 +897,9 @@
       "kind" : "class",
       "location" : {
         "column" : 16,
-        "endLine" : 88,
+        "endLine" : 71,
         "filePath" : "edges.js",
-        "line" : 86
+        "line" : 69
       },
       "members" : [
         {
@@ -1015,9 +927,9 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 87,
+            "endLine" : 70,
             "filePath" : "edges.js",
-            "line" : 87
+            "line" : 70
           },
           "modifiers" : [
 

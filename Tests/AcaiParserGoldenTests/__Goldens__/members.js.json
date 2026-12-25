@@ -753,6 +753,44 @@
 
           ],
           "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 36,
+            "filePath" : "members.js",
+            "line" : 34
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "available",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "#reserve",
+            "balance"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
             {
               "location" : {
                 "column" : 9,
@@ -782,14 +820,14 @@
           "kind" : "property",
           "location" : {
             "column" : 5,
-            "endLine" : 36,
+            "endLine" : 40,
             "filePath" : "members.js",
-            "line" : 34
+            "line" : 38
           },
           "modifiers" : [
 
           ],
-          "name" : "available",
+          "name" : "floor",
           "parameters" : [
 
           ],

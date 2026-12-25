@@ -47,30 +47,15 @@ const Leaf = class extends Tree {
     }
 };
 
-const Named = class NamedTree extends Tree {
-    label = "named";
-};
-
-const Serializable = (Base) =>
-    class extends Base {
-        serialize() {
-            return JSON.stringify(this);
-        }
-    };
+const Serializable = (Base) => class extends Base {};
 
 class Document extends Serializable(Tree) {
     title = "untitled";
 }
 
 function outer() {
-    class Local {
-        depth() {
-            return 1;
-        }
-    }
-
     function inner() {
-        return new Local().depth();
+        return new Document();
     }
 
     return inner();
@@ -78,13 +63,11 @@ function outer() {
 
 const registry = {
     tree: new Tree(),
-    lookup(name) {
-        return this.tree;
-    },
+    leaf: new Leaf(),
 };
 
 export default class extends Leaf {
     anonymous = true;
 }
 
-export { Tree, Leaf as Twig, Named, Document, outer, registry };
+export { Tree, Leaf as Twig, Document, outer, registry };

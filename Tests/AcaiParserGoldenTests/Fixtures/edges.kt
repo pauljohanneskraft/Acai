@@ -72,7 +72,7 @@ enum class Planet : Entity {
 class Leaf : Tree<String>(), Tree.Listener {
     override fun changed(tree: Tree<*>) {}
 
-    companion object Factory {
+    companion object {
         fun create(): Leaf = Leaf()
     }
 }
