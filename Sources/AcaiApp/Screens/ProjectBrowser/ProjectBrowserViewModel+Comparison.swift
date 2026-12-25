@@ -251,9 +251,8 @@ extension ProjectBrowserViewModel {
 
     func evictComparisonOverflow() {
         let displayed = displayedComparison
-        let snapshots = comparisonRecency.overflow(retaining: displayed.snapshots)
-        let mergeBases = mergeBaseRecency.overflow(retaining: displayed.mergeBases)
-        snapshots.forEach { comparisonDisplayCache.removeValue(forKey: $0) }
-        dropFromDerivedCaches { $0.drop(snapshots: snapshots, mergeBases: mergeBases) }
+        dropDerivations(
+            snapshots: comparisonRecency.overflow(retaining: displayed.snapshots),
+            mergeBases: mergeBaseRecency.overflow(retaining: displayed.mergeBases))
     }
 }

@@ -32,10 +32,14 @@ extension ProjectBrowserViewModel {
         }
     }
 
-    /// Publishes once, and not at all when `drop` finds nothing to remove.
-    func dropFromDerivedCaches(_ drop: (inout DerivedCaches) -> Void) {
+    /// Publishes once, and not at all when there is nothing to drop.
+    func dropDerivations(
+        snapshots: [ComparisonKey], mergeBases: [MergeBaseKey], analysesNotIn displayed: Set<UUID>? = nil
+    ) {
+        snapshots.forEach { comparisonDisplayCache.removeValue(forKey: $0) }
         var remaining = derivedCaches
-        drop(&remaining)
+        remaining.drop(snapshots: snapshots, mergeBases: mergeBases)
+        if let displayed { remaining.dropAnalyses(notIn: displayed) }
         guard remaining.entryCount != derivedCaches.entryCount else { return }
         derivedCaches = remaining
     }
@@ -45,14 +49,11 @@ extension ProjectBrowserViewModel {
         memoryPressurePurges += 1
         let displayed = displayedComparison
         let displayedCodebases = displayedCodebaseIDs
-        let snapshots = comparisonRecency.purge(retaining: displayed.snapshots)
-        let mergeBases = mergeBaseRecency.purge(retaining: displayed.mergeBases)
-        snapshots.forEach { comparisonDisplayCache.removeValue(forKey: $0) }
         displayArtifactCache = displayArtifactCache.filter { displayedCodebases.contains($0.key) }
-        dropFromDerivedCaches {
-            $0.drop(snapshots: snapshots, mergeBases: mergeBases)
-            $0.dropAnalyses(notIn: displayedCodebases)
-        }
+        dropDerivations(
+            snapshots: comparisonRecency.purge(retaining: displayed.snapshots),
+            mergeBases: mergeBaseRecency.purge(retaining: displayed.mergeBases),
+            analysesNotIn: displayedCodebases)
     }
 
     var displayedCodebaseIDs: Set<UUID> {

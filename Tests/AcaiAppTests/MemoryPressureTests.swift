@@ -49,8 +49,7 @@ struct MemoryPressureTests {
         return count
     }
 
-    /// Fills every published cache with entries no selection displays.
-    private func fillCaches(of browser: ProjectBrowserViewModel) async throws {
+    private func fillAnalyses(of browser: ProjectBrowserViewModel) async throws {
         let projectID = browser.editing.addProject(title: "Demo", subtitle: "")
         for index in 0..<2 {
             browser.editing.addCodebase(
@@ -61,17 +60,21 @@ struct MemoryPressureTests {
             await browser.ensureAnalysisLoaded(codebaseID: id)
             #expect(browser.analysis(for: id) != nil)
         }
+        await browser.pendingSelectionPrune?.value
+        browser.selection = nil
+    }
+
+    private func fillComparisons(of browser: ProjectBrowserViewModel) {
         for ref in ["one", "two"] {
             let snapshot = ProjectBrowserViewModel.ComparisonKey(directory: "/tmp/demo", ref: ref)
             browser.comparisonArtifacts[snapshot] = artifact
+            browser.comparisonDisplayCache[snapshot] = artifact
             browser.comparisonAnalyses[snapshot] = CodebaseAnalysis(artifact: artifact, configuration: nil)
             browser.comparisonRecency.use(snapshot)
             let mergeBase = ProjectBrowserViewModel.MergeBaseKey(directory: "/tmp/demo", base: "main", head: ref)
             browser.resolvedMergeBases[mergeBase] = ref
             browser.mergeBaseRecency.use(mergeBase)
         }
-        await browser.pendingSelectionPrune?.value
-        browser.selection = nil
     }
 
     @Test func oneEventPurgesEveryViewModelExactlyOnce() {
@@ -107,7 +110,8 @@ struct MemoryPressureTests {
     @Test func aPurgeOfSeveralCachesPublishesOnce() async throws {
         let store = makeStore()
         let browser = ProjectBrowserViewModel(store: store)
-        try await fillCaches(of: browser)
+        try await fillAnalyses(of: browser)
+        fillComparisons(of: browser)
 
         var storeChanges = 0
         let browserChanges = publishCount(of: browser) {
@@ -117,11 +121,12 @@ struct MemoryPressureTests {
         #expect(storeChanges <= 1)
         #expect(browserChanges == 1)
         #expect(browser.derivedCaches.entryCount == 0)
+        #expect(browser.comparisonDisplayCache.isEmpty)
     }
 
     @Test func aPurgeKeepsTheDisplayedAnalysisAndTheOnesInFlight() async throws {
         let browser = ProjectBrowserViewModel(store: makeStore())
-        try await fillCaches(of: browser)
+        try await fillAnalyses(of: browser)
         let ids = try #require(browser.store.projects.first?.codebases.map(\.id))
         let inFlight = UUID()
         browser.derivedCaches.analyses[inFlight] = .computing(browser.analysisToken(for: inFlight))
