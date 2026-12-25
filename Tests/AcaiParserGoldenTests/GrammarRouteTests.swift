@@ -44,7 +44,8 @@ struct GrammarRouteTests {
             let fixture = try #require(ParserGoldenTests.fixtures.first { $0.fileName == name })
             let routedName = "\((name as NSString).deletingPathExtension).\(route.fileExtension)"
             let artifact = route.parser.parse(source: try corpus.source(of: fixture), fileName: routedName)
-            let golden = try corpus.golden(of: fixture).replacingOccurrences(of: "\"\(name)\"", with: "\"\(routedName)\"")
+            let golden = try corpus.golden(of: fixture)
+                .replacingOccurrences(of: "\"\(name)\"", with: "\"\(routedName)\"")
             #expect(try CodeArtifactSnapshot(artifact: artifact).json() == golden, "\(route) does not match \(name)")
         }
     }

@@ -92,8 +92,9 @@ struct ParserGoldenTests {
 
     @Test("every language covers types, members and edge cases in at least three fixtures",
           arguments: AnalysisService.standardParsers.map(\.language))
-    func languageIsCoveredInDepth(language: CodeArtifact.SourceLanguage) {
-        let fixtures = Self.fixtures.filter { $0.parser.language == language }
+    func languageIsCoveredInDepth(language: CodeArtifact.SourceLanguage) throws {
+        let corpus = ParserGoldenCorpus()
+        let fixtures = try Self.fixtures.filter { try corpus.artifact(of: $0).metadata.sourceLanguage == language }
         #expect(fixtures.count >= 3, "\(language.rawValue) has only \(fixtures.count) fixtures")
         let covered = fixtures.reduce(into: Set<ParserGoldenCorpus.Aspect>()) { $0.formUnion($1.covers) }
         #expect(covered == Set(ParserGoldenCorpus.Aspect.allCases), "\(language.rawValue) covers only \(covered)")

@@ -96,7 +96,8 @@ struct NodeKindCorpus {
             throw Failure.grammarUnavailable(stem: plugin.stem, fileExtension: fileExtension)
         }
         let text = try String(contentsOf: source.url, encoding: .utf8)
-        guard let parser = grammar.makeParser(), let tree = parser.parse(plugin.preprocess(text)), let root = tree.rootNode else {
+        guard let parser = grammar.makeParser(), let tree = parser.parse(plugin.preprocess(text)),
+              let root = tree.rootNode else {
             throw Failure.unparsable(fileName: source.fileName)
         }
         let context = SourceFileContext(source: text, fileName: source.fileName)
