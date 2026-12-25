@@ -1,0 +1,1877 @@
+{
+  "freestandingFunctions" : [
+
+  ],
+  "globalVariables" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "nilLiteral",
+        "text" : "null"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 12,
+        "endLine" : 93,
+        "filePath" : "members.ts",
+        "line" : 93
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "current",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "Ledger | null"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null
+          ],
+          "isConstruction" : true,
+          "location" : {
+            "column" : 15,
+            "endLine" : 96,
+            "filePath" : "members.ts",
+            "line" : 96
+          },
+          "methodName" : "Ledger",
+          "receiver" : {
+            "type" : {
+              "_0" : "Ledger"
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "expression",
+        "text" : "(name: string): Ledger => {     current = new Ledger(name);     return curren..."
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 14,
+        "endLine" : 98,
+        "filePath" : "members.ts",
+        "line" : 95
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "openLedger",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+        "Ledger",
+        "current",
+        "name"
+      ]
+    }
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "members.ts"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "typeScript"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Journal",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 8,
+        "endLine" : 14,
+        "filePath" : "members.ts",
+        "line" : 1
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 2,
+            "filePath" : "members.ts",
+            "line" : 2
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "entries",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 16,
+                "endLine" : 5,
+                "filePath" : "members.ts",
+                "line" : 5
+              },
+              "methodName" : "Journal",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 6,
+            "filePath" : "members.ts",
+            "line" : 4
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "open",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 9,
+                "filePath" : "members.ts",
+                "line" : 9
+              },
+              "op" : "compound",
+              "targetName" : "entries",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.entries++"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 9,
+                "filePath" : "members.ts",
+                "line" : 9
+              },
+              "name" : "entries"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 11,
+            "filePath" : "members.ts",
+            "line" : 8
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "append",
+          "parameters" : [
+            {
+              "internalName" : "line",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "string"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "entries"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "this"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 13,
+            "filePath" : "members.ts",
+            "line" : 13
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "close",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Journal",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Journal"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Ledger",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 8,
+        "endLine" : 91,
+        "filePath" : "members.ts",
+        "line" : 16
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "100"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 17,
+            "filePath" : "members.ts",
+            "line" : 17
+          },
+          "modifiers" : [
+            "static",
+            "readonly"
+          ],
+          "name" : "limit",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 18,
+            "filePath" : "members.ts",
+            "line" : 18
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "opened",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 33,
+                "endLine" : 20,
+                "filePath" : "members.ts",
+                "line" : 20
+              },
+              "methodName" : "open",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "Journal.open()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 20,
+            "filePath" : "members.ts",
+            "line" : 20
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "journal",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal",
+            "open"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "protected",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 21,
+            "filePath" : "members.ts",
+            "line" : 21
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "balance",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "10"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 22,
+            "filePath" : "members.ts",
+            "line" : 22
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "reserve",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 23,
+            "filePath" : "members.ts",
+            "line" : 23
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "note",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "string"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 24,
+            "filePath" : "members.ts",
+            "line" : 24
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "owner",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "string"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "1"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 25,
+            "filePath" : "members.ts",
+            "line" : 25
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "#secret",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "[1, 2, 3]"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 26,
+            "filePath" : "members.ts",
+            "line" : 26
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "totals",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : true,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "() => {}"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 27,
+            "filePath" : "members.ts",
+            "line" : 27
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "onChange",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "(total: number) => void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 29,
+                "filePath" : "members.ts",
+                "line" : 29
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "(reason: string): void => {         this.journal.append(reason);     }"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 30,
+            "filePath" : "members.ts",
+            "line" : 28
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "notify",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "append",
+            "journal",
+            "reason"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 17,
+            "endLine" : 32,
+            "filePath" : "members.ts",
+            "line" : 32
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "name",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "string"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 33,
+                "filePath" : "members.ts",
+                "line" : 33
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance ?? 0"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 34,
+                "filePath" : "members.ts",
+                "line" : 34
+              },
+              "op" : "compound",
+              "targetName" : "opened",
+              "targetReceiver" : "Ledger",
+              "value" : {
+                "kind" : "expression",
+                "text" : "Ledger.opened += 1"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 33,
+                "filePath" : "members.ts",
+                "line" : 33
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 24,
+                "endLine" : 33,
+                "filePath" : "members.ts",
+                "line" : 33
+              },
+              "name" : "balance"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 35,
+            "filePath" : "members.ts",
+            "line" : 32
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "constructor",
+          "parameters" : [
+            {
+              "internalName" : "name",
+              "isVariadic" : false,
+              "modifiers" : [
+                "readonly"
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "string"
+              }
+            },
+            {
+              "internalName" : "balance",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "number"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "Ledger",
+            "balance",
+            "opened"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 42,
+                "filePath" : "members.ts",
+                "line" : 42
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "value + this.reserve"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 21,
+                "endLine" : 38,
+                "filePath" : "members.ts",
+                "line" : 38
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 36,
+                "endLine" : 38,
+                "filePath" : "members.ts",
+                "line" : 38
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 42,
+                "filePath" : "members.ts",
+                "line" : 42
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 37,
+                "endLine" : 42,
+                "filePath" : "members.ts",
+                "line" : 42
+              },
+              "name" : "reserve"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 39,
+            "filePath" : "members.ts",
+            "line" : 37
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "available",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "balance",
+            "reserve",
+            "value"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 49,
+                "filePath" : "members.ts",
+                "line" : 49
+              },
+              "op" : "compound",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.balance += amount"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 50,
+                "filePath" : "members.ts",
+                "line" : 50
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.reserve -= amount"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "isConstruction" : true,
+              "isSpeculative" : true,
+              "location" : {
+                "column" : 19,
+                "endLine" : 47,
+                "filePath" : "members.ts",
+                "line" : 47
+              },
+              "methodName" : "Error",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Error"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 51,
+                "filePath" : "members.ts",
+                "line" : 51
+              },
+              "methodName" : "settle",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Ledger"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 52,
+                "filePath" : "members.ts",
+                "line" : 52
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 2,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 46,
+                "filePath" : "members.ts",
+                "line" : 46
+              },
+              "name" : "note"
+            },
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 49,
+                "filePath" : "members.ts",
+                "line" : 49
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 50,
+                "filePath" : "members.ts",
+                "line" : 50
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 52,
+                "filePath" : "members.ts",
+                "line" : 52
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 53,
+            "filePath" : "members.ts",
+            "line" : 45
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "deposit",
+          "parameters" : [
+            {
+              "internalName" : "amount",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "number"
+              }
+            },
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "Error",
+            "amount",
+            "append",
+            "balance",
+            "journal",
+            "note",
+            "other",
+            "reserve",
+            "settle"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 60,
+                "filePath" : "members.ts",
+                "line" : 60
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.reserve++"
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 63,
+                "filePath" : "members.ts",
+                "line" : 63
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "--this.reserve"
+              }
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 67,
+                "filePath" : "members.ts",
+                "line" : 67
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "stringLiteral",
+                "text" : "\"empty\""
+              }
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 70,
+                "filePath" : "members.ts",
+                "line" : 70
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "nilLiteral",
+                "text" : "undefined"
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 75,
+                "filePath" : "members.ts",
+                "line" : 75
+              },
+              "op" : "assign",
+              "targetName" : "owner",
+              "value" : {
+                "kind" : "stringLiteral",
+                "text" : "\"nobody\""
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 57,
+                "filePath" : "members.ts",
+                "line" : 57
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 73,
+                "filePath" : "members.ts",
+                "line" : 73
+              },
+              "methodName" : "deposit",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            },
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 77,
+                "filePath" : "members.ts",
+                "line" : 77
+              },
+              "methodName" : "close",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 37,
+                "endLine" : 79,
+                "filePath" : "members.ts",
+                "line" : 79
+              },
+              "methodName" : "notify",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 6,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 57,
+                "filePath" : "members.ts",
+                "line" : 57
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
+                "column" : 21,
+                "endLine" : 59,
+                "filePath" : "members.ts",
+                "line" : 59
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 60,
+                "filePath" : "members.ts",
+                "line" : 60
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 20,
+                "endLine" : 63,
+                "filePath" : "members.ts",
+                "line" : 63
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 23,
+                "endLine" : 64,
+                "filePath" : "members.ts",
+                "line" : 64
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 22,
+                "endLine" : 65,
+                "filePath" : "members.ts",
+                "line" : 65
+              },
+              "name" : "totals"
+            },
+            {
+              "location" : {
+                "column" : 22,
+                "endLine" : 67,
+                "filePath" : "members.ts",
+                "line" : 67
+              },
+              "name" : "note"
+            },
+            {
+              "location" : {
+                "column" : 22,
+                "endLine" : 70,
+                "filePath" : "members.ts",
+                "line" : 70
+              },
+              "name" : "note"
+            },
+            {
+              "location" : {
+                "column" : 31,
+                "endLine" : 73,
+                "filePath" : "members.ts",
+                "line" : 73
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 75,
+                "filePath" : "members.ts",
+                "line" : 75
+              },
+              "name" : "owner"
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 77,
+                "filePath" : "members.ts",
+                "line" : 77
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
+                "column" : 42,
+                "endLine" : 79,
+                "filePath" : "members.ts",
+                "line" : 79
+              },
+              "name" : "notify"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 80,
+            "filePath" : "members.ts",
+            "line" : 55
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "settle",
+          "parameters" : [
+            {
+              "internalName" : "...reasons",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : true,
+                "isOptional" : false,
+                "name" : "string"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "Ledger",
+            "append",
+            "close",
+            "deposit",
+            "error",
+            "forEach",
+            "journal",
+            "length",
+            "limit",
+            "note",
+            "notify",
+            "owner",
+            "reason",
+            "reasons",
+            "reserve",
+            "totals"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 15,
+                "endLine" : 83,
+                "filePath" : "members.ts",
+                "line" : 83
+              },
+              "methodName" : "resolve",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Promise"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 85,
+            "filePath" : "members.ts",
+            "line" : 82
+          },
+          "modifiers" : [
+            "async"
+          ],
+          "name" : "load",
+          "parameters" : [
+            {
+              "internalName" : "{ retries, delay = 1 }",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "{ retries: number; delay?: number }"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "#secret",
+            "Promise",
+            "delay",
+            "resolve",
+            "retries"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 16,
+                "endLine" : 89,
+                "filePath" : "members.ts",
+                "line" : 89
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 90,
+            "filePath" : "members.ts",
+            "line" : 87
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "total",
+          "parameters" : [
+            {
+              "internalName" : "ledger",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "balance",
+            "entries",
+            "journal",
+            "ledger"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Ledger"
+    }
+  ]
+}

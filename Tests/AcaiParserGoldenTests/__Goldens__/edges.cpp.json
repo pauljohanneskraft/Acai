@@ -1,0 +1,1754 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 47,
+        "filePath" : "edges.cpp",
+        "line" : 45
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "add",
+      "parameters" : [
+        {
+          "internalName" : "value",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "T"
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "void"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 88,
+        "filePath" : "edges.cpp",
+        "line" : 86
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "count",
+      "parameters" : [
+        {
+          "internalName" : "...",
+          "isVariadic" : true,
+          "modifiers" : [
+
+          ]
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "int"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 92,
+        "filePath" : "edges.cpp",
+        "line" : 90
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "unit",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "auto"
+      }
+    }
+  ],
+  "globalVariables" : [
+
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "edges.cpp"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "cpp"
+  },
+  "relationships" : [
+    {
+      "kind" : "inheritance",
+      "source" : "graph::model.Circle",
+      "target" : "graph::model.Shape"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "graph::model.Circle",
+      "target" : "graph::model.Named"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "graph::model.Leaf",
+      "target" : "graph::model.Tree"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "graph::model.Leaf",
+      "target" : "graph::model::Named"
+    }
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        },
+        {
+          "constraints" : [
+
+          ],
+          "name" : "Capacity"
+        }
+      ],
+      "id" : "graph::model.Tree",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 42,
+        "filePath" : "edges.cpp",
+        "line" : 10
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 29,
+            "filePath" : "edges.cpp",
+            "line" : 29
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "children",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "std::string"
+              },
+              {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+                          {
+                            "genericArguments" : [
+
+                            ],
+                            "isArray" : false,
+                            "isOptional" : false,
+                            "name" : "T"
+                          }
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "Tree"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "std::unique_ptr"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "std::vector"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::map"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 30,
+            "filePath" : "edges.cpp",
+            "line" : 30
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "visit",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "void"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::function"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 31,
+            "filePath" : "edges.cpp",
+            "line" : 31
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "values",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "arrayExtents" : [
+              null
+            ],
+            "genericArguments" : [
+
+            ],
+            "isArray" : true,
+            "isOptional" : false,
+            "name" : "T"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 32,
+            "filePath" : "edges.cpp",
+            "line" : 32
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "compare",
+          "parameters" : [
+            {
+              "internalName" : "_",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            },
+            {
+              "internalName" : "_",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 34,
+            "filePath" : "edges.cpp",
+            "line" : 34
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 35,
+            "filePath" : "edges.cpp",
+            "line" : 35
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            },
+            {
+              "internalName" : "position",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 40,
+            "filePath" : "edges.cpp",
+            "line" : 40
+          },
+          "modifiers" : [
+            "const"
+          ],
+          "name" : "operator==",
+          "parameters" : [
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "bool"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tree",
+      "namespace" : "graph::model",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "graph::model.Tree.Builder",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "class",
+          "location" : {
+            "column" : 5,
+            "endLine" : 22,
+            "filePath" : "edges.cpp",
+            "line" : 12
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 20,
+                "filePath" : "edges.cpp",
+                "line" : 20
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "cursor",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Cursor"
+              }
+            },
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 21,
+                "filePath" : "edges.cpp",
+                "line" : 21
+              },
+              "modifiers" : [
+                "const"
+              ],
+              "name" : "build",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  },
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Capacity"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Builder",
+          "namespace" : "graph::model.Tree",
+          "nestedTypes" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "associatedTypes" : [
+
+              ],
+              "enumCases" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "id" : "graph::model.Tree.Builder.Cursor",
+              "inheritedTypes" : [
+
+              ],
+              "kind" : "struct",
+              "location" : {
+                "column" : 9,
+                "endLine" : 18,
+                "filePath" : "edges.cpp",
+                "line" : 14
+              },
+              "members" : [
+                {
+                  "accessLevel" : "public",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "isComputed" : false,
+                  "kind" : "property",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 16,
+                    "filePath" : "edges.cpp",
+                    "line" : 16
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "depth",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "int"
+                  }
+                },
+                {
+                  "accessLevel" : "public",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "isComputed" : false,
+                  "kind" : "property",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 17,
+                    "filePath" : "edges.cpp",
+                    "line" : 17
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "direction",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Direction"
+                  }
+                }
+              ],
+              "modifiers" : [
+
+              ],
+              "name" : "Cursor",
+              "namespace" : "graph::model.Tree.Builder",
+              "nestedTypes" : [
+                {
+                  "accessLevel" : "public",
+                  "annotations" : [
+
+                  ],
+                  "associatedTypes" : [
+
+                  ],
+                  "enumCases" : [
+                    {
+                      "associatedValues" : [
+
+                      ],
+                      "location" : {
+                        "column" : 41,
+                        "endLine" : 15,
+                        "filePath" : "edges.cpp",
+                        "line" : 15
+                      },
+                      "name" : "Up",
+                      "rawValue" : "1"
+                    },
+                    {
+                      "associatedValues" : [
+
+                      ],
+                      "location" : {
+                        "column" : 49,
+                        "endLine" : 15,
+                        "filePath" : "edges.cpp",
+                        "line" : 15
+                      },
+                      "name" : "Down"
+                    }
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "id" : "graph::model.Tree.Builder.Cursor.Direction",
+                  "inheritedTypes" : [
+
+                  ],
+                  "kind" : "enum",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 15,
+                    "filePath" : "edges.cpp",
+                    "line" : 15
+                  },
+                  "members" : [
+
+                  ],
+                  "modifiers" : [
+
+                  ],
+                  "name" : "Direction",
+                  "namespace" : "graph::model.Tree.Builder.Cursor",
+                  "nestedTypes" : [
+
+                  ],
+                  "qualifiedName" : "graph::model.Tree.Builder.Cursor.Direction"
+                }
+              ],
+              "qualifiedName" : "graph::model.Tree.Builder.Cursor"
+            }
+          ],
+          "qualifiedName" : "graph::model.Tree.Builder"
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "graph::model.Tree.Slot",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "struct",
+          "location" : {
+            "column" : 5,
+            "endLine" : 27,
+            "filePath" : "edges.cpp",
+            "line" : 24
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 25,
+                "filePath" : "edges.cpp",
+                "line" : 25
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "integer",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "int"
+              }
+            },
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 26,
+                "filePath" : "edges.cpp",
+                "line" : 26
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "real",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "double"
+              }
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Slot",
+          "namespace" : "graph::model.Tree",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "graph::model.Tree.Slot"
+        }
+      ],
+      "qualifiedName" : "graph::model.Tree"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "graph::model.Tree<bool, 1>",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 53,
+        "filePath" : "edges.cpp",
+        "line" : 50
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 52,
+            "filePath" : "edges.cpp",
+            "line" : 52
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "only",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "bool"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tree<bool, 1>",
+      "namespace" : "graph::model",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "graph::model.Tree<bool, 1>"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "graph::model.Hidden",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "struct",
+      "location" : {
+        "column" : 1,
+        "endLine" : 58,
+        "filePath" : "edges.cpp",
+        "line" : 56
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 57,
+            "filePath" : "edges.cpp",
+            "line" : 57
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "depth",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Hidden",
+      "namespace" : "graph::model",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "graph::model.Hidden"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "graph::model.Shape",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "struct",
+      "location" : {
+        "column" : 1,
+        "endLine" : 64,
+        "filePath" : "edges.cpp",
+        "line" : 61
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "deinitializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 62,
+            "filePath" : "edges.cpp",
+            "line" : 62
+          },
+          "modifiers" : [
+            "virtual"
+          ],
+          "name" : "~Shape",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 63,
+            "filePath" : "edges.cpp",
+            "line" : 63
+          },
+          "modifiers" : [
+            "virtual",
+            "abstract",
+            "const"
+          ],
+          "name" : "area",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "double"
+          }
+        }
+      ],
+      "modifiers" : [
+        "abstract"
+      ],
+      "name" : "Shape",
+      "namespace" : "graph::model",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "graph::model.Shape"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "graph::model.Named",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "struct",
+      "location" : {
+        "column" : 1,
+        "endLine" : 68,
+        "filePath" : "edges.cpp",
+        "line" : 66
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 67,
+            "filePath" : "edges.cpp",
+            "line" : 67
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "name",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::string"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Named",
+      "namespace" : "graph::model",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "graph::model.Named"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "graph::model.Circle",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "graph::model.Shape"
+        },
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "graph::model.Named"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 75,
+        "filePath" : "edges.cpp",
+        "line" : 70
+      },
+      "members" : [
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "1.0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 71,
+            "filePath" : "edges.cpp",
+            "line" : 71
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "radius",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "double"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 43,
+                "endLine" : 74,
+                "filePath" : "edges.cpp",
+                "line" : 74
+              },
+              "name" : "radius"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 74,
+            "filePath" : "edges.cpp",
+            "line" : 74
+          },
+          "modifiers" : [
+            "override",
+            "const"
+          ],
+          "name" : "area",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "radius"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "double"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Circle",
+      "namespace" : "graph::model",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "graph::model.Circle"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "graph::model.Leaf",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "std::string"
+            }
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "graph::model.Tree"
+        },
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "graph::model::Named"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 79,
+        "filePath" : "edges.cpp",
+        "line" : 77
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Leaf",
+      "namespace" : "graph::model",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "graph::model.Leaf"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Round",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "graph::model::Circle"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 1,
+        "endLine" : 83,
+        "filePath" : "edges.cpp",
+        "line" : 83
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Round",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Round"
+    }
+  ]
+}

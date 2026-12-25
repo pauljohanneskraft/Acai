@@ -1,0 +1,662 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 27,
+        "filePath" : "ledger.h",
+        "line" : 27
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "ledger_create",
+      "parameters" : [
+        {
+          "internalName" : "title",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "char",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "Ledger",
+        "pointerDepth" : 1
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 28,
+        "filePath" : "ledger.h",
+        "line" : 28
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "ledger_append",
+      "parameters" : [
+        {
+          "internalName" : "ledger",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Ledger",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "internalName" : "entry",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Entry",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "void"
+      }
+    },
+    {
+      "accessLevel" : "filePrivate",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 32,
+        "filePath" : "ledger.h",
+        "line" : 30
+      },
+      "modifiers" : [
+        "static",
+        "inline"
+      ],
+      "name" : "ledger_count",
+      "parameters" : [
+        {
+          "internalName" : "ledger",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Ledger",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "size_t"
+      }
+    }
+  ],
+  "globalVariables" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 25,
+        "filePath" : "ledger.h",
+        "line" : 25
+      },
+      "modifiers" : [
+        "external"
+      ],
+      "name" : "ledger_opened",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "int"
+      }
+    }
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "ledger.h"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "c"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+        {
+          "associatedValues" : [
+
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 9,
+            "filePath" : "ledger.h",
+            "line" : 9
+          },
+          "name" : "ENTRY_CREDIT"
+        },
+        {
+          "associatedValues" : [
+
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 10,
+            "filePath" : "ledger.h",
+            "line" : 10
+          },
+          "name" : "ENTRY_DEBIT"
+        }
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "EntryKind",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "enum",
+      "location" : {
+        "column" : 9,
+        "endLine" : 11,
+        "filePath" : "ledger.h",
+        "line" : 8
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "EntryKind",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "EntryKind"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Entry",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "struct",
+      "location" : {
+        "column" : 9,
+        "endLine" : 17,
+        "filePath" : "ledger.h",
+        "line" : 13
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 14,
+            "filePath" : "ledger.h",
+            "line" : 14
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "kind",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "EntryKind"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 15,
+            "filePath" : "ledger.h",
+            "line" : 15
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "amount",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 16,
+            "filePath" : "ledger.h",
+            "line" : 16
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "next",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Entry",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Entry",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Entry"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Ledger",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "struct",
+      "location" : {
+        "column" : 1,
+        "endLine" : 23,
+        "filePath" : "ledger.h",
+        "line" : 19
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 20,
+            "filePath" : "ledger.h",
+            "line" : 20
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "first",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Entry",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 21,
+            "filePath" : "ledger.h",
+            "line" : 21
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "count",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "size_t"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 22,
+            "filePath" : "ledger.h",
+            "line" : 22
+          },
+          "modifiers" : [
+            "const"
+          ],
+          "name" : "title",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "char",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Ledger"
+    }
+  ]
+}

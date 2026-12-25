@@ -4,7 +4,7 @@ typealias Index<T> = Map<String, List<Tree<T>>>
 
 annotation class Tracked(val label: String)
 
-fun interface Visitor<in T, out R> {
+interface Visitor<in T, out R> {
     fun visit(value: T): R
 }
 

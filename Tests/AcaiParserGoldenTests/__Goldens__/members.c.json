@@ -1,0 +1,1246 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "filePrivate",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 23,
+        "filePath" : "members.c",
+        "line" : 23
+      },
+      "modifiers" : [
+        "static"
+      ],
+      "name" : "journal_append",
+      "parameters" : [
+        {
+          "internalName" : "journal",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "internalName" : "line",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "char",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "void"
+      }
+    },
+    {
+      "accessLevel" : "filePrivate",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 26,
+            "filePath" : "members.c",
+            "line" : 26
+          },
+          "op" : "compound",
+          "targetName" : "entries",
+          "targetReceiver" : "Journal",
+          "value" : {
+            "kind" : "expression",
+            "text" : "journal->entries++"
+          }
+        }
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 27,
+            "filePath" : "members.c",
+            "line" : 27
+          },
+          "methodName" : "writer",
+          "receiver" : {
+            "type" : {
+              "_0" : "Journal"
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 28,
+        "filePath" : "members.c",
+        "line" : 25
+      },
+      "modifiers" : [
+        "static"
+      ],
+      "name" : "journal_append",
+      "parameters" : [
+        {
+          "internalName" : "journal",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "internalName" : "line",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "char",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "void"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 31,
+            "filePath" : "members.c",
+            "line" : 31
+          },
+          "op" : "assign",
+          "targetName" : "balance",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "expression",
+            "text" : "balance"
+          }
+        },
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 32,
+            "filePath" : "members.c",
+            "line" : 32
+          },
+          "op" : "assign",
+          "targetName" : "reserve",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "numericLiteral",
+            "text" : "10"
+          }
+        },
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 35,
+            "filePath" : "members.c",
+            "line" : 35
+          },
+          "op" : "compound",
+          "targetName" : "opened",
+          "value" : {
+            "kind" : "expression",
+            "text" : "opened += 1"
+          }
+        }
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 36,
+        "filePath" : "members.c",
+        "line" : 30
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "ledger_init",
+      "parameters" : [
+        {
+          "internalName" : "ledger",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Ledger",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "internalName" : "balance",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "void"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 42,
+            "filePath" : "members.c",
+            "line" : 42
+          },
+          "op" : "compound",
+          "targetName" : "balance",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "expression",
+            "text" : "ledger->balance += amount"
+          }
+        },
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 43,
+            "filePath" : "members.c",
+            "line" : 43
+          },
+          "op" : "compound",
+          "targetName" : "reserve",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "expression",
+            "text" : "ledger->reserve -= amount"
+          }
+        }
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null,
+            null
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 44,
+            "filePath" : "members.c",
+            "line" : 44
+          },
+          "methodName" : "journal_append",
+          "receiver" : {
+            "selfDispatch" : {
+
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 46,
+        "filePath" : "members.c",
+        "line" : 38
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "ledger_deposit",
+      "parameters" : [
+        {
+          "internalName" : "ledger",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Ledger",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "internalName" : "amount",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "int"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+        {
+          "location" : {
+            "column" : 9,
+            "endLine" : 51,
+            "filePath" : "members.c",
+            "line" : 51
+          },
+          "op" : "compound",
+          "targetName" : "reserve",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "expression",
+            "text" : "ledger->reserve++"
+          }
+        },
+        {
+          "location" : {
+            "column" : 9,
+            "endLine" : 54,
+            "filePath" : "members.c",
+            "line" : 54
+          },
+          "op" : "compound",
+          "targetName" : "reserve",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "expression",
+            "text" : "--ledger->reserve"
+          }
+        },
+        {
+          "location" : {
+            "column" : 13,
+            "endLine" : 58,
+            "filePath" : "members.c",
+            "line" : 58
+          },
+          "op" : "assign",
+          "targetName" : "note",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "stringLiteral",
+            "text" : "\"empty\""
+          }
+        },
+        {
+          "location" : {
+            "column" : 13,
+            "endLine" : 61,
+            "filePath" : "members.c",
+            "line" : 61
+          },
+          "op" : "assign",
+          "targetName" : "note",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "nilLiteral",
+            "text" : "NULL"
+          }
+        },
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 70,
+            "filePath" : "members.c",
+            "line" : 70
+          },
+          "op" : "assign",
+          "targetName" : "locked",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "numericLiteral",
+            "text" : "1"
+          }
+        }
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null,
+            null
+          ],
+          "location" : {
+            "column" : 9,
+            "endLine" : 63,
+            "filePath" : "members.c",
+            "line" : 63
+          },
+          "methodName" : "ledger_deposit",
+          "receiver" : {
+            "selfDispatch" : {
+
+            }
+          }
+        },
+        {
+          "arguments" : [
+            null,
+            null
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 66,
+            "filePath" : "members.c",
+            "line" : 66
+          },
+          "methodName" : "journal_append",
+          "receiver" : {
+            "selfDispatch" : {
+
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 71,
+        "filePath" : "members.c",
+        "line" : 48
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "ledger_settle",
+      "parameters" : [
+        {
+          "internalName" : "ledger",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Ledger",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "internalName" : "count",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "void"
+      }
+    }
+  ],
+  "globalVariables" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 19,
+        "filePath" : "members.c",
+        "line" : 19
+      },
+      "modifiers" : [
+        "static"
+      ],
+      "name" : "opened",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "int"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 20,
+        "filePath" : "members.c",
+        "line" : 20
+      },
+      "modifiers" : [
+        "external"
+      ],
+      "name" : "current",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "Ledger",
+        "pointerDepth" : 1
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 21,
+        "filePath" : "members.c",
+        "line" : 21
+      },
+      "modifiers" : [
+        "const"
+      ],
+      "name" : "kTitle",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "char",
+        "pointerDepth" : 1
+      }
+    }
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "members.c"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "c"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Journal",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "struct",
+      "location" : {
+        "column" : 1,
+        "endLine" : 8,
+        "filePath" : "members.c",
+        "line" : 5
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 6,
+            "filePath" : "members.c",
+            "line" : 6
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "entries",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 7,
+            "filePath" : "members.c",
+            "line" : 7
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "writer",
+          "parameters" : [
+            {
+              "internalName" : "line",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "char",
+                "pointerDepth" : 1
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Journal",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Journal"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Ledger",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "struct",
+      "location" : {
+        "column" : 1,
+        "endLine" : 17,
+        "filePath" : "members.c",
+        "line" : 10
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 11,
+            "filePath" : "members.c",
+            "line" : 11
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "journal",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 12,
+            "filePath" : "members.c",
+            "line" : 12
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "archive",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal",
+            "pointerDepth" : 1
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 13,
+            "filePath" : "members.c",
+            "line" : 13
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "balance",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 13,
+            "filePath" : "members.c",
+            "line" : 13
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "reserve",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 14,
+            "filePath" : "members.c",
+            "line" : 14
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "locked",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "unsigned int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 15,
+            "filePath" : "members.c",
+            "line" : 15
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "totals",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "arrayExtents" : [
+              3
+            ],
+            "genericArguments" : [
+
+            ],
+            "isArray" : true,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 16,
+            "filePath" : "members.c",
+            "line" : 16
+          },
+          "modifiers" : [
+            "const"
+          ],
+          "name" : "note",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "char",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Ledger"
+    }
+  ]
+}

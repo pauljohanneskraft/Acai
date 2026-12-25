@@ -1,0 +1,2221 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 12,
+        "endLine" : 66,
+        "filePath" : "edges.ts",
+        "line" : 64
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "connect",
+      "parameters" : [
+        {
+          "internalName" : "from",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Entity"
+          }
+        },
+        {
+          "internalName" : "to",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Entity"
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "Edge"
+      }
+    }
+  ],
+  "globalVariables" : [
+
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "edges.ts"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "typeScript"
+  },
+  "relationships" : [
+    {
+      "kind" : "conformance",
+      "source" : "Visitor",
+      "target" : "Entity"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "Visitor",
+      "target" : "Iterable"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "Tree",
+      "target" : "Entity"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "Grid",
+      "target" : "Tree"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "Mixed",
+      "target" : "Graph.Layout.Grid"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "Mixed",
+      "target" : "Visitor"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "Mixed",
+      "target" : "Entity"
+    }
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        }
+      ],
+      "id" : "Index",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Record<string, Array<Tree<T>>>"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 8,
+        "endLine" : 3,
+        "filePath" : "edges.ts",
+        "line" : 3
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Index",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Index"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Id",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "string | number"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 8,
+        "endLine" : 4,
+        "filePath" : "edges.ts",
+        "line" : 4
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Id",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Id"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Shape",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "{ kind: \"circle\"; radius: number } | { kind: \"square\"; side: number }"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 8,
+        "endLine" : 5,
+        "filePath" : "edges.ts",
+        "line" : 5
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Shape",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Shape"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        }
+      ],
+      "id" : "Partialised",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "{ [K in keyof T]?: T[K] }"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 8,
+        "endLine" : 6,
+        "filePath" : "edges.ts",
+        "line" : 6
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Partialised",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Partialised"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        }
+      ],
+      "id" : "Unwrapped",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "T extends Promise<infer U> ? U : never"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 8,
+        "endLine" : 7,
+        "filePath" : "edges.ts",
+        "line" : 7
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Unwrapped",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Unwrapped"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+            {
+              "kind" : "conformance",
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Id"
+              }
+            }
+          ],
+          "name" : "K"
+        }
+      ],
+      "id" : "Entity",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "interface",
+      "location" : {
+        "column" : 8,
+        "endLine" : 13,
+        "filePath" : "edges.ts",
+        "line" : 9
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 10,
+            "filePath" : "edges.ts",
+            "line" : 10
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "id",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "K"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 11,
+            "filePath" : "edges.ts",
+            "line" : 11
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "label",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "string"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Entity",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Entity"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        },
+        {
+          "constraints" : [
+
+          ],
+          "name" : "R"
+        }
+      ],
+      "id" : "Visitor",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Entity"
+        },
+        {
+          "genericArguments" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "T"
+            }
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Iterable"
+        }
+      ],
+      "kind" : "interface",
+      "location" : {
+        "column" : 8,
+        "endLine" : 20,
+        "filePath" : "edges.ts",
+        "line" : 15
+      },
+      "members" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "modifiers" : [
+
+          ],
+          "name" : "call",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "R"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "modifiers" : [
+
+          ],
+          "name" : "new",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              },
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "R"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Visitor"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 18,
+            "filePath" : "edges.ts",
+            "line" : 18
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "visit",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "R"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 19,
+            "filePath" : "edges.ts",
+            "line" : 19
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "fallback",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "(value: T) => R"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Visitor",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Visitor"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+        {
+          "associatedValues" : [
+
+          ],
+          "name" : "Up",
+          "rawValue" : "1"
+        },
+        {
+          "associatedValues" : [
+
+          ],
+          "name" : "Down"
+        }
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Direction",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "enum",
+      "location" : {
+        "column" : 8,
+        "endLine" : 25,
+        "filePath" : "edges.ts",
+        "line" : 22
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Direction",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Direction"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        },
+        {
+          "constraints" : [
+            {
+              "kind" : "conformance",
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "keyof T"
+              }
+            }
+          ],
+          "name" : "K"
+        }
+      ],
+      "id" : "Tree",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Entity"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 8,
+        "endLine" : 50,
+        "filePath" : "edges.ts",
+        "line" : 27
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "<string>\"tree\""
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 29,
+            "filePath" : "edges.ts",
+            "line" : 29
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "id",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "string"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "isSpeculative" : true,
+              "location" : {
+                "column" : 45,
+                "endLine" : 30,
+                "filePath" : "edges.ts",
+                "line" : 30
+              },
+              "methodName" : "Map",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Map"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "new Map()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 30,
+            "filePath" : "edges.ts",
+            "line" : 30
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "children",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Map"
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "string"
+              },
+              {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "T"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Tree"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Array"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Map"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "nilLiteral",
+            "text" : "null"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 31,
+            "filePath" : "edges.ts",
+            "line" : 31
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "pair",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "[left: T, right?: T] | null"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 32,
+            "filePath" : "edges.ts",
+            "line" : 32
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "pick",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "T[K] | undefined"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 33,
+            "filePath" : "edges.ts",
+            "line" : 33
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "remote",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Remote.Handle<T> | undefined"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 35,
+            "filePath" : "edges.ts",
+            "line" : 35
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 36,
+            "filePath" : "edges.ts",
+            "line" : 36
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            },
+            {
+              "internalName" : "position",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "number"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 37,
+            "filePath" : "edges.ts",
+            "line" : 37
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            },
+            {
+              "internalName" : "position",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "number"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 16,
+                "endLine" : 40,
+                "filePath" : "edges.ts",
+                "line" : 40
+              },
+              "methodName" : "Tree",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Tree"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+                {
+                  "kind" : "conformance",
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "object"
+                  }
+                }
+              ],
+              "name" : "R"
+            }
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 41,
+            "filePath" : "edges.ts",
+            "line" : 39
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "map",
+          "parameters" : [
+            {
+              "internalName" : "change",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "(value: T) => R"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "R",
+            "Tree"
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "R"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Tree"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 45,
+            "filePath" : "edges.ts",
+            "line" : 43
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "isLeaf",
+          "parameters" : [
+            {
+              "internalName" : "this",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            },
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "unknown"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "Tree",
+            "other"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "other is Tree<T>"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "class {         depth = 0;     }"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 49,
+            "filePath" : "edges.ts",
+            "line" : 47
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "Builder",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "depth"
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tree",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Tree"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Graph",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "module",
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Graph",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "Graph.Edge",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "interface",
+          "location" : {
+            "column" : 12,
+            "endLine" : 56,
+            "filePath" : "edges.ts",
+            "line" : 53
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 54,
+                "filePath" : "edges.ts",
+                "line" : 54
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "from",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Entity"
+              }
+            },
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 55,
+                "filePath" : "edges.ts",
+                "line" : 55
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "to",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Entity"
+              }
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Edge",
+          "namespace" : "Graph",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "Graph.Edge"
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "Graph.Layout",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "module",
+          "members" : [
+
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Layout",
+          "namespace" : "Graph",
+          "nestedTypes" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "associatedTypes" : [
+
+              ],
+              "enumCases" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "id" : "Graph.Layout.Grid",
+              "inheritedTypes" : [
+                {
+                  "genericArguments" : [
+
+                  ],
+                  "isArray" : false,
+                  "isOptional" : false,
+                  "name" : "Tree"
+                }
+              ],
+              "kind" : "class",
+              "location" : {
+                "column" : 16,
+                "endLine" : 61,
+                "filePath" : "edges.ts",
+                "line" : 59
+              },
+              "members" : [
+                {
+                  "accessLevel" : "public",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "initialValue" : {
+                    "kind" : "numericLiteral",
+                    "text" : "1"
+                  },
+                  "isComputed" : false,
+                  "kind" : "property",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 60,
+                    "filePath" : "edges.ts",
+                    "line" : 60
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "columns",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "number"
+                  }
+                }
+              ],
+              "modifiers" : [
+
+              ],
+              "name" : "Grid",
+              "namespace" : "Layout",
+              "nestedTypes" : [
+
+              ],
+              "qualifiedName" : "Graph.Layout.Grid"
+            }
+          ],
+          "qualifiedName" : "Graph.Layout"
+        }
+      ],
+      "qualifiedName" : "Graph"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "\"remote\"",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "module",
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "\"remote\"",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "\"remote\".Handle",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "interface",
+          "location" : {
+            "column" : 12,
+            "endLine" : 72,
+            "filePath" : "edges.ts",
+            "line" : 70
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 71,
+                "filePath" : "edges.ts",
+                "line" : 71
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "url",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "string"
+              }
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Handle",
+          "namespace" : "\"remote\"",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "\"remote\".Handle"
+        }
+      ],
+      "qualifiedName" : "\"remote\""
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Mixed",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Graph.Layout.Grid"
+        },
+        {
+          "genericArguments" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "string"
+            },
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "number"
+            }
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Visitor"
+        },
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Entity"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 8,
+        "endLine" : 77,
+        "filePath" : "edges.ts",
+        "line" : 75
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 76,
+            "filePath" : "edges.ts",
+            "line" : 76
+          },
+          "modifiers" : [
+            "abstract"
+          ],
+          "name" : "visit",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "string"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "number"
+          }
+        }
+      ],
+      "modifiers" : [
+        "abstract"
+      ],
+      "name" : "Mixed",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Mixed"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+        {
+          "name" : "default"
+        }
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "default",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 16,
+        "endLine" : 81,
+        "filePath" : "edges.ts",
+        "line" : 79
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "booleanLiteral",
+            "text" : "true"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 80,
+            "filePath" : "edges.ts",
+            "line" : 80
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "anonymous",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "boolean"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "default",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "default"
+    }
+  ]
+}

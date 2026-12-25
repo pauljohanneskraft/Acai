@@ -11,6 +11,7 @@ struct NodeKindCorpus {
         let grammars: [String: TreeSitterGrammar]
         let parser: any CodeParser
         let inventory: NodeKindInventory
+        var preprocess: @Sendable (String) -> String = { $0 }
 
         var description: String { stem }
     }
@@ -80,6 +81,7 @@ struct NodeKindCorpus {
             .appendingPathComponent("Features")
         let fixtures = roots.flatMap { files(in: $0) }
             .filter { extensions.contains($0.pathExtension.lowercased()) }
+            .filter { $0.pathExtension.lowercased() != "h" || headerLanguage(of: $0) == plugin.parser.language }
         let snippets = subdirectories(of: contractFeatures).flatMap { files(in: $0) }
             .filter { extensions.contains($0.pathExtension.lowercased()) }
             .filter { $0.deletingPathExtension().lastPathComponent == plugin.stem }
@@ -94,7 +96,7 @@ struct NodeKindCorpus {
             throw Failure.grammarUnavailable(stem: plugin.stem, fileExtension: fileExtension)
         }
         let text = try String(contentsOf: source.url, encoding: .utf8)
-        guard let parser = grammar.makeParser(), let tree = parser.parse(text), let root = tree.rootNode else {
+        guard let parser = grammar.makeParser(), let tree = parser.parse(plugin.preprocess(text)), let root = tree.rootNode else {
             throw Failure.unparsable(fileName: source.fileName)
         }
         let context = SourceFileContext(source: text, fileName: source.fileName)
@@ -104,6 +106,11 @@ struct NodeKindCorpus {
     func declarations(of source: Source, plugin: Plugin) throws -> DeclarationIndex {
         let text = try String(contentsOf: source.url, encoding: .utf8)
         return DeclarationIndex(artifact: plugin.parser.parse(source: text, fileName: source.fileName))
+    }
+
+    private func headerLanguage(of url: URL) -> CodeArtifact.SourceLanguage? {
+        guard let source = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        return CCodeParser().parse(source: source, fileName: url.lastPathComponent).metadata.sourceLanguage
     }
 
     private func files(in directory: URL) -> [URL] {

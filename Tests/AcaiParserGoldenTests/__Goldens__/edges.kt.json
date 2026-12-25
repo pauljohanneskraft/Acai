@@ -1,0 +1,2630 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "cyclomaticComplexity" : 1,
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        }
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 82,
+        "filePath" : "edges.kt",
+        "line" : 82
+      },
+      "modifiers" : [
+        "inline"
+      ],
+      "name" : "firstOf",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : true,
+        "name" : "T"
+      }
+    }
+  ],
+  "globalVariables" : [
+
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "edges.kt"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "kotlin"
+  },
+  "relationships" : [
+    {
+      "kind" : "inheritance",
+      "source" : "com.example.graph.Shape.Empty",
+      "target" : "com.example.graph.Shape"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "com.example.graph.Shape.Group",
+      "target" : "com.example.graph.Shape"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "com.example.graph.Shape.Group",
+      "target" : "com.example.graph.Entity"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "com.example.graph.Planet",
+      "target" : "com.example.graph.Entity"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "com.example.graph.Planet.EARTH",
+      "target" : "com.example.graph.Planet"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "com.example.graph.Planet.MARS",
+      "target" : "com.example.graph.Planet"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "com.example.graph.Leaf",
+      "target" : "Tree"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "com.example.graph.Leaf",
+      "target" : "com.example.graph.Tree.Listener"
+    },
+    {
+      "kind" : "extension",
+      "source" : "depth",
+      "target" : "Tree"
+    },
+    {
+      "kind" : "extension",
+      "source" : "firstOf",
+      "target" : "List"
+    }
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T"
+        }
+      ],
+      "id" : "com.example.graph.Index",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "String"
+            },
+            {
+              "genericArguments" : [
+                {
+                  "genericArguments" : [
+                    {
+                      "genericArguments" : [
+
+                      ],
+                      "isArray" : false,
+                      "isOptional" : false,
+                      "name" : "T"
+                    }
+                  ],
+                  "isArray" : false,
+                  "isOptional" : false,
+                  "name" : "Tree"
+                }
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "List"
+            }
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Map"
+        }
+      ],
+      "kind" : "typeAlias",
+      "location" : {
+        "column" : 1,
+        "endLine" : 3,
+        "filePath" : "edges.kt",
+        "line" : 3
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Index",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Index"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Tracked",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "annotation",
+      "location" : {
+        "column" : 1,
+        "endLine" : 5,
+        "filePath" : "edges.kt",
+        "line" : 5
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "label",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 25,
+            "endLine" : 5,
+            "filePath" : "edges.kt",
+            "line" : 5
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "init",
+          "parameters" : [
+            {
+              "internalName" : "label",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tracked",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Tracked"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "T",
+          "variance" : "contravariant"
+        },
+        {
+          "constraints" : [
+
+          ],
+          "name" : "R",
+          "variance" : "covariant"
+        }
+      ],
+      "id" : "com.example.graph.Visitor",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "interface",
+      "location" : {
+        "column" : 1,
+        "endLine" : 9,
+        "filePath" : "edges.kt",
+        "line" : 7
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 8,
+            "filePath" : "edges.kt",
+            "line" : 8
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "visit",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "R"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Visitor",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Visitor"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Entity",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "interface",
+      "location" : {
+        "column" : 1,
+        "endLine" : 13,
+        "filePath" : "edges.kt",
+        "line" : 11
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 12,
+            "filePath" : "edges.kt",
+            "line" : 12
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "id",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Entity",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Entity"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+            {
+              "kind" : "conformance",
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Comparable"
+              }
+            }
+          ],
+          "name" : "T"
+        }
+      ],
+      "id" : "com.example.graph.Tree",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 48,
+        "filePath" : "edges.kt",
+        "line" : 15
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "nilLiteral",
+            "text" : "null"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 16,
+            "filePath" : "edges.kt",
+            "line" : 16
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "value",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "T"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 48,
+                "endLine" : 17,
+                "filePath" : "edges.kt",
+                "line" : 17
+              },
+              "methodName" : "mapOf",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "mapOf()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 17,
+            "filePath" : "edges.kt",
+            "line" : 17
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "children",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "mapOf"
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              },
+              {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "T"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Tree"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "List"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Map"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "nilLiteral",
+            "text" : "null"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 18,
+            "filePath" : "edges.kt",
+            "line" : 18
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "pinned",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              },
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "T"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "Entry"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "nilLiteral",
+            "text" : "null"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 19,
+            "filePath" : "edges.kt",
+            "line" : 19
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "transform",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "(T, Int) -> Tree<T>"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+
+              ],
+              "name" : "R"
+            }
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 39,
+            "filePath" : "edges.kt",
+            "line" : 39
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "accept",
+          "parameters" : [
+            {
+              "internalName" : "visitor",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  },
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "R"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Visitor"
+              }
+            },
+            {
+              "internalName" : "fallback",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "(T) -> R"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "R"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 89,
+                "endLine" : 41,
+                "filePath" : "edges.kt",
+                "line" : 41
+              },
+              "methodName" : "mapOf",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 102,
+                "endLine" : 41,
+                "filePath" : "edges.kt",
+                "line" : 41
+              },
+              "name" : "value"
+            }
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+                {
+                  "kind" : "conformance",
+                  "type" : {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "K"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Comparable"
+                  }
+                }
+              ],
+              "name" : "K"
+            },
+            {
+              "constraints" : [
+                {
+                  "kind" : "conformance",
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Entity"
+                  }
+                }
+              ],
+              "name" : "V"
+            }
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 41,
+            "filePath" : "edges.kt",
+            "line" : 41
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "index",
+          "parameters" : [
+            {
+              "internalName" : "key",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "K"
+              }
+            },
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "V"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "key",
+            "mapOf",
+            "to",
+            "value"
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "K"
+              },
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "V"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Map"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 43,
+            "filePath" : "edges.kt",
+            "line" : 43
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 45,
+            "filePath" : "edges.kt",
+            "line" : 45
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            },
+            {
+              "internalName" : "position",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 47,
+            "filePath" : "edges.kt",
+            "line" : 47
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "plus",
+          "parameters" : [
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "other"
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Tree"
+          }
+        }
+      ],
+      "modifiers" : [
+        "open"
+      ],
+      "name" : "Tree",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+                {
+                  "kind" : "conformance",
+                  "type" : {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "T"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Comparable"
+                  }
+                }
+              ],
+              "name" : "T"
+            }
+          ],
+          "id" : "com.example.graph.Tree.Builder",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "class",
+          "location" : {
+            "column" : 5,
+            "endLine" : 33,
+            "filePath" : "edges.kt",
+            "line" : 21
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "initialValue" : {
+                "kind" : "nilLiteral",
+                "text" : "null"
+              },
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 22,
+                "filePath" : "edges.kt",
+                "line" : 22
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "root",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "Tree"
+              }
+            },
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "cyclomaticComplexity" : 1,
+              "fieldReads" : [
+                {
+                  "location" : {
+                    "column" : 33,
+                    "endLine" : 32,
+                    "filePath" : "edges.kt",
+                    "line" : 32
+                  },
+                  "name" : "root"
+                }
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 32,
+                "filePath" : "edges.kt",
+                "line" : 32
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "build",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+                "root"
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Builder",
+          "namespace" : "com.example.graph.Tree",
+          "nestedTypes" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "associatedTypes" : [
+
+              ],
+              "enumCases" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "id" : "com.example.graph.Tree.Builder.Cursor",
+              "inheritedTypes" : [
+
+              ],
+              "kind" : "class",
+              "location" : {
+                "column" : 9,
+                "endLine" : 28,
+                "filePath" : "edges.kt",
+                "line" : 24
+              },
+              "members" : [
+                {
+                  "accessLevel" : "public",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "initialValue" : {
+                    "kind" : "numericLiteral",
+                    "text" : "0"
+                  },
+                  "isComputed" : false,
+                  "kind" : "property",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 25,
+                    "filePath" : "edges.kt",
+                    "line" : 25
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "depth",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Int"
+                  }
+                },
+                {
+                  "accessLevel" : "public",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "cyclomaticComplexity" : 1,
+                  "fieldReads" : [
+                    {
+                      "location" : {
+                        "column" : 34,
+                        "endLine" : 27,
+                        "filePath" : "edges.kt",
+                        "line" : 27
+                      },
+                      "name" : "depth"
+                    }
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "isComputed" : false,
+                  "kind" : "method",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 27,
+                    "filePath" : "edges.kt",
+                    "line" : 27
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "descend",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+                    "depth"
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Int"
+                  }
+                }
+              ],
+              "modifiers" : [
+                "inner"
+              ],
+              "name" : "Cursor",
+              "namespace" : "com.example.graph.Tree.Builder",
+              "nestedTypes" : [
+
+              ],
+              "qualifiedName" : "com.example.graph.Tree.Builder.Cursor"
+            },
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "associatedTypes" : [
+
+              ],
+              "enumCases" : [
+                {
+                  "associatedValues" : [
+
+                  ],
+                  "location" : {
+                    "column" : 32,
+                    "endLine" : 30,
+                    "filePath" : "edges.kt",
+                    "line" : 30
+                  },
+                  "name" : "UP"
+                },
+                {
+                  "associatedValues" : [
+
+                  ],
+                  "location" : {
+                    "column" : 36,
+                    "endLine" : 30,
+                    "filePath" : "edges.kt",
+                    "line" : 30
+                  },
+                  "name" : "DOWN"
+                }
+              ],
+              "genericParameters" : [
+
+              ],
+              "id" : "com.example.graph.Tree.Builder.Direction",
+              "inheritedTypes" : [
+
+              ],
+              "kind" : "enum",
+              "location" : {
+                "column" : 9,
+                "endLine" : 30,
+                "filePath" : "edges.kt",
+                "line" : 30
+              },
+              "members" : [
+
+              ],
+              "modifiers" : [
+
+              ],
+              "name" : "Direction",
+              "namespace" : "com.example.graph.Tree.Builder",
+              "nestedTypes" : [
+
+              ],
+              "qualifiedName" : "com.example.graph.Tree.Builder.Direction"
+            }
+          ],
+          "qualifiedName" : "com.example.graph.Tree.Builder"
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "com.example.graph.Tree.Listener",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "interface",
+          "location" : {
+            "column" : 5,
+            "endLine" : 37,
+            "filePath" : "edges.kt",
+            "line" : 35
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 36,
+                "filePath" : "edges.kt",
+                "line" : 36
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "changed",
+              "parameters" : [
+                {
+                  "internalName" : "tree",
+                  "isVariadic" : false,
+                  "modifiers" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Tree"
+                  }
+                }
+              ],
+              "referencedTypeNames" : [
+
+              ]
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Listener",
+          "namespace" : "com.example.graph.Tree",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "com.example.graph.Tree.Listener"
+        }
+      ],
+      "qualifiedName" : "com.example.graph.Tree"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Shape",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 57,
+        "filePath" : "edges.kt",
+        "line" : 50
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+        "sealed"
+      ],
+      "name" : "Shape",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "com.example.graph.Shape.Empty",
+          "inheritedTypes" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "com.example.graph.Shape"
+            }
+          ],
+          "kind" : "object",
+          "location" : {
+            "column" : 5,
+            "endLine" : 51,
+            "filePath" : "edges.kt",
+            "line" : 51
+          },
+          "members" : [
+
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Empty",
+          "namespace" : "com.example.graph.Shape",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "com.example.graph.Shape.Empty"
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "com.example.graph.Shape.Group",
+          "inheritedTypes" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "com.example.graph.Shape"
+            },
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "com.example.graph.Entity"
+            }
+          ],
+          "kind" : "class",
+          "location" : {
+            "column" : 5,
+            "endLine" : 56,
+            "filePath" : "edges.kt",
+            "line" : 53
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "initialValue" : {
+                "kind" : "stringLiteral",
+                "text" : "\"group\""
+              },
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 54,
+                "filePath" : "edges.kt",
+                "line" : 54
+              },
+              "modifiers" : [
+                "override",
+                "readonly"
+              ],
+              "name" : "id",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            },
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+                {
+                  "arguments" : [
+
+                  ],
+                  "location" : {
+                    "column" : 36,
+                    "endLine" : 55,
+                    "filePath" : "edges.kt",
+                    "line" : 55
+                  },
+                  "methodName" : "listOf",
+                  "receiver" : {
+                    "selfDispatch" : {
+
+                    }
+                  }
+                }
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "initialValue" : {
+                "kind" : "expression",
+                "text" : "listOf()"
+              },
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 55,
+                "filePath" : "edges.kt",
+                "line" : 55
+              },
+              "modifiers" : [
+                "readonly"
+              ],
+              "name" : "members",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+                "listOf"
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Shape"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "List"
+              }
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Group",
+          "namespace" : "com.example.graph.Shape",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "com.example.graph.Shape.Group"
+        }
+      ],
+      "qualifiedName" : "com.example.graph.Shape"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+        {
+          "associatedValues" : [
+
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 62,
+            "filePath" : "edges.kt",
+            "line" : 60
+          },
+          "name" : "EARTH"
+        },
+        {
+          "associatedValues" : [
+
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 65,
+            "filePath" : "edges.kt",
+            "line" : 63
+          },
+          "name" : "MARS"
+        }
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Planet",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "com.example.graph.Entity"
+        }
+      ],
+      "kind" : "enum",
+      "location" : {
+        "column" : 1,
+        "endLine" : 70,
+        "filePath" : "edges.kt",
+        "line" : 59
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "stringLiteral",
+            "text" : "\"planet\""
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 67,
+            "filePath" : "edges.kt",
+            "line" : 67
+          },
+          "modifiers" : [
+            "override",
+            "readonly"
+          ],
+          "name" : "id",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 69,
+            "filePath" : "edges.kt",
+            "line" : 69
+          },
+          "modifiers" : [
+            "abstract"
+          ],
+          "name" : "gravity",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Double"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Planet",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "com.example.graph.Planet.EARTH",
+          "inheritedTypes" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "com.example.graph.Planet"
+            }
+          ],
+          "kind" : "class",
+          "location" : {
+            "column" : 5,
+            "endLine" : 62,
+            "filePath" : "edges.kt",
+            "line" : 60
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "cyclomaticComplexity" : 1,
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 61,
+                "filePath" : "edges.kt",
+                "line" : 61
+              },
+              "modifiers" : [
+                "override"
+              ],
+              "name" : "gravity",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Double"
+              }
+            }
+          ],
+          "modifiers" : [
+            "static",
+            "final"
+          ],
+          "name" : "EARTH",
+          "namespace" : "com.example.graph.Planet",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "com.example.graph.Planet.EARTH"
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "com.example.graph.Planet.MARS",
+          "inheritedTypes" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "com.example.graph.Planet"
+            }
+          ],
+          "kind" : "class",
+          "location" : {
+            "column" : 5,
+            "endLine" : 65,
+            "filePath" : "edges.kt",
+            "line" : 63
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "cyclomaticComplexity" : 1,
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 64,
+                "filePath" : "edges.kt",
+                "line" : 64
+              },
+              "modifiers" : [
+                "override"
+              ],
+              "name" : "gravity",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Double"
+              }
+            }
+          ],
+          "modifiers" : [
+            "static",
+            "final"
+          ],
+          "name" : "MARS",
+          "namespace" : "com.example.graph.Planet",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "com.example.graph.Planet.MARS"
+        }
+      ],
+      "qualifiedName" : "com.example.graph.Planet"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Leaf",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "String"
+            }
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Tree"
+        },
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "com.example.graph.Tree.Listener"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 78,
+        "filePath" : "edges.kt",
+        "line" : 72
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 73,
+            "filePath" : "edges.kt",
+            "line" : 73
+          },
+          "modifiers" : [
+            "override"
+          ],
+          "name" : "changed",
+          "parameters" : [
+            {
+              "internalName" : "tree",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Leaf",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "com.example.graph.Leaf.Factory",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "object",
+          "location" : {
+            "column" : 5,
+            "endLine" : 77,
+            "filePath" : "edges.kt",
+            "line" : 75
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+                {
+                  "arguments" : [
+
+                  ],
+                  "isConstruction" : true,
+                  "location" : {
+                    "column" : 30,
+                    "endLine" : 76,
+                    "filePath" : "edges.kt",
+                    "line" : 76
+                  },
+                  "methodName" : "Leaf",
+                  "receiver" : {
+                    "type" : {
+                      "_0" : "Leaf"
+                    }
+                  }
+                }
+              ],
+              "cyclomaticComplexity" : 1,
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 76,
+                "filePath" : "edges.kt",
+                "line" : 76
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "create",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+                "Leaf"
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Leaf"
+              }
+            }
+          ],
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "Factory",
+          "namespace" : "com.example.graph.Leaf",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "com.example.graph.Leaf.Factory"
+        }
+      ],
+      "qualifiedName" : "com.example.graph.Leaf"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "extensionOf" : "Tree",
+      "genericParameters" : [
+
+      ],
+      "id" : "extension.com.example.graph.Tree.depth",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "extension",
+      "location" : {
+        "column" : 1,
+        "endLine" : 80,
+        "filePath" : "edges.kt",
+        "line" : 80
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+                {
+                  "kind" : "conformance",
+                  "type" : {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "T"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Comparable"
+                  }
+                }
+              ],
+              "name" : "T"
+            }
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 1,
+            "endLine" : 80,
+            "filePath" : "edges.kt",
+            "line" : 80
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "depth",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tree",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Tree"
+    }
+  ]
+}

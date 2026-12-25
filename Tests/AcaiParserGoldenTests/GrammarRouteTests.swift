@@ -33,7 +33,8 @@ struct GrammarRouteTests {
         "ipp": ["edges.cpp"], "tpp": ["edges.cpp"]
     ]
 
-    @Test("every claimed extension reproduces the golden of its grammar", arguments: routes)
+    @Test("every claimed extension reproduces the golden of its grammar",
+          .enabled(if: !ParserGoldenCorpus().isRecording), arguments: routes)
     func routeReachesPinnedGrammar(route: Route) throws {
         let corpus = ParserGoldenCorpus()
         let pinned = try #require(
