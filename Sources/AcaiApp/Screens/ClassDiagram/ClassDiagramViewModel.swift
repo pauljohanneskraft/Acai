@@ -238,30 +238,16 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
 
     /// Called when actual rendered sizes are reported via preference keys.
     func updateMeasuredSizes(_ measured: [String: CGSize]) {
-        // Laying out again after a purge would discard the positions the user dragged nodes to.
-        if measurementPass > 0, nodeSizes.isEmpty {
-            nodeSizes = measured
-            return
+        let changed = measured.filter { id, size in
+            guard let existing = nodeSizes[id] else { return true }
+            return abs(existing.width - size.width) > 2 || abs(existing.height - size.height) > 2
         }
-        var changed = false
-        for (id, size) in measured {
-            if let existing = nodeSizes[id] {
-                let dx = abs(existing.width - size.width)
-                let dy = abs(existing.height - size.height)
-                if dx > 2 || dy > 2 {
-                    nodeSizes[id] = size
-                    changed = true
-                }
-            } else {
-                nodeSizes[id] = size
-                changed = true
-            }
-        }
-        if changed && !hasPerformedMeasuredLayout {
-            hasPerformedMeasuredLayout = true
-            if restoredPositions == nil || restoredPositions!.isEmpty {
-                performLayout()
-            }
+        guard !changed.isEmpty else { return }
+        nodeSizes.merge(changed) { $1 }
+        guard !hasPerformedMeasuredLayout else { return }
+        hasPerformedMeasuredLayout = true
+        if restoredPositions?.isEmpty ?? true {
+            performLayout()
         }
     }
 
@@ -434,6 +420,8 @@ extension ClassDiagramViewModel {
 
     private func purgeMeasuredSizes() {
         measurementPass += 1
+        // Measuring the same nodes again must not discard the positions the user dragged them to.
+        if !hasPerformedMeasuredLayout { hasPerformedMeasuredLayout = true }
         nodeSizes = [:]
     }
 }

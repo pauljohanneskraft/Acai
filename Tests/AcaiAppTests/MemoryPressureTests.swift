@@ -153,11 +153,25 @@ struct MemoryPressureTests {
         #expect(classDiagram.nodePosition("A") == dragged)
     }
 
-    @Test func aNewPassReportsUnchangedSizesAgain() {
-        var reported = NodeSizePreferenceKey.Measurements(pass: 1, sizes: ["A": CGSize(width: 1, height: 2)])
-        NodeSizePreferenceKey.reduce(value: &reported) { .init(pass: 1, sizes: ["B": CGSize(width: 3, height: 4)]) }
+    @Test func aTextSizeChangeAfterAPurgeLaysOutAgain() {
+        let classDiagram = makeClassDiagram()
+        let outdated = CGPoint(x: 1_234, y: 987)
+        classDiagram.moveNode("A", to: outdated)
 
-        #expect(reported.sizes.keys.sorted() == ["A", "B"])
-        #expect(reported != .init(pass: 0, sizes: reported.sizes))
+        pressure.post()
+        classDiagram.updateDynamicTypeSize(.xxxLarge)
+        classDiagram.updateMeasuredSizes(measured)
+
+        #expect(classDiagram.nodePosition("A") != outdated)
+    }
+
+    @Test func aNewPassReportsUnchangedSizesAgain() {
+        var reported = NodeSizePreferenceKey.defaultValue
+        for (id, size) in measured {
+            NodeSizePreferenceKey.reduce(value: &reported) { .init(pass: 1, sizes: [id: size]) }
+        }
+
+        #expect(reported.sizes == measured)
+        #expect(reported != .init(pass: 0, sizes: measured))
     }
 }
