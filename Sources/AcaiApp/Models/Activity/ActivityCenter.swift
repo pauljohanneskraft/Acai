@@ -1,3 +1,4 @@
+import AcaiAppModel
 import Foundation
 import Observation
 
@@ -15,6 +16,8 @@ final class ActivityCenter {
 
     /// Where a failed ledger write is reported.
     @ObservationIgnored var onPersistenceFailure: (@MainActor (any Error) -> Void)?
+    @ObservationIgnored var notifier: OperationNotifier?
+    @ObservationIgnored var locateCodebase: (@MainActor (UUID) -> (projectID: UUID, name: String)?)?
 
     private let store: InterruptedOperationStore?
     private let backgroundTask: (any BackgroundTaskAsserting)?
@@ -105,15 +108,48 @@ final class ActivityCenter {
                 begin(InterruptedOperationRecord(
                     id: id, kind: kind, resumption: resumption, startedAt: registered.startedAt))
             }
-            var succeeded = false
+            let notifiable = resumption.flatMap { self.notifiable($0) }
+            if let notifiable {
+                notifier?.started(notifiable)
+            }
+            var outcome: OperationCompletionNotice.Outcome?
             defer {
                 operations.removeAll { $0.id == id }
-                end(id, succeeded: succeeded)
+                end(id, succeeded: outcome == .succeeded)
+                if let notifiable {
+                    notifier?.finished(notifiable, outcome: outcome)
+                }
             }
-            let result = try await awaitCancellable(task)
-            succeeded = result != nil
-            return result
+            do {
+                let result = try await awaitCancellable(task)
+                outcome = result == nil ? nil : .succeeded
+                return result
+            } catch {
+                outcome = .failed
+                throw error
+            }
         }
+    }
+
+    /// What a resumable operation announces when it ends; `nil` for work too short to leave during.
+    private func notifiable(_ resumption: InterruptedOperationRecord.Resumption) -> NotifiableOperation? {
+        switch resumption {
+        case .reindex(let codebaseID):
+            return notifiable(.reindex, codebaseID: codebaseID)
+        case .exportAtlas(let codebaseID):
+            return notifiable(.exportAtlas, codebaseID: codebaseID)
+        case .clone(let request):
+            return NotifiableOperation(
+                work: .clone, projectID: request.projectID, codebaseID: request.codebaseID, codebaseName: request.name)
+        case .pull, .switchRef:
+            return nil
+        }
+    }
+
+    private func notifiable(_ work: NotifiableOperation.Work, codebaseID: UUID) -> NotifiableOperation? {
+        guard let codebase = locateCodebase?(codebaseID) else { return nil }
+        return NotifiableOperation(
+            work: work, projectID: codebase.projectID, codebaseID: codebaseID, codebaseName: codebase.name)
     }
 
     private func awaitCancellable<T: Sendable>(_ task: Task<T, any Error>) async throws -> T? {

@@ -146,6 +146,24 @@ project, codebase or diagram's context menu (or **File › Copy Link**, ⌥⌘C,
 selected) puts its address on the clipboard. If a link names something that has since been deleted,
 or isn't an Açaí link at all, the app says so and stays where it was.
 
+## Notifications
+
+Indexing a large codebase, cloning a remote and exporting an atlas each tell you how they went if
+the app is no longer in front of you when they end. On macOS that work keeps running while you are
+in another app. On iOS and iPadOS the system gives the app a short time to finish after you leave it.
+Work that needs longer is stopped without a notification, and the app offers to run it again when
+you return.
+The notification names the codebase and says in words whether the work finished or failed; acting
+on it opens that codebase at `acai://codebase/<id>`, the same address **Copy Link** gives you. A
+clone that failed added no codebase, so its notification opens the project instead. Adding a remote
+clones it and then indexes it, and announces that once.
+
+Nothing is announced while you are looking at the app — the activity list already shows it — and
+nothing notifies you about work you cancelled. The app asks for permission when the first such
+operation starts, never at launch, and asks only once: if you refuse, it stops asking and says
+nothing. A local notification needs no entitlement of its own on either platform, so the app
+declares none.
+
 ## Windows
 
 On macOS, **Open in New Window** in a project, codebase or diagram's context menu (or **File › Open
