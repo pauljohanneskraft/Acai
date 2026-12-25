@@ -30,6 +30,7 @@ public struct AcaiRootScene: Scene {
             UITextField.appearance().tintColor = .clear
             // The simulator can deliver one animation's start twice, so XCTest's idle check never settles.
             UIView.setAnimationsEnabled(false)
+            _ = UITestTouchReporter.app
         }
         #endif
     }
