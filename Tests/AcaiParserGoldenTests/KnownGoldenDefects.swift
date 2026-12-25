@@ -25,7 +25,7 @@ struct KnownGoldenDefects {
         .init(fileName: "Members.swift", defect: "a read of a property without a written type is dropped", issue: 668) {
             try $0.member("deposit", of: "Ledger").reads("journal")
         },
-        .init(fileName: "Members.swift", defect: "a closure parameter named like a method counts as a call", issue: 668) {
+        .init(fileName: "Members.swift", defect: "a closure parameter named like a method is a call", issue: 668) {
             try !$0.member("settle", of: "Ledger").callSites.contains { $0.methodName == "total" }
         },
         .init(fileName: "Members.swift", defect: "a subscript parameter gets an argument label", issue: 668) {
