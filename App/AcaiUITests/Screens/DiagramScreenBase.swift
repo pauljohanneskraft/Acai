@@ -83,7 +83,6 @@ class DiagramScreenBase {
         var lastOffset: CGFloat?
         #endif
         for _ in 0..<8 {
-            SystemBanners().dismiss(file: file, line: line)
             guard element.appears(within: .uiTransition / 8) else {
                 settingsContent.swipeUp()
                 continue

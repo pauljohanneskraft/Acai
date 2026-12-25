@@ -29,7 +29,7 @@ struct AsyncOperation {
         detail: @MainActor () -> String = { "" },
         file: StaticString = #filePath, line: UInt = #line
     ) {
-        guard outcome.waitForExistence(timeout: timeout) else {
+        guard outcome.appears(within: timeout) else {
             XCTFail(
                 "\(description) never finished (still loading: \(loading.exists))\(detail())",
                 file: file, line: line)

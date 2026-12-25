@@ -1,9 +1,8 @@
 import XCTest
 
 /// iOS posts system notifications onto a simulator at moments no test controls — on CI a "Ready for
-/// Apple Intelligence" banner covered a screenshot, and one can just as well swallow a tap. Nothing
-/// on the simulator turns them off, so the interaction and screenshot helpers clear any visible
-/// banner first. macOS has no such banners over the app window.
+/// Apple Intelligence" banner covered a screenshot. Nothing on the simulator turns them off, so a
+/// screenshot clears any visible banner first. macOS has no such banners over the app window.
 @MainActor
 struct SystemBanners {
     #if os(iOS)

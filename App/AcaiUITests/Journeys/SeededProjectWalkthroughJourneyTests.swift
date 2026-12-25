@@ -40,7 +40,6 @@ final class SeededProjectWalkthroughJourneyTests: UIJourneyTestCase {
         // but every row of text inside `TypeNodeView` carries the same identifier.
         let base = diagram.typeNode(named: "Base").firstMatch
         base.waitUntilReady("the Base type node")
-        SystemBanners().dismiss()
         TapDelivery(target: base).perform("the Base type node") { base.doubleTap() }
         diagram.inspectorContent.waitOrFail("the Inspector for Base")
         validateScreenshot("ClassDiagram", state: "inspectorOpen")

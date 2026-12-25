@@ -21,7 +21,7 @@ extension XCUIElement {
         _ description: String, timeout: TimeInterval = .uiTransition,
         file: StaticString = #filePath, line: UInt = #line
     ) -> XCUIElement {
-        if !waitForExistence(timeout: timeout) {
+        if !appears(within: timeout) {
             XCTFail("\(description) never appeared", file: file, line: line)
         }
         return self
@@ -30,14 +30,19 @@ extension XCUIElement {
     /// A non-failing wait, only for a retry loop that recovers from a miss itself (e.g. retyping a
     /// query) and reports the final miss through `waitOrFail`.
     func appears(within timeout: TimeInterval) -> Bool {
-        waitForExistence(timeout: timeout)
+        // XCTest's own wait sleeps a second before its first look.
+        exists || waitForExistence(timeout: timeout)
+    }
+
+    func disappears(within timeout: TimeInterval) -> Bool {
+        !exists || waitForNonExistence(timeout: timeout)
     }
 
     func waitForDisappearanceOrFail(
         _ description: String, timeout: TimeInterval = .uiTransition,
         file: StaticString = #filePath, line: UInt = #line
     ) {
-        if !waitForNonExistence(timeout: timeout) {
+        if !disappears(within: timeout) {
             XCTFail("\(description) never went away", file: file, line: line)
         }
     }
@@ -56,7 +61,7 @@ extension XCUIElement {
         file: StaticString = #filePath, line: UInt = #line
     ) {
         let deadline = Date().addingTimeInterval(timeout)
-        guard waitForExistence(timeout: timeout) else {
+        guard appears(within: timeout) else {
             XCTFail("\(description) never appeared", file: file, line: line)
             return
         }
@@ -157,7 +162,6 @@ extension XCUIElement {
         file: StaticString = #filePath, line: UInt = #line
     ) {
         waitUntilReady(description, timeout: timeout, file: file, line: line)
-        SystemBanners().dismiss(file: file, line: line)
         tapDelivered(description, file: file, line: line)
     }
 
@@ -178,7 +182,14 @@ extension XCUIElement {
         let focused = NSPredicate(format: "hasKeyboardFocus == true")
         for _ in 0..<attempts {
             waitUntilReady(description, file: file, line: line)
-            SystemBanners().dismiss(file: file, line: line)
+            // The app may have focused the field itself.
+            if focused.evaluate(with: self) {
+                #if os(macOS)
+                // The pointer still highlights the button that opened the field.
+                hover()
+                #endif
+                return
+            }
             tapDelivered(description, file: file, line: line)
             let expectation = XCTNSPredicateExpectation(predicate: focused, object: self)
             if XCTWaiter().wait(for: [expectation], timeout: .uiTransition / Double(attempts)) == .completed {
@@ -200,11 +211,10 @@ extension XCUIElement {
     ) {
         for attempt in 0..<attempts {
             waitUntilReady(description, file: file, line: line)
-            SystemBanners().dismiss(file: file, line: line)
             // Re-checked after the waits above, so a late arrival is never tapped closed again.
             if attempt > 0, destination.exists { return }
             tapDelivered(description, file: file, line: line)
-            if destination.waitForExistence(timeout: .uiTransition / Double(attempts)) { return }
+            if destination.appears(within: .uiTransition / Double(attempts)) { return }
             if !exists { break }
         }
         destination.waitOrFail("the destination of tapping \(description)", file: file, line: line)
@@ -218,10 +228,9 @@ extension XCUIElement {
     ) {
         waitUntilReady(description, file: file, line: line)
         for _ in 0..<attempts {
-            SystemBanners().dismiss(file: file, line: line)
             guard exists else { return }
             tapDelivered(description, file: file, line: line)
-            if waitForNonExistence(timeout: .uiTransition / Double(attempts)) { return }
+            if disappears(within: .uiTransition / Double(attempts)) { return }
         }
         waitForDisappearanceOrFail(description, file: file, line: line)
     }
@@ -235,9 +244,8 @@ extension XCUIElement {
     ) {
         for _ in 0..<attempts {
             waitUntilReady(description, file: file, line: line)
-            SystemBanners().dismiss(file: file, line: line)
             gesture(self)
-            if destination.waitForExistence(timeout: .uiTransition / Double(attempts)) { return }
+            if destination.appears(within: .uiTransition / Double(attempts)) { return }
             if exists && isHittable { continue }
             guard let back, back.exists else { break }
             back.tap("the way back to \(description)", until: self, file: file, line: line)
@@ -253,7 +261,7 @@ extension XCUIElement {
     ) {
         let deadline = Date().addingTimeInterval(timeout)
         while deadline.timeIntervalSinceNow > 0 {
-            if waitForNonExistence(timeout: min(1, deadline.timeIntervalSinceNow)) { return }
+            if disappears(within: min(1, deadline.timeIntervalSinceNow)) { return }
             if failure.exists {
                 XCTFail("\(description) failed: \(failure.label)", file: file, line: line)
                 return
@@ -284,9 +292,8 @@ extension XCUIApplication {
             dy: content.frame.midY > bounds.midY ? 0.2 : 0.8
         )
         for _ in 0..<attempts {
-            SystemBanners().dismiss(file: file, line: line)
             region.tapDelivered("the popover's dismiss region", atNormalizedOffset: offset, file: file, line: line)
-            if region.waitForNonExistence(timeout: .uiTransition / Double(attempts)) { return }
+            if region.disappears(within: .uiTransition / Double(attempts)) { return }
         }
         region.waitForDisappearanceOrFail("the popover", file: file, line: line)
     }
@@ -299,7 +306,6 @@ extension XCUIApplication {
         file: StaticString = #filePath, line: UInt = #line
     ) {
         for _ in 0..<attempts {
-            SystemBanners().dismiss(file: file, line: line)
             typeKey(key, modifierFlags: modifierFlags)
             if destination.appears(within: .uiTransition / Double(attempts)) { return }
         }

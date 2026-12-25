@@ -38,9 +38,12 @@ xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b
 
 # On a VM apsd gets no device identity and reconnects to APNs several times a second, waking every push client.
-APSD="user/$(id -u)/com.apple.apsd"
-xcrun simctl spawn "$UDID" launchctl disable "$APSD" || true
-xcrun simctl spawn "$UDID" launchctl bootout "$APSD" || true
+# CI only: `disable` outlives the boot, and a developer's simulator may need push.
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    APSD="user/$(id -u)/com.apple.apsd"
+    xcrun simctl spawn "$UDID" launchctl disable "$APSD" || true
+    xcrun simctl spawn "$UDID" launchctl bootout "$APSD" || true
+fi
 
 # The keyboard's one-time "Slide to Type" overlay only renders the first time any keyboard appears,
 # so whichever test happened to type first would capture it. Prediction and autocorrection go with
@@ -60,10 +63,10 @@ if [ -n "$APP_PATH" ]; then
     xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
 fi
 
-if pgrep -f 'RuntimeRoot/.*ApplePushService.framework/apsd' > /dev/null; then
-    echo "▸ apsd is still running in the simulator"
-else
-    echo "▸ apsd is not running in the simulator"
+# Checked last: `bootout` can return before the service is gone.
+if [ -n "${GITHUB_ACTIONS:-}" ] && xcrun simctl spawn "$UDID" launchctl print "$APSD" > /dev/null 2>&1; then
+    echo "✗ apsd is still loaded in the simulator" >&2
+    exit 1
 fi
 
 if [ -n "${GITHUB_ENV:-}" ]; then

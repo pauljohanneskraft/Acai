@@ -51,13 +51,11 @@ extension XCUIElement {
         // no-op, and the re-check keeps a menu that closed late from being tapped through.
         let attempts = 3
         for attempt in 0..<attempts {
-            SystemBanners().dismiss(file: file, line: line)
             if attempt > 0, !(option.exists && option.isHittable) { break }
             option.tapDelivered("option '\(label)'", file: file, line: line)
-            if option.waitForNonExistence(timeout: .uiTransition / Double(attempts)) { break }
+            if option.disappears(within: .uiTransition / Double(attempts)) { break }
         }
         #else
-        SystemBanners().dismiss(file: file, line: line)
         option.tapDelivered("option '\(label)'", file: file, line: line)
         #endif
         return option
