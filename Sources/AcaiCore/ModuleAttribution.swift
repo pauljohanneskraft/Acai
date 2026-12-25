@@ -19,8 +19,7 @@ public struct ModuleAttribution: Sendable {
         self.idToModule = idToModule
     }
 
-    /// The modules `edge` is declared from, each with the first file there that declares it (`nil` when
-    /// the edge has no origin). An edge several modules declare is a dependency of every one of them.
+    /// Every module that declares `edge`, with the first file there that does (`nil` without an origin).
     public func sources(of edge: Relationship) -> [(module: String, filePath: String?)] {
         var sources: [(module: String, filePath: String?)] = []
         if edge.origin == nil, let home = idToModule[edge.source] { sources.append((home, nil)) }

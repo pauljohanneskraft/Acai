@@ -57,8 +57,7 @@ extension CodeArtifact {
 
         copy.relationships = relationships.map { rel in
             var resolved = rel
-            // `source` is already the referencing type's own id/qualified name, so its module locates
-            // the reference for both endpoints — `target` is what that type's own file/module wrote.
+            // `source` is already the referencing type's own id, so its module locates both endpoints.
             let owner = index.type(id: rel.source)
             let module = owner?.idScope.module
             let source = index.identity.resolve(rel.source, referencingModule: module)

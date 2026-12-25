@@ -1,5 +1,4 @@
-/// Collects relationships into one edge per source, target and kind; the first keeps its labels and
-/// takes on the origins of the rest.
+/// Keeps the first edge per source, target and kind, with the origins of all of them.
 struct RelationshipMerger {
     private struct Key: Hashable {
         let source: String
