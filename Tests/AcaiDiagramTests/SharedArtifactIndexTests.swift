@@ -22,7 +22,8 @@ struct SharedArtifactIndexTests {
                 name: "run", kind: .method, accessLevel: .internal,
                 callSites: [CallSite(receiver: .type("Service"), methodName: "load")])],
             nestedTypes: [inner])
-        return CodeArtifact(metadata: .init(sourceLanguage: .swift), types: [client, service])
+        return CodeArtifact(metadata: .init(sourceLanguage: .swift), types: [client, service],
+            relationships: [Relationship(kind: .inheritance, source: "Client", target: "Inner")])
     }
 
     private let languages = LanguageConfigurationResolver(single: .test)
