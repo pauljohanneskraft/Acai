@@ -6,9 +6,11 @@ import Testing
 struct InferredEdgeOriginTests {
 
     private func type(_ name: String, id: String? = nil, module: String, members: [Member] = []) -> TypeDeclaration {
-        TypeDeclaration(
+        var type = TypeDeclaration(
             id: id ?? name, name: name, qualifiedName: id ?? name, kind: .struct, accessLevel: .public,
             members: members, location: SourceLocation(filePath: "Sources/\(module)/\(name).swift", line: 1, column: 1))
+        type.module = module
+        return type
     }
 
     private func member(
@@ -99,9 +101,25 @@ struct InferredEdgeOriginTests {
             == ["Core.Widget"])
     }
 
-    @Test func aMemberFallsBackToItsTypesModule() {
-        let elsewhere = member("use", .method, of: "Widget", file: "Sources/Other/Host+Other.swift")
+    /// Without the fallback the name stays ambiguous here and becomes a self-edge once `Host`'s module resolves it.
+    @Test func aMemberNamingItsOwnTypeFromAThirdModuleAddsNoEdge() {
+        let elsewhere = member("use", .method, of: "Host", file: "Sources/Other/Host+Other.swift")
+        let enriched = artifact([
+            type("Host", id: "Core.Host", module: "Core", members: [elsewhere]),
+            type("Host", id: "Feature.Host", module: "Feature")
+        ])
 
-        #expect(colliding(member: elsewhere).relationships.map(\.target) == ["Core.Widget"])
+        #expect(enriched.relationships.isEmpty)
+    }
+
+    /// `Feature` declares only `Other.Widget`, which a bare `Widget` can't name.
+    @Test func aBareNameSkipsANestedTypeInTheMembersModule() {
+        let enriched = artifact([
+            type("Widget", id: "Core.Widget", module: "Core"),
+            type("Widget", id: "Feature.Other.Widget", module: "Feature"),
+            type("Host", module: "Core", members: [member("use", .method, of: "Widget", file: away)])
+        ])
+
+        #expect(enriched.relationships.map(\.target) == ["Core.Widget"])
     }
 }

@@ -27,14 +27,15 @@ public struct ArtifactIndex: Sendable {
         identity.resolvedID(for: name).flatMap { type(id: $0.value) }
     }
 
-    /// A member's reference resolves in the module of the member's own file first, then in its type's module.
+    /// Tries the module of the file the name is written in, by a type's full source name, then `owner`'s module.
     func canonicalName(
-        for name: String, writtenAt location: SourceLocation?, in type: TypeDeclaration, modules: ModuleMap
+        for name: String, writtenAt location: SourceLocation?, in owner: TypeDeclaration, modules: ModuleMap
     ) -> String {
-        let scope = type.idScope
+        let scope = owner.idScope
         if let filePath = location?.filePath, filePath != scope.filePath,
-           let id = identity.moduleLocalID(for: name, in: modules.module(forFilePath: filePath)) {
-            return id.value
+           let local = identity.moduleLocalID(for: name, in: modules.module(forFilePath: filePath)),
+           type(id: local.value)?.unqualifiedID == name {
+            return local.value
         }
         return identity.canonicalName(for: name, referencingModule: scope.module)
     }
