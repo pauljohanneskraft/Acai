@@ -137,9 +137,9 @@ extension FreeformDiagramInspector {
                 set: { viewModel.updateNode(node.id, kind: $0) }
             )) {
                 ForEach(FreeformDiagramNodeKind.CatalogGroup.allCases, id: \.rawValue) { group in
-                    Section(group.rawValue) {
+                    Section(group.title) {
                         ForEach(FreeformDiagramNodeKind.cases(in: group)) { elementKind in
-                            Text(verbatim: elementKind.displayName).tag(elementKind)
+                            Text(localized: elementKind.title).tag(elementKind)
                         }
                     }
                 }
@@ -257,7 +257,7 @@ extension FreeformDiagramInspector {
                     set: { viewModel.sequence.updateLifelineKind(node.id, kind: $0) }
                 )) {
                     ForEach(SequenceDiagram.Participant.Kind.allCases, id: \.self) { role in
-                        Text(verbatim: role.rawValue.capitalized).tag(role)
+                        Text(localized: role.title).tag(role)
                     }
                 }
                 .labelsHidden()
@@ -366,8 +366,11 @@ extension FreeformDiagramInspector {
         // Same predicates the canvas renders by, so the editor always matches what's drawn.
         let isMessage = viewModel.sequence.isMessageEdge(edge)
         let isTransition = edge.transition != nil
-        let deleteTitle = isMessage ? "Delete Message"
-            : isTransition ? "Delete Transition" : "Delete Relationship"
+        let deleteTitle: LocalizedStringResource = isMessage
+            ? .app("View.FreeformDiagramInspector.DeleteMessage")
+            : isTransition
+                ? .app("View.FreeformDiagramInspector.DeleteTransition")
+                : .app("View.FreeformDiagramInspector.DeleteRelationship")
         return Form {
             if isMessage {
                 messageSection(edge: edge)

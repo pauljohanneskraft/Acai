@@ -134,7 +134,7 @@ struct FreeformDiagramView: View {
                 #endif
             }
             #if os(macOS)
-            .navigationTitle(browserModel.freeformDiagram(for: diagramID)?.name ?? "Freeform Diagram")
+            .navigationTitle(diagramName)
             #else
             // A large title would eat vertical space from the canvas for little benefit — the
             // back button already carries the project context, so the diagram screen goes titleless.
@@ -199,8 +199,12 @@ struct FreeformDiagramView: View {
     /// Renders the current diagram (WYSIWYG, including manual placement) to PNG and writes it —
     /// on the same terms as a generated diagram's own "Export Image" action.
     private func exportImage() {
-        browserModel.exportImage(
-            named: browserModel.freeformDiagram(for: diagramID)?.name ?? "Freeform Diagram", using: viewModel)
+        browserModel.exportImage(named: diagramName, using: viewModel)
+    }
+
+    private var diagramName: String {
+        browserModel.freeformDiagram(for: diagramID)?.name
+            ?? String(localized: .app("View.FreeformDiagramView.FreeformDiagram"))
     }
 
     private var deleteAlertTitle: LocalizedStringResource {

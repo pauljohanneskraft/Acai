@@ -37,7 +37,7 @@ struct FreeformBottomToolbar: View {
             VStack(spacing: .spacingXS) {
                 Image(systemName: kind.systemImage)
                     .font(.title3)
-                Text(verbatim: kind.displayName)
+                Text(localized: kind.title)
                     .font(.caption2)
                     .lineLimit(1)
             }

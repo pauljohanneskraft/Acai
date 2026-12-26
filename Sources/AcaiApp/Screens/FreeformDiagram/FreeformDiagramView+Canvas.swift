@@ -43,7 +43,7 @@ extension FreeformDiagramView {
         }
         Divider()
         ForEach(FreeformDiagramNodeKind.CatalogGroup.allCases, id: \.rawValue) { group in
-            Menu(group.rawValue) {
+            Menu(group.title) {
                 ForEach(FreeformDiagramNodeKind.cases(in: group)) { kind in
                     Button {
                         let canvasPoint = CGPoint(
@@ -52,7 +52,7 @@ extension FreeformDiagramView {
                         )
                         insertNode(kind: kind, at: canvasPoint)
                     } label: {
-                        Label(kind.displayName, systemImage: kind.systemImage)
+                        Label(kind.title, systemImage: kind.systemImage)
                     }
                 }
             }

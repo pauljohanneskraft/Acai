@@ -210,6 +210,7 @@ enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable {
 
     // MARK: - Display Helpers
 
+    /// English, because it seeds the stored names of new nodes; the interface shows `title`.
     var displayName: String { metadata.displayName }
 
     var systemImage: String { metadata.systemImage }
@@ -233,6 +234,25 @@ enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable {
         case useCaseDiagram = "Use Case Diagram"
         case componentDeployment = "Component / Deployment"
         case general = "General"
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .classDiagram:
+                DiagramType.classDiagram.title
+            case .sequenceDiagram:
+                DiagramType.sequenceDiagram.title
+            case .stateDiagram:
+                DiagramType.stateDiagram.title
+            case .callGraph:
+                DiagramType.callGraph.title
+            case .useCaseDiagram:
+                .app("FreeformDiagramNodeKind.CatalogGroup.UseCaseDiagram")
+            case .componentDeployment:
+                .app("FreeformDiagramNodeKind.CatalogGroup.ComponentDeployment")
+            case .general:
+                .app("FreeformDiagramNodeKind.CatalogGroup.General")
+            }
+        }
     }
 
     var catalogGroup: CatalogGroup { metadata.catalogGroup }

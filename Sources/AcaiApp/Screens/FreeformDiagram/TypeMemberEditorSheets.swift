@@ -39,7 +39,9 @@ struct PropertyEditorSheet: View {
                     accessLevel: $draft.accessLevel, isStatic: $draft.isStatic, isAbstract: $draft.isAbstract
                 )
             }
-            .navigationTitle(existing == nil ? "Add Property" : "Edit Property")
+            .navigationTitle(
+                existing == nil
+                    ? .app("View.PropertyEditorSheet.AddProperty") : .app("View.PropertyEditorSheet.EditProperty"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -100,7 +102,9 @@ struct MethodEditorSheet: View {
                     Text(.app("View.MethodEditorSheet.Parameters"))
                 }
             }
-            .navigationTitle(existing == nil ? "Add Method" : "Edit Method")
+            .navigationTitle(
+                existing == nil
+                    ? .app("View.MethodEditorSheet.AddMethod") : .app("View.MethodEditorSheet.EditMethod"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

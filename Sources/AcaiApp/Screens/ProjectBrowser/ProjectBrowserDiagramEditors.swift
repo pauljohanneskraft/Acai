@@ -126,7 +126,7 @@ struct GeneratedDiagramEditor {
         else { return nil }
         var copy = original
         copy.id = UUID()
-        copy.name = original.name + " Copy"
+        copy.name = DerivedDiagramName.copy(of: original.name).text
         copy.isNameUserDefined = true
         copy.createdDate = Date()
         copy.lastModified = Date()
@@ -163,7 +163,7 @@ struct GeneratedDiagramEditor {
         var copy = original
         copy.id = UUID()
         copy.content = .classDiagram(config)
-        copy.name = original.name + " Selection"
+        copy.name = DerivedDiagramName.selection(of: original.name).text
         copy.isNameUserDefined = true
         copy.nodePositions = original.nodePositions.filter { selectedNodeIDs.contains($0.key) }
         copy.nodeSizes = original.nodeSizes.filter { selectedNodeIDs.contains($0.key) }
@@ -431,7 +431,7 @@ struct FreeformDiagramEditor {
         else { return nil }
         var copy = original
         copy.id = UUID()
-        copy.name = original.name + " Copy"
+        copy.name = DerivedDiagramName.copy(of: original.name).text
         copy.createdDate = Date()
         copy.lastModified = Date()
         store.projects[projectIndex].freeformDiagramIDs.append(copy.id)
@@ -460,7 +460,7 @@ struct FreeformDiagramEditor {
 
         var copy = original
         copy.id = UUID()
-        copy.name = original.name + " Selection"
+        copy.name = DerivedDiagramName.selection(of: original.name).text
         copy.nodes = original.nodes.filter { selectedNodeIDs.contains($0.id) }
         copy.edges = original.edges.filter {
             selectedNodeIDs.contains($0.sourceNodeID) && selectedNodeIDs.contains($0.targetNodeID)

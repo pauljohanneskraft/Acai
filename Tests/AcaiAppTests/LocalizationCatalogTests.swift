@@ -229,6 +229,17 @@ struct LocalizationCatalogTests {
         )
     }
 
+    @Test("The English title of a node kind, catalog group or coupling zone is its stable English name")
+    func titlesMatchTheirEnglishNames() throws {
+        let strings = try catalogStrings()
+        let named = FreeformDiagramNodeKind.allCases.map { ($0.title, $0.displayName) }
+            + FreeformDiagramNodeKind.CatalogGroup.allCases.map { ($0.title, $0.rawValue) }
+            + ModuleCouplingChartData.Zone.allCases.map { ($0.title, $0.rawValue) }
+        for (title, name) in named {
+            #expect(strings[title.key].flatMap { text(of: $0, "en") } == name)
+        }
+    }
+
 }
 
 // MARK: - Catalog and Source Reading
@@ -299,15 +310,7 @@ extension LocalizationCatalogTests {
 extension LocalizationCatalogTests {
 
     /// The bare literals the app still carries, keyed by file and listed once per occurrence.
-    private static let bareLiteralBaseline: [String: [String]] = [
-        "ActivityIndicatorView.swift": ["No operations in progress", " in progress"],
-        "FindingRow.swift": ["Show", "Suppress"],
-        "FreeformDiagramCatalog.swift": ["Self-Transition", "Transition"],
-        "FreeformDiagramView.swift": ["Freeform Diagram"],
-        "SequenceConfigSheet.swift": ["Function", "Method", "New Sequence Diagram", "Resolve Interfaces"],
-        "SequenceDiagramSidebar.swift": ["Function", "Method"],
-        "TypeMemberEditorSheets.swift": ["Add Method", "Add Property", "Edit Method", "Edit Property"]
-    ]
+    private static let bareLiteralBaseline: [String: [String]] = [:]
 
     /// `Text(verbatim:)` literals that are content, each with why it stays as written.
     private static let verbatimContentExceptions: [String: [String: String]] = [
@@ -393,6 +396,16 @@ extension LocalizationCatalogTests {
             """#
         )
         #expect(scan.verbatimLiterals == ["Size  kB", "English", " items"])
+    }
+
+    @Test("The name of a chart value is a bare literal")
+    func aChartValueNameIsABareLiteral() {
+        let scan = LocalizationSourceScan(
+            source: #"""
+            PointMark(x: .value("Churn", file.churn), y: .value(Text(.app("View.Sample.Axis")), file.complexity))
+            """#
+        )
+        #expect(scan.chromeLiterals == ["Churn"])
     }
 
     @Test("Interpolated content, a catalog identifier and an unlabelled control are not bare")

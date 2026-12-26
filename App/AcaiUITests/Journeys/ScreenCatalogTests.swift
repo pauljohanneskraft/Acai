@@ -10,8 +10,6 @@ import XCTest
 /// being whenever the reindex happened to finish.
 @MainActor
 final class ScreenCatalogTests: UIJourneyTestCase {
-    private let freeformDiagramID = "33333333-3333-3333-3333-333333333333"
-
     func testTheCatalogOfScreensThatHadNoGolden() throws {
         let browser = launchSeeded(analysis: .preindexed)
         browser.newProjectButton.waitOrFail("the project browser")
@@ -38,7 +36,7 @@ final class ScreenCatalogTests: UIJourneyTestCase {
         findings.authorshipOperation.waitUntilLoaded("reading the findings' authorship")
         validateScreenshot("Findings", state: "populated")
 
-        browser.openLink("acai://diagram/\(freeformDiagramID)", relaunching: true)
+        browser.openLink("acai://diagram/\(seeded.freeformDiagramID)", relaunching: true)
         let freeform = FreeformDiagramScreen(app: app)
         freeform.openedIndicator.waitOrFail("the seeded freeform diagram")
         validateScreenshot("FreeformDiagram", state: "emptyCanvas")

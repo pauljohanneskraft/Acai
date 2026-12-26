@@ -33,7 +33,7 @@ private final class LocalizableCallVisitor: SyntaxVisitor {
     ]
     private static let modifiers: Set = [
         "help", "navigationTitle", "accessibilityLabel", "accessibilityHint", "accessibilityValue", "alert",
-        "confirmationDialog"
+        "confirmationDialog", "value"
     ]
     private static let textIntentLabels: Set = ["verbatim", "localized", "image"]
     private static let textFormatLabels: Set = ["format", "style"]

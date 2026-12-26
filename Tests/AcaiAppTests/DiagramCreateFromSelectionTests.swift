@@ -38,6 +38,7 @@ struct DiagramCreateFromSelectionTests {
                 return
             }
             #expect(config.filter == AcaiQuality.Selector(explicitIDs: ["A"]))
+            #expect(scoped.name == DerivedDiagramName.selection(of: original.name).text)
             #expect(scoped.codebaseID == original.codebaseID)
             #expect(scoped.nodePositions == ["A": .init(point: CGPoint(x: 1, y: 2))])
             #expect(scoped.nodeSizes == ["A": .init(size: CGSize(width: 5, height: 6))])
@@ -113,6 +114,7 @@ struct DiagramCreateFromSelectionTests {
 
             #expect(newID != nil)
             let scoped = store.freeformDiagrams[newID!]!
+            #expect(scoped.name == DerivedDiagramName.selection(of: "Sketch").text)
             #expect(scoped.nodes.map(\.id).sorted() == ["A", "B"])
             #expect(scoped.edges.map(\.id) == ["e1"])
             #expect(scoped.checkpoints.isEmpty)

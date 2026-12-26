@@ -73,7 +73,7 @@ extension ProjectDetailView {
 
     func addDiagramButton(identifier: String = "projectDetail.addDiagramButton") -> some View {
         Button {
-            createDiagram(name: "New Freeform Diagram")
+            createDiagram(name: String(localized: .app("View.ProjectDetailView.NewFreeformDiagram")))
         } label: {
             Label(.app("View.ProjectDetailView.AddDiagram"), systemImage: "rectangle.3.group")
         }
