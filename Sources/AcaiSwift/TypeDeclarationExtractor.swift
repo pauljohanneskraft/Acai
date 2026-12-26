@@ -22,7 +22,7 @@ struct TypeDeclarationExtractor {
             name: name,
             qualifiedName: qualifiedName,
             kind: .class,
-            accessLevel: signatures.extractAccessLevel(from: node.modifiers),
+            accessLevel: signatures.extractTypeAccessLevel(from: node),
             modifiers: signatures.extractModifiers(from: node.modifiers),
             genericParameters: signatures.extractGenericParameters(
                 from: node.genericParameterClause, whereClause: node.genericWhereClause),
@@ -42,7 +42,7 @@ struct TypeDeclarationExtractor {
             name: name,
             qualifiedName: qualifiedName,
             kind: .struct,
-            accessLevel: signatures.extractAccessLevel(from: node.modifiers),
+            accessLevel: signatures.extractTypeAccessLevel(from: node),
             modifiers: signatures.extractModifiers(from: node.modifiers),
             genericParameters: signatures.extractGenericParameters(
                 from: node.genericParameterClause, whereClause: node.genericWhereClause),
@@ -62,7 +62,7 @@ struct TypeDeclarationExtractor {
             name: name,
             qualifiedName: qualifiedName,
             kind: .enum,
-            accessLevel: signatures.extractAccessLevel(from: node.modifiers),
+            accessLevel: signatures.extractTypeAccessLevel(from: node),
             modifiers: signatures.extractModifiers(from: node.modifiers),
             genericParameters: signatures.extractGenericParameters(
                 from: node.genericParameterClause, whereClause: node.genericWhereClause),
@@ -84,7 +84,7 @@ struct TypeDeclarationExtractor {
             name: name,
             qualifiedName: qualifiedName,
             kind: .protocol,
-            accessLevel: signatures.extractAccessLevel(from: node.modifiers),
+            accessLevel: signatures.extractTypeAccessLevel(from: node),
             modifiers: signatures.extractModifiers(from: node.modifiers),
             genericParameters: node.primaryAssociatedTypeClause?.primaryAssociatedTypes.map {
                 GenericParameter(name: $0.name.text)
@@ -108,7 +108,7 @@ struct TypeDeclarationExtractor {
             name: name,
             qualifiedName: qualifiedName,
             kind: .extension,
-            accessLevel: signatures.extractAccessLevel(from: node.modifiers),
+            accessLevel: signatures.extractTypeAccessLevel(from: node),
             modifiers: signatures.extractModifiers(from: node.modifiers),
             inheritedTypes: typeReferences.extractInheritedTypes(from: node.inheritanceClause),
             annotations: signatures.extractAttributes(from: node.attributes),
@@ -129,7 +129,7 @@ struct TypeDeclarationExtractor {
             name: name,
             qualifiedName: qualifiedName,
             kind: .typeAlias,
-            accessLevel: signatures.extractAccessLevel(from: node.modifiers),
+            accessLevel: signatures.extractTypeAccessLevel(from: node),
             modifiers: signatures.extractModifiers(from: node.modifiers),
             genericParameters: signatures.extractGenericParameters(
                 from: node.genericParameterClause, whereClause: node.genericWhereClause),
@@ -149,7 +149,7 @@ struct TypeDeclarationExtractor {
             name: name,
             qualifiedName: qualifiedName,
             kind: .actor,
-            accessLevel: signatures.extractAccessLevel(from: node.modifiers),
+            accessLevel: signatures.extractTypeAccessLevel(from: node),
             modifiers: signatures.extractModifiers(from: node.modifiers),
             genericParameters: signatures.extractGenericParameters(
                 from: node.genericParameterClause, whereClause: node.genericWhereClause),

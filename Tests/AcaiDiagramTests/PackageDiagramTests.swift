@@ -6,6 +6,17 @@ import AcaiQuality
 @Suite("Package Dependency Diagram")
 struct PackageDiagramTests {
 
+    @Test func anEdgeTwoModulesDeclareIsDrawnFromEach() {
+        var artifact = twoModuleArtifact()
+        artifact.relationships = [Relationship(
+            kind: .dependency, source: "A", target: "B", origin: "Sources/ModuleA/A.swift",
+            furtherOrigins: [.init(filePath: "Sources/ModuleC/A+C.swift")])]
+        let diagram = PackageDiagramBuilder().build(from: artifact)
+
+        #expect(diagram.edges.map(\.from) == ["ModuleA", "ModuleC"])
+        #expect(diagram.edges.map(\.to) == ["ModuleB", "ModuleB"])
+    }
+
     // MARK: - Fixtures
 
     private func twoModuleArtifact() -> CodeArtifact {

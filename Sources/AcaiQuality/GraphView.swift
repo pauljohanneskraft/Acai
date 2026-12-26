@@ -34,11 +34,12 @@ public struct GraphView: Sendable {
         moduleResolver: ModuleResolver = .standard,
         languageResolver: LanguageConfigurationResolver
     ) {
-        let flat = artifact.flattened()
+        let index = ArtifactIndex(types: artifact.types)
+        let flat = index.types
         let modules = ModuleMap(artifact: artifact, resolver: moduleResolver)
         // Compute metrics up front so each node can be tagged with its metric-derived fields
         // (single source of truth — the node's `nestingDepth` comes from the metric, not a re-walk).
-        let metrics = artifact.computeMetrics(modules: modules)
+        let metrics = artifact.computeMetrics(modules: modules, index: index)
         let nestingByID = Dictionary(
             metrics.types.map { ($0.id, $0.nestingDepth) }, uniquingKeysWith: { first, _ in first })
         let nodes = flat.map { type in

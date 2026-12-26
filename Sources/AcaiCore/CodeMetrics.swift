@@ -121,8 +121,17 @@ extension CodeArtifact {
     }
 
     public func computeMetrics(modules: ModuleMap) -> CodeMetrics {
-        let flat = types.flattenedTree(counting: nil)
-        let identity = TypeIdentityResolver(types: types)
+        computeMetrics(modules: modules, index: ArtifactIndex(types: types))
+    }
+
+    public func computeMetrics(index: ArtifactIndex) -> CodeMetrics {
+        computeMetrics(modules: ModuleMap(artifact: self), index: index)
+    }
+
+    /// `index` must describe this artifact's `types`.
+    public func computeMetrics(modules: ModuleMap, index: ArtifactIndex) -> CodeMetrics {
+        let flat = index.types
+        let identity = index.identity
         let spans = declarationSpans
         return CodeMetrics(
             counts: computeCounts(flat: flat, spans: spans),
@@ -254,17 +263,16 @@ extension CodeArtifact {
         for type in flat {
             moduleTypes[modules.module(forFilePath: type.location?.filePath ?? ""), default: []].append(type)
         }
-        // Attributes each edge's source to its declaring module, so a cross-module extension counts
+        // Attributes each edge to every module that declares it, so a cross-module extension counts
         // toward the extension's module, not the extended type's.
         let attribution = ModuleAttribution(modules: modules, idToModule: idToModule)
         var sets = ModuleCouplingSets()
         for edge in relationships {
-            guard let sourceModule = attribution.sourceModule(of: edge),
-                  let targetModule = attribution.targetModule(of: edge),
-                  sourceModule != targetModule
-            else { continue }
-            sets.record(sourceModule: sourceModule, targetModule: targetModule,
-                        edgeTarget: edge.target, edgeSource: edge.source)
+            guard let targetModule = attribution.targetModule(of: edge) else { continue }
+            for source in attribution.sources(of: edge) where source.module != targetModule {
+                sets.record(sourceModule: source.module, targetModule: targetModule,
+                            edgeTarget: edge.target, edgeSource: edge.source)
+            }
         }
         addBodyReferenceCoupling(
             flat: flat, identity: identity, idToModule: idToModule, modules: modules, into: &sets)

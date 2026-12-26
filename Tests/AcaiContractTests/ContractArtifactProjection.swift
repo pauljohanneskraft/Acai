@@ -54,7 +54,8 @@ struct ContractJSONRewriter {
             result[field.key] = rewritten(field.value, key: field.key)
         }
         let isLocation = fields["filePath"] != nil && fields["line"] != nil && fields["column"] != nil
-        let lineKeys = isLocation ? ["line", "endLine"] : ["originLine"]
+        let isOrigin = fields["filePath"] != nil && fields["line"] != nil && !isLocation
+        let lineKeys = isLocation ? ["line", "endLine"] : isOrigin ? ["line"] : ["originLine"]
         if tolerance.ignoresLocations {
             for key in lineKeys { result[key] = nil }
             if isLocation { result["column"] = nil }

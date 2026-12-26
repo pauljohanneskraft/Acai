@@ -67,11 +67,12 @@ public struct Hotspots: Sendable, Equatable, Codable {
 
     /// Runs `computeMetrics()` over the whole artifact, so build it once rather than per render.
     public init(artifact: CodeArtifact, churnByFile: [String: Int]) {
-        let metrics = artifact.computeMetrics()
+        let index = ArtifactIndex(types: artifact.types)
+        let metrics = artifact.computeMetrics(index: index)
         let complexityByID = Dictionary(
             metrics.types.map { ($0.id, $0.maxCyclomaticComplexity) }, uniquingKeysWith: max)
         var mostComplexByFile: [String: (type: String, complexity: Int)] = [:]
-        for type in artifact.flattened() {
+        for type in index.types {
             guard let path = type.location?.filePath, let complexity = complexityByID[type.id] else { continue }
             let candidate = (type: type.qualifiedName, complexity: complexity)
             guard let current = mostComplexByFile[path] else {

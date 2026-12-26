@@ -22,6 +22,18 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
     public var origin: String?
     /// Line in ``origin`` of the declaration that produced this edge. Provenance only, like ``origin``.
     public var originLine: Int?
+    /// The other declarations behind this edge or a weaker one it covers. Provenance only, like ``origin``.
+    public var furtherOrigins: [Origin]?
+
+    public struct Origin: Codable, Equatable, Hashable, Sendable {
+        public var filePath: String
+        public var line: Int?
+
+        public init(filePath: String, line: Int? = nil) {
+            self.filePath = filePath
+            self.line = line
+        }
+    }
 
     public init(
         kind: Kind,
@@ -31,7 +43,8 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
         targetLabel: String? = nil,
         label: String? = nil,
         origin: String? = nil,
-        originLine: Int? = nil
+        originLine: Int? = nil,
+        furtherOrigins: [Origin]? = nil
     ) {
         self.kind = kind
         self.source = source
@@ -41,9 +54,26 @@ public struct Relationship: Codable, Equatable, Hashable, Sendable {
         self.label = label
         self.origin = origin
         self.originLine = originLine
+        self.furtherOrigins = furtherOrigins
     }
 
-    /// Identity ignores `origin` and `originLine` (provenance metadata, not part of what the edge *is*).
+    /// Every known declaration that produces this edge, ``origin`` first.
+    public var origins: [Origin] {
+        [primaryOrigin].compactMap { $0 } + (furtherOrigins ?? [])
+    }
+
+    private var primaryOrigin: Origin? {
+        origin.map { Origin(filePath: $0, line: originLine) }
+    }
+
+    func addingOrigins(_ origins: [Origin]) -> Relationship {
+        var copy = self
+        let further = ((furtherOrigins ?? []) + origins).uniqued().filter { $0 != primaryOrigin }
+        copy.furtherOrigins = further.isEmpty ? nil : further
+        return copy
+    }
+
+    /// Identity ignores the origins (provenance metadata, not part of what the edge *is*).
     public static func == (lhs: Relationship, rhs: Relationship) -> Bool {
         lhs.kind == rhs.kind && lhs.source == rhs.source && lhs.target == rhs.target
             && lhs.sourceLabel == rhs.sourceLabel && lhs.targetLabel == rhs.targetLabel

@@ -44,7 +44,10 @@ struct GuidedRouteBuilderTests {
     }
 
     private func stops(for artifact: CodeArtifact) -> [GuidedRouteStop] {
-        GuidedRouteBuilder(artifact: artifact, metrics: artifact.computeMetrics()).stops
+        let index = ArtifactIndex(types: artifact.types)
+        return GuidedRouteBuilder(
+            artifact: artifact, metrics: artifact.computeMetrics(index: index), index: index
+        ).stops
     }
 
     @Test func entryPointStopIsTheUncalledCallerScopedToItsType() throws {

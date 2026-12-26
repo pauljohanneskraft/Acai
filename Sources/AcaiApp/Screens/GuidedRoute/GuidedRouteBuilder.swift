@@ -6,13 +6,15 @@ import AcaiRender
 struct GuidedRouteBuilder: Sendable {
     let artifact: CodeArtifact
     let metrics: CodeMetrics
+    /// Must describe the artifact's `types`.
+    let index: ArtifactIndex
 
     var stops: [GuidedRouteStop] {
         [entryPointStop, mostDependedUponStop, mostComplexStop].compactMap { $0 }
     }
 
     private var entryPointStop: GuidedRouteStop? {
-        let graph = CallGraphBuilder().build(from: artifact)
+        let graph = CallGraphBuilder().build(from: artifact, index: index)
         let callees = Set(graph.edges.map(\.to))
         let fanOut = Dictionary(graph.edges.map { ($0.from, 1) }, uniquingKeysWith: +)
         let root = graph.nodes

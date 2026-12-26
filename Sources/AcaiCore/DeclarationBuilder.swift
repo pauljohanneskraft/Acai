@@ -112,26 +112,18 @@ public struct DeclarationBuilder: Sendable {
     /// qualified (e.g. `com.example.Animal`); this maps short names to qualified IDs, using the same
     /// resolver and ambiguity rule as the agnostic enrichment pass.
     public mutating func resolveRelationshipNames() {
-        let resolver = TypeIdentityResolver(types: types)
+        var index = ArtifactIndex(types: types)
 
         relationships = relationships.map { relationship in
             var resolved = relationship
-            resolved.source = resolver.canonicalName(for: relationship.source)
-            resolved.target = resolver.canonicalName(for: relationship.target)
+            resolved.source = index.identity.canonicalName(for: relationship.source)
+            resolved.target = index.identity.canonicalName(for: relationship.target)
             return resolved
         }
 
-        resolveInheritedTypes(in: &types, using: resolver)
-    }
-
-    private func resolveInheritedTypes(in types: inout [TypeDeclaration], using resolver: TypeIdentityResolver) {
-        for index in types.indices {
-            for referenceIndex in types[index].inheritedTypes.indices {
-                let name = types[index].inheritedTypes[referenceIndex].name
-                types[index].inheritedTypes[referenceIndex].name = resolver.canonicalName(for: name)
-            }
-            resolveInheritedTypes(in: &types[index].nestedTypes, using: resolver)
-        }
+        var reporter = AmbiguityReporter(recorded: [])
+        index.resolveInheritedTypeNames(reporting: &reporter)
+        types = index.applyingInheritedTypes(to: types)
     }
 
     // MARK: - Assembly

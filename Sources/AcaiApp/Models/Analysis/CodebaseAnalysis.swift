@@ -55,12 +55,14 @@ extension CodebaseAnalysis {
             ? rawArtifact
             : rawArtifact.filteringGeneratedTypes(using: rawArtifact.standardLanguageResolver)
 
-        self.metrics = artifact.computeMetrics()
+        let index = ArtifactIndex(types: artifact.types)
+        self.metrics = artifact.computeMetrics(index: index)
         try checkpoint()
-        self.guidedRoute = GuidedRouteBuilder(artifact: artifact, metrics: metrics).stops
+        self.guidedRoute = GuidedRouteBuilder(artifact: artifact, metrics: metrics, index: index).stops
         self.deadCode = DeadCodeScan(
             artifact: artifact,
-            languages: artifact.standardLanguageResolver
+            languages: artifact.standardLanguageResolver,
+            index: index
         ).report
         try checkpoint()
         self.health = HealthCheck(artifact: artifact).report
