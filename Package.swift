@@ -464,6 +464,7 @@ let package = Package(
         .testTarget(
             name: "AcaiNodeCoverageTests",
             dependencies: [
+                "AcaiCFamily",
                 "AcaiLibrary",
                 "AcaiCore",
                 "AcaiTreeSitter",

@@ -1,0 +1,956 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+
+          ],
+          "isConstruction" : true,
+          "location" : {
+            "column" : 16,
+            "endLine" : 58,
+            "filePath" : "edges.js",
+            "line" : 58
+          },
+          "methodName" : "Document",
+          "receiver" : {
+            "type" : {
+              "_0" : "Document"
+            }
+          }
+        },
+        {
+          "arguments" : [
+
+          ],
+          "location" : {
+            "column" : 12,
+            "endLine" : 61,
+            "filePath" : "edges.js",
+            "line" : 61
+          },
+          "methodName" : "inner",
+          "receiver" : {
+            "free" : {
+
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 62,
+        "filePath" : "edges.js",
+        "line" : 56
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "outer",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ]
+    }
+  ],
+  "globalVariables" : [
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null
+          ],
+          "location" : {
+            "column" : 14,
+            "endLine" : 1,
+            "filePath" : "edges.js",
+            "line" : 1
+          },
+          "methodName" : "Symbol",
+          "receiver" : {
+            "free" : {
+
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "expression",
+        "text" : "Symbol(\"kind\")"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 7,
+        "endLine" : 1,
+        "filePath" : "edges.js",
+        "line" : 1
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "kind",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+        "Symbol"
+      ]
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "expression",
+        "text" : "(Base) => class extends Base {}"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 7,
+        "endLine" : 50,
+        "filePath" : "edges.js",
+        "line" : 50
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "Serializable",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+        "Base"
+      ]
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+
+          ],
+          "isConstruction" : true,
+          "location" : {
+            "column" : 11,
+            "endLine" : 65,
+            "filePath" : "edges.js",
+            "line" : 65
+          },
+          "methodName" : "Tree",
+          "receiver" : {
+            "type" : {
+              "_0" : "Tree"
+            }
+          }
+        },
+        {
+          "arguments" : [
+
+          ],
+          "isConstruction" : true,
+          "isSpeculative" : true,
+          "location" : {
+            "column" : 11,
+            "endLine" : 66,
+            "filePath" : "edges.js",
+            "line" : 66
+          },
+          "methodName" : "Leaf",
+          "receiver" : {
+            "unresolvedTypeName" : {
+              "_0" : "Leaf"
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "expression",
+        "text" : "{     tree: new Tree(),     leaf: new Leaf(), }"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 7,
+        "endLine" : 67,
+        "filePath" : "edges.js",
+        "line" : 64
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "registry",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+        "Leaf",
+        "Tree",
+        "leaf",
+        "tree"
+      ]
+    }
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "edges.js"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "javaScript"
+  },
+  "relationships" : [
+    {
+      "kind" : "inheritance",
+      "source" : "_Anonymous",
+      "target" : "Tree"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "Document",
+      "target" : "Serializable(Tree)"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "default",
+      "target" : "Leaf"
+    }
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Tree",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 42,
+        "filePath" : "edges.js",
+        "line" : 3
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 20,
+                "endLine" : 8,
+                "filePath" : "edges.js",
+                "line" : 8
+              },
+              "methodName" : "Tree",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Tree"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "class {         depth = 0;          build() {             return new Tree(); ..."
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 10,
+            "filePath" : "edges.js",
+            "line" : 4
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "Builder",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Tree",
+            "build",
+            "depth"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "isSpeculative" : true,
+              "location" : {
+                "column" : 16,
+                "endLine" : 16,
+                "filePath" : "edges.js",
+                "line" : 16
+              },
+              "methodName" : "Map",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Map"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "new Map()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 16,
+            "filePath" : "edges.js",
+            "line" : 16
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "children",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Map"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Map"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 20,
+            "filePath" : "edges.js",
+            "line" : 18
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "[kind]",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 24,
+            "filePath" : "edges.js",
+            "line" : 22
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "\"quoted name\"",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 16,
+                "endLine" : 27,
+                "filePath" : "edges.js",
+                "line" : 27
+              },
+              "methodName" : "values",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Map"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 21,
+                "endLine" : 27,
+                "filePath" : "edges.js",
+                "line" : 27
+              },
+              "name" : "children"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 28,
+            "filePath" : "edges.js",
+            "line" : 26
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "walk",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "children",
+            "values"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 2,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 34,
+            "filePath" : "edges.js",
+            "line" : 30
+          },
+          "modifiers" : [
+            "async"
+          ],
+          "name" : "stream",
+          "parameters" : [
+            {
+              "internalName" : "...sources",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "source",
+            "sources"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 16,
+                "endLine" : 40,
+                "filePath" : "edges.js",
+                "line" : 40
+              },
+              "methodName" : "attach",
+              "receiver" : {
+                "free" : {
+
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 41,
+            "filePath" : "edges.js",
+            "line" : 36
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            },
+            {
+              "defaultValue" : "{}",
+              "internalName" : "{ position = 0, ...rest }",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            },
+            {
+              "defaultValue" : "[]",
+              "internalName" : "[first, second]",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "attach",
+            "node",
+            "value"
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tree",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Tree"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Leaf",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Tree"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 14,
+        "endLine" : 48,
+        "filePath" : "edges.js",
+        "line" : 44
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 47,
+            "filePath" : "edges.js",
+            "line" : 45
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "add",
+            "value"
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Leaf",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Leaf"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Document",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Serializable(Tree)"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 54,
+        "filePath" : "edges.js",
+        "line" : 52
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "stringLiteral",
+            "text" : "\"untitled\""
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 53,
+            "filePath" : "edges.js",
+            "line" : 53
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "title",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Document",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Document"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+        {
+          "name" : "default"
+        }
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "default",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Leaf"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 16,
+        "endLine" : 71,
+        "filePath" : "edges.js",
+        "line" : 69
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "booleanLiteral",
+            "text" : "true"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 70,
+            "filePath" : "edges.js",
+            "line" : 70
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "anonymous",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "default",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "default"
+    }
+  ]
+}
