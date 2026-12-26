@@ -1,0 +1,2029 @@
+{
+  "freestandingFunctions" : [
+
+  ],
+  "globalVariables" : [
+
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "Edges.java"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "java"
+  },
+  "relationships" : [
+    {
+      "kind" : "inheritance",
+      "source" : "com.example.graph.Leaf",
+      "target" : "com.example.graph.Tree"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "com.example.graph.Leaf",
+      "target" : "Comparable"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "com.example.graph.Leaf",
+      "target" : "Tree.Listener"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "com.example.graph.Circle",
+      "target" : "com.example.graph.Shape"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "com.example.graph.Square",
+      "target" : "com.example.graph.Shape"
+    }
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Tracked",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "annotation",
+      "location" : {
+        "column" : 1,
+        "endLine" : 10,
+        "filePath" : "Edges.java",
+        "line" : 8
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 9,
+            "filePath" : "Edges.java",
+            "line" : 9
+          },
+          "modifiers" : [
+            "abstract"
+          ],
+          "name" : "value",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tracked",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Tracked"
+    },
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "R"
+        }
+      ],
+      "id" : "com.example.graph.Visitor",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "interface",
+      "location" : {
+        "column" : 1,
+        "endLine" : 18,
+        "filePath" : "Edges.java",
+        "line" : 12
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 13,
+            "filePath" : "Edges.java",
+            "line" : 13
+          },
+          "modifiers" : [
+            "abstract"
+          ],
+          "name" : "visit",
+          "parameters" : [
+            {
+              "internalName" : "tree",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "?"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "R"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 16,
+                "endLine" : 16,
+                "filePath" : "Edges.java",
+                "line" : 16
+              },
+              "methodName" : "visit",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 22,
+                "endLine" : 16,
+                "filePath" : "Edges.java",
+                "line" : 16
+              },
+              "methodName" : "get",
+              "receiver" : {
+                "type" : {
+                  "_0" : "List"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 17,
+            "filePath" : "Edges.java",
+            "line" : 15
+          },
+          "modifiers" : [
+            "default"
+          ],
+          "name" : "visitAll",
+          "parameters" : [
+            {
+              "internalName" : "trees",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+                          {
+                            "genericArguments" : [
+
+                            ],
+                            "isArray" : false,
+                            "isOptional" : false,
+                            "name" : "?"
+                          }
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "Tree"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "? extends Tree<?>"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "List"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "get",
+            "trees",
+            "visit"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "R"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Visitor",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Visitor"
+    },
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+            {
+              "kind" : "superclass",
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Comparable"
+              }
+            }
+          ],
+          "name" : "T"
+        }
+      ],
+      "id" : "com.example.graph.Tree",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 72,
+        "filePath" : "Edges.java",
+        "line" : 20
+      },
+      "members" : [
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 21,
+            "filePath" : "Edges.java",
+            "line" : 21
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "value",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "T"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 22,
+            "filePath" : "Edges.java",
+            "line" : 22
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "children",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              },
+              {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "T"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Tree"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "List"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Map"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 23,
+            "filePath" : "Edges.java",
+            "line" : 23
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "pinned",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              },
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Map.Entry"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 16,
+                "endLine" : 51,
+                "filePath" : "Edges.java",
+                "line" : 51
+              },
+              "methodName" : "apply",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Function"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 31,
+                "endLine" : 51,
+                "filePath" : "Edges.java",
+                "line" : 51
+              },
+              "name" : "value"
+            }
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+
+              ],
+              "name" : "R"
+            }
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 52,
+            "filePath" : "Edges.java",
+            "line" : 50
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "accept",
+          "parameters" : [
+            {
+              "internalName" : "visitor",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "R"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "? super R"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Visitor"
+              }
+            },
+            {
+              "internalName" : "fallback",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  },
+                  {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "R"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "? extends R"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Function"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "apply",
+            "fallback",
+            "value"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "R"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null,
+                null
+              ],
+              "location" : {
+                "column" : 16,
+                "endLine" : 55,
+                "filePath" : "Edges.java",
+                "line" : 55
+              },
+              "methodName" : "of",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Map"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 28,
+                "endLine" : 55,
+                "filePath" : "Edges.java",
+                "line" : 55
+              },
+              "name" : "value"
+            }
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+                {
+                  "kind" : "superclass",
+                  "type" : {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "K"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Comparable"
+                  }
+                },
+                {
+                  "kind" : "conformance",
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Runnable"
+                  }
+                }
+              ],
+              "name" : "K"
+            },
+            {
+              "constraints" : [
+
+              ],
+              "name" : "V"
+            }
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 56,
+            "filePath" : "Edges.java",
+            "line" : 54
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "index",
+          "parameters" : [
+            {
+              "internalName" : "key",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "K"
+              }
+            },
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "V"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "Map",
+            "key",
+            "of",
+            "value"
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "K"
+              },
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "V"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Map"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 59,
+            "filePath" : "Edges.java",
+            "line" : 58
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 62,
+            "filePath" : "Edges.java",
+            "line" : 61
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            },
+            {
+              "internalName" : "position",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "isSpeculative" : true,
+              "location" : {
+                "column" : 16,
+                "endLine" : 70,
+                "filePath" : "Edges.java",
+                "line" : 65
+              },
+              "methodName" : "Comparator",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Comparator"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 71,
+            "filePath" : "Edges.java",
+            "line" : 64
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "ordering",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Comparator",
+            "Override",
+            "T",
+            "compare",
+            "compareTo",
+            "left",
+            "right"
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "T"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Comparator"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tree",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+                {
+                  "kind" : "superclass",
+                  "type" : {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "T"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Comparable"
+                  }
+                }
+              ],
+              "name" : "T"
+            }
+          ],
+          "id" : "com.example.graph.Tree.Builder",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "class",
+          "location" : {
+            "column" : 5,
+            "endLine" : 44,
+            "filePath" : "Edges.java",
+            "line" : 25
+          },
+          "members" : [
+            {
+              "accessLevel" : "packagePrivate",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 26,
+                "filePath" : "Edges.java",
+                "line" : 26
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "root",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            },
+            {
+              "accessLevel" : "packagePrivate",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "cyclomaticComplexity" : 1,
+              "fieldReads" : [
+                {
+                  "location" : {
+                    "column" : 20,
+                    "endLine" : 42,
+                    "filePath" : "Edges.java",
+                    "line" : 42
+                  },
+                  "name" : "root"
+                }
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 43,
+                "filePath" : "Edges.java",
+                "line" : 41
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "build",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+                "root"
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "T"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "Builder",
+          "namespace" : "com.example.graph.Tree",
+          "nestedTypes" : [
+            {
+              "accessLevel" : "packagePrivate",
+              "annotations" : [
+
+              ],
+              "associatedTypes" : [
+
+              ],
+              "enumCases" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "id" : "com.example.graph.Tree.Builder.Cursor",
+              "inheritedTypes" : [
+
+              ],
+              "kind" : "class",
+              "location" : {
+                "column" : 9,
+                "endLine" : 39,
+                "filePath" : "Edges.java",
+                "line" : 28
+              },
+              "members" : [
+                {
+                  "accessLevel" : "packagePrivate",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "isComputed" : false,
+                  "kind" : "property",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 29,
+                    "filePath" : "Edges.java",
+                    "line" : 29
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "depth",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "int"
+                  }
+                },
+                {
+                  "accessLevel" : "packagePrivate",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "cyclomaticComplexity" : 1,
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "isComputed" : false,
+                  "kind" : "method",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 38,
+                    "filePath" : "Edges.java",
+                    "line" : 36
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "direction",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+                    "Direction",
+                    "UP"
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Direction"
+                  }
+                }
+              ],
+              "modifiers" : [
+
+              ],
+              "name" : "Cursor",
+              "namespace" : "com.example.graph.Tree.Builder",
+              "nestedTypes" : [
+                {
+                  "accessLevel" : "packagePrivate",
+                  "annotations" : [
+
+                  ],
+                  "associatedTypes" : [
+
+                  ],
+                  "enumCases" : [
+                    {
+                      "associatedValues" : [
+
+                      ],
+                      "location" : {
+                        "column" : 17,
+                        "endLine" : 32,
+                        "filePath" : "Edges.java",
+                        "line" : 32
+                      },
+                      "name" : "UP"
+                    },
+                    {
+                      "associatedValues" : [
+
+                      ],
+                      "location" : {
+                        "column" : 17,
+                        "endLine" : 33,
+                        "filePath" : "Edges.java",
+                        "line" : 33
+                      },
+                      "name" : "DOWN"
+                    }
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "id" : "com.example.graph.Tree.Builder.Cursor.Direction",
+                  "inheritedTypes" : [
+
+                  ],
+                  "kind" : "enum",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 34,
+                    "filePath" : "Edges.java",
+                    "line" : 31
+                  },
+                  "members" : [
+
+                  ],
+                  "modifiers" : [
+
+                  ],
+                  "name" : "Direction",
+                  "namespace" : "com.example.graph.Tree.Builder.Cursor",
+                  "nestedTypes" : [
+
+                  ],
+                  "qualifiedName" : "com.example.graph.Tree.Builder.Cursor.Direction"
+                }
+              ],
+              "qualifiedName" : "com.example.graph.Tree.Builder.Cursor"
+            }
+          ],
+          "qualifiedName" : "com.example.graph.Tree.Builder"
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "com.example.graph.Tree.Listener",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "interface",
+          "location" : {
+            "column" : 5,
+            "endLine" : 48,
+            "filePath" : "Edges.java",
+            "line" : 46
+          },
+          "members" : [
+            {
+              "accessLevel" : "public",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 47,
+                "filePath" : "Edges.java",
+                "line" : 47
+              },
+              "modifiers" : [
+                "abstract"
+              ],
+              "name" : "changed",
+              "parameters" : [
+                {
+                  "internalName" : "tree",
+                  "isVariadic" : false,
+                  "modifiers" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "?"
+                      }
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Tree"
+                  }
+                }
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "void"
+              }
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Listener",
+          "namespace" : "com.example.graph.Tree",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "com.example.graph.Tree.Listener"
+        }
+      ],
+      "qualifiedName" : "com.example.graph.Tree"
+    },
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+        {
+          "arguments" : "\"leaf\"",
+          "name" : "Tracked"
+        }
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Leaf",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "String"
+            }
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "com.example.graph.Tree"
+        },
+        {
+          "genericArguments" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "Leaf"
+            }
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Comparable"
+        },
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Tree.Listener"
+        }
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 82,
+        "filePath" : "Edges.java",
+        "line" : 74
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 78,
+            "filePath" : "Edges.java",
+            "line" : 76
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "compareTo",
+          "parameters" : [
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Leaf"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 81,
+            "filePath" : "Edges.java",
+            "line" : 80
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "changed",
+          "parameters" : [
+            {
+              "internalName" : "tree",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "?"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        }
+      ],
+      "modifiers" : [
+        "final"
+      ],
+      "name" : "Leaf",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Leaf"
+    },
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Shape",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "interface",
+      "location" : {
+        "column" : 1,
+        "endLine" : 85,
+        "filePath" : "Edges.java",
+        "line" : 84
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Shape",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Shape"
+    },
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Circle",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "com.example.graph.Shape"
+        }
+      ],
+      "kind" : "record",
+      "location" : {
+        "column" : 1,
+        "endLine" : 88,
+        "filePath" : "Edges.java",
+        "line" : 87
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 1,
+            "endLine" : 88,
+            "filePath" : "Edges.java",
+            "line" : 87
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "radius",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "double"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Circle",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Circle"
+    },
+    {
+      "accessLevel" : "packagePrivate",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "com.example.graph.Square",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "com.example.graph.Shape"
+        }
+      ],
+      "kind" : "record",
+      "location" : {
+        "column" : 1,
+        "endLine" : 94,
+        "filePath" : "Edges.java",
+        "line" : 90
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 1,
+            "endLine" : 94,
+            "filePath" : "Edges.java",
+            "line" : 90
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "side",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "double"
+          }
+        },
+        {
+          "accessLevel" : "packagePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 16,
+                "endLine" : 92,
+                "filePath" : "Edges.java",
+                "line" : 92
+              },
+              "methodName" : "Square",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Square"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 93,
+            "filePath" : "Edges.java",
+            "line" : 91
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "unit",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Square"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Square"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Square",
+      "namespace" : "com.example.graph",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "com.example.graph.Square"
+    }
+  ]
+}

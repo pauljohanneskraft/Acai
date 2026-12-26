@@ -1,3 +1,4 @@
+@testable import AcaiCFamily
 import AcaiCore
 import AcaiLibrary
 import AcaiTreeSitter
@@ -29,7 +30,10 @@ struct NodeKindPlugins {
     private var kotlin: NodeKindCorpus.Plugin {
         .init(
             stem: "kotlin",
-            grammars: ["kt": grammar(tree_sitter_kotlin(), as: .kotlin)],
+            grammars: [
+                "kt": grammar(tree_sitter_kotlin(), as: .kotlin),
+                "kts": grammar(tree_sitter_kotlin(), as: .kotlin)
+            ],
             parser: KotlinCodeParser(),
             inventory: KotlinNodeKinds().inventory
         )
@@ -83,16 +87,22 @@ struct NodeKindPlugins {
             stem: "c",
             grammars: ["c": grammar(tree_sitter_c(), as: .c), "h": grammar(tree_sitter_c(), as: .c)],
             parser: CCodeParser(),
-            inventory: CNodeKinds().inventory
+            inventory: CNodeKinds().inventory,
+            preprocess: { CPlusPlusLinkageGuards(source: $0).neutralized }
         )
     }
 
     private var cpp: NodeKindCorpus.Plugin {
         .init(
             stem: "cpp",
-            grammars: ["cpp": grammar(tree_sitter_cpp(), as: .cpp), "hpp": grammar(tree_sitter_cpp(), as: .cpp)],
+            grammars: [
+                "cpp": grammar(tree_sitter_cpp(), as: .cpp),
+                "hpp": grammar(tree_sitter_cpp(), as: .cpp),
+                "h": grammar(tree_sitter_cpp(), as: .cpp)
+            ],
             parser: CppCodeParser(),
-            inventory: CppNodeKinds().inventory
+            inventory: CppNodeKinds().inventory,
+            preprocess: { CPlusPlusLinkageGuards(source: $0).neutralized }
         )
     }
 
