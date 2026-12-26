@@ -239,10 +239,8 @@ struct FreeformDiagramView: View {
             canvasOffset = CanvasCentering(viewport: canvasViewportSize, scale: canvasScale)
                 .offset(revealing: target.frame, from: canvasOffset)
         }
-        .onPreferenceChange(NodeSizePreferenceKey.self) { sizes in
-            for (id, size) in sizes {
-                viewModel.measuredNodeSizes[id] = size
-            }
+        .onPreferenceChange(NodeSizePreferenceKey.self) { measurements in
+            viewModel.updateMeasuredSizes(measurements.sizes)
         }
         .onContinuousHover { phase in
             if case let .active(location) = phase {

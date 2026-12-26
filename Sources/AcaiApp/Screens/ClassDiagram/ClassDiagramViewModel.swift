@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftUI
 import AcaiCore
@@ -23,6 +24,9 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     @Published var nodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     @Published var userNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     let rotorPlanCache = DiagramRotorPlanCache()
+    /// Counts the purges of `nodeSizes`; the view measures every node again for each one.
+    private(set) var measurementPass = 0
+    private var memoryPressureObservation: AnyCancellable?
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
     @Published private(set) var hasPerformedMeasuredLayout = false
@@ -234,25 +238,16 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
 
     /// Called when actual rendered sizes are reported via preference keys.
     func updateMeasuredSizes(_ measured: [String: CGSize]) {
-        var changed = false
-        for (id, size) in measured {
-            if let existing = nodeSizes[id] {
-                let dx = abs(existing.width - size.width)
-                let dy = abs(existing.height - size.height)
-                if dx > 2 || dy > 2 {
-                    nodeSizes[id] = size
-                    changed = true
-                }
-            } else {
-                nodeSizes[id] = size
-                changed = true
-            }
+        let changed = measured.filter { id, size in
+            guard let existing = nodeSizes[id] else { return true }
+            return abs(existing.width - size.width) > 2 || abs(existing.height - size.height) > 2
         }
-        if changed && !hasPerformedMeasuredLayout {
-            hasPerformedMeasuredLayout = true
-            if restoredPositions == nil || restoredPositions!.isEmpty {
-                performLayout()
-            }
+        guard !changed.isEmpty else { return }
+        nodeSizes.merge(changed) { $1 }
+        guard !hasPerformedMeasuredLayout else { return }
+        hasPerformedMeasuredLayout = true
+        if restoredPositions?.isEmpty ?? true {
+            performLayout()
         }
     }
 
@@ -413,5 +408,20 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
             context: RenderingContext(scale: scale),
             colors: ClassColorOverrides(edge: edgeColor, node: nodeColor, badge: nodeBadge)
         )
+    }
+}
+
+// MARK: - Memory Pressure
+
+extension ClassDiagramViewModel {
+    func observe(_ memoryPressure: MemoryPressureSource) {
+        memoryPressureObservation = memoryPressure.observe { [weak self] in self?.purgeMeasuredSizes() }
+    }
+
+    private func purgeMeasuredSizes() {
+        measurementPass += 1
+        // Measuring the same nodes again must not discard the positions the user dragged them to.
+        if !hasPerformedMeasuredLayout { hasPerformedMeasuredLayout = true }
+        nodeSizes = [:]
     }
 }

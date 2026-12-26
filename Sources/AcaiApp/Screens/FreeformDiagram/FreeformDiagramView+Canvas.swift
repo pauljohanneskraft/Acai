@@ -400,7 +400,7 @@ extension FreeformDiagramView {
                 .frame(width: size.width, height: size.height)
         } else {
             FreeformNodeView(node: node, isSelected: isSelected, size: nil)
-                .measuredNode(id: node.id)
+                .measuredNode(id: node.id, pass: viewModel.measurementPass)
         }
     }
 
