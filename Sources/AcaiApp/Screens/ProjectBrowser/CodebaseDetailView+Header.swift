@@ -131,7 +131,7 @@ extension CodebaseDetailView {
 
             VStack(alignment: .leading, spacing: .spacingXS) {
                 TextField(text: Binding(
-                    get: { codebase.name },
+                    get: { self.codebase?.name ?? "" },
                     set: { model.editing.updateCodebase(id: codebase.id, name: $0) }
                 )) {
                     Text(.app("View.CodebaseDetailView.CodebaseName"))
