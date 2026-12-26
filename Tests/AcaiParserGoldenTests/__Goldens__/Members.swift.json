@@ -1,0 +1,1695 @@
+{
+  "freestandingFunctions" : [
+
+  ],
+  "globalVariables" : [
+
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "Members.swift"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "swift"
+  },
+  "relationships" : [
+    {
+      "kind" : "conformance",
+      "source" : "LedgerError",
+      "target" : "Error"
+    }
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Journal",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 15,
+        "filePath" : "Members.swift",
+        "line" : 3
+      },
+      "members" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 4,
+            "filePath" : "Members.swift",
+            "line" : 4
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "entries",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 37,
+                "endLine" : 6,
+                "filePath" : "Members.swift",
+                "line" : 6
+              },
+              "methodName" : "init",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 6,
+            "filePath" : "Members.swift",
+            "line" : 6
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "open",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+            {
+              "name" : "discardableResult"
+            }
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 10,
+                "filePath" : "Members.swift",
+                "line" : 10
+              },
+              "op" : "compound",
+              "targetName" : "entries",
+              "value" : {
+                "kind" : "expression",
+                "text" : "entries += 1"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 12,
+            "filePath" : "Members.swift",
+            "line" : 8
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "append",
+          "parameters" : [
+            {
+              "internalName" : "line",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 14,
+            "filePath" : "Members.swift",
+            "line" : 14
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "close",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+        "final"
+      ],
+      "name" : "Journal",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Journal"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+        {
+          "associatedValues" : [
+
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 18,
+            "filePath" : "Members.swift",
+            "line" : 18
+          },
+          "name" : "locked"
+        },
+        {
+          "associatedValues" : [
+            {
+              "externalName" : "by",
+              "internalName" : "by",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            },
+            {
+              "externalName" : "reason",
+              "internalName" : "reason",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 19,
+            "filePath" : "Members.swift",
+            "line" : 19
+          },
+          "name" : "overdrawn"
+        }
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "LedgerError",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Error"
+        }
+      ],
+      "kind" : "enum",
+      "location" : {
+        "column" : 1,
+        "endLine" : 20,
+        "filePath" : "Members.swift",
+        "line" : 17
+      },
+      "members" : [
+
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "LedgerError",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "LedgerError"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Ledger",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 102,
+        "filePath" : "Members.swift",
+        "line" : 22
+      },
+      "members" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "100"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 23,
+            "filePath" : "Members.swift",
+            "line" : 23
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "limit",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 24,
+            "filePath" : "Members.swift",
+            "line" : 24
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "opened",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 19,
+                "endLine" : 26,
+                "filePath" : "Members.swift",
+                "line" : 26
+              },
+              "methodName" : "open",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "Journal.open()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 26,
+            "filePath" : "Members.swift",
+            "line" : 26
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "journal",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal"
+          ]
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 27,
+            "filePath" : "Members.swift",
+            "line" : 27
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "balance",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "10"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 27,
+            "filePath" : "Members.swift",
+            "line" : 27
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "reserve",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "filePrivate",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "booleanLiteral",
+            "text" : "false"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 28,
+            "filePath" : "Members.swift",
+            "line" : 28
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "locked",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 29,
+            "filePath" : "Members.swift",
+            "line" : 29
+          },
+          "modifiers" : [
+            "weak"
+          ],
+          "name" : "parent",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "Ledger"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 29,
+                "endLine" : 30,
+                "filePath" : "Members.swift",
+                "line" : 30
+              },
+              "methodName" : "makeNote",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "makeNote()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 30,
+            "filePath" : "Members.swift",
+            "line" : 30
+          },
+          "modifiers" : [
+            "lazy"
+          ],
+          "name" : "note",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 18,
+                "endLine" : 32,
+                "filePath" : "Members.swift",
+                "line" : 32
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "ownProperty" : {
+                  "propertyName" : "journal",
+                  "remainingHops" : [
+
+                  ]
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "[1, 2, 3]"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 33,
+            "filePath" : "Members.swift",
+            "line" : 31
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "totals",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            ],
+            "isArray" : true,
+            "isOptional" : false,
+            "name" : "Array"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 38,
+            "filePath" : "Members.swift",
+            "line" : 35
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "available",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 41,
+                "filePath" : "Members.swift",
+                "line" : 41
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 42,
+                "filePath" : "Members.swift",
+                "line" : 42
+              },
+              "op" : "compound",
+              "targetName" : "opened",
+              "targetReceiver" : "Ledger",
+              "value" : {
+                "kind" : "expression",
+                "text" : "Ledger.opened += 1"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 43,
+            "filePath" : "Members.swift",
+            "line" : 40
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "init",
+          "parameters" : [
+            {
+              "externalName" : "balance",
+              "internalName" : "balance",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "Ledger"
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                "balance"
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 9,
+                "endLine" : 46,
+                "filePath" : "Members.swift",
+                "line" : 46
+              },
+              "methodName" : "init",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 47,
+            "filePath" : "Members.swift",
+            "line" : 45
+          },
+          "modifiers" : [
+            "convenience"
+          ],
+          "name" : "init",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 51,
+                "filePath" : "Members.swift",
+                "line" : 51
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 29,
+                "endLine" : 50,
+                "filePath" : "Members.swift",
+                "line" : 50
+              },
+              "methodName" : "init",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Int"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 2,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 52,
+            "filePath" : "Members.swift",
+            "line" : 49
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "init",
+          "parameters" : [
+            {
+              "externalName" : "text",
+              "internalName" : "text",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "Int"
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "deinitializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 56,
+            "filePath" : "Members.swift",
+            "line" : 54
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "deinit",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "subscript",
+          "location" : {
+            "column" : 5,
+            "endLine" : 61,
+            "filePath" : "Members.swift",
+            "line" : 58
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "subscript",
+          "parameters" : [
+            {
+              "externalName" : "index",
+              "internalName" : "index",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 65,
+                "filePath" : "Members.swift",
+                "line" : 65
+              },
+              "op" : "compound",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance += amount"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 66,
+                "filePath" : "Members.swift",
+                "line" : 66
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "self.reserve -= amount"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 68,
+                "filePath" : "Members.swift",
+                "line" : 68
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "ownProperty" : {
+                  "propertyName" : "journal",
+                  "remainingHops" : [
+
+                  ]
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 2,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 69,
+            "filePath" : "Members.swift",
+            "line" : 63
+          },
+          "modifiers" : [
+            "throws"
+          ],
+          "name" : "deposit",
+          "parameters" : [
+            {
+              "internalName" : "amount",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            },
+            {
+              "defaultValue" : "nil",
+              "externalName" : "into",
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "LedgerError"
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 76,
+                "filePath" : "Members.swift",
+                "line" : 76
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "reserve += 1"
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 79,
+                "filePath" : "Members.swift",
+                "line" : 79
+              },
+              "op" : "compound",
+              "targetName" : "reserve",
+              "value" : {
+                "kind" : "expression",
+                "text" : "reserve -= 1"
+              }
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 82,
+                "filePath" : "Members.swift",
+                "line" : 82
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "stringLiteral",
+                "text" : "\"empty\""
+              }
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 83,
+                "filePath" : "Members.swift",
+                "line" : 83
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "stringLiteral",
+                "text" : "\"settled\""
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 88,
+                "filePath" : "Members.swift",
+                "line" : 88
+              },
+              "op" : "assign",
+              "targetName" : "locked",
+              "value" : {
+                "kind" : "booleanLiteral",
+                "text" : "true"
+              }
+            },
+            {
+              "location" : {
+                "column" : 35,
+                "endLine" : 91,
+                "filePath" : "Members.swift",
+                "line" : 91
+              },
+              "op" : "compound",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "self.balance += total"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 73,
+                "filePath" : "Members.swift",
+                "line" : 73
+              },
+              "methodName" : "append",
+              "receiver" : {
+                "ownProperty" : {
+                  "propertyName" : "journal",
+                  "remainingHops" : [
+
+                  ]
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null,
+                "into"
+              ],
+              "location" : {
+                "column" : 17,
+                "endLine" : 86,
+                "filePath" : "Members.swift",
+                "line" : 86
+              },
+              "methodName" : "deposit",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            },
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 17,
+                "endLine" : 90,
+                "filePath" : "Members.swift",
+                "line" : 90
+              },
+              "methodName" : "close",
+              "receiver" : {
+                "ownProperty" : {
+                  "propertyName" : "journal",
+                  "remainingHops" : [
+
+                  ]
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 91,
+                "filePath" : "Members.swift",
+                "line" : 91
+              },
+              "methodName" : "forEach",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Array"
+                }
+              }
+            },
+            {
+              "location" : {
+                "column" : 51,
+                "endLine" : 91,
+                "filePath" : "Members.swift",
+                "line" : 91
+              },
+              "methodName" : "total",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 6,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 16,
+                "endLine" : 81,
+                "filePath" : "Members.swift",
+                "line" : 81
+              },
+              "name" : "totals"
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 82,
+                "filePath" : "Members.swift",
+                "line" : 82
+              },
+              "name" : "note"
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 83,
+                "filePath" : "Members.swift",
+                "line" : 83
+              },
+              "name" : "note"
+            },
+            {
+              "location" : {
+                "column" : 40,
+                "endLine" : 86,
+                "filePath" : "Members.swift",
+                "line" : 86
+              },
+              "name" : "parent"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 91,
+                "filePath" : "Members.swift",
+                "line" : 91
+              },
+              "name" : "totals"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 92,
+            "filePath" : "Members.swift",
+            "line" : 71
+          },
+          "modifiers" : [
+            "async"
+          ],
+          "name" : "settle",
+          "parameters" : [
+            {
+              "externalName" : "reasons",
+              "internalName" : "reasons",
+              "isVariadic" : true,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "Self"
+          ]
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+            {
+              "arguments" : "*, deprecated",
+              "name" : "available"
+            }
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 97,
+            "filePath" : "Members.swift",
+            "line" : 94
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "makeNote",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 101,
+            "filePath" : "Members.swift",
+            "line" : 99
+          },
+          "modifiers" : [
+            "class"
+          ],
+          "name" : "total",
+          "parameters" : [
+            {
+              "externalName" : "of",
+              "internalName" : "ledger",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Ledger"
+    }
+  ]
+}

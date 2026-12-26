@@ -1,0 +1,1243 @@
+{
+  "freestandingFunctions" : [
+
+  ],
+  "globalVariables" : [
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "nilLiteral",
+        "text" : "null"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 5,
+        "endLine" : 91,
+        "filePath" : "members.js",
+        "line" : 91
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "current",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ]
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null
+          ],
+          "isConstruction" : true,
+          "location" : {
+            "column" : 15,
+            "endLine" : 94,
+            "filePath" : "members.js",
+            "line" : 94
+          },
+          "methodName" : "Ledger",
+          "receiver" : {
+            "type" : {
+              "_0" : "Ledger"
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "initialValue" : {
+        "kind" : "expression",
+        "text" : "(name) => {     current = new Ledger(name);     return current; }"
+      },
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 7,
+        "endLine" : 96,
+        "filePath" : "members.js",
+        "line" : 93
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "openLedger",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+        "Ledger",
+        "current",
+        "name"
+      ]
+    }
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "members.js"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "javaScript"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Journal",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 14,
+        "filePath" : "members.js",
+        "line" : 1
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 2,
+            "filePath" : "members.js",
+            "line" : 2
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "entries",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 16,
+                "endLine" : 5,
+                "filePath" : "members.js",
+                "line" : 5
+              },
+              "methodName" : "Journal",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 6,
+            "filePath" : "members.js",
+            "line" : 4
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "open",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 9,
+                "filePath" : "members.js",
+                "line" : 9
+              },
+              "op" : "compound",
+              "targetName" : "entries",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.entries++"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 9,
+                "filePath" : "members.js",
+                "line" : 9
+              },
+              "name" : "entries"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 11,
+            "filePath" : "members.js",
+            "line" : 8
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "append",
+          "parameters" : [
+            {
+              "internalName" : "line",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "entries"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 13,
+            "filePath" : "members.js",
+            "line" : 13
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "close",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Journal",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Journal"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Ledger",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 89,
+        "filePath" : "members.js",
+        "line" : 16
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "100"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 17,
+            "filePath" : "members.js",
+            "line" : 17
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "limit",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 18,
+            "filePath" : "members.js",
+            "line" : 18
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "opened",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 15,
+                "endLine" : 20,
+                "filePath" : "members.js",
+                "line" : 20
+              },
+              "methodName" : "open",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "Journal.open()"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 20,
+            "filePath" : "members.js",
+            "line" : 20
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "journal",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal",
+            "open"
+          ]
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "10"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 21,
+            "filePath" : "members.js",
+            "line" : 21
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "#reserve",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "[1, 2, 3]"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 22,
+            "filePath" : "members.js",
+            "line" : 22
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "totals",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "(reason) => {         this.journal.append(reason);     }"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 25,
+            "filePath" : "members.js",
+            "line" : 23
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "notify",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "append",
+            "journal",
+            "reason"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 28,
+                "filePath" : "members.js",
+                "line" : 28
+              },
+              "op" : "assign",
+              "targetName" : "name",
+              "value" : {
+                "kind" : "expression",
+                "text" : "name"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 29,
+                "filePath" : "members.js",
+                "line" : 29
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "balance"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 30,
+                "filePath" : "members.js",
+                "line" : 30
+              },
+              "op" : "assign",
+              "targetName" : "parent",
+              "value" : {
+                "kind" : "nilLiteral",
+                "text" : "null"
+              }
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 31,
+                "filePath" : "members.js",
+                "line" : 31
+              },
+              "op" : "compound",
+              "targetName" : "opened",
+              "targetReceiver" : "Ledger",
+              "value" : {
+                "kind" : "expression",
+                "text" : "Ledger.opened += 1"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 32,
+            "filePath" : "members.js",
+            "line" : 27
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "constructor",
+          "parameters" : [
+            {
+              "internalName" : "name",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            },
+            {
+              "defaultValue" : "0",
+              "internalName" : "balance",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "Ledger",
+            "balance",
+            "name",
+            "opened",
+            "parent"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 36,
+            "filePath" : "members.js",
+            "line" : 34
+          },
+          "modifiers" : [
+            "readonly"
+          ],
+          "name" : "available",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "#reserve",
+            "balance"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 39,
+                "filePath" : "members.js",
+                "line" : 39
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "value + this.#reserve"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 40,
+            "filePath" : "members.js",
+            "line" : 38
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "floor",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "#reserve",
+            "balance",
+            "value"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 46,
+                "filePath" : "members.js",
+                "line" : 46
+              },
+              "op" : "compound",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this.balance += amount"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "isConstruction" : true,
+              "isSpeculative" : true,
+              "location" : {
+                "column" : 19,
+                "endLine" : 44,
+                "filePath" : "members.js",
+                "line" : 44
+              },
+              "methodName" : "Error",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Error"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 2,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 50,
+                "filePath" : "members.js",
+                "line" : 50
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 51,
+            "filePath" : "members.js",
+            "line" : 42
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "deposit",
+          "parameters" : [
+            {
+              "internalName" : "amount",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            },
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "#reserve",
+            "Error",
+            "amount",
+            "append",
+            "balance",
+            "journal",
+            "locked",
+            "other",
+            "parent",
+            "settle"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 65,
+                "filePath" : "members.js",
+                "line" : 65
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "stringLiteral",
+                "text" : "\"empty\""
+              }
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 68,
+                "filePath" : "members.js",
+                "line" : 68
+              },
+              "op" : "assign",
+              "targetName" : "note",
+              "value" : {
+                "kind" : "nilLiteral",
+                "text" : "null"
+              }
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 73,
+                "filePath" : "members.js",
+                "line" : 73
+              },
+              "op" : "assign",
+              "targetName" : "locked",
+              "value" : {
+                "kind" : "booleanLiteral",
+                "text" : "true"
+              }
+            }
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null,
+                null
+              ],
+              "location" : {
+                "column" : 13,
+                "endLine" : 71,
+                "filePath" : "members.js",
+                "line" : 71
+              },
+              "methodName" : "deposit",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            },
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 37,
+                "endLine" : 77,
+                "filePath" : "members.js",
+                "line" : 77
+              },
+              "methodName" : "notify",
+              "receiver" : {
+                "selfDispatch" : {
+
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 6,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 55,
+                "filePath" : "members.js",
+                "line" : 55
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
+                "column" : 22,
+                "endLine" : 63,
+                "filePath" : "members.js",
+                "line" : 63
+              },
+              "name" : "totals"
+            },
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 75,
+                "filePath" : "members.js",
+                "line" : 75
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
+                "column" : 42,
+                "endLine" : 77,
+                "filePath" : "members.js",
+                "line" : 77
+              },
+              "name" : "notify"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 78,
+            "filePath" : "members.js",
+            "line" : 53
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "settle",
+          "parameters" : [
+            {
+              "internalName" : "...reasons",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "#reserve",
+            "Ledger",
+            "append",
+            "close",
+            "deposit",
+            "error",
+            "forEach",
+            "journal",
+            "length",
+            "limit",
+            "locked",
+            "note",
+            "notify",
+            "parent",
+            "reason",
+            "reasons",
+            "totals"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+                null
+              ],
+              "location" : {
+                "column" : 15,
+                "endLine" : 81,
+                "filePath" : "members.js",
+                "line" : 81
+              },
+              "methodName" : "resolve",
+              "receiver" : {
+                "unresolvedTypeName" : {
+                  "_0" : "Promise"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 21,
+                "endLine" : 82,
+                "filePath" : "members.js",
+                "line" : 82
+              },
+              "name" : "totals"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 83,
+            "filePath" : "members.js",
+            "line" : 80
+          },
+          "modifiers" : [
+            "async"
+          ],
+          "name" : "load",
+          "parameters" : [
+            {
+              "internalName" : "{ retries, delay = 1 }",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "Promise",
+            "delay",
+            "resolve",
+            "retries",
+            "totals"
+          ]
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 16,
+                "endLine" : 87,
+                "filePath" : "members.js",
+                "line" : 87
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 88,
+            "filePath" : "members.js",
+            "line" : 85
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "#total",
+          "parameters" : [
+            {
+              "internalName" : "ledger",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ]
+            }
+          ],
+          "referencedTypeNames" : [
+            "balance",
+            "entries",
+            "journal",
+            "ledger"
+          ]
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Ledger"
+    }
+  ]
+}
