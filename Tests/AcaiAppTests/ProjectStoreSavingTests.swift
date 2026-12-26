@@ -14,8 +14,10 @@ private enum StoreWrite: Equatable {
 
 private struct RecordingStoreWriter: StoreWriting {
     let writes = Locked<[StoreWrite]>([])
+    let isDiskFull = Locked(false)
 
     func write(_ value: some Encodable, to url: URL) throws {
+        if isDiskFull.value { throw CocoaError(.fileWriteOutOfSpace) }
         if let project = value as? Project {
             writes.withValue { $0.append(.project(project.id)) }
         } else if let diagram = value as? GeneratedDiagram {
@@ -125,6 +127,43 @@ struct ProjectStoreSavingTests {
         #expect(fixture.reloadedProject?.title == "Renamed")
     }
 
+    @Test func anEditThatCouldNotBeWrittenIsSavedWhenTheAppStops() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        var announcements = 0
+        let subscription = fixture.store.debouncedEditSaves.sink { announcements += 1 }
+        defer { subscription.cancel() }
+
+        fixture.writer.isDiskFull.value = true
+        fixture.model.editing.setTitle("Renamed", projectID: fixture.projectID)
+        await fixture.store.projectSaveDebounce.flush()
+        #expect(fixture.store.lastError != nil)
+        #expect(announcements == 0)
+
+        fixture.writer.isDiskFull.value = false
+        fixture.store.saveUnsavedProjects()
+        #expect(fixture.reloadedProject?.title == "Renamed")
+        #expect(announcements == 1)
+    }
+
+    @Test(arguments: [false, true])
+    func editsToTwoProjectsAreBothSaved(whenTheAppStops: Bool) async throws {
+        let fixture = try Fixture(saveDebounce: whenTheAppStops ? .seconds(600) : .milliseconds(50))
+        defer { fixture.cleanUp() }
+        let projectIDs = [fixture.projectID, fixture.otherProjectID]
+
+        for id in projectIDs { fixture.model.editing.setTitle("Renamed", projectID: id) }
+        if whenTheAppStops {
+            fixture.store.saveUnsavedProjects()
+        } else {
+            await fixture.store.projectSaveDebounce.flush()
+        }
+
+        let writes = fixture.writer.writes.value
+        #expect(writes.count == 2)
+        #expect(projectIDs.allSatisfy { writes.contains(.project($0)) })
+    }
+
     @Test func onlyTheSaveOfADebouncedEditIsAnnounced() throws {
         let fixture = try Fixture(saveDebounce: .seconds(600))
         defer { fixture.cleanUp() }
@@ -177,6 +216,16 @@ struct ProjectStoreSavingTests {
         fixture.writer.writes.value = []
         fixture.model.freeforms.remove(diagramID)
         #expect(fixture.writer.writes.value == [.project(fixture.projectID)])
+    }
+
+    @Test func aDeletedCodebaseIsGoneAfterARelaunch() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanUp() }
+
+        await fixture.model.editing.removeCodebase(fixture.codebaseID)
+
+        #expect(fixture.writer.writes.value == [.project(fixture.projectID)])
+        #expect(fixture.reloadedProject?.codebases.isEmpty == true)
     }
 
     @Test func deletingACodebaseKeepsTheAnalysisAnotherOneOfTheSameFolderReads() async throws {

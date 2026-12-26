@@ -6,13 +6,13 @@ extension ProjectStore {
     }
 
     func saveProject(_ project: Project) {
-        let hadDebouncedEdit = unsavedProjectIDs.remove(project.id) != nil
         do {
             try writer.write(project, to: projectURL(project.id))
         } catch {
             report(.app("Error.ProjectStore.SaveProject \(project.title) \(error.localizedDescription)"))
+            return
         }
-        if hadDebouncedEdit { debouncedEditSaves.send() }
+        if unsavedProjectIDs.remove(project.id) != nil { debouncedEditSaves.send() }
     }
 
     func saveProject(id: UUID) {

@@ -81,7 +81,7 @@ final class ProjectStore: ObservableObject {
     /// `nil` by default over an explicit `baseDir`, so a test never writes the real App Group container.
     let widgetPublisher: CodebaseWidgetPublisher?
     let projectSaveDebounce: TrailingDebounce
-    /// Projects edited in memory whose debounced save hasn't run yet.
+    /// Projects with a debounced edit that isn't on disk yet.
     var unsavedProjectIDs: Set<UUID> = []
     var projectsDir: URL { baseDir.appendingPathComponent("projects", isDirectory: true) }
     // Not `private`: `ProjectStore+DiagramFiles.swift`'s extension needs it too — same "not private,

@@ -1,7 +1,7 @@
 import AcaiCore
 import Foundation
 
-/// Every file a `ProjectStore` saves, behind one seam so a test can count them.
+/// Writes a `ProjectStore`'s projects, diagrams and analyses, behind one seam so a test can count them.
 protocol StoreWriting: Sendable {
     func write(_ value: some Encodable, to url: URL) throws
     func write(
