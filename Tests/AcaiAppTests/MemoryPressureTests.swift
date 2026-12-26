@@ -150,6 +150,7 @@ struct MemoryPressureTests {
         #expect(publishCount(of: diagram) { pressure.post() } == 1)
         #expect(publishCount(of: diagram) { diagram.updateMeasuredSizes(measured) } == 1)
         #expect(diagram.nodeSizes == measured)
+        #expect(publishCount(of: diagram) { diagram.updateMeasuredSizes(measured) } == 0)
     }
 
     @Test func aFreeformDiagramPublishesOncePerPurgeAndOncePerRemeasurement() {
@@ -158,6 +159,14 @@ struct MemoryPressureTests {
 
         #expect(publishCount(of: diagram) { pressure.post() } == 1)
         #expect(publishCount(of: diagram) { diagram.updateMeasuredSizes(measured) } == 1)
+        #expect(diagram.measuredNodeSizes == measured)
+        #expect(publishCount(of: diagram) { diagram.updateMeasuredSizes(measured) } == 0)
+    }
+
+    @Test func aFreeformDiagramsFirstMeasurementPublishesNothing() {
+        let diagram = FreeformDiagramViewModel()
+
+        #expect(publishCount(of: diagram) { diagram.updateMeasuredSizes(measured) } == 0)
         #expect(diagram.measuredNodeSizes == measured)
     }
 
