@@ -19,7 +19,7 @@ private struct InterceptedDiagramWriter: GeneratedDiagramWriting {
 
 private struct DiskFull: Error {}
 
-@Suite("Diagram saves when the app is suspended or quits")
+@Suite("Diagram saves when the app is suspended or quits", .timeLimit(.minutes(2)))
 @MainActor
 struct DiagramSaveOnExitTests {
     private let writer = InterceptedDiagramWriter()
@@ -150,8 +150,8 @@ struct DiagramSaveOnExitTests {
     @Test func aTrailingWriteUnderWayDoesNotLandOnTopOfTheNewerState() async throws {
         let (model, projectID) = makeModel(debounce: .zero)
         let diagramID = try addDiagram(to: model, projectID)
-        let olderStarted = Locked(false)
-        let olderLanded = Locked(false)
+        let (olderStarted, startOlder) = AsyncStream.makeStream(of: Void.self)
+        let (olderLanded, landOlder) = AsyncStream.makeStream(of: Void.self)
         let newerLanded = DispatchSemaphore(value: 0)
         writer.interceptor.value = { diagram, write in
             guard diagram.canvasOffsetX == 11 else {
@@ -159,35 +159,35 @@ struct DiagramSaveOnExitTests {
                 newerLanded.signal()
                 return
             }
-            olderStarted.value = true
+            startOlder.yield()
             _ = newerLanded.wait(timeout: .now() + 0.5)
             try write()
-            olderLanded.value = true
+            landOlder.yield()
         }
         recenter(model, diagramID, offsetX: 11)
-        try await Eventually().waitUntil("the older write is under way") { olderStarted.value }
+        for await _ in olderStarted { break }
         recenter(model, diagramID, offsetX: 22)
 
         model.store.saveWaitingDiagrams()
 
-        try await Eventually().waitUntil("the older write is done") { olderLanded.value }
+        for await _ in olderLanded { break }
         #expect(try storedOffset(model, diagramID) == 22)
     }
 
     @Test func anEditMadeDuringATrailingWriteIsStillSaved() async throws {
         let (model, projectID) = makeModel(debounce: .milliseconds(200))
         let diagramID = try addDiagram(to: model, projectID)
-        let olderStarted = Locked(false)
+        let (olderStarted, startOlder) = AsyncStream.makeStream(of: Void.self)
         let newerScheduled = DispatchSemaphore(value: 0)
         writer.interceptor.value = { diagram, write in
             if diagram.canvasOffsetX == 11 {
-                olderStarted.value = true
+                startOlder.yield()
                 newerScheduled.wait()
             }
             try write()
         }
         recenter(model, diagramID, offsetX: 11)
-        try await Eventually().waitUntil("the older write is under way") { olderStarted.value }
+        for await _ in olderStarted { break }
 
         recenter(model, diagramID, offsetX: 22)
         newerScheduled.signal()
