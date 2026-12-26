@@ -6,12 +6,13 @@ extension ProjectStore {
     }
 
     func saveProject(_ project: Project) {
-        unsavedProjectIDs.remove(project.id)
+        let hadDebouncedEdit = unsavedProjectIDs.remove(project.id) != nil
         do {
             try writer.write(project, to: projectURL(project.id))
         } catch {
             report(.app("Error.ProjectStore.SaveProject \(project.title) \(error.localizedDescription)"))
         }
+        if hadDebouncedEdit { debouncedEditSaves.send() }
     }
 
     func saveProject(id: UUID) {
@@ -19,14 +20,12 @@ extension ProjectStore {
         saveProject(project)
     }
 
-    /// Runs `persist` once the edits stop, unless the project was saved in the meantime.
-    func saveProjectDebounced(id: UUID, persist: @escaping @MainActor () -> Void) {
+    /// Saves the project once the edits stop, unless it was saved in the meantime.
+    func saveProjectDebounced(id: UUID) {
         unsavedProjectIDs.insert(id)
         projectSaveDebounce.schedule(id) { [weak self] in
             guard let self, unsavedProjectIDs.contains(id) else { return }
-            persist()
-            // `persist` belongs to a window, which may have closed since.
-            if unsavedProjectIDs.contains(id) { saveProject(id: id) }
+            saveProject(id: id)
         }
     }
 

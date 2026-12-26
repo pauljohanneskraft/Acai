@@ -61,6 +61,11 @@ final class ProjectBrowserViewModel: ObservableObject {
                 MainActor.assumeIsolated { self?.dropAnalysis(codebaseID: codebaseID) }
             }
             .store(in: &storeSubscriptions)
+        store.debouncedEditSaves
+            .sink { [weak self] in
+                MainActor.assumeIsolated { self?.publishWidgetSnapshots() }
+            }
+            .store(in: &storeSubscriptions)
         observeMemoryPressure()
     }
 

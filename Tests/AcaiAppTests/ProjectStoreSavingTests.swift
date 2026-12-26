@@ -1,5 +1,6 @@
 import AcaiCore
 import AcaiTestSupport
+import Combine
 import Foundation
 import Testing
 @testable import AcaiApp
@@ -122,6 +123,22 @@ struct ProjectStoreSavingTests {
 
         #expect(fixture.writer.writes.value == [.project(fixture.projectID)])
         #expect(fixture.reloadedProject?.title == "Renamed")
+    }
+
+    @Test func onlyTheSaveOfADebouncedEditIsAnnounced() throws {
+        let fixture = try Fixture(saveDebounce: .seconds(600))
+        defer { fixture.cleanUp() }
+        var announcements = 0
+        let subscription = fixture.store.debouncedEditSaves.sink { announcements += 1 }
+        defer { subscription.cancel() }
+
+        fixture.store.saveProject(id: fixture.projectID)
+        #expect(announcements == 0)
+
+        fixture.model.editing.setTitle("Renamed", projectID: fixture.projectID)
+        fixture.store.saveProject(id: fixture.projectID)
+        fixture.store.saveProject(id: fixture.projectID)
+        #expect(announcements == 1)
     }
 
     @Test func aWaitingEditIsSavedAfterItsWindowClosed() async throws {

@@ -105,6 +105,8 @@ final class ProjectStore: ObservableObject {
     /// Remotes whose hub clone changed on disk (a worktree attached or removed, history deepened),
     /// which `projects` alone doesn't show since the git work finishes after the store changes.
     let repositoryChanges = PassthroughSubject<URL, Never>()
+    /// A debounced edit reached the disk, whichever save wrote it.
+    let debouncedEditSaves = PassthroughSubject<Void, Never>()
 
     init(
         baseDir: URL? = nil, analysisStore: AnalysisStore? = nil,

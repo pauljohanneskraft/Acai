@@ -256,7 +256,7 @@ struct ProjectCodebaseEditor {
         transform(&edited)
         guard edited != store.projects[index] else { return }
         store.projects[index] = edited
-        store.saveProjectDebounced(id: projectID) { persist(projectID) }
+        store.saveProjectDebounced(id: projectID)
     }
 
     // MARK: Codebases
