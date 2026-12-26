@@ -102,7 +102,7 @@ final class ProjectDetailScreen {
 
     /// Duplicates through the row's context menu, then waits for the copy, which opens by itself.
     func duplicateFreeformDiagram(
-        id: String, actionTitle: String = "Duplicate", file: StaticString = #filePath, line: UInt = #line
+        id: String, actionTitle: String, file: StaticString = #filePath, line: UInt = #line
     ) {
         let row = freeformDiagramRow(id: id)
         #if os(macOS)
