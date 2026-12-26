@@ -24,6 +24,12 @@ struct SourceFidelityDifferences {
                 reason: "a primary constructor may omit `constructor`, so its `init` sits on the `class` header"
             )
         ]),
+        .java: DeclaredLanguageDifference(allowances: [
+            .init(
+                kind: .substitutedName(suffix: "init", keyword: "static"),
+                reason: "a `static { … }` block has no name, so it is reported as `init`"
+            )
+        ]),
         .dart: DeclaredLanguageDifference(allowances: [
             .init(
                 kind: .substitutedName(suffix: "Extension", keyword: "extension"),
