@@ -57,7 +57,7 @@ extension ProjectCodebaseEditor {
                         refKind: refKind, lastSyncedCommitSHA: headSHA, lastSyncedAt: Date()),
                     repository: CodebaseRepositoryReference(remoteURL: persistedRemoteURL, ref: ref)
                 ))
-                persist()
+                persist(projectID)
                 store.repositoryChanges.send(persistedRemoteURL)
                 await reindex(codebaseID: codebaseID)
                 return .completed

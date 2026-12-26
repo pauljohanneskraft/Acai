@@ -10,7 +10,8 @@ import AcaiQuality
 @MainActor
 struct GeneratedDiagramEditor {
     let store: ProjectStore
-    let persist: () -> Void
+    /// Saves the one project that changed.
+    let persist: (UUID) -> Void
     let notify: () -> Void
 
     func add(to projectID: UUID, codebaseID: UUID, content: GeneratedDiagram.Content) -> UUID? {
@@ -20,7 +21,7 @@ struct GeneratedDiagramEditor {
             codebaseName: codebaseName(codebaseID), artifact: store.artifacts[codebaseID])
         store.projects[projectIndex].generatedDiagramIDs.append(diagram.id)
         store.saveGeneratedDiagram(diagram)
-        persist()
+        persist(projectID)
         return diagram.id
     }
 
@@ -132,16 +133,17 @@ struct GeneratedDiagramEditor {
         copy.lastModified = Date()
         store.projects[projectIndex].generatedDiagramIDs.append(copy.id)
         store.saveGeneratedDiagram(copy)
-        persist()
+        persist(store.projects[projectIndex].id)
         return copy.id
     }
 
     func remove(_ diagramID: UUID) {
+        let owners = store.projects.filter { $0.generatedDiagramIDs.contains(diagramID) }.map(\.id)
         for i in store.projects.indices {
             store.projects[i].generatedDiagramIDs.removeAll { $0 == diagramID }
         }
         store.deleteGeneratedDiagramFile(diagramID)
-        persist()
+        for projectID in owners { persist(projectID) }
     }
 
     /// Creates a new class diagram scoped to exactly `selectedNodeIDs`: a fresh, independent copy
@@ -171,7 +173,7 @@ struct GeneratedDiagramEditor {
         copy.lastModified = Date()
         store.projects[projectIndex].generatedDiagramIDs.append(copy.id)
         store.saveGeneratedDiagram(copy)
-        persist()
+        persist(store.projects[projectIndex].id)
         return copy.id
     }
 
@@ -206,7 +208,8 @@ struct GeneratedDiagramEditor {
 @MainActor
 struct ProjectCodebaseEditor {
     let store: ProjectStore
-    let persist: () -> Void
+    /// Saves the one project that changed.
+    let persist: (UUID) -> Void
     let notify: () -> Void
     /// Drops a codebase's cached analysis, so its code-quality check recomputes after a rules change
     /// the analysis token can't see (an in-place edit that keeps the same rules path).
@@ -221,7 +224,7 @@ struct ProjectCodebaseEditor {
     func addProject(title: String, subtitle: String) -> UUID {
         let project = Project(title: title, subtitle: subtitle, codebases: [])
         store.projects.append(project)
-        persist()
+        persist(project.id)
         return project.id
     }
 
@@ -235,7 +238,25 @@ struct ProjectCodebaseEditor {
         }
         store.deleteProjectFile(projectID)
         store.projects.removeAll { $0.id == projectID }
-        persist()
+        persist(projectID)
+    }
+
+    func setTitle(_ title: String, projectID: UUID) {
+        editProject(projectID) { $0.title = title }
+    }
+
+    func setSubtitle(_ subtitle: String, projectID: UUID) {
+        editProject(projectID) { $0.subtitle = subtitle }
+    }
+
+    /// Changes the project at once and saves it when the typing stops.
+    private func editProject(_ projectID: UUID, _ transform: (inout Project) -> Void) {
+        guard let index = store.projects.firstIndex(where: { $0.id == projectID }) else { return }
+        var edited = store.projects[index]
+        transform(&edited)
+        guard edited != store.projects[index] else { return }
+        store.projects[index] = edited
+        store.saveProjectDebounced(id: projectID) { persist(projectID) }
     }
 
     // MARK: Codebases
@@ -251,7 +272,7 @@ struct ProjectCodebaseEditor {
             name: uniqueCodebaseName(name, inProjectAt: index), directoryPath: directoryURL.path,
             securityScopedBookmark: securityScopedBookmark, repository: repository)
         store.projects[index].codebases.append(codebase)
-        persist()
+        persist(projectID)
         return codebase.id
     }
 
@@ -260,12 +281,10 @@ struct ProjectCodebaseEditor {
     }
 
     func updateCodebase(id: UUID, name: String) {
-        for i in store.projects.indices {
-            if let j = store.projects[i].codebases.firstIndex(where: { $0.id == id }) {
-                store.projects[i].codebases[j].name = name
-                persist()
-                return
-            }
+        guard let projectID = projectID(for: id) else { return }
+        editProject(projectID) { project in
+            guard let index = project.codebases.firstIndex(where: { $0.id == id }) else { return }
+            project.codebases[index].name = name
         }
     }
 
@@ -293,11 +312,12 @@ struct ProjectCodebaseEditor {
     /// The codebase leaves the store before its worktree is removed, so the row disappears at once
     /// and the git work that follows can be awaited.
     func removeCodebase(_ codebaseID: UUID) async {
+        guard let projectID = projectID(for: codebaseID) else { return }
         let removedCodebase = codebase(for: codebaseID)
         for i in store.projects.indices {
             store.deleteCodebaseData(codebaseID, fromProjectAt: i)
         }
-        persist()
+        persist(projectID)
         if removedCodebase?.managedCheckout != nil {
             await removeWorktree(codebaseID: codebaseID, repository: removedCodebase?.repository)
         }
@@ -375,7 +395,7 @@ struct ProjectCodebaseEditor {
     }
 
     func persistProject(_ projectID: UUID) {
-        if let project = store.projects.first(where: { $0.id == projectID }) { store.saveProject(project) }
+        store.saveProject(id: projectID)
         notify()
     }
 
@@ -394,7 +414,8 @@ struct ProjectCodebaseEditor {
 @MainActor
 struct FreeformDiagramEditor {
     let store: ProjectStore
-    let persist: () -> Void
+    /// Saves the one project that changed.
+    let persist: (UUID) -> Void
     let notify: () -> Void
 
     func add(to projectID: UUID, name: String) -> UUID? {
@@ -402,7 +423,7 @@ struct FreeformDiagramEditor {
         let diagram = FreeformDiagram(name: name)
         store.projects[projectIndex].freeformDiagramIDs.append(diagram.id)
         store.saveFreeformDiagram(diagram)
-        persist()
+        persist(projectID)
         return diagram.id
     }
 
@@ -436,16 +457,17 @@ struct FreeformDiagramEditor {
         copy.lastModified = Date()
         store.projects[projectIndex].freeformDiagramIDs.append(copy.id)
         store.saveFreeformDiagram(copy)
-        persist()
+        persist(store.projects[projectIndex].id)
         return copy.id
     }
 
     func remove(_ diagramID: UUID) {
+        let owners = store.projects.filter { $0.freeformDiagramIDs.contains(diagramID) }.map(\.id)
         for i in store.projects.indices {
             store.projects[i].freeformDiagramIDs.removeAll { $0 == diagramID }
         }
         store.deleteFreeformDiagramFile(diagramID)
-        persist()
+        for projectID in owners { persist(projectID) }
     }
 
     /// Creates a new freeform diagram containing exactly the selected nodes, plus the edges
@@ -470,7 +492,7 @@ struct FreeformDiagramEditor {
         copy.lastModified = Date()
         store.projects[projectIndex].freeformDiagramIDs.append(copy.id)
         store.saveFreeformDiagram(copy)
-        persist()
+        persist(store.projects[projectIndex].id)
         return copy.id
     }
 }

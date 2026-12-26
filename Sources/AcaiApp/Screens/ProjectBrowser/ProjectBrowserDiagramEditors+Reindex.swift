@@ -82,7 +82,8 @@ extension ProjectCodebaseEditor {
             } onCancel: {
                 detached.cancel()
             }
-            try await store.saveArtifactAndWait(artifact, for: codebaseID)
+            try await store.saveArtifactAndWait(
+                artifact, for: codebaseID, movedDirectoryPath: refreshed?.url.path)
             return (artifact, fingerprint, refreshed)
         }
         guard let (newArtifact, fingerprint, refreshed) = reindexResult else { return .cancelled }

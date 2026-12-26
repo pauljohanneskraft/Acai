@@ -1,6 +1,8 @@
 import SwiftUI
 #if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
 #endif
 
 /// The app's shared root scene content. `AcaiApp` is a library, not an executable — each platform's
@@ -39,6 +41,13 @@ public struct AcaiRootScene: Scene {
             UIView.setAnimationsEnabled(false)
             _ = UITestTouchReporter.app
         }
+        #elseif os(macOS)
+        // No queue: the block has to finish before the notification returns and the process exits.
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: nil
+        ) { _ in
+            MainActor.assumeIsolated { ProjectStore.app.saveUnsavedProjects() }
+        }
         #endif
     }
 
@@ -57,6 +66,7 @@ public struct AcaiRootScene: Scene {
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
                     case .background:
+                        projectStore.saveUnsavedProjects()
                         projectStore.activityCenter.continueInBackground()
                     case .active:
                         projectStore.activityCenter.stopContinuingInBackground()

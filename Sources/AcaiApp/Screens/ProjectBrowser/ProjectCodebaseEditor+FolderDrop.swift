@@ -44,7 +44,7 @@ extension ProjectCodebaseEditor {
             store.projects[index].codebases.append(codebase)
             insertion.addedIDs.append(codebase.id)
         }
-        if !insertion.addedIDs.isEmpty { persist() }
+        if !insertion.addedIDs.isEmpty { persist(projectID) }
         return insertion
     }
 }

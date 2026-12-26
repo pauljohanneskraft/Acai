@@ -7,12 +7,20 @@ import AcaiTestSupport
 
 /// Records every on-disk write while still producing the real file, so a test can tell one write
 /// from three and still read back what landed.
-private struct CountingDiagramWriter: GeneratedDiagramWriting {
+private struct CountingDiagramWriter: StoreWriting {
     let writes: Locked<[Double]>
 
-    func write(_ diagram: GeneratedDiagram, to url: URL) throws {
-        writes.withValue { $0.append(diagram.canvasOffsetX) }
-        try JSONEncoder().encode(diagram).write(to: url, options: .atomic)
+    func write(_ value: some Encodable, to url: URL) throws {
+        if let diagram = value as? GeneratedDiagram {
+            writes.withValue { $0.append(diagram.canvasOffsetX) }
+        }
+        try DiskStoreWriter().write(value, to: url)
+    }
+
+    func write(
+        _ artifact: CodeArtifact, sourcePath: String, fingerprint: CodeStateFingerprint, in store: AnalysisStore
+    ) throws {
+        try DiskStoreWriter().write(artifact, sourcePath: sourcePath, fingerprint: fingerprint, in: store)
     }
 }
 
@@ -29,8 +37,7 @@ struct DiagramPositionSaveDebounceTests {
         let store = ProjectStore(
             baseDir: tempDir,
             analysisStore: AnalysisStore(directory: tempDir.appendingPathComponent("analysis-store")),
-            diagramWriter: DebouncedDiagramWriter(
-                debounce: Self.debounce, writer: CountingDiagramWriter(writes: writes))
+            writer: CountingDiagramWriter(writes: writes), saveDebounce: Self.debounce
         )
         let projectID = UUID()
         let codebaseID = UUID()

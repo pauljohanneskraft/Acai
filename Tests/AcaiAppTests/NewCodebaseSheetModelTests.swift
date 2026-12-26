@@ -34,7 +34,7 @@ struct NewCodebaseSheetModelTests {
         let service = FakeGitRemoteService()
         let hosting = FixtureGitHubHostingService(repositorySizeKilobytes: repositorySizeKilobytes)
         let editor = ProjectCodebaseEditor(
-            store: store, persist: {}, notify: {}, invalidateAnalysis: { _ in }, remoteService: service)
+            store: store, persist: { _ in }, notify: {}, invalidateAnalysis: { _ in }, remoteService: service)
         let projectID = editor.addProject(title: "Demo", subtitle: "")
         let sheet = NewCodebaseSheetModel(
             projectID: projectID, editor: editor, hubStoreDirectory: store.gitRepositoriesDir,

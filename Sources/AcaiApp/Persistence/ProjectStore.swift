@@ -72,15 +72,18 @@ final class ProjectStore: ObservableObject {
     }
 
     let baseDir: URL
-    /// Writes generated diagrams, coalescing bursts. Injectable so a test can count writes and
-    /// shorten the debounce.
+    let writer: any StoreWriting
+    /// Writes generated diagrams, coalescing bursts.
     let diagramWriter: DebouncedDiagramWriter
     /// `AnalysisStore.standard` (`~/.acai/analysis`, shared with the CLI and an MCP session) for the
     /// production `baseDir`; `<baseDir>/analysis` for any other, so a test never writes the real store.
     let analysisStore: AnalysisStore
     /// `nil` by default over an explicit `baseDir`, so a test never writes the real App Group container.
     let widgetPublisher: CodebaseWidgetPublisher?
-    private var projectsDir: URL { baseDir.appendingPathComponent("projects", isDirectory: true) }
+    let projectSaveDebounce: TrailingDebounce
+    /// Projects edited in memory whose debounced save hasn't run yet.
+    var unsavedProjectIDs: Set<UUID> = []
+    var projectsDir: URL { baseDir.appendingPathComponent("projects", isDirectory: true) }
     // Not `private`: `ProjectStore+DiagramFiles.swift`'s extension needs it too — same "not private,
     // another file's extension needs it too" pattern used throughout this app.
     var diagramsDir: URL { baseDir.appendingPathComponent("diagrams", isDirectory: true) }
@@ -105,10 +108,12 @@ final class ProjectStore: ObservableObject {
 
     init(
         baseDir: URL? = nil, analysisStore: AnalysisStore? = nil,
-        diagramWriter: DebouncedDiagramWriter = DebouncedDiagramWriter(),
+        writer: any StoreWriting = DiskStoreWriter(), saveDebounce: Duration = .milliseconds(400),
         widgetPublisher: CodebaseWidgetPublisher? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil
     ) {
-        self.diagramWriter = diagramWriter
+        self.writer = writer
+        self.diagramWriter = DebouncedDiagramWriter(debounce: saveDebounce, writer: writer)
+        self.projectSaveDebounce = TrailingDebounce(delay: saveDebounce)
         let fileManager = FileManager.default
         if let baseDir {
             self.baseDir = baseDir
@@ -295,71 +300,31 @@ final class ProjectStore: ObservableObject {
 
     // MARK: - Save
 
-    func save() {
-        for project in projects {
-            saveProject(project)
-        }
-        for diagram in generatedDiagrams.values {
-            saveGeneratedDiagram(diagram)
-        }
-        for diagram in freeformDiagrams.values {
-            saveFreeformDiagram(diagram)
-        }
-        for (codebaseID, artifact) in artifacts {
-            saveArtifact(artifact, for: codebaseID)
-        }
-    }
-
-    func saveProject(_ project: Project) {
-        let encoder = JSONEncoder()
-        let url = projectsDir.appendingPathComponent("\(project.id.uuidString).json")
-        do {
-            try encoder.encode(project).write(to: url, options: .atomic)
-        } catch {
-            report(.app("Error.ProjectStore.SaveProject \(project.title) \(error.localizedDescription)"))
-        }
-    }
-
     func saveFreeformDiagram(_ diagram: FreeformDiagram) {
         freeformDiagrams[diagram.id] = diagram
-        let encoder = JSONEncoder()
         let url = diagramsDir.appendingPathComponent("freeform_\(diagram.id.uuidString).json")
         do {
-            try encoder.encode(diagram).write(to: url, options: .atomic)
+            try writer.write(diagram, to: url)
         } catch {
             report(.app("Error.ProjectStore.SaveDiagram \(diagram.name) \(error.localizedDescription)"))
         }
     }
 
-    /// Updates the in-memory artifact immediately, then encodes and writes it to disk off the main
-    /// actor — for a large codebase, JSON encode + atomic write can visibly stall the UI if done
-    /// inline. Fire-and-forget; callers that need "saved" to be a real completion signal (not just a
-    /// side effect) use `saveArtifactAndWait` instead.
-    func saveArtifact(_ artifact: CodeArtifact, for codebaseID: UUID) {
+    /// `movedDirectoryPath` is where a moved folder was found, before the codebase points there.
+    func saveArtifactAndWait(
+        _ artifact: CodeArtifact, for codebaseID: UUID, movedDirectoryPath: String? = nil
+    ) async throws {
         artifacts[codebaseID] = artifact
-        Task {
-            do {
-                try await writeArtifactToDisk(artifact, for: codebaseID)
-            } catch {
-                report(.app("Error.ProjectStore.SaveAnalysis \(error.localizedDescription)"))
-            }
-        }
-    }
-
-    func saveArtifactAndWait(_ artifact: CodeArtifact, for codebaseID: UUID) async throws {
-        artifacts[codebaseID] = artifact
-        try await writeArtifactToDisk(artifact, for: codebaseID)
-    }
-
-    private func writeArtifactToDisk(_ artifact: CodeArtifact, for codebaseID: UUID) async throws {
         await fixturePreindexing?.value
-        guard let sourcePath = resolvedSourcePath(for: codebaseID) else {
+        guard let storedPath = resolvedSourcePath(for: codebaseID) else {
             throw StoreCodebaseNotFoundError()
         }
+        let sourcePath = movedDirectoryPath?.resolvedAsAnalysisSourcePath ?? storedPath
         let store = analysisStore
+        let writer = writer
         try await Task.detached(priority: .utility) {
             let fingerprint = CodebaseFreshnessChecker(directoryPath: sourcePath).currentFingerprint()
-            try store.write(artifact, sourcePath: sourcePath, fingerprint: fingerprint)
+            try writer.write(artifact, sourcePath: sourcePath, fingerprint: fingerprint, in: store)
         }.value
     }
 
@@ -375,18 +340,17 @@ final class ProjectStore: ObservableObject {
         try? FileManager.default.removeItem(at: url)
     }
 
-    func deleteProjectFile(_ id: UUID) {
-        let url = projectsDir.appendingPathComponent("\(id.uuidString).json")
-        try? FileManager.default.removeItem(at: url)
-    }
-
     /// `directoryPath` is required once the codebase itself may already be gone from `projects`
     /// (as it is when called from `deleteCodebaseData`, after removal) — otherwise the shared
     /// store's entry can no longer be found by resolved path.
     func deleteArtifactFile(for codebaseID: UUID, directoryPath: String? = nil) {
         artifacts.removeValue(forKey: codebaseID)
         let sourcePath = directoryPath?.resolvedAsAnalysisSourcePath ?? resolvedSourcePath(for: codebaseID)
-        if let sourcePath {
+        // Codebases of the same folder share one entry.
+        let isShared = projects.flatMap(\.codebases).contains {
+            $0.id != codebaseID && $0.directoryPath.resolvedAsAnalysisSourcePath == sourcePath
+        }
+        if let sourcePath, !isShared {
             try? analysisStore.removeEntry(forResolvedPath: sourcePath)
         }
     }
@@ -409,7 +373,7 @@ final class ProjectStore: ObservableObject {
 
 }
 
-/// Thrown by `ProjectStore.writeArtifactToDisk` when the codebase an analysis is being saved for
+/// Thrown by `ProjectStore.saveArtifactAndWait` when the codebase an analysis is being saved for
 /// no longer exists — saving races a deletion, so there is nowhere left to resolve a source path.
 private struct StoreCodebaseNotFoundError: LocalizedError {
     var errorDescription: String? { "This codebase no longer exists, so its analysis could not be saved." }
