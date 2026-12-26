@@ -182,13 +182,51 @@ struct MemoryPressureTests {
         #expect(classDiagram.nodePosition("A") == dragged)
     }
 
-    @Test func aTextSizeChangeAfterAPurgeLaysOutAgain() {
+    @Test func aPurgeBeforeTheMeasuredLayoutPublishesOnceAndKeepsDraggedNodesInPlace() {
         let classDiagram = makeClassDiagram()
-        let outdated = CGPoint(x: 1_234, y: 987)
-        classDiagram.moveNode("A", to: outdated)
+        classDiagram.updateComparison(artifact: artifact, comparison: artifact)
+        let dragged = CGPoint(x: 1_234, y: 987)
+        classDiagram.moveNode("A", to: dragged)
+        #expect(!classDiagram.hasPerformedMeasuredLayout)
+
+        #expect(publishCount(of: classDiagram) { pressure.post() } == 1)
+        classDiagram.updateMeasuredSizes(measured)
+
+        #expect(classDiagram.nodePosition("A") == dragged)
+    }
+
+    @Test func aPurgeDoesNotCountADiagramOfResizedNodesAsMeasured() {
+        let classDiagram = ClassDiagramViewModel(
+            codebase: Codebase(name: "Demo", directoryPath: "/tmp/demo"), artifact: artifact)
+        for id in measured.keys { classDiagram.resizeNode(id, width: 300, height: 150) }
+        classDiagram.observe(pressure)
 
         pressure.post()
-        classDiagram.updateDynamicTypeSize(.xxxLarge)
+
+        #expect(!classDiagram.hasPerformedMeasuredLayout)
+    }
+
+    enum LayoutChange: CaseIterable {
+        case textSize, comparison, grouping
+    }
+
+    @Test(arguments: LayoutChange.allCases)
+    func aChangeAfterAPurgeLaysOutAgain(change: LayoutChange) {
+        let classDiagram = makeClassDiagram()
+
+        pressure.post()
+        switch change {
+        case .textSize:
+            classDiagram.updateDynamicTypeSize(.xxxLarge)
+        case .comparison:
+            classDiagram.updateComparison(artifact: artifact, comparison: artifact)
+        case .grouping:
+            var configuration = classDiagram.configuration
+            configuration.grouping = .none
+            classDiagram.applyConfiguration(configuration, artifact: artifact)
+        }
+        let outdated = CGPoint(x: 1_234, y: 987)
+        classDiagram.moveNode("A", to: outdated)
         classDiagram.updateMeasuredSizes(measured)
 
         #expect(classDiagram.nodePosition("A") != outdated)

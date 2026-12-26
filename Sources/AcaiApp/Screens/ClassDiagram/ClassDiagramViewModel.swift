@@ -26,6 +26,8 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     let rotorPlanCache = DiagramRotorPlanCache()
     /// Counts the purges of `nodeSizes`; the view measures every node again for each one.
     private(set) var measurementPass = 0
+    /// Reports then only refill what the purge dropped, so dragged nodes stay where they are.
+    private var isRefillingAfterPurge = false
     private var memoryPressureObservation: AnyCancellable?
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
@@ -168,7 +170,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         // Drop saved positions when the grouping changes so the layout actually reflows;
         // otherwise keep current positions so unrelated tweaks don't disturb them.
         self.restoredPositions = groupingChanged ? nil : nodePositions
-        hasPerformedMeasuredLayout = false
+        awaitMeasuredLayout()
         // The rebuilt node set differs, so a stale snapshot must not be restorable.
         history.clear()
         buildDiagram()
@@ -182,7 +184,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         self.typeDisplayNames = artifact.typeDisplayNames
         self.comparisonArtifact = comparison
         restoredPositions = nil
-        hasPerformedMeasuredLayout = false
+        awaitMeasuredLayout()
         selectedNodeIDs = []
         history.clear()
         let measured = nodeSizes
@@ -246,9 +248,14 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         nodeSizes.merge(changed) { $1 }
         guard !hasPerformedMeasuredLayout else { return }
         hasPerformedMeasuredLayout = true
-        if restoredPositions?.isEmpty ?? true {
+        if !isRefillingAfterPurge, restoredPositions?.isEmpty ?? true {
             performLayout()
         }
+    }
+
+    private func awaitMeasuredLayout() {
+        hasPerformedMeasuredLayout = false
+        isRefillingAfterPurge = false
     }
 
     /// The environment's current Dynamic Type size, so `groupingBoxes` can reserve the same amount of
@@ -266,7 +273,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     func updateDynamicTypeSize(_ size: DynamicTypeSize) {
         guard size != currentDynamicTypeSize else { return }
         currentDynamicTypeSize = size
-        hasPerformedMeasuredLayout = false
+        awaitMeasuredLayout()
     }
 
     var isDeltaMode: Bool { diff != nil }
@@ -420,8 +427,7 @@ extension ClassDiagramViewModel {
 
     private func purgeMeasuredSizes() {
         measurementPass += 1
-        // Measuring the same nodes again must not discard the positions the user dragged them to.
-        if !hasPerformedMeasuredLayout { hasPerformedMeasuredLayout = true }
+        isRefillingAfterPurge = true
         nodeSizes = [:]
     }
 }
