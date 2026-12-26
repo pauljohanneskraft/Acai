@@ -67,12 +67,15 @@ struct ProjectStoreSavingTests {
     @Test func typingACodebaseNameWritesItsProjectOnce() async throws {
         let fixture = try Fixture()
         defer { fixture.cleanUp() }
+        let secondID = try #require(fixture.model.editing.addCodebase(
+            to: fixture.projectID, name: "Second", directoryURL: fixture.baseDir))
+        fixture.writer.writes.value = []
 
-        for name in ["A", "Ap", "App"] { fixture.model.editing.updateCodebase(id: fixture.codebaseID, name: name) }
+        for name in ["A", "Ap", "App"] { fixture.model.editing.updateCodebase(id: secondID, name: name) }
         await fixture.store.projectSaveDebounce.flush()
 
         #expect(fixture.writer.writes.value == [.project(fixture.projectID)])
-        #expect(fixture.reloadedProject?.codebases.first?.name == "App")
+        #expect(fixture.reloadedProject?.codebases.map(\.name) == ["C", "App"])
     }
 
     @Test func settingTheSameTitleWritesNothing() async throws {
@@ -233,6 +236,8 @@ struct ProjectStoreSavingTests {
         defer { fixture.cleanUp() }
         let siblingID = try #require(fixture.model.editing.addCodebase(
             to: fixture.otherProjectID, name: "Same folder", directoryURL: fixture.sourceDir))
+        fixture.model.editing.addCodebase(
+            to: fixture.otherProjectID, name: "Another folder", directoryURL: fixture.baseDir)
         await fixture.model.editing.reindex(codebaseID: fixture.codebaseID)
         let stored = fixture.storedAnalysis(at: fixture.sourceDir)
 
