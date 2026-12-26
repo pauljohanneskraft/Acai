@@ -104,7 +104,7 @@ struct ProjectDetailView: View {
     private func regularContent(project: Project) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: .zero) {
-                projectHeader(project: project, showActions: !isEmpty(project))
+                projectHeader(showActions: !isEmpty(project))
                 interruptedClonesBanner
                     .padding(.horizontal)
 
@@ -292,7 +292,7 @@ struct ProjectDetailView: View {
     /// `emptyProjectContentState` renders the same two actions itself, larger and centered, so
     /// showing them here too would duplicate them. On iPad these actions live in the nav bar
     /// toolbar instead; macOS keeps them here, matching its persistent in-content controls pattern.
-    private func projectHeader(project: Project, showActions: Bool) -> some View {
+    private func projectHeader(showActions: Bool) -> some View {
         HStack(spacing: .spacingS) {
             Image(systemName: "tray.full")
                 .font(.title)

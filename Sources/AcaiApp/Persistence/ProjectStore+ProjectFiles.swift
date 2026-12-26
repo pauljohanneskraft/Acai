@@ -14,7 +14,6 @@ extension ProjectStore {
         }
     }
 
-    /// Does nothing when the project no longer exists.
     func saveProject(id: UUID) {
         guard let project = projects.first(where: { $0.id == id }) else { return }
         saveProject(project)
@@ -37,7 +36,6 @@ extension ProjectStore {
     }
 
     func deleteProjectFile(_ id: UUID) {
-        unsavedProjectIDs.remove(id)
         try? FileManager.default.removeItem(at: projectURL(id))
     }
 }

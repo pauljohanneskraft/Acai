@@ -221,7 +221,7 @@ struct ProjectStoreSavingTests {
             projectID = project.id
             otherProjectID = other.id
             store.projects = [project, other]
-            store.projects.forEach(store.saveProject)
+            for saved in [project, other] { store.saveProject(saved) }
             store.saveGeneratedDiagram(generated)
             store.saveFreeformDiagram(freeform)
             store.artifacts[codebaseID] = CodeArtifact(
