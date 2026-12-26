@@ -61,10 +61,15 @@ final class ProjectBrowserViewModel: ObservableObject {
                 MainActor.assumeIsolated { self?.dropAnalysis(codebaseID: codebaseID) }
             }
             .store(in: &storeSubscriptions)
+        store.debouncedEditSaves
+            .sink { [weak self] in
+                MainActor.assumeIsolated { self?.publishWidgetSnapshots() }
+            }
+            .store(in: &storeSubscriptions)
         observeMemoryPressure()
     }
 
-    /// Selects an item created in this same turn. Selecting it alongside `persistChanges()`'s animated
+    /// Selects an item created in this same turn. Selecting it alongside `persistChanges(to:)`'s animated
     /// sidebar insertion intermittently leaves the detail column on the previous screen.
     func open(_ newSelection: Selection) {
         pendingOpen = Task { @MainActor [weak self] in
@@ -72,8 +77,8 @@ final class ProjectBrowserViewModel: ObservableObject {
         }
     }
 
-    func persistChanges() {
-        store.save()
+    func persistChanges(to projectID: UUID) {
+        store.saveProject(id: projectID)
         publishWidgetSnapshots()
         // `withAnimation` isn't cosmetic: without an active transaction, removing a row from the
         // sidebar's `List`/`DisclosureGroup` outline can leave stale "ghost" child rows behind until
@@ -127,7 +132,7 @@ final class ProjectBrowserViewModel: ObservableObject {
     var editing: ProjectCodebaseEditor {
         ProjectCodebaseEditor(
             store: store,
-            persist: { [weak self] in self?.persistChanges() },
+            persist: { [weak self] in self?.persistChanges(to: $0) },
             notify: { [weak self] in self?.objectWillChange.send() },
             invalidateAnalysis: { [weak self] id in self?.invalidateAnalysis(codebaseID: id) },
             analyzers: analyzers
@@ -139,7 +144,7 @@ final class ProjectBrowserViewModel: ObservableObject {
     var diagrams: GeneratedDiagramEditor {
         GeneratedDiagramEditor(
             store: store,
-            persist: { [weak self] in self?.persistChanges() },
+            persist: { [weak self] in self?.persistChanges(to: $0) },
             notify: { [weak self] in self?.objectWillChange.send() }
         )
     }
@@ -361,7 +366,7 @@ final class ProjectBrowserViewModel: ObservableObject {
     var freeforms: FreeformDiagramEditor {
         FreeformDiagramEditor(
             store: store,
-            persist: { [weak self] in self?.persistChanges() },
+            persist: { [weak self] in self?.persistChanges(to: $0) },
             notify: { [weak self] in self?.objectWillChange.send() }
         )
     }

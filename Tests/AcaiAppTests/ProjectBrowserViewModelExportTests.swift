@@ -30,7 +30,7 @@ struct ProjectBrowserViewModelExportTests {
                 codebases: [Codebase(id: codebaseID, name: "C", directoryPath: tempDir.path)]
             )
         ]
-        store.saveArtifact(artifact ?? widgetArtifact(), for: codebaseID)
+        store.artifacts[codebaseID] = artifact ?? widgetArtifact()
         return (ProjectBrowserViewModel(store: store), projectID, codebaseID)
     }
 

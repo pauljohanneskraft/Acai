@@ -37,7 +37,7 @@ struct ReindexCodebaseIntent: AppIntent {
         let store = ProjectStore.app
         let editor = ProjectCodebaseEditor(
             store: store,
-            persist: { store.save() },
+            persist: { store.saveProject(id: $0) },
             notify: {},
             invalidateAnalysis: { store.analysisInvalidations.send($0) }
         )

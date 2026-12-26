@@ -24,7 +24,7 @@ struct MermaidExportTests {
             types: [TypeDeclaration(id: "Widget", name: "Widget", qualifiedName: "Widget", kind: .class,
                 accessLevel: .public)]
         )
-        store.saveArtifact(artifact, for: codebaseID)
+        store.artifacts[codebaseID] = artifact
         return (ProjectBrowserViewModel(store: store), codebaseID)
     }
 

@@ -74,6 +74,40 @@ struct CodebaseWidgetPublishingTests {
         #expect(published.freshnessCheckedAt != nil)
         #expect(reloads.count == 1)
     }
+
+    enum RenameSave: CaseIterable {
+        case itsTimer, anotherChangeToTheProject, theAppStopping
+    }
+
+    @Test("A renamed codebase reaches the widget, whichever save writes the new name", arguments: RenameSave.allCases)
+    func renameIsPublished(save: RenameSave) async throws {
+        defer { try? FileManager.default.removeItem(at: baseDir) }
+        let snapshotStore = CodebaseWidgetSnapshotStore(containerURL: baseDir.appendingPathComponent("group"))
+        let store = ProjectStore(
+            baseDir: baseDir.appendingPathComponent("store"),
+            saveDebounce: save == .itsTimer ? .milliseconds(50) : .seconds(600),
+            widgetPublisher: CodebaseWidgetPublisher(store: snapshotStore, reloadTimelines: {}))
+        store.projects = [
+            Project(
+                title: "P", subtitle: "",
+                codebases: [Codebase(id: codebaseID, name: "Old", directoryPath: baseDir.path)])
+        ]
+        let model = ProjectBrowserViewModel(store: store)
+
+        model.editing.updateCodebase(id: codebaseID, name: "New")
+        switch save {
+        case .itsTimer:
+            await store.projectSaveDebounce.flush()
+        case .anotherChangeToTheProject:
+            model.editing.setGuidedRoute(.dismissed, codebaseID: codebaseID)
+        case .theAppStopping:
+            store.saveUnsavedProjects()
+        }
+
+        var published: String? { snapshotStore.load().snapshot(for: codebaseID)?.codebaseName }
+        for _ in 0..<500 where published != "New" { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(published == "New")
+    }
 }
 
 private final class ReloadCounter: @unchecked Sendable {

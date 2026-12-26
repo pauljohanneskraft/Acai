@@ -21,7 +21,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     private func makeEditor(store: ProjectStore, remoteService: GitRemoteService = LiveGitRemoteService())
         -> ProjectCodebaseEditor {
         ProjectCodebaseEditor(
-            store: store, persist: {}, notify: {}, invalidateAnalysis: { _ in }, remoteService: remoteService)
+            store: store, persist: { _ in }, notify: {}, invalidateAnalysis: { _ in }, remoteService: remoteService)
     }
 
     @Test func addingAGenericRemoteClonesItWithoutAnAccount() async throws {
@@ -72,7 +72,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
         let storeDir = root.appendingPathComponent("store")
         let firstLaunch = ProjectStore(baseDir: storeDir)
         let projectID = makeEditor(store: firstLaunch).addProject(title: "Demo", subtitle: "")
-        firstLaunch.save()
+        firstLaunch.saveProject(id: projectID)
         let request = InterruptedOperationRecord.RemoteCloneRequest(
             projectID: projectID, codebaseID: UUID(), name: "widgets", remoteURL: remoteURL, ref: "main",
             refKind: .branch, latestSnapshotOnly: false)
