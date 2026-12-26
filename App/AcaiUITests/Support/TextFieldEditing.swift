@@ -19,7 +19,8 @@ extension XCUIElement {
     private func clearEnteredText(attempts: Int = 3, file: StaticString, line: UInt) {
         for _ in 0..<attempts {
             guard let current = enteredText else { return }
-            coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            tapDelivered(
+                "the text field's end", atNormalizedOffset: CGVector(dx: 0.95, dy: 0.5), file: file, line: line)
             typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count + 10))
         }
         if let remaining = enteredText {
@@ -52,12 +53,12 @@ extension XCUIElement {
         for attempt in 0..<attempts {
             SystemBanners().dismiss(file: file, line: line)
             if attempt > 0, !(option.exists && option.isHittable) { break }
-            option.tap()
+            option.tapDelivered("option '\(label)'", file: file, line: line)
             if option.waitForNonExistence(timeout: .uiTransition / Double(attempts)) { break }
         }
         #else
         SystemBanners().dismiss(file: file, line: line)
-        option.tap()
+        option.tapDelivered("option '\(label)'", file: file, line: line)
         #endif
         return option
     }

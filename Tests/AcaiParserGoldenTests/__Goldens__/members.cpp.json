@@ -1,0 +1,1572 @@
+{
+  "freestandingFunctions" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 59,
+            "filePath" : "members.cpp",
+            "line" : 59
+          },
+          "op" : "compound",
+          "targetName" : "balance",
+          "value" : {
+            "kind" : "expression",
+            "text" : "balance += amount"
+          }
+        },
+        {
+          "location" : {
+            "column" : 5,
+            "endLine" : 60,
+            "filePath" : "members.cpp",
+            "line" : 60
+          },
+          "op" : "compound",
+          "targetName" : "reserve",
+          "value" : {
+            "kind" : "expression",
+            "text" : "this->reserve -= amount"
+          }
+        },
+        {
+          "location" : {
+            "column" : 9,
+            "endLine" : 62,
+            "filePath" : "members.cpp",
+            "line" : 62
+          },
+          "op" : "assign",
+          "targetName" : "note",
+          "targetReceiver" : "Ledger",
+          "value" : {
+            "kind" : "stringLiteral",
+            "text" : "\"deposit\""
+          }
+        }
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null
+          ],
+          "location" : {
+            "column" : 9,
+            "endLine" : 63,
+            "filePath" : "members.cpp",
+            "line" : 63
+          },
+          "methodName" : "settle",
+          "receiver" : {
+            "type" : {
+              "_0" : "Ledger"
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 66,
+        "filePath" : "members.cpp",
+        "line" : 55
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "deposit",
+      "parameters" : [
+        {
+          "internalName" : "amount",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "internalName" : "other",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Ledger",
+            "pointerDepth" : 1
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "void"
+      }
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+        {
+          "location" : {
+            "column" : 9,
+            "endLine" : 73,
+            "filePath" : "members.cpp",
+            "line" : 73
+          },
+          "op" : "compound",
+          "targetName" : "reserve",
+          "value" : {
+            "kind" : "expression",
+            "text" : "reserve++"
+          }
+        },
+        {
+          "location" : {
+            "column" : 9,
+            "endLine" : 76,
+            "filePath" : "members.cpp",
+            "line" : 76
+          },
+          "op" : "compound",
+          "targetName" : "reserve",
+          "value" : {
+            "kind" : "expression",
+            "text" : "--reserve"
+          }
+        },
+        {
+          "location" : {
+            "column" : 13,
+            "endLine" : 80,
+            "filePath" : "members.cpp",
+            "line" : 80
+          },
+          "op" : "assign",
+          "targetName" : "note",
+          "value" : {
+            "kind" : "stringLiteral",
+            "text" : "\"empty\""
+          }
+        },
+        {
+          "location" : {
+            "column" : 13,
+            "endLine" : 83,
+            "filePath" : "members.cpp",
+            "line" : 83
+          },
+          "op" : "assign",
+          "targetName" : "note",
+          "value" : {
+            "kind" : "stringLiteral",
+            "text" : "\"settled\""
+          }
+        },
+        {
+          "location" : {
+            "column" : 9,
+            "endLine" : 88,
+            "filePath" : "members.cpp",
+            "line" : 88
+          },
+          "op" : "assign",
+          "targetName" : "locked",
+          "value" : {
+            "kind" : "booleanLiteral",
+            "text" : "true"
+          }
+        }
+      ],
+      "callSites" : [
+        {
+          "arguments" : [
+            null
+          ],
+          "location" : {
+            "column" : 9,
+            "endLine" : 86,
+            "filePath" : "members.cpp",
+            "line" : 86
+          },
+          "methodName" : "deposit",
+          "receiver" : {
+            "selfDispatch" : {
+
+            }
+          }
+        },
+        {
+          "arguments" : [
+
+          ],
+          "isConstruction" : true,
+          "location" : {
+            "column" : 24,
+            "endLine" : 92,
+            "filePath" : "members.cpp",
+            "line" : 92
+          },
+          "methodName" : "Journal",
+          "receiver" : {
+            "type" : {
+              "_0" : "Journal"
+            }
+          }
+        },
+        {
+          "arguments" : [
+
+          ],
+          "location" : {
+            "column" : 5,
+            "endLine" : 93,
+            "filePath" : "members.cpp",
+            "line" : 93
+          },
+          "methodName" : "close",
+          "receiver" : {
+            "type" : {
+              "_0" : "Journal"
+            }
+          }
+        }
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "method",
+      "location" : {
+        "column" : 1,
+        "endLine" : 95,
+        "filePath" : "members.cpp",
+        "line" : 68
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "settle",
+      "parameters" : [
+        {
+          "internalName" : "reasons",
+          "isVariadic" : false,
+          "modifiers" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "std::string"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::vector"
+          }
+        }
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "void"
+      }
+    }
+  ],
+  "globalVariables" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "assignments" : [
+
+      ],
+      "callSites" : [
+
+      ],
+      "fieldReads" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "isComputed" : false,
+      "kind" : "property",
+      "location" : {
+        "column" : 1,
+        "endLine" : 53,
+        "filePath" : "members.cpp",
+        "line" : 53
+      },
+      "modifiers" : [
+
+      ],
+      "name" : "opened",
+      "parameters" : [
+
+      ],
+      "referencedTypeNames" : [
+
+      ],
+      "type" : {
+        "genericArguments" : [
+
+        ],
+        "isArray" : false,
+        "isOptional" : false,
+        "name" : "int"
+      }
+    }
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "members.cpp"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "cpp"
+  },
+  "relationships" : [
+
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Journal",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 18,
+        "filePath" : "members.cpp",
+        "line" : 4
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "0"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 6,
+            "filePath" : "members.cpp",
+            "line" : 6
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "entries",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "isConstruction" : true,
+              "location" : {
+                "column" : 16,
+                "endLine" : 9,
+                "filePath" : "members.cpp",
+                "line" : 9
+              },
+              "methodName" : "Journal",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 10,
+            "filePath" : "members.cpp",
+            "line" : 8
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "open",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "Journal"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 13,
+                "filePath" : "members.cpp",
+                "line" : 13
+              },
+              "op" : "compound",
+              "targetName" : "entries",
+              "value" : {
+                "kind" : "expression",
+                "text" : "++entries"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 11,
+                "endLine" : 13,
+                "filePath" : "members.cpp",
+                "line" : 13
+              },
+              "name" : "entries"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 15,
+            "filePath" : "members.cpp",
+            "line" : 12
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "append",
+          "parameters" : [
+            {
+              "internalName" : "line",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "std::string"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "entries"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 17,
+            "filePath" : "members.cpp",
+            "line" : 17
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "close",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Journal",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Journal"
+    },
+    {
+      "accessLevel" : "public",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Ledger",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 51,
+        "filePath" : "members.cpp",
+        "line" : 20
+      },
+      "members" : [
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "numericLiteral",
+            "text" : "100"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 22,
+            "filePath" : "members.cpp",
+            "line" : 22
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "limit",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 23,
+            "filePath" : "members.cpp",
+            "line" : 23
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "opened",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "int"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 25,
+            "filePath" : "members.cpp",
+            "line" : 25
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "Ledger",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 27,
+                "filePath" : "members.cpp",
+                "line" : 27
+              },
+              "op" : "compound",
+              "targetName" : "opened",
+              "value" : {
+                "kind" : "expression",
+                "text" : "opened += 1"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 27,
+                "filePath" : "members.cpp",
+                "line" : 27
+              },
+              "name" : "opened"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 28,
+            "filePath" : "members.cpp",
+            "line" : 26
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "Ledger",
+          "parameters" : [
+            {
+              "internalName" : "balance",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "long"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "opened"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "initializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 29,
+            "filePath" : "members.cpp",
+            "line" : 29
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "Ledger",
+          "parameters" : [
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Ledger"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+            {
+              "arguments" : [
+
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 31,
+                "filePath" : "members.cpp",
+                "line" : 31
+              },
+              "methodName" : "close",
+              "receiver" : {
+                "type" : {
+                  "_0" : "Journal"
+                }
+              }
+            }
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 31,
+                "filePath" : "members.cpp",
+                "line" : 31
+              },
+              "name" : "journal"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "deinitializer",
+          "location" : {
+            "column" : 5,
+            "endLine" : 32,
+            "filePath" : "members.cpp",
+            "line" : 30
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "~Ledger",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+            "close",
+            "journal"
+          ]
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 34,
+            "filePath" : "members.cpp",
+            "line" : 34
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "deposit",
+          "parameters" : [
+            {
+              "internalName" : "amount",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "long"
+              }
+            },
+            {
+              "internalName" : "other",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Ledger",
+                "pointerDepth" : 1
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 35,
+            "filePath" : "members.cpp",
+            "line" : 35
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "settle",
+          "parameters" : [
+            {
+              "internalName" : "reasons",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "std::string"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "std::vector"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "void"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 47,
+                "endLine" : 36,
+                "filePath" : "members.cpp",
+                "line" : 36
+              },
+              "name" : "totals"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 36,
+            "filePath" : "members.cpp",
+            "line" : 36
+          },
+          "modifiers" : [
+            "const"
+          ],
+          "name" : "operator[]",
+          "parameters" : [
+            {
+              "internalName" : "index",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "index",
+            "totals"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "accessLevel" : "public",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 38,
+                "filePath" : "members.cpp",
+                "line" : 38
+              },
+              "op" : "compound",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "this->balance += amount"
+              }
+            }
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 15,
+                "endLine" : 38,
+                "filePath" : "members.cpp",
+                "line" : 38
+              },
+              "name" : "balance"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 40,
+            "filePath" : "members.cpp",
+            "line" : 37
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "operator+=",
+          "parameters" : [
+            {
+              "internalName" : "amount",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "long"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+            "amount",
+            "balance"
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Ledger"
+          }
+        },
+        {
+          "accessLevel" : "protected",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 43,
+            "filePath" : "members.cpp",
+            "line" : 43
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "journal",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Journal"
+          }
+        },
+        {
+          "accessLevel" : "protected",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 44,
+            "filePath" : "members.cpp",
+            "line" : 44
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "note",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::string"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 47,
+            "filePath" : "members.cpp",
+            "line" : 47
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "balance",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 47,
+            "filePath" : "members.cpp",
+            "line" : 47
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "reserve",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "long"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "booleanLiteral",
+            "text" : "false"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 48,
+            "filePath" : "members.cpp",
+            "line" : 48
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "locked",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "bool"
+          }
+        },
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "{1, 2, 3}"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 49,
+            "filePath" : "members.cpp",
+            "line" : 49
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "totals",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "long"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "std::vector"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Ledger",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Ledger"
+    }
+  ]
+}

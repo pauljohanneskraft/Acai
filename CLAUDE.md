@@ -258,7 +258,8 @@ behind the app never catches up.
 
 Journeys (`App/AcaiUITests`) are held to the same bar as unit tests. CI runs them **once, with no
 retries**: a journey that fails intermittently has a real defect — in the app or in the test — and
-the fix is to find it, never to re-run, add a retry, raise a timeout or widen a screenshot threshold.
+the fix is to find it, never to re-run, add a retry, raise a timeout or widen a screenshot threshold
+(a cancelled touch is the only thing a helper repeats, see **Interacting**).
 Every past "flake" here had a concrete cause: a dropped navigation in the app, a tap on an unsettled
 control, a retried action that created a duplicate, a stale golden, an unpinned status bar.
 
@@ -287,8 +288,13 @@ copy.
 
 **Interacting.** Only through `Support/Interaction.swift`:
 - `tapWhenReady` for anything with a side effect — it waits until the element exists and is
-  hittable, then taps **exactly once**. Never retry a create/delete/toggle: a retry of
+  hittable, then makes the tap act **at most once**. Never retry a create/delete/toggle: a retry of
   a tap that landed but is still being processed makes a duplicate.
+- The one exception is a touch the app itself reports as **cancelled**. The iOS simulator now and then
+  registers a tap's touchscreen twice, rejects the touch-up and cancels the touch, so a tap action never runs.
+  `TapDelivery` repeats such a tap, at most twice and only while its target is still hittable, and names
+  it in the log. A missing report, a timeout or an effect that hasn't shown up is never a reason to tap
+  again. A tap outside the helpers goes through `tapDelivered`, never `tap()`.
 - `tap(_:until:)` only for idempotent navigation (selecting a row, opening a sheet).
 - `waitOrFail`, `waitForDisappearanceOrFail`, and `AsyncOperation.waitUntilLoaded` for waiting. Every
   async operation a journey triggers is observed through its `.loading`/`.loaded`/`.error`

@@ -33,7 +33,7 @@ final class GitHubAccountScreen {
         for _ in 0..<attempts {
             SystemBanners().dismiss(file: file, line: line)
             guard !outcome.exists, signInWithTokenButton.exists, signInWithTokenButton.isEnabled else { break }
-            signInWithTokenButton.tap()
+            signInWithTokenButton.tapDelivered("Sign In with Token", file: file, line: line)
             if outcome.waitForExistence(timeout: .uiTransition / Double(attempts)) { break }
         }
         outcome.waitOrFail("the outcome of signing in with a token", file: file, line: line)
@@ -59,7 +59,8 @@ final class GitHubAccountScreen {
         let scopeChecklist = app.descendants(matching: .any)["github.scopeChecklist"].firstMatch
         scopeChecklist.waitOrFail("the scope checklist beside the sign-out confirmation", file: file, line: line)
         SystemBanners().dismiss(file: file, line: line)
-        scopeChecklist.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        scopeChecklist.tapDelivered(
+            "the scope checklist", atNormalizedOffset: CGVector(dx: 0.5, dy: 0.5), file: file, line: line)
         #else
         signOutCancelButton.tapWhenReady("Cancel, in the sign-out confirmation", file: file, line: line)
         #endif
@@ -75,7 +76,8 @@ final class GitHubAccountScreen {
         let checklist = scopeChecklist.firstMatch
         checklist.waitOrFail("the scope checklist in the account row", file: file, line: line)
         SystemBanners().dismiss(file: file, line: line)
-        checklist.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        checklist.tapDelivered(
+            "the account row", atNormalizedOffset: CGVector(dx: 0.5, dy: 0.5), file: file, line: line)
         if signOutConfirmButton.waitForExistence(timeout: presentationWindow) {
             XCTFail("Tapping the account row beside Sign Out asked to sign out", file: file, line: line)
         }

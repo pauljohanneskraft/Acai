@@ -34,7 +34,8 @@ final class FreeformDiagramScreen: DiagramScreenBase {
 
     func tapCanvasCenter(file: StaticString = #filePath, line: UInt = #line) {
         SystemBanners().dismiss(file: file, line: line)
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        app.windows.firstMatch.tapDelivered(
+            "the canvas's center", atNormalizedOffset: CGVector(dx: 0.5, dy: 0.5), file: file, line: line)
     }
 
     /// On regular width the sidebar is a persistent `.inspector` column, and a canvas tap taken while

@@ -41,7 +41,7 @@ final class SeededProjectWalkthroughJourneyTests: UIJourneyTestCase {
         let base = diagram.typeNode(named: "Base").firstMatch
         base.waitUntilReady("the Base type node")
         SystemBanners().dismiss()
-        base.doubleTap()
+        TapDelivery(target: base).perform("the Base type node") { base.doubleTap() }
         diagram.inspectorContent.waitOrFail("the Inspector for Base")
         validateScreenshot("ClassDiagram", state: "inspectorOpen")
 

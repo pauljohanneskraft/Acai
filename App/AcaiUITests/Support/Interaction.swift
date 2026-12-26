@@ -137,14 +137,28 @@ extension XCUIElement {
         return false
     }
 
-    /// Taps exactly once. Use this for anything with a side effect (creating, deleting, toggling).
+    /// Every helper's tap; `tap()` alone loses the ones the simulator cancels.
+    func tapDelivered(_ description: String, file: StaticString = #filePath, line: UInt = #line) {
+        TapDelivery(target: self).perform(description, file: file, line: line) { tap() }
+    }
+
+    func tapDelivered(
+        _ description: String, atNormalizedOffset offset: CGVector,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        TapDelivery(target: self).perform(description, file: file, line: line) {
+            coordinate(withNormalizedOffset: offset).tap()
+        }
+    }
+
+    /// Acts at most once. Use this for anything with a side effect (creating, deleting, toggling).
     func tapWhenReady(
         _ description: String, timeout: TimeInterval = .uiTransition,
         file: StaticString = #filePath, line: UInt = #line
     ) {
         waitUntilReady(description, timeout: timeout, file: file, line: line)
         SystemBanners().dismiss(file: file, line: line)
-        tap()
+        tapDelivered(description, file: file, line: line)
     }
 
     /// Typing before the field holds keyboard focus fails, and a loaded simulator can take a tap without
@@ -165,7 +179,7 @@ extension XCUIElement {
         for _ in 0..<attempts {
             waitUntilReady(description, file: file, line: line)
             SystemBanners().dismiss(file: file, line: line)
-            tap()
+            tapDelivered(description, file: file, line: line)
             let expectation = XCTNSPredicateExpectation(predicate: focused, object: self)
             if XCTWaiter().wait(for: [expectation], timeout: .uiTransition / Double(attempts)) == .completed {
                 return
@@ -189,7 +203,7 @@ extension XCUIElement {
             SystemBanners().dismiss(file: file, line: line)
             // Re-checked after the waits above, so a late arrival is never tapped closed again.
             if attempt > 0, destination.exists { return }
-            tap()
+            tapDelivered(description, file: file, line: line)
             if destination.waitForExistence(timeout: .uiTransition / Double(attempts)) { return }
             if !exists { break }
         }
@@ -206,7 +220,7 @@ extension XCUIElement {
         for _ in 0..<attempts {
             SystemBanners().dismiss(file: file, line: line)
             guard exists else { return }
-            tap()
+            tapDelivered(description, file: file, line: line)
             if waitForNonExistence(timeout: .uiTransition / Double(attempts)) { return }
         }
         waitForDisappearanceOrFail(description, file: file, line: line)
@@ -271,7 +285,7 @@ extension XCUIApplication {
         )
         for _ in 0..<attempts {
             SystemBanners().dismiss(file: file, line: line)
-            region.coordinate(withNormalizedOffset: offset).tap()
+            region.tapDelivered("the popover's dismiss region", atNormalizedOffset: offset, file: file, line: line)
             if region.waitForNonExistence(timeout: .uiTransition / Double(attempts)) { return }
         }
         region.waitForDisappearanceOrFail("the popover", file: file, line: line)

@@ -13,7 +13,8 @@ its "Before a change is done" section, run at least one break the PR doesn't lis
 For any change under `App/AcaiUITests/`, or any app change a journey drives, check the rules in its
 "Writing a UI journey" section and flag:
 
-- a tap outside `tapWhenReady` / `tap(_:until:)`, or `tap(_:until:)` on an action with a side effect
+- a tap outside `tapWhenReady` / `tap(_:until:)` / `tapDelivered`, or `tap(_:until:)` on an action with a side effect
+- a side-effecting tap repeated for any reason other than the cancelled touch `TapDelivery` handles
 - a wait outside `waitOrFail` / `waitForDisappearanceOrFail` / `AsyncOperation.waitUntilLoaded`, a
   `Thread.sleep` in a journey, or a timeout other than `.uiTransition` / `.uiWork`
 - a raised timeout, a widened screenshot threshold, or a retry added to make a journey pass

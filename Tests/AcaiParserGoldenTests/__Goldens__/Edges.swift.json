@@ -1,0 +1,2140 @@
+{
+  "freestandingFunctions" : [
+
+  ],
+  "globalVariables" : [
+
+  ],
+  "metadata" : {
+    "discoveredRoots" : [
+
+    ],
+    "filePaths" : [
+      "Edges.swift"
+    ],
+    "parseDiagnostics" : [
+
+    ],
+    "sourceLanguage" : "swift"
+  },
+  "relationships" : [
+    {
+      "kind" : "conformance",
+      "source" : "Repository",
+      "target" : "AnyObject"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "Tree",
+      "target" : "Equatable"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "Tree.Node",
+      "target" : "Equatable"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "Tree.Node.Direction",
+      "target" : "Int"
+    },
+    {
+      "kind" : "conformance",
+      "source" : "Tree.Node.Direction",
+      "target" : "CaseIterable"
+    },
+    {
+      "kind" : "inheritance",
+      "source" : "Outer.Inner",
+      "target" : "Outer"
+    }
+  ],
+  "schemaVersion" : 4,
+  "types" : [
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+        {
+          "constraints" : [
+            {
+              "kind" : "conformance",
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Identifiable"
+              }
+            }
+          ],
+          "name" : "Element"
+        },
+        {
+          "constraints" : [
+            {
+              "kind" : "conformance",
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Error"
+              }
+            }
+          ],
+          "name" : "Failure"
+        }
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+
+          ],
+          "name" : "Element"
+        }
+      ],
+      "id" : "Repository",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "AnyObject"
+        }
+      ],
+      "kind" : "protocol",
+      "location" : {
+        "column" : 1,
+        "endLine" : 9,
+        "filePath" : "Edges.swift",
+        "line" : 3
+      },
+      "members" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 6,
+            "filePath" : "Edges.swift",
+            "line" : 6
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "count",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Int"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 7,
+            "filePath" : "Edges.swift",
+            "line" : 7
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "find",
+          "parameters" : [
+            {
+              "internalName" : "id",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Element.ID"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "Element"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 8,
+            "filePath" : "Edges.swift",
+            "line" : 8
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "make",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Self"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Repository",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Repository"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+            {
+              "kind" : "conformance",
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Comparable"
+              }
+            }
+          ],
+          "name" : "Value"
+        }
+      ],
+      "id" : "Tree",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "Equatable"
+        }
+      ],
+      "kind" : "struct",
+      "location" : {
+        "column" : 1,
+        "endLine" : 44,
+        "filePath" : "Edges.swift",
+        "line" : 11
+      },
+      "members" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 33,
+            "filePath" : "Edges.swift",
+            "line" : 33
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "node",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Node"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 34,
+            "filePath" : "Edges.swift",
+            "line" : 34
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "index",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Index"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 35,
+            "filePath" : "Edges.swift",
+            "line" : 35
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "nested",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "String"
+              },
+              {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "Value"
+                      }
+                    ],
+                    "isArray" : true,
+                    "isOptional" : false,
+                    "name" : "Array"
+                  },
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Swift.Error"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Result"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Dictionary"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 36,
+            "filePath" : "Edges.swift",
+            "line" : 36
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "pair",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Value"
+              },
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "Value"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "(Value, Value)"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 37,
+            "filePath" : "Edges.swift",
+            "line" : 37
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "transform",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "(Value) -> Tree"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+            {
+              "constraints" : [
+                {
+                  "kind" : "conformance",
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Comparable"
+                  }
+                }
+              ],
+              "name" : "Output"
+            },
+            {
+              "constraints" : [
+                {
+                  "kind" : "conformance",
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Hashable"
+                  }
+                }
+              ],
+              "name" : "Value"
+            }
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 39,
+            "filePath" : "Edges.swift",
+            "line" : 39
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "map",
+          "parameters" : [
+            {
+              "internalName" : "change",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "(Value) -> Output"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Output"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "Tree"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 40,
+            "filePath" : "Edges.swift",
+            "line" : 40
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Value"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 41,
+            "filePath" : "Edges.swift",
+            "line" : 41
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "add",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Value"
+              }
+            },
+            {
+              "externalName" : "at",
+              "internalName" : "position",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Int"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 43,
+            "filePath" : "Edges.swift",
+            "line" : 43
+          },
+          "modifiers" : [
+            "static"
+          ],
+          "name" : "==",
+          "parameters" : [
+            {
+              "externalName" : "left",
+              "internalName" : "left",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            },
+            {
+              "externalName" : "right",
+              "internalName" : "right",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Bool"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tree",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+            {
+              "associatedValues" : [
+                {
+                  "internalName" : "_",
+                  "isVariadic" : false,
+                  "modifiers" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Value"
+                  }
+                }
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 13,
+                "filePath" : "Edges.swift",
+                "line" : 13
+              },
+              "name" : "leaf"
+            },
+            {
+              "associatedValues" : [
+                {
+                  "internalName" : "_",
+                  "isVariadic" : false,
+                  "modifiers" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+                      {
+                        "genericArguments" : [
+                          {
+                            "genericArguments" : [
+
+                            ],
+                            "isArray" : false,
+                            "isOptional" : false,
+                            "name" : "Value"
+                          }
+                        ],
+                        "isArray" : false,
+                        "isOptional" : false,
+                        "name" : "Tree"
+                      }
+                    ],
+                    "isArray" : true,
+                    "isOptional" : false,
+                    "name" : "Array"
+                  }
+                },
+                {
+                  "externalName" : "label",
+                  "internalName" : "label",
+                  "isVariadic" : false,
+                  "modifiers" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "String"
+                  }
+                }
+              ],
+              "location" : {
+                "column" : 9,
+                "endLine" : 14,
+                "filePath" : "Edges.swift",
+                "line" : 14
+              },
+              "name" : "branch"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "Tree.Node",
+          "inheritedTypes" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "Equatable"
+            }
+          ],
+          "kind" : "enum",
+          "location" : {
+            "column" : 5,
+            "endLine" : 19,
+            "filePath" : "Edges.swift",
+            "line" : 12
+          },
+          "members" : [
+
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Node",
+          "namespace" : "Tree",
+          "nestedTypes" : [
+            {
+              "accessLevel" : "internal",
+              "annotations" : [
+
+              ],
+              "associatedTypes" : [
+
+              ],
+              "enumCases" : [
+                {
+                  "associatedValues" : [
+
+                  ],
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 17,
+                    "filePath" : "Edges.swift",
+                    "line" : 17
+                  },
+                  "name" : "up",
+                  "rawValue" : "1"
+                },
+                {
+                  "associatedValues" : [
+
+                  ],
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 17,
+                    "filePath" : "Edges.swift",
+                    "line" : 17
+                  },
+                  "name" : "down"
+                }
+              ],
+              "genericParameters" : [
+
+              ],
+              "id" : "Tree.Node.Direction",
+              "inheritedTypes" : [
+                {
+                  "genericArguments" : [
+
+                  ],
+                  "isArray" : false,
+                  "isOptional" : false,
+                  "name" : "Int"
+                },
+                {
+                  "genericArguments" : [
+
+                  ],
+                  "isArray" : false,
+                  "isOptional" : false,
+                  "name" : "CaseIterable"
+                }
+              ],
+              "kind" : "enum",
+              "location" : {
+                "column" : 9,
+                "endLine" : 18,
+                "filePath" : "Edges.swift",
+                "line" : 16
+              },
+              "members" : [
+
+              ],
+              "modifiers" : [
+
+              ],
+              "name" : "Direction",
+              "namespace" : "Tree.Node",
+              "nestedTypes" : [
+
+              ],
+              "qualifiedName" : "Tree.Node.Direction"
+            }
+          ],
+          "qualifiedName" : "Tree.Node"
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "Tree.Builder",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "struct",
+          "location" : {
+            "column" : 5,
+            "endLine" : 29,
+            "filePath" : "Edges.swift",
+            "line" : 21
+          },
+          "members" : [
+            {
+              "accessLevel" : "internal",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "property",
+              "location" : {
+                "column" : 9,
+                "endLine" : 27,
+                "filePath" : "Edges.swift",
+                "line" : 27
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "cursor",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Cursor"
+              }
+            },
+            {
+              "accessLevel" : "internal",
+              "annotations" : [
+
+              ],
+              "assignments" : [
+
+              ],
+              "callSites" : [
+
+              ],
+              "cyclomaticComplexity" : 1,
+              "fieldReads" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "isComputed" : false,
+              "kind" : "method",
+              "location" : {
+                "column" : 9,
+                "endLine" : 28,
+                "filePath" : "Edges.swift",
+                "line" : 28
+              },
+              "modifiers" : [
+
+              ],
+              "name" : "build",
+              "parameters" : [
+
+              ],
+              "referencedTypeNames" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Value"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : true,
+                "name" : "Tree"
+              }
+            }
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Builder",
+          "namespace" : "Tree",
+          "nestedTypes" : [
+            {
+              "accessLevel" : "internal",
+              "annotations" : [
+
+              ],
+              "associatedTypes" : [
+
+              ],
+              "enumCases" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "id" : "Tree.Builder.Cursor",
+              "inheritedTypes" : [
+
+              ],
+              "kind" : "class",
+              "location" : {
+                "column" : 9,
+                "endLine" : 25,
+                "filePath" : "Edges.swift",
+                "line" : 22
+              },
+              "members" : [
+                {
+                  "accessLevel" : "internal",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "initialValue" : {
+                    "kind" : "numericLiteral",
+                    "text" : "0"
+                  },
+                  "isComputed" : false,
+                  "kind" : "property",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 23,
+                    "filePath" : "Edges.swift",
+                    "line" : 23
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "depth",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+
+                  ]
+                },
+                {
+                  "accessLevel" : "internal",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "cyclomaticComplexity" : 1,
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "isComputed" : false,
+                  "kind" : "method",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 24,
+                    "filePath" : "Edges.swift",
+                    "line" : 24
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "descend",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Int"
+                  }
+                }
+              ],
+              "modifiers" : [
+                "final"
+              ],
+              "name" : "Cursor",
+              "namespace" : "Tree.Builder",
+              "nestedTypes" : [
+
+              ],
+              "qualifiedName" : "Tree.Builder.Cursor"
+            }
+          ],
+          "qualifiedName" : "Tree.Builder"
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "Tree.Index",
+          "inheritedTypes" : [
+            {
+              "genericArguments" : [
+                {
+                  "genericArguments" : [
+
+                  ],
+                  "isArray" : false,
+                  "isOptional" : false,
+                  "name" : "String"
+                },
+                {
+                  "genericArguments" : [
+                    {
+                      "genericArguments" : [
+                        {
+                          "genericArguments" : [
+
+                          ],
+                          "isArray" : false,
+                          "isOptional" : false,
+                          "name" : "Value"
+                        }
+                      ],
+                      "isArray" : false,
+                      "isOptional" : false,
+                      "name" : "Tree"
+                    }
+                  ],
+                  "isArray" : true,
+                  "isOptional" : false,
+                  "name" : "Array"
+                }
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "Dictionary"
+            }
+          ],
+          "kind" : "typeAlias",
+          "location" : {
+            "column" : 5,
+            "endLine" : 31,
+            "filePath" : "Edges.swift",
+            "line" : 31
+          },
+          "members" : [
+
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Index",
+          "namespace" : "Tree",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "Tree.Index"
+        }
+      ],
+      "qualifiedName" : "Tree"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "extensionOf" : "Tree",
+      "genericParameters" : [
+
+      ],
+      "id" : "extension.Tree",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "extension",
+      "location" : {
+        "column" : 1,
+        "endLine" : 49,
+        "filePath" : "Edges.swift",
+        "line" : 46
+      },
+      "members" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 48,
+            "filePath" : "Edges.swift",
+            "line" : 48
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "joined",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Tree",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+            {
+              "associatedValues" : [
+
+              ],
+              "location" : {
+                "column" : 18,
+                "endLine" : 47,
+                "filePath" : "Edges.swift",
+                "line" : 47
+              },
+              "name" : "plain"
+            },
+            {
+              "associatedValues" : [
+
+              ],
+              "location" : {
+                "column" : 18,
+                "endLine" : 47,
+                "filePath" : "Edges.swift",
+                "line" : 47
+              },
+              "name" : "bold"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "Tree.Style",
+          "inheritedTypes" : [
+
+          ],
+          "kind" : "enum",
+          "location" : {
+            "column" : 5,
+            "endLine" : 47,
+            "filePath" : "Edges.swift",
+            "line" : 47
+          },
+          "members" : [
+
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Style",
+          "namespace" : "Tree",
+          "nestedTypes" : [
+
+          ],
+          "qualifiedName" : "Tree.Style"
+        }
+      ],
+      "qualifiedName" : "Tree"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "extensionOf" : "Outer",
+      "genericParameters" : [
+
+      ],
+      "id" : "extension.Outer",
+      "inheritedTypes" : [
+        {
+          "genericArguments" : [
+
+          ],
+          "isArray" : false,
+          "isOptional" : false,
+          "name" : "CustomStringConvertible"
+        }
+      ],
+      "kind" : "extension",
+      "location" : {
+        "column" : 1,
+        "endLine" : 53,
+        "filePath" : "Edges.swift",
+        "line" : 51
+      },
+      "members" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : true,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 52,
+            "filePath" : "Edges.swift",
+            "line" : 52
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "description",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "String"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Outer",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Outer"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+        {
+          "constraints" : [
+            {
+              "kind" : "conformance",
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Hashable"
+                  },
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Sendable"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Hashable & Sendable"
+              }
+            }
+          ],
+          "name" : "Key"
+        }
+      ],
+      "id" : "Registry",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "actor",
+      "location" : {
+        "column" : 1,
+        "endLine" : 59,
+        "filePath" : "Edges.swift",
+        "line" : 55
+      },
+      "members" : [
+        {
+          "accessLevel" : "private",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "initialValue" : {
+            "kind" : "expression",
+            "text" : "[:]"
+          },
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 56,
+            "filePath" : "Edges.swift",
+            "line" : 56
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "trees",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+              {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Key"
+              },
+              {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Int"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "Dictionary"
+          }
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+            {
+              "location" : {
+                "column" : 51,
+                "endLine" : 57,
+                "filePath" : "Edges.swift",
+                "line" : 57
+              },
+              "name" : "trees"
+            }
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 57,
+            "filePath" : "Edges.swift",
+            "line" : 57
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "store",
+          "parameters" : [
+            {
+              "internalName" : "tree",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+                  {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Int"
+                  }
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Tree"
+              }
+            },
+            {
+              "externalName" : "for",
+              "internalName" : "key",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "Key"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ]
+        },
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "cyclomaticComplexity" : 1,
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "method",
+          "location" : {
+            "column" : 5,
+            "endLine" : 58,
+            "filePath" : "Edges.swift",
+            "line" : 58
+          },
+          "modifiers" : [
+            "nonisolated"
+          ],
+          "name" : "describe",
+          "parameters" : [
+            {
+              "internalName" : "value",
+              "isVariadic" : false,
+              "modifiers" : [
+
+              ],
+              "type" : {
+                "genericArguments" : [
+
+                ],
+                "isArray" : false,
+                "isOptional" : false,
+                "name" : "some CustomStringConvertible"
+              }
+            }
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : false,
+            "name" : "any CustomStringConvertible"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Registry",
+      "nestedTypes" : [
+
+      ],
+      "qualifiedName" : "Registry"
+    },
+    {
+      "accessLevel" : "internal",
+      "annotations" : [
+
+      ],
+      "associatedTypes" : [
+
+      ],
+      "enumCases" : [
+
+      ],
+      "genericParameters" : [
+
+      ],
+      "id" : "Outer",
+      "inheritedTypes" : [
+
+      ],
+      "kind" : "class",
+      "location" : {
+        "column" : 1,
+        "endLine" : 69,
+        "filePath" : "Edges.swift",
+        "line" : 61
+      },
+      "members" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "assignments" : [
+
+          ],
+          "callSites" : [
+
+          ],
+          "fieldReads" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "isComputed" : false,
+          "kind" : "property",
+          "location" : {
+            "column" : 5,
+            "endLine" : 68,
+            "filePath" : "Edges.swift",
+            "line" : 68
+          },
+          "modifiers" : [
+
+          ],
+          "name" : "`default`",
+          "parameters" : [
+
+          ],
+          "referencedTypeNames" : [
+
+          ],
+          "type" : {
+            "genericArguments" : [
+
+            ],
+            "isArray" : false,
+            "isOptional" : true,
+            "name" : "Inner.Innermost"
+          }
+        }
+      ],
+      "modifiers" : [
+
+      ],
+      "name" : "Outer",
+      "nestedTypes" : [
+        {
+          "accessLevel" : "internal",
+          "annotations" : [
+
+          ],
+          "associatedTypes" : [
+
+          ],
+          "enumCases" : [
+
+          ],
+          "genericParameters" : [
+
+          ],
+          "id" : "Outer.Inner",
+          "inheritedTypes" : [
+            {
+              "genericArguments" : [
+
+              ],
+              "isArray" : false,
+              "isOptional" : false,
+              "name" : "Outer"
+            }
+          ],
+          "kind" : "class",
+          "location" : {
+            "column" : 5,
+            "endLine" : 66,
+            "filePath" : "Edges.swift",
+            "line" : 62
+          },
+          "members" : [
+
+          ],
+          "modifiers" : [
+
+          ],
+          "name" : "Inner",
+          "namespace" : "Outer",
+          "nestedTypes" : [
+            {
+              "accessLevel" : "internal",
+              "annotations" : [
+
+              ],
+              "associatedTypes" : [
+
+              ],
+              "enumCases" : [
+
+              ],
+              "genericParameters" : [
+
+              ],
+              "id" : "Outer.Inner.Innermost",
+              "inheritedTypes" : [
+
+              ],
+              "kind" : "struct",
+              "location" : {
+                "column" : 9,
+                "endLine" : 65,
+                "filePath" : "Edges.swift",
+                "line" : 63
+              },
+              "members" : [
+                {
+                  "accessLevel" : "internal",
+                  "annotations" : [
+
+                  ],
+                  "assignments" : [
+
+                  ],
+                  "callSites" : [
+
+                  ],
+                  "fieldReads" : [
+
+                  ],
+                  "genericParameters" : [
+
+                  ],
+                  "isComputed" : false,
+                  "kind" : "property",
+                  "location" : {
+                    "column" : 13,
+                    "endLine" : 64,
+                    "filePath" : "Edges.swift",
+                    "line" : 64
+                  },
+                  "modifiers" : [
+
+                  ],
+                  "name" : "owner",
+                  "parameters" : [
+
+                  ],
+                  "referencedTypeNames" : [
+
+                  ],
+                  "type" : {
+                    "genericArguments" : [
+
+                    ],
+                    "isArray" : false,
+                    "isOptional" : false,
+                    "name" : "Outer.Inner"
+                  }
+                }
+              ],
+              "modifiers" : [
+
+              ],
+              "name" : "Innermost",
+              "namespace" : "Outer.Inner",
+              "nestedTypes" : [
+
+              ],
+              "qualifiedName" : "Outer.Inner.Innermost"
+            }
+          ],
+          "qualifiedName" : "Outer.Inner"
+        }
+      ],
+      "qualifiedName" : "Outer"
+    }
+  ]
+}
