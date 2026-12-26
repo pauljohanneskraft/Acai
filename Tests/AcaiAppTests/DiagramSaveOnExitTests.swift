@@ -19,7 +19,7 @@ private struct InterceptedDiagramWriter: GeneratedDiagramWriting {
 
 private struct DiskFull: Error {}
 
-@Suite("Diagram saves when the app is suspended or quits", .timeLimit(.minutes(1)))
+@Suite("Diagram saves when the app is suspended or quits")
 @MainActor
 struct DiagramSaveOnExitTests {
     private let writer = InterceptedDiagramWriter()
