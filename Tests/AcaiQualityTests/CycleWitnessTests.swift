@@ -96,6 +96,22 @@ struct CycleWitnessTests {
         #expect(cycles.first?.witnesses.first?.referenceFile == "Sources/Extras/A+Extras.swift")
     }
 
+    @Test func aWitnessNamesTheFirstOfAModulesReferencingFiles() {
+        let artifact = CodeArtifact(
+            metadata: .init(sourceLanguage: .swift),
+            types: [type("A", module: "Core"), type("B", module: "Infra")],
+            relationships: [
+                Relationship(
+                    kind: .dependency, source: "A", target: "B", origin: "Sources/Core/A+Second.swift",
+                    furtherOrigins: [.init(filePath: "Sources/Core/A+First.swift")]),
+                Relationship(kind: .dependency, source: "B", target: "A")
+            ]
+        )
+        let witnesses = finder(artifact).cycles(scope: .modules).flatMap(\.witnesses)
+
+        #expect(witnesses.first { $0.from == "Core" }?.referenceFile == "Sources/Core/A+Second.swift")
+    }
+
     /// Several edges can form the same hop; the reported witness is the stable first one.
     @Test func oneWitnessPerHopChosenDeterministically() throws {
         let artifact = CodeArtifact(

@@ -13,13 +13,26 @@ struct DeclarationSignatureExtractor {
     /// Access level of a Swift declaration; defaults to `internal` when no explicit modifier is
     /// present (language-specific — e.g. Kotlin defaults to `public` — hence living in `AcaiSwift`).
     func extractAccessLevel(from modifiers: DeclModifierListSyntax) -> AccessLevel {
+        explicitAccessLevel(in: modifiers) ?? .internal
+    }
+
+    /// A type without an access modifier takes that of the extension it is declared directly in.
+    func extractTypeAccessLevel(from node: some WithModifiersSyntax) -> AccessLevel {
+        if let explicit = explicitAccessLevel(in: node.modifiers) { return explicit }
+        let enclosing = sequence(first: Syntax(node), next: \.parent).dropFirst()
+            .first { $0.asProtocol(DeclGroupSyntax.self) != nil }
+        return enclosing?.as(ExtensionDeclSyntax.self)
+            .flatMap { explicitAccessLevel(in: $0.modifiers) } ?? .internal
+    }
+
+    private func explicitAccessLevel(in modifiers: DeclModifierListSyntax) -> AccessLevel? {
         // Skip setter-scoped modifiers (`private(set)` etc.) — see `extractSetAccessLevel`.
         for modifier in modifiers where modifier.detail == nil {
             if let level = accessLevel(for: modifier.name.tokenKind) {
                 return level
             }
         }
-        return .internal
+        return nil
     }
 
     func extractSetAccessLevel(from modifiers: DeclModifierListSyntax) -> AccessLevel? {

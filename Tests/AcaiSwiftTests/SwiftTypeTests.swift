@@ -29,6 +29,25 @@ struct SwiftTypeTests {
         #expect(animal.members.count == 4)
     }
 
+    @Test func aTypeDeclaredDirectlyInAnExtensionTakesItsAccess() {
+        let artifact = parser.parse(source: """
+        public extension Host {
+            struct Implicit { struct Deeper {} }
+            internal struct Explicit {}
+            typealias Alias = Int
+            #if DEBUG
+            enum Conditional {}
+            #endif
+        }
+        """, fileName: "Host+Types.swift")
+        let access = Dictionary(uniqueKeysWithValues: artifact.flattened().map { ($0.name, $0.accessLevel) })
+
+        #expect(access == [
+            "Host": .public, "Implicit": .public, "Deeper": .internal, "Explicit": .internal, "Alias": .public,
+            "Conditional": .public
+        ])
+    }
+
     @Test func implicitTypeAccessDefaultsToInternal() {
         let source = """
         class Implicit {}

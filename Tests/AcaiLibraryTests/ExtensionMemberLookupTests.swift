@@ -48,6 +48,22 @@ struct ExtensionMemberLookupTests {
             core: "public struct Host { private struct Widget {} }",
             feature: "struct Widget {}", target: "Feature.Widget"),
         Lookup(
+            testDescription: "nested by a public extension",
+            core: "public struct Host {}; public extension Host { struct Widget {} }",
+            feature: "struct Widget {}", target: "Core.Host.Widget"),
+        Lookup(
+            testDescription: "nested by a public extension of its supertype",
+            core: "open class Base {}; public extension Base { struct Widget {} }; open class Host: Base {}",
+            feature: "struct Widget {}", target: "Core.Base.Widget"),
+        Lookup(
+            testDescription: "nested internally by a public extension",
+            core: "public struct Host {}; public extension Host { internal struct Widget {} }",
+            feature: "struct Widget {}", target: "Feature.Widget"),
+        Lookup(
+            testDescription: "nested by another file's private extension",
+            core: "public struct Host {}",
+            feature: "struct Widget {}; private extension Host { struct Widget {} }", target: "Feature.Widget"),
+        Lookup(
             testDescription: "another name nested in the type",
             core: "public struct Host { public struct Gadget {} }",
             feature: "struct Widget {}", target: "Feature.Widget"),
