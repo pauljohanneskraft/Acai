@@ -233,13 +233,14 @@ struct InferredEdgeOriginTests {
         #expect(target(in: "Sources/Core/Host+More.swift") == ["Widget"])
     }
 
-    @Test func aTypeNestedInTheMembersOwnerHidesOneInTheMembersModule() {
-        let enriched = artifact([
-            type("Widget", id: "Core.Host.Widget", module: "Core"),
-            type("Widget", id: "Feature.Widget", module: "Feature"),
-            type("Host", id: "Core.Host", module: "Core", members: [member("use", .method, of: "Widget", file: away)])
-        ])
+    @Test(.timeLimit(.minutes(1)))
+    func aSupertypeCycleEndsTheLookup() {
+        var host = type("Host", module: "Core", members: [member("use", .method, of: "Widget", file: away)])
+        host.inheritedTypes = [TypeReference(name: "Base")]
+        var base = type("Base", module: "Core")
+        base.inheritedTypes = [TypeReference(name: "Host")]
 
-        #expect(enriched.relationships.map(\.target) == ["Core.Host.Widget"])
+        #expect(artifact([host, base, type("Widget", id: "Feature.Widget", module: "Feature")])
+            .relationships.map(\.target) == ["Feature.Widget"])
     }
 }
