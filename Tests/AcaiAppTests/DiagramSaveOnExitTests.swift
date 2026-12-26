@@ -1,0 +1,214 @@
+import CoreGraphics
+import Foundation
+import Testing
+import AcaiCore
+import AcaiTestSupport
+@testable import AcaiApp
+
+private struct InterceptedDiagramWriter: GeneratedDiagramWriting {
+    typealias Write = @Sendable () throws -> Void
+
+    let interceptor = Locked<(@Sendable (GeneratedDiagram, Write) throws -> Void)?>(nil)
+
+    func write(_ diagram: GeneratedDiagram, to url: URL) throws {
+        let write: Write = { try JSONGeneratedDiagramWriter().write(diagram, to: url) }
+        guard let interceptor = interceptor.value else { return try write() }
+        try interceptor(diagram, write)
+    }
+}
+
+private struct DiskFull: Error {}
+
+@Suite("Diagram saves when the app is suspended or quits", .timeLimit(.minutes(1)))
+@MainActor
+struct DiagramSaveOnExitTests {
+    private let writer = InterceptedDiagramWriter()
+    private let assertion = BackgroundAssertionSpy()
+
+    private func makeModel(debounce: Duration = .seconds(10)) -> (ProjectBrowserViewModel, projectID: UUID) {
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("acai-exit-tests-\(UUID().uuidString)", isDirectory: true)
+        let store = ProjectStore(
+            baseDir: tempDir,
+            diagramWriter: DebouncedDiagramWriter(debounce: debounce, writer: writer),
+            backgroundTask: assertion
+        )
+        let project = Project(
+            id: UUID(), title: "P", subtitle: "",
+            codebases: [Codebase(id: UUID(), name: "C", directoryPath: tempDir.path)]
+        )
+        store.projects = [project]
+        return (ProjectBrowserViewModel(store: store), project.id)
+    }
+
+    private func addDiagram(to model: ProjectBrowserViewModel, _ projectID: UUID) throws -> UUID {
+        let codebaseID = try #require(model.store.projects.first?.codebases.first?.id)
+        return try #require(model.diagrams.add(to: projectID, codebaseID: codebaseID, content: .packageDiagram))
+    }
+
+    private func recenter(_ model: ProjectBrowserViewModel, _ diagramID: UUID, offsetX: CGFloat) {
+        model.diagrams.updatePositions(
+            diagramID: diagramID, positions: [:], scale: 1, offset: CGPoint(x: offsetX, y: 0), debounced: true)
+    }
+
+    private func storedOffset(_ model: ProjectBrowserViewModel, _ diagramID: UUID) throws -> Double {
+        let data = try Data(contentsOf: model.store.generatedDiagramURL(diagramID))
+        return try JSONDecoder().decode(GeneratedDiagram.self, from: data).canvasOffsetX
+    }
+
+    @Test func everyWaitingDiagramIsOnDiskWhenTheCallReturns() throws {
+        let (model, projectID) = makeModel()
+        let first = try addDiagram(to: model, projectID)
+        let second = try addDiagram(to: model, projectID)
+        recenter(model, first, offsetX: 5)
+        recenter(model, first, offsetX: 11)
+        recenter(model, second, offsetX: 22)
+
+        model.store.saveWaitingDiagrams()
+
+        #expect(try storedOffset(model, first) == 11)
+        #expect(try storedOffset(model, second) == 22)
+    }
+
+    @Test func aSavedDiagramIsNotWrittenAgain() throws {
+        let (model, projectID) = makeModel()
+        let diagramID = try addDiagram(to: model, projectID)
+        let writes = Locked(0)
+        writer.interceptor.value = { _, write in
+            writes.withValue { $0 += 1 }
+            try write()
+        }
+        recenter(model, diagramID, offsetX: 11)
+
+        model.store.saveWaitingDiagrams()
+        model.store.saveWaitingDiagrams()
+
+        #expect(writes.value == 1)
+    }
+
+    @Test func aFinishedTrailingWriteIsNotRepeated() async throws {
+        let (model, projectID) = makeModel(debounce: .zero)
+        let diagramID = try addDiagram(to: model, projectID)
+        let writes = Locked(0)
+        writer.interceptor.value = { _, write in
+            writes.withValue { $0 += 1 }
+            try write()
+        }
+        recenter(model, diagramID, offsetX: 11)
+        await model.store.diagramWriter.flush()
+
+        model.store.saveWaitingDiagrams()
+
+        #expect(writes.value == 1)
+    }
+
+    @Test func aDeletedDiagramIsNotWrittenBack() throws {
+        let (model, projectID) = makeModel()
+        let diagramID = try addDiagram(to: model, projectID)
+        recenter(model, diagramID, offsetX: 11)
+        model.diagrams.remove(diagramID)
+
+        model.store.saveWaitingDiagrams()
+
+        #expect(!FileManager.default.fileExists(atPath: model.store.generatedDiagramURL(diagramID).path))
+    }
+
+    @Test func aFailedSaveKeepsThePreviousFileAndIsTriedAgain() throws {
+        let (model, projectID) = makeModel()
+        let diagramID = try addDiagram(to: model, projectID)
+        recenter(model, diagramID, offsetX: 11)
+        model.store.saveWaitingDiagrams()
+        writer.interceptor.value = { _, _ in throw DiskFull() }
+        recenter(model, diagramID, offsetX: 22)
+
+        model.store.saveWaitingDiagrams()
+
+        #expect(try storedOffset(model, diagramID) == 11)
+        #expect(model.store.lastError != nil)
+
+        writer.interceptor.value = nil
+        model.store.saveWaitingDiagrams()
+
+        #expect(try storedOffset(model, diagramID) == 22)
+    }
+
+    @Test func aTrailingWriteThatFailedIsTriedAgain() async throws {
+        let (model, projectID) = makeModel(debounce: .zero)
+        let diagramID = try addDiagram(to: model, projectID)
+        writer.interceptor.value = { _, _ in throw DiskFull() }
+        recenter(model, diagramID, offsetX: 11)
+        await model.store.diagramWriter.flush()
+        #expect(model.store.lastError != nil)
+        writer.interceptor.value = nil
+
+        model.store.saveWaitingDiagrams()
+
+        #expect(try storedOffset(model, diagramID) == 11)
+    }
+
+    /// The older write holds back until the newer one lands, or until half a second shows it is waiting its turn.
+    @Test func aTrailingWriteUnderWayDoesNotLandOnTopOfTheNewerState() async throws {
+        let (model, projectID) = makeModel(debounce: .zero)
+        let diagramID = try addDiagram(to: model, projectID)
+        let olderStarted = Locked(false)
+        let olderLanded = Locked(false)
+        let newerLanded = DispatchSemaphore(value: 0)
+        writer.interceptor.value = { diagram, write in
+            guard diagram.canvasOffsetX == 11 else {
+                try write()
+                newerLanded.signal()
+                return
+            }
+            olderStarted.value = true
+            _ = newerLanded.wait(timeout: .now() + 0.5)
+            try write()
+            olderLanded.value = true
+        }
+        recenter(model, diagramID, offsetX: 11)
+        try await Eventually().waitUntil("the older write is under way") { olderStarted.value }
+        recenter(model, diagramID, offsetX: 22)
+
+        model.store.saveWaitingDiagrams()
+
+        try await Eventually().waitUntil("the older write is done") { olderLanded.value }
+        #expect(try storedOffset(model, diagramID) == 22)
+    }
+
+    @Test func anEditMadeDuringATrailingWriteIsStillSaved() async throws {
+        let (model, projectID) = makeModel(debounce: .milliseconds(200))
+        let diagramID = try addDiagram(to: model, projectID)
+        let olderStarted = Locked(false)
+        let newerScheduled = DispatchSemaphore(value: 0)
+        writer.interceptor.value = { diagram, write in
+            if diagram.canvasOffsetX == 11 {
+                olderStarted.value = true
+                newerScheduled.wait()
+            }
+            try write()
+        }
+        recenter(model, diagramID, offsetX: 11)
+        try await Eventually().waitUntil("the older write is under way") { olderStarted.value }
+
+        recenter(model, diagramID, offsetX: 22)
+        newerScheduled.signal()
+        await model.store.diagramWriter.flush()
+
+        #expect(try storedOffset(model, diagramID) == 22)
+    }
+
+    @Test func backgroundTimeIsHeldWhileWriting() throws {
+        let (model, projectID) = makeModel()
+        let diagramID = try addDiagram(to: model, projectID)
+        let heldWhileWriting = Locked(false)
+        writer.interceptor.value = { [assertion] _, write in
+            heldWhileWriting.value = MainActor.assumeIsolated { assertion.isHeld }
+            try write()
+        }
+        recenter(model, diagramID, offsetX: 11)
+
+        model.store.saveWaitingDiagrams()
+
+        #expect(heldWhileWriting.value)
+        #expect(!assertion.isHeld)
+    }
+}
