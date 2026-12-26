@@ -44,6 +44,10 @@ struct ExtensionMemberLookupTests {
             core: "public struct Host { struct Widget {} }",
             feature: "struct Widget {}", target: "Feature.Widget"),
         Lookup(
+            testDescription: "nested for the whole package",
+            core: "public struct Host { package struct Widget {} }",
+            feature: "struct Widget {}", target: "Core.Host.Widget"),
+        Lookup(
             testDescription: "nested, but private",
             core: "public struct Host { private struct Widget {} }",
             feature: "struct Widget {}", target: "Feature.Widget"),

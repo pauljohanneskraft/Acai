@@ -34,6 +34,9 @@ struct SwiftTypeTests {
         public extension Host {
             struct Implicit { struct Deeper {} }
             internal struct Explicit {}
+            class Reference {}
+            actor Worker {}
+            protocol Contract {}
             typealias Alias = Int
             #if DEBUG
             enum Conditional {}
@@ -44,7 +47,7 @@ struct SwiftTypeTests {
 
         #expect(access == [
             "Host": .public, "Implicit": .public, "Deeper": .internal, "Explicit": .internal, "Alias": .public,
-            "Conditional": .public
+            "Conditional": .public, "Reference": .public, "Worker": .public, "Contract": .public
         ])
     }
 
