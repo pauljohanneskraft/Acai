@@ -33,7 +33,6 @@ final class FreeformDiagramScreen: DiagramScreenBase {
     var cancelPlacementButton: XCUIElement { app.buttons["freeform.cancelPlacementButton"] }
 
     func tapCanvasCenter(file: StaticString = #filePath, line: UInt = #line) {
-        SystemBanners().dismiss(file: file, line: line)
         app.windows.firstMatch.tapDelivered(
             "the canvas's center", atNormalizedOffset: CGVector(dx: 0.5, dy: 0.5), file: file, line: line)
     }
