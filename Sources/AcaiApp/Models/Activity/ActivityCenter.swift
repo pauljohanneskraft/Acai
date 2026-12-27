@@ -202,6 +202,13 @@ final class ActivityCenter {
         backgroundTask?.begin { [weak self] in self?.interruptForReclaimedBackgroundTime() }
     }
 
+    /// Gives back time already held too, so `continueInBackground` has to come after it.
+    func holdBackgroundTime(during work: () -> Void) {
+        backgroundTask?.begin {}
+        work()
+        backgroundTask?.end()
+    }
+
     func stopContinuingInBackground() {
         backgroundTask?.end()
     }

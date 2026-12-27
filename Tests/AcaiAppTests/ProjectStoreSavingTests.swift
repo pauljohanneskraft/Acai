@@ -64,18 +64,16 @@ struct ProjectStoreSavingTests {
         #expect(fixture.reloadedProject?.subtitle == "About")
     }
 
-    /// Polls, because flushing the debounce would also clear what a finished save left behind.
     @Test func anEditAfterAFinishedSaveIsSavedToo() async throws {
         let fixture = try Fixture()
         defer { fixture.cleanUp() }
 
-        for (title, writeCount) in [("First", 1), ("Second", 2)] {
+        for title in ["First", "Second"] {
             fixture.model.editing.setTitle(title, projectID: fixture.projectID)
-            try await Eventually().waitUntil("the title \(title) is written") {
-                fixture.writer.writes.value.count == writeCount
-            }
+            await fixture.store.projectSaveDebounce.flush()
             #expect(fixture.reloadedProject?.title == title)
         }
+        #expect(fixture.writer.writes.value.count == 2)
     }
 
     @Test func anEditIsNotWrittenBeforeItsDelayIsOver() async throws {

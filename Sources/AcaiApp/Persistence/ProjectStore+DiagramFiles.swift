@@ -32,4 +32,9 @@ extension ProjectStore {
         )
     }
 
+    /// Synchronous, for an app about to be suspended or terminated.
+    func saveWaitingDiagrams() {
+        activityCenter.holdBackgroundTime { diagramWriter.flushNow() }
+    }
+
 }

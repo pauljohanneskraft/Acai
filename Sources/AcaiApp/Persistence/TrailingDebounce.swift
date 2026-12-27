@@ -24,9 +24,7 @@ final class TrailingDebounce {
 
     /// Awaits every scheduled action instead of guessing at the timing.
     func flush() async {
-        let scheduled = Array(pending.values)
-        pending.removeAll()
-        for action in scheduled {
+        for action in Array(pending.values) {
             await action.value
         }
     }

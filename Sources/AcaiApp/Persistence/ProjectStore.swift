@@ -63,14 +63,6 @@ final class ProjectStore: ObservableObject {
         lastError = StoreError(message: message, reason: reason, relocatableCodebaseID: codebaseID)
     }
 
-    /// Codebases the app cloned from GitHub — the ones the signed-in account's token reaches.
-    var gitHubBackedCodebaseCount: Int {
-        projects.flatMap(\.codebases).filter { codebase in
-            guard codebase.managedCheckout != nil, case .github = codebase.repository?.host else { return false }
-            return true
-        }.count
-    }
-
     let baseDir: URL
     let writer: any StoreWriting
     /// Writes generated diagrams, coalescing bursts.
@@ -102,6 +94,8 @@ final class ProjectStore: ObservableObject {
     let activityCenter: ActivityCenter
     /// Codebases whose cached analysis every window must drop.
     let analysisInvalidations = PassthroughSubject<UUID, Never>()
+    /// The process's only one, since every window shares this store.
+    let memoryPressure: MemoryPressureSource
     /// Remotes whose hub clone changed on disk (a worktree attached or removed, history deepened),
     /// which `projects` alone doesn't show since the git work finishes after the store changes.
     let repositoryChanges = PassthroughSubject<URL, Never>()
@@ -111,11 +105,13 @@ final class ProjectStore: ObservableObject {
     init(
         baseDir: URL? = nil, analysisStore: AnalysisStore? = nil,
         writer: any StoreWriting = DiskStoreWriter(), saveDebounce: Duration = .milliseconds(400),
-        widgetPublisher: CodebaseWidgetPublisher? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil
+        widgetPublisher: CodebaseWidgetPublisher? = nil, backgroundTask: (any BackgroundTaskAsserting)? = nil,
+        memoryPressure: MemoryPressureSource = MemoryPressureSource()
     ) {
         self.writer = writer
         self.diagramWriter = DebouncedDiagramWriter(debounce: saveDebounce, writer: writer)
         self.projectSaveDebounce = TrailingDebounce(delay: saveDebounce)
+        self.memoryPressure = memoryPressure
         let fileManager = FileManager.default
         if let baseDir {
             self.baseDir = baseDir
@@ -332,8 +328,7 @@ final class ProjectStore: ObservableObject {
 
     func deleteGeneratedDiagramFile(_ id: UUID) {
         generatedDiagrams.removeValue(forKey: id)
-        let url = diagramsDir.appendingPathComponent("generated_\(id.uuidString).json")
-        try? FileManager.default.removeItem(at: url)
+        diagramWriter.delete(id, at: generatedDiagramURL(id))
     }
 
     func deleteFreeformDiagramFile(_ id: UUID) {

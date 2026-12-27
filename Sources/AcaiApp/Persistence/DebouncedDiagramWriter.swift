@@ -8,22 +8,39 @@ import Foundation
 /// atomic file write, which on a large diagram is enough to stutter the pan animation.
 @MainActor
 final class DebouncedDiagramWriter {
+    private struct WaitingWrite {
+        let url: URL
+        let latest: @MainActor () -> GeneratedDiagram?
+        let onFailure: @MainActor (any Error) -> Void
+    }
+
     private let debounce: TrailingDebounce
     private let writer: any StoreWriting
+    /// Held for each write, so a trailing one already under way can't land on top of a newer one.
+    private let writing = NSLock()
+    /// Every scheduled write that hasn't reached the disk yet, a failed one included.
+    private var waiting: [UUID: WaitingWrite] = [:]
 
     init(debounce: Duration, writer: any StoreWriting) {
         self.debounce = TrailingDebounce(delay: debounce)
         self.writer = writer
     }
 
-    /// Writes on the spot, dropping any debounced write for the same diagram that is still waiting
-    /// out its timer, so an older snapshot doesn't land on top of this one.
+    /// Writes on the spot, superseding any debounced write for the same diagram.
     func writeNow(_ diagram: GeneratedDiagram, to url: URL) throws {
         debounce.cancel(diagram.id)
-        try writer.write(diagram, to: url)
+        try writing.withLock { try writer.write(diagram, to: url) }
+        waiting[diagram.id] = nil
     }
 
-    /// Schedules a trailing-edge write. `latest` is read when the timer fires rather than captured
+    /// Waits for a write already under way, which would otherwise put the file back.
+    func delete(_ diagramID: UUID, at url: URL) {
+        debounce.cancel(diagramID)
+        waiting[diagramID] = nil
+        writing.withLock { try? FileManager.default.removeItem(at: url) }
+    }
+
+    /// Schedules a trailing-edge write. `latest` is read when the write happens rather than captured
     /// now, so whatever the burst ended on is what reaches disk.
     func schedule(
         _ diagramID: UUID,
@@ -31,19 +48,53 @@ final class DebouncedDiagramWriter {
         latest: @escaping @MainActor () -> GeneratedDiagram?,
         onFailure: @escaping @MainActor (any Error) -> Void
     ) {
-        debounce.schedule(diagramID) { [writer] in
-            guard let diagram = latest() else { return }
-            do {
-                try await Task.detached(priority: .utility) { try writer.write(diagram, to: url) }.value
-            } catch {
-                onFailure(error)
-            }
-        }
+        waiting[diagramID] = WaitingWrite(url: url, latest: latest, onFailure: onFailure)
+        debounce.schedule(diagramID) { [weak self] in await self?.writeWaiting(diagramID) }
     }
 
     /// Awaits every scheduled write, so a caller that needs the trailing write to have happened
     /// doesn't have to guess at the timing.
     func flush() async {
         await debounce.flush()
+    }
+
+    /// Writes everything still waiting before it returns, for an app about to be suspended or terminated.
+    func flushNow() {
+        for write in Array(waiting.values) {
+            guard let diagram = write.latest() else { continue }
+            do {
+                try writeNow(diagram, to: write.url)
+            } catch {
+                write.onFailure(error)
+            }
+        }
+    }
+
+    private func writeWaiting(_ diagramID: UUID) async {
+        guard let write = waiting[diagramID] else { return }
+        guard let diagram = write.latest() else {
+            waiting[diagramID] = nil
+            return
+        }
+        do {
+            try await writeOffMainActor(diagram, to: write.url)
+            if !Task.isCancelled { waiting[diagramID] = nil }
+        } catch {
+            if !Task.isCancelled { write.onFailure(error) }
+        }
+    }
+
+    private func writeOffMainActor(_ diagram: GeneratedDiagram, to url: URL) async throws {
+        let write = Task.detached(priority: .utility) { [writer, writing] in
+            try writing.withLock {
+                guard !Task.isCancelled else { return }
+                try writer.write(diagram, to: url)
+            }
+        }
+        try await withTaskCancellationHandler {
+            try await write.value
+        } onCancel: {
+            write.cancel()
+        }
     }
 }

@@ -106,8 +106,6 @@ struct DiagramPositionSaveDebounceTests {
         #expect(writes.value.last == 99)
     }
 
-    /// Deleting a diagram takes it out of the store, which is what the pending write reads — so the
-    /// file stays gone without deletion needing to know the writer exists.
     @Test func deletingADiagramWithAPendingWriteLeavesItsFileDeleted() async throws {
         let writes = Locked<[Double]>([])
         let (model, diagramID) = makeModel(writes: writes)

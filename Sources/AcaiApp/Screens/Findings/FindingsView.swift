@@ -227,7 +227,7 @@ struct FindingsView: View {
 
     // MARK: - Loading analyses / suppression
 
-    /// `ProjectBrowserViewModel.analyses` is `@Published`, so the view refreshes progressively as
+    /// `ProjectBrowserViewModel` publishes each analysis, so the view refreshes progressively as
     /// each codebase's analysis completes rather than blocking on all of them together.
     private func requestAnalyses() {
         guard let project else { return }

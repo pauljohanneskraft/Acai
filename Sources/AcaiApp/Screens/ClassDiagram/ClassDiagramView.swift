@@ -74,12 +74,15 @@ struct ClassDiagramView: View {
             .onChange(of: comparisonIdentity) { _, _ in
                 viewModel.updateComparison(artifact: artifact, comparison: comparisonArtifact)
             }
-            .onPreferenceChange(NodeSizePreferenceKey.self) { sizes in
-                viewModel.updateMeasuredSizes(sizes)
+            .onPreferenceChange(NodeSizePreferenceKey.self) { measurements in
+                viewModel.updateMeasuredSizes(measurements.sizes)
                 centerOnceMeasured()
             }
             .onChange(of: canvasViewportSize) { _, _ in centerOnceMeasured() }
-            .onAppear { viewModel.updateDynamicTypeSize(dynamicTypeSize) }
+            .onAppear {
+                viewModel.updateDynamicTypeSize(dynamicTypeSize)
+                viewModel.observe(model.store.memoryPressure)
+            }
             .onChange(of: dynamicTypeSize) { _, newValue in viewModel.updateDynamicTypeSize(newValue) }
             .toolbar {
                 ToolbarItemGroup {
@@ -364,7 +367,7 @@ extension ClassDiagramView {
                 .contentShape(Rectangle().inset(by: 6))
         } else {
             TypeNodeView(node: node, isSelected: isSelected, borderOverride: deltaBorder, badge: deltaBadge)
-                .measuredNode(id: node.id)
+                .measuredNode(id: node.id, pass: viewModel.measurementPass)
         }
     }
 
