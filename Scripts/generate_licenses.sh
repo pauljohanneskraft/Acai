@@ -6,7 +6,8 @@
 #   Requires the dependencies to already be checked out (`swift package resolve` or `swift build`).
 set -euo pipefail
 
-readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly REPO_ROOT
 readonly RESOLVED_PATH="$REPO_ROOT/Package.resolved"
 readonly CHECKOUTS_DIR="$REPO_ROOT/.build/checkouts"
 readonly OUTPUT_PATH="$REPO_ROOT/Sources/AcaiApp/Resources/Licenses.json"
@@ -46,7 +47,8 @@ classify_license() {
 }
 
 mkdir -p "$(dirname "$OUTPUT_PATH")"
-readonly ENTRIES_DIR="$(mktemp -d)"
+ENTRIES_DIR="$(mktemp -d)"
+readonly ENTRIES_DIR
 trap 'rm -rf "$ENTRIES_DIR"' EXIT
 
 echo "▸ Reading pins from $RESOLVED_PATH ..."

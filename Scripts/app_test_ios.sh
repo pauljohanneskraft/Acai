@@ -19,8 +19,7 @@ LOG_PATH="/tmp/acai-app-test-ios.log"
 cd "$SCRIPT_DIR/../App" || exit 1
 
 echo "▸ xcodegen generate"
-xcodegen generate --spec project.yml > "$LOG_PATH" 2>&1
-if [ $? -ne 0 ]; then
+if ! xcodegen generate --spec project.yml > "$LOG_PATH" 2>&1; then
     echo "✗ xcodegen generate failed:"; tail -40 "$LOG_PATH"; exit 1
 fi
 

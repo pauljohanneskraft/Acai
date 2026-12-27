@@ -5,7 +5,7 @@
 # `-parallel-testing-enabled` run's console output.
 set -uo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 OUT="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 
 # Wherever the comparator's `outputDirectory` resolved to on this platform.
@@ -38,6 +38,7 @@ fi
         else
             VERDICT="ok"
         fi
+        # shellcheck disable=SC2016
         printf '| `%s` | %s%% (%s cells) | %s%% | %s |\n' "$NAME" "$DRIFT" "$CELLS" "$THRESHOLD" "$VERDICT"
     done
     echo
