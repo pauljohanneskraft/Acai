@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import AcaiCore
 import AcaiRender
@@ -51,7 +52,10 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     @Published var relationshipDragEndpoint: CGPoint?
 
     /// Updated by `GeometryReader`.
-    var measuredNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
+    private(set) var measuredNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
+    /// Counts the purges of `measuredNodeSizes`; the view measures every node again for each one.
+    private(set) var measurementPass = 0
+    private var memoryPressureObservation: AnyCancellable?
 
     // MARK: - Undo / Redo
 
@@ -81,7 +85,24 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     func configure(diagramID: UUID, browserModel: ProjectBrowserViewModel) {
         self.diagramID = diagramID
         self.browserModel = browserModel
+        observe(browserModel.store.memoryPressure)
         loadFromStore()
+    }
+
+    func observe(_ memoryPressure: MemoryPressureSource) {
+        memoryPressureObservation = memoryPressure.observe { [weak self] in self?.purgeMeasuredSizes() }
+    }
+
+    private func purgeMeasuredSizes() {
+        objectWillChange.send()
+        measurementPass += 1
+        measuredNodeSizes = [:]
+    }
+
+    func updateMeasuredSizes(_ measured: [String: CGSize]) {
+        // The edges on screen were drawn from fallback sizes since the purge.
+        if measurementPass > 0, measuredNodeSizes.isEmpty { objectWillChange.send() }
+        measuredNodeSizes.merge(measured) { $1 }
     }
 
     private func loadFromStore() {
