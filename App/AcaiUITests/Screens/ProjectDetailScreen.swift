@@ -100,25 +100,6 @@ final class ProjectDetailScreen {
         app.descendants(matching: .any)["projectDetail.freeformDiagramRow.\(id)"]
     }
 
-    /// Duplicates through the row's context menu, then waits for the copy, which opens by itself.
-    func duplicateFreeformDiagram(
-        id: String, actionTitle: String, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        let row = freeformDiagramRow(id: id)
-        #if os(macOS)
-        let duplicate = app.windows.firstMatch.descendants(matching: .any)[actionTitle]
-        row.reveal("the freeform diagram's row", until: duplicate, file: file, line: line) { $0.rightClick() }
-        #else
-        let duplicate = app.buttons[actionTitle]
-        row.reveal("the freeform diagram's row", until: duplicate, file: file, line: line) {
-            $0.press(forDuration: 1.5)
-        }
-        #endif
-        duplicate.tapWhenReady("the row's Duplicate action", file: file, line: line)
-        FreeformDiagramScreen(app: app).openedIndicator
-            .waitOrFail("the duplicated diagram", file: file, line: line)
-    }
-
     #if os(macOS)
     /// Waits for the diagram to show in the window it opened, which becomes the frontmost one.
     func openFreeformDiagramInNewWindow(id: String, file: StaticString = #filePath, line: UInt = #line) {

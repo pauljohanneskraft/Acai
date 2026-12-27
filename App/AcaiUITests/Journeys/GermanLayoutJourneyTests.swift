@@ -26,9 +26,7 @@ final class GermanLayoutJourneyTests: UIJourneyTestCase {
         validateScreenshot("CodebaseDetail", state: "german")
 
         returnToSidebar(browser, showing: projectRow)
-        let diagramRow = detail.freeformDiagramRow(id: seeded.freeformDiagramID)
-        projectRow.tap("the seeded project's sidebar row", until: diagramRow)
-        detail.duplicateFreeformDiagram(id: seeded.freeformDiagramID, actionTitle: "Duplizieren")
+        browser.duplicateFreeformDiagram(id: seeded.freeformDiagramID)
         returnToSidebar(browser, showing: projectRow)
         app.staticTexts["Seeded Freeform Diagram Kopie"].firstMatch
             .waitOrFail("the copy's sidebar row, named in German")
