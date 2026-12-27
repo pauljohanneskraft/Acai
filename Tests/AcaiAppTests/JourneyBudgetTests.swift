@@ -36,6 +36,23 @@ struct JourneyBudgetTests {
         #expect(!counts.contains { $0.tests == 0 }, "a journey file with no test method is dead weight")
     }
 
+    /// XCTest's own waits sleep a second before their first look.
+    @Test func everyWaitLooksBeforeItSleeps() throws {
+        let suite = journeysDirectory.deletingLastPathComponent()
+        let sources = try #require(FileManager.default.enumerator(at: suite, includingPropertiesForKeys: nil))
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "swift" }
+        let callers = try sources.filter {
+            let source = try String(contentsOf: $0, encoding: .utf8)
+            return source.contains("waitForExistence(timeout:") || source.contains("waitForNonExistence(timeout:")
+        }
+
+        #expect(
+            callers.map(\.lastPathComponent) == ["Interaction.swift"],
+            "wait through `appears(within:)`/`disappears(within:)` or the helpers built on them"
+        )
+    }
+
     private func testMethodCount(in url: URL) throws -> Int {
         try String(contentsOf: url, encoding: .utf8)
             .split(separator: "\n")

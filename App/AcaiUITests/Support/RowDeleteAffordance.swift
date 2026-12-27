@@ -20,7 +20,6 @@ struct RowDeleteAffordance {
         if SnapshotPlatform().usesCompactLayout {
             // Never repeated: a second swipe on an open row can full-swipe, which performs the action.
             row.waitUntilReady(description, file: file, line: line)
-            SystemBanners().dismiss(file: file, line: line)
             row.swipeLeft()
         } else {
             row.reveal(description, until: delete, recoveringThrough: back, file: file, line: line) {
