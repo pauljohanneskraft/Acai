@@ -41,7 +41,7 @@ struct FreeformBottomToolbar: View {
                     .font(.caption2)
                     .lineLimit(1)
             }
-            .frame(width: 64)
+            .frame(minWidth: 64)
             .foregroundStyle(isPending ? Color.accentColor : Color.primary)
         }
         .buttonStyle(.plain)
