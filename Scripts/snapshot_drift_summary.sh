@@ -1,8 +1,8 @@
 #!/bin/bash
 # Writes two tables to the CI job summary: what each journey of an iOS shard cost, and the `.drift`
-# files ScreenshotComparator writes beside every capture, so a red run names what moved and by how much without anyone downloading an artifact.
-# Reads files rather than the build log: neither stdout nor XCTActivity survives a
-# `-parallel-testing-enabled` run's console output.
+# files ScreenshotComparator writes beside every capture, so a red run names what moved and by how
+# much without anyone downloading an artifact. Reads files rather than the build log: neither stdout
+# nor XCTActivity survives a `-parallel-testing-enabled` run's console output.
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
