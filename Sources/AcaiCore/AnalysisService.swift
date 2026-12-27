@@ -142,7 +142,9 @@ public struct AnalysisService: Sendable {
 
         // Only a name one module declares non-privately in several files collides; every spec is in.
         let collisions = CollidingTypeIDs(files: parsedSpecs.flatMap(\.files))
-        let specArtifacts = parsedSpecs.compactMap { assemble($0.disambiguating(collisions)) }
+        let specArtifacts = parsedSpecs.compactMap {
+            assemble($0.disambiguating(collisions), discoveredRoots: discoveredRoots)
+        }
 
         guard let combined = CodeArtifact(merging: specArtifacts, countingInto: mergeElementCounter) else {
             throw ValidationError("No source files could be parsed in \(rootURL.path).")
@@ -206,7 +208,9 @@ public struct AnalysisService: Sendable {
     }
 
     /// Enriches by each file's own `metadata.sourceLanguage`, which may differ from the spec's, in first-seen order.
-    private func assemble(_ parsed: ParsedSpec) -> CodeArtifact? {
+    private func assemble(
+        _ parsed: ParsedSpec, discoveredRoots: [CodeArtifact.DiscoveredRoot]
+    ) -> CodeArtifact? {
         var byLanguage: [CodeArtifact.SourceLanguage: [CodeArtifact]] = [:]
         var order: [CodeArtifact.SourceLanguage] = []
         for file in parsed.files {
@@ -217,7 +221,8 @@ public struct AnalysisService: Sendable {
             byLanguage[language, default: []].append(file)
         }
         let enriched = enrichPerLanguage(
-            (byLanguage: byLanguage, order: order), spec: parsed.spec, fallback: parsed.fallback
+            (byLanguage: byLanguage, order: order), spec: parsed.spec, fallback: parsed.fallback,
+            discoveredRoots: discoveredRoots
         )
         guard !parsed.diagnostics.isEmpty else { return enriched }
         var result = enriched ?? CodeArtifact(metadata: CodeArtifact.Metadata(sourceLanguage: parsed.spec.language))
@@ -261,7 +266,8 @@ public struct AnalysisService: Sendable {
     private func enrichPerLanguage(
         _ parsed: (byLanguage: [CodeArtifact.SourceLanguage: [CodeArtifact]], order: [CodeArtifact.SourceLanguage]),
         spec: SourceSpec,
-        fallback: LanguageConfiguration
+        fallback: LanguageConfiguration,
+        discoveredRoots: [CodeArtifact.DiscoveredRoot]
     ) -> CodeArtifact? {
         var order = parsed.order
         guard !order.isEmpty else { return nil }
@@ -274,9 +280,11 @@ public struct AnalysisService: Sendable {
         enrichedGroups.reserveCapacity(order.count)
         for language in order {
             guard let files = parsed.byLanguage[language],
-                  let group = CodeArtifact(merging: files, countingInto: mergeElementCounter)
+                  var group = CodeArtifact(merging: files, countingInto: mergeElementCounter)
             else { continue }
             let configuration = registry.configuration(for: language) ?? fallback
+            // Enrichment names each file's module as id scoping did only when it knows the roots.
+            group.metadata.discoveredRoots = discoveredRoots
             // Stamp each type with its language before enrichment so provenance survives into the
             // merged artifact for later per-type classification.
             enrichedGroups.append(group.stampingSourceLanguage(language)
