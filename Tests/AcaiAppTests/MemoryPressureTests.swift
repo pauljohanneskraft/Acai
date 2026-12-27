@@ -170,6 +170,15 @@ struct MemoryPressureTests {
         #expect(diagram.measuredNodeSizes == measured)
     }
 
+    @Test func aFreeformNodeThatGrowsReplacesItsMeasuredSize() {
+        let diagram = makeFreeformDiagram(in: ProjectBrowserViewModel(store: makeStore()))
+        let taller = CGSize(width: 310, height: 240)
+
+        diagram.updateMeasuredSizes(["A": taller])
+
+        #expect(diagram.measuredNodeSizes == ["A": taller, "B": measured["B"]])
+    }
+
     @Test func remeasuringAfterAPurgeKeepsDraggedNodesInPlace() {
         let classDiagram = makeClassDiagram()
         classDiagram.updateDynamicTypeSize(.xxxLarge)
