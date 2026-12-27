@@ -273,8 +273,8 @@ what they exercise; keep that list to paths a journey provably can't reach.
 because each one costs its own launch on three platforms and a shard's wall clock is dominated by
 launches rather than by the behaviour under test. Adding one means proving something in a unit test and
 deleting a journey, or folding the new steps into a journey that already reaches that screen; raising
-the budget needs a reason in the commit that raises it. What earns a journey is wiring (a tap reaches
-its action), presentation (sheets, alerts, focus, navigation), platform integration (Quick Look, the
+the budget needs a reason in the commit that raises it. Each iOS shard's job summary lists its journeys
+by wall time, most expensive first. What earns a journey is wiring (a tap reaches its action), presentation (sheets, alerts, focus, navigation), platform integration (Quick Look, the
 share sheet, file pickers) and screenshots — not logic, which belongs in the lowest layer that owns it.
 Real indexing, cloning, git history and PNG rendering each stay in exactly **one** named journey; every
 other journey uses the canned fixtures and instant fakes behind `UITestFixtureResolver`.
