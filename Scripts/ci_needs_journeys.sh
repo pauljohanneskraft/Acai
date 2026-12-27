@@ -9,7 +9,7 @@
 set -euo pipefail
 
 JOURNEY_INDEPENDENT='^(Sources/(AcaiJS|AcaiJVM|AcaiDart|AcaiPython|CPythonScanner|AcaiCFamily|AcaiCLI|AcaiMCP)/'
-JOURNEY_INDEPENDENT+='|Tests/|Examples/|Formula/|Guides\.docc/|\.claude/|\.claude-plugin/|\.github/images/'
+JOURNEY_INDEPENDENT+='|Tests/|Examples/|Formula/|\.claude/|\.claude-plugin/|\.github/images/'
 JOURNEY_INDEPENDENT+='|[^ ]*\.docc/|README\.md$|CLAUDE\.md$|LICENSE$|action\.yml$|\.codecov\.yml$|\.swiftlint\.yml$'
 JOURNEY_INDEPENDENT+='|quality\.yml$|\.github/copilot-instructions\.md$|\.github/workflows/(docs|release)\.yml$'
 JOURNEY_INDEPENDENT+='|Scripts/((app|cli|mcp)_[a-z_]+|audit|ci_render_memory_budget|docs_generate|generate_licenses)\.sh$'
