@@ -1,0 +1,68 @@
+name: Set up Apple toolchain
+description: Selects the one Xcode version every Apple job uses, and optionally the Xcode project and package caches.
+
+inputs:
+  xcode-version:
+    description: The Xcode every workflow builds with.
+    default: "26.6"
+  generate-project:
+    description: Whether to install XcodeGen and generate App/Acai.xcodeproj.
+    default: "false"
+  cache:
+    description: "`xcode` for App/.spm-cache, `package` to restore .build, or empty for none."
+    default: ""
+
+outputs:
+  build-cache-key:
+    description: The key under which `package` looks for .build.
+    value: ${{ steps.build-cache.outputs.cache-primary-key }}
+  build-cache-hit:
+    description: Whether .build was restored for exactly that key.
+    value: ${{ steps.build-cache.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - name: Configure Git to use HTTPS
+      shell: bash
+      run: 'git config --global url."https://github.com/".insteadOf git@github.com:'
+
+    - uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: ${{ inputs.xcode-version }}
+
+    - name: Install XcodeGen
+      if: inputs.generate-project == 'true'
+      shell: bash
+      env:
+        VERSION: 2.46.0
+        SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
+      run: |
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" \
+          "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
+        echo "$SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+        unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+    - name: Generate Xcode project
+      if: inputs.generate-project == 'true'
+      shell: bash
+      run: xcodegen generate --spec project.yml
+      working-directory: App
+
+    - name: Cache Xcode's package checkouts
+      if: inputs.cache == 'xcode'
+      uses: actions/cache@v6
+      with:
+        path: App/.spm-cache
+        key: spm-xcode-v2-${{ runner.os }}-${{ hashFiles('Package.resolved', 'App/project.yml') }}
+        restore-keys: spm-xcode-v2-${{ runner.os }}-
+
+    - name: Restore .build
+      id: build-cache
+      if: inputs.cache == 'package'
+      uses: actions/cache/restore@v6
+      with:
+        path: .build
+        key: build-${{ runner.os }}-xcode${{ inputs.xcode-version }}-${{ hashFiles('Package.resolved') }}
+        restore-keys: build-${{ runner.os }}-xcode${{ inputs.xcode-version }}-
