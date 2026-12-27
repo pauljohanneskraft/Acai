@@ -32,11 +32,6 @@ struct FreeformDiagramView: View {
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     #endif
 
-    /// `.place` shows `FreeformBottomToolbar`'s catalog strip above the bar so a node kind can be
-    /// picked without ever opening the sidebar.
-    enum BottomBarMode: Hashable { case select, place }
-    @State private var bottomBarMode: BottomBarMode = .select
-
     var body: some View {
         canvasArea
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -53,14 +48,12 @@ struct FreeformDiagramView: View {
             .onChange(of: viewModel.pendingPlacement) { _, newValue in
                 beginningPlacementClosesCompactSidebar(newValue)
             }
-            #if os(iOS)
-            .onChange(of: bottomBarMode) { _, newValue in
-                if newValue == .select {
-                    viewModel.cancelPlacement()
-                }
+            .onChange(of: viewModel.noteAwaitingTextFocus) { _, noteID in
+                if let noteID { showDetails(forNode: noteID) }
             }
+            #if os(iOS)
             .safeAreaInset(edge: .bottom) {
-                if horizontalSizeClass == .compact, bottomBarMode == .place {
+                if horizontalSizeClass == .compact, viewModel.bottomBarMode == .place {
                     FreeformBottomToolbar(viewModel: viewModel)
                 }
             }
@@ -107,15 +100,25 @@ struct FreeformDiagramView: View {
                 #if os(iOS)
                 if horizontalSizeClass == .compact {
                     ToolbarItemGroup(placement: .bottomBar) {
-                        Picker(.app("View.FreeformDiagramView.BottomBarMode"), selection: $bottomBarMode) {
+                        Picker(.app("View.FreeformDiagramView.BottomBarMode"), selection: $viewModel.bottomBarMode) {
                             Label(.app("View.FreeformDiagramView.Select"), systemImage: "cursorarrow")
-                                .tag(BottomBarMode.select)
+                                .tag(FreeformDiagramViewModel.BottomBarMode.select)
                             Label(.app("View.FreeformDiagramView.Place"), systemImage: "plus.square.on.square")
-                                .tag(BottomBarMode.place)
+                                .tag(FreeformDiagramViewModel.BottomBarMode.place)
                         }
                         .pickerStyle(.segmented)
                         .labelsHidden()
                         .accessibilityIdentifier("diagram.bottomBar.modePicker")
+
+                        Button {
+                            viewModel.beginAddingNote()
+                        } label: {
+                            Label(
+                                .app("View.FreeformDiagramView.AddNote"),
+                                systemImage: FreeformDiagramNodeKind.note.systemImage
+                            )
+                        }
+                        .accessibilityIdentifier("diagram.bottomBar.noteButton")
 
                         Spacer()
 

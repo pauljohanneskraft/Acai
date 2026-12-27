@@ -35,5 +35,9 @@ final class FreeformCheckpointJourneyTests: UIJourneyTestCase {
 
         newEnum.waitForDisappearanceOrFail("the node added after the checkpoint, after restoring")
         XCTAssertTrue(newClass.exists, "the baseline node should be back after restoring")
+
+        if SnapshotPlatform().usesCompactLayout {
+            screen.addNoteViaBottomBar()
+        }
     }
 }

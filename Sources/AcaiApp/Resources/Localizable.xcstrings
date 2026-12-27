@@ -16773,6 +16773,28 @@
         }
       }
     },
+    "View.FreeformDiagramView.AddNote" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Note"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une note"
+          }
+        }
+      }
+    },
     "View.FreeformDiagramView.BottomBarMode" : {
       "localizations" : {
         "de" : {

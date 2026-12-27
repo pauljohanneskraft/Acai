@@ -97,6 +97,7 @@ extension FreeformDiagramInspector {
     private func nodeInspector(node: FreeformDiagram.Node) -> some View {
         Form {
             nodeNameSection(node: node)
+            noteTextSection(node: node)
             nodeKindSection(node: node)
             nodePositionSection(node: node)
             nodeContentSections(node: node)
@@ -127,6 +128,33 @@ extension FreeformDiagramInspector {
             Text(.app("View.FreeformDiagramInspector.Name"))
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func noteTextSection(node: FreeformDiagram.Node) -> some View {
+        if case .note(let text) = node.content {
+            Section {
+                TextEditor(text: Binding(
+                    get: { text },
+                    set: { viewModel.members.updateNoteText(node.id, text: $0) }
+                ))
+                .font(.system(size: 12, design: .monospaced))
+                .frame(minHeight: 80)
+                .border(Color.secondary.opacity(0.3))
+                .focused($focusedField, equals: .note)
+                .accessibilityLabel(.app("View.FreeformDiagramInspector.NoteText"))
+                .accessibilityIdentifier("inspector.noteTextField")
+                .onChange(of: viewModel.noteAwaitingTextFocus, initial: true) { _, noteID in
+                    guard noteID == node.id else { return }
+                    focusedField = .note
+                    viewModel.noteTextDidTakeFocus()
+                }
+            } header: {
+                Text(.app("View.FreeformDiagramInspector.NoteText"))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -233,22 +261,6 @@ extension FreeformDiagramInspector {
         if case .type(let content) = node.content {
             propertiesSection(nodeID: node.id, content: content)
             methodsSection(nodeID: node.id, content: content)
-        }
-        if case .note(let text) = node.content {
-            Section {
-                TextEditor(text: Binding(
-                    get: { text },
-                    set: { viewModel.members.updateNoteText(node.id, text: $0) }
-                ))
-                .font(.system(size: 12, design: .monospaced))
-                .frame(minHeight: 80)
-                .border(Color.secondary.opacity(0.3))
-                .focused($focusedField, equals: .note)
-            } header: {
-                Text(.app("View.FreeformDiagramInspector.NoteText"))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-            }
         }
         if case .lifeline(let kind) = node.content {
             Section {
