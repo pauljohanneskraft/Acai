@@ -2,14 +2,15 @@
 /// language's type-name classification and an id resolver, then ask for a type's ``edges(for:)``:
 ///
 /// - properties/subscripts → the ownership the language's configuration gives the reference,
-/// - method/initializer parameter & return types → dependency (deduped per type),
+/// - method/initializer parameter & return types → one dependency per referenced type, with every member's origin,
 /// - a `typealias` target → dependency on its underlying type.
 struct StructuralEdgeInference {
     /// Classifies primitive/collection type names (injected, language-supplied).
     let configuration: LanguageConfiguration
-    let resolveId: (String) -> String
+    /// Resolves a name written at a location.
+    let resolveId: (String, SourceLocation?) -> String
 
-    init(configuration: LanguageConfiguration, resolveId: @escaping (String) -> String) {
+    init(configuration: LanguageConfiguration, resolveId: @escaping (String, SourceLocation?) -> String) {
         self.configuration = configuration
         self.resolveId = resolveId
     }
@@ -23,7 +24,7 @@ struct StructuralEdgeInference {
         for member in type.members where member.kind == .property || member.kind == .subscript {
             guard let typeRef = member.type else { continue }
             for (refName, ownership) in heldTypeNames(from: typeRef) {
-                let targetId = resolveId(refName)
+                let targetId = resolveId(refName, member.location)
                 guard targetId != type.id else { continue }
                 edges.append(Relationship(
                     kind: ownership.kind,
@@ -36,21 +37,20 @@ struct StructuralEdgeInference {
     }
 
     private func methodEdges(for type: TypeDeclaration) -> [Relationship] {
-        var edges: [Relationship] = []
-        var seen = Set<String>()
+        var merger = RelationshipMerger()
         for member in type.members where member.kind == .method || member.kind == .initializer {
             let refs = ([member.type].compactMap { $0 }) + member.parameters.compactMap(\.type)
             for ref in refs {
                 for refName in referencedTypeNames(from: ref) {
-                    let targetId = resolveId(refName)
-                    guard targetId != type.id, seen.insert(targetId).inserted else { continue }
-                    edges.append(Relationship(
+                    let targetId = resolveId(refName, member.location)
+                    guard targetId != type.id else { continue }
+                    merger.insert(Relationship(
                         kind: .dependency, source: type.id, target: targetId,
                         origin: member.location?.filePath, originLine: member.location?.line))
                 }
             }
         }
-        return edges
+        return merger.merged
     }
 
     private func typeAliasEdges(for type: TypeDeclaration) -> [Relationship] {
@@ -58,7 +58,7 @@ struct StructuralEdgeInference {
         var edges: [Relationship] = []
         for ref in type.inheritedTypes {
             for refName in referencedTypeNames(from: ref) {
-                let targetId = resolveId(refName)
+                let targetId = resolveId(refName, type.location)
                 guard targetId != type.id else { continue }
                 edges.append(Relationship(
                     kind: .dependency, source: type.id, target: targetId,

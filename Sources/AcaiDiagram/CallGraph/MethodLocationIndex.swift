@@ -3,15 +3,14 @@ import AcaiCore
 /// Maps a `CallGraph.Node` id, as ``CallGraphNodeIdentity`` spells it, back to the `SourceLocation`
 /// of the declaration it came from, so call-graph analyses can emit `file:line` jump targets that
 /// the graph model itself doesn't carry. A value you instantiate over an artifact and query
-/// (`MethodLocationIndex(artifact:).location(forNodeID:)`).
+/// (`MethodLocationIndex(artifact:index:).location(forNodeID:)`).
 struct MethodLocationIndex: Sendable {
     private let locations: [String: SourceLocation]
 
-    init(artifact: CodeArtifact) {
+    init(artifact: CodeArtifact, index: ArtifactIndex) {
         var locations: [String: SourceLocation] = [:]
-        let allTypes = artifact.flattened()
-        let nodeIdentity = CallGraphNodeIdentity(types: allTypes)
-        for type in allTypes {
+        let nodeIdentity = CallGraphNodeIdentity(index: index)
+        for type in index.types {
             for member in type.members where member.isMethod {
                 let key = nodeIdentity.nodeID(for: member, in: type)
                 if locations[key] == nil, let location = member.location {
