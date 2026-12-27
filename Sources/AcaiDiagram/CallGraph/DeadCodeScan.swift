@@ -47,27 +47,30 @@ public struct DeadCodeScan: Sendable {
     private let artifact: CodeArtifact
     private let languages: LanguageConfigurationResolver
     private let scope: CallGraphScope
+    private let index: ArtifactIndex
 
+    /// `index` must describe the artifact's `types`; one is built when it is omitted.
     public init(
         artifact: CodeArtifact,
         languages: LanguageConfigurationResolver,
-        scope: CallGraphScope = .wholeCodebase
+        scope: CallGraphScope = .wholeCodebase,
+        index: ArtifactIndex? = nil
     ) {
+        self.index = index ?? ArtifactIndex(types: artifact.types)
         self.artifact = artifact
         self.languages = languages
         self.scope = scope
     }
 
     public var report: Report {
-        let graph = CallGraphBuilder(scope: scope).build(from: artifact)
+        let graph = CallGraphBuilder(scope: scope).build(from: artifact, index: index)
         let targeted = Set(graph.edges.map(\.to))
-        let allTypes = Array(artifact.flattened())
-        let conformances = ConformanceIndex(artifact: artifact, types: allTypes)
-        let nodeIdentity = CallGraphNodeIdentity(types: allTypes)
+        let conformances = ConformanceIndex(index: index)
+        let nodeIdentity = CallGraphNodeIdentity(index: index)
 
         var candidates: [Candidate] = []
         var scannedKinds: Set<MemberKind> = []
-        for type in allTypes {
+        for type in index.types {
             let isContract = type.kind.isInterfaceLike
             // Each type is judged by *its own* language's configuration, so a polyglot artifact
             // doesn't apply one language's entry-point conventions or scanned kinds to another's.
@@ -145,13 +148,12 @@ private struct ConformanceIndex {
     /// Lets a marker naming a bare `View` match a supertype the artifact declares as `MyUI.View`.
     private let simpleNames: [TypeID: String]
 
-    /// The resolver is built from `artifact`'s top-level types; `types` is the flattened list the scan walks.
-    init(artifact: CodeArtifact, types: [TypeDeclaration]) {
-        let resolver = TypeIdentityResolver(types: artifact.types)
+    init(index: ArtifactIndex) {
+        let resolver = index.identity
         var requirements: [TypeID: Set<Requirement>] = [:]
         var supertypes: [TypeID: [String]] = [:]
         var simpleNames: [TypeID: String] = [:]
-        for type in types {
+        for type in index.types {
             let id = TypeID(type.id)
             simpleNames[id] = type.name
             supertypes[id] = type.inheritedTypes.map {
