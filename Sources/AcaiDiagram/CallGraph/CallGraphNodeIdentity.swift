@@ -3,15 +3,11 @@ import AcaiCore
 /// The one speller of call-graph node ids: type (qualified when its simple name is shared), member
 /// name and parameter list, plus the declaring file for a free function.
 struct CallGraphNodeIdentity: Sendable {
-    private let resolver: TypeIdentityResolver
-
-    init(types: [TypeDeclaration]) {
-        resolver = TypeIdentityResolver(types: types)
-    }
+    let index: ArtifactIndex
 
     /// The name to key `type`'s nodes/candidates by.
     func nodeName(for type: TypeDeclaration) -> String {
-        resolver.resolvedID(for: type.name)?.value == type.id ? type.name : type.id
+        index.identity.resolvedID(for: type.name)?.value == type.id ? type.name : type.id
     }
 
     func nodeID(for member: Member, in type: TypeDeclaration) -> String {

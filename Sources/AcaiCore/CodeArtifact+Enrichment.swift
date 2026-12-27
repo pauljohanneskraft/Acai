@@ -13,17 +13,26 @@ extension CodeArtifact {
     func enriched(
         using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
     ) -> CodeArtifact {
-        resolvingExtensions(counting: counter)
-            .resolvingDeferredFieldReads()
-            .resolvingRelationshipNames(counting: counter)
-            .reclassifyingRelationshipKinds(counting: counter)
-            .inferringStructuralEdges(using: resolver, counting: counter)
+        enrichedAndIndexed(using: resolver, counting: counter).artifact
+    }
+
+    /// The enriched artifact with the one index its passes shared, which still describes its types.
+    func enrichedAndIndexed(
+        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
+    ) -> (artifact: CodeArtifact, index: ArtifactIndex) {
+        let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads()
+        var index = ArtifactIndex(types: merged.types, counting: counter)
+        let enriched = merged
+            .resolvingRelationshipNames(in: &index)
+            .reclassifyingRelationshipKinds(in: index)
+            .inferringStructuralEdges(using: resolver, in: index)
             // Inference synthesises edges from member and supertype names, so those endpoints need
             // the same resolution — and the same ambiguity reporting — the parsed edges got above.
             // Resolving an already-canonical endpoint is a no-op, so this only adds the diagnostics a
             // single pass would otherwise leave to the next one.
-            .resolvingRelationshipNames(counting: counter)
+            .resolvingRelationshipNames(in: &index)
             .deduplicatingRelationships()
+        return (enriched, index)
     }
 
     /// Single-language convenience, for a parser's own config or a test fixture. Polyglot callers should
@@ -38,29 +47,26 @@ extension CodeArtifact {
     /// into `nestedTypes`. Runs in the language-agnostic pipeline so every language gets consistent
     /// qualified names, not just tree-sitter extractors that opt in.
     public func resolvingRelationshipNames() -> CodeArtifact {
-        resolvingRelationshipNames(counting: nil)
+        var index = ArtifactIndex(types: types)
+        return resolvingRelationshipNames(in: &index)
     }
 
-    func resolvingRelationshipNames(counting counter: TypeFlattenCounter?) -> CodeArtifact {
-        let resolver = TypeIdentityResolver(types: types)
-        // `source` is already the referencing type's own id/qualified name, so its module locates
-        // the reference for both endpoints — `target` is what that type's own file/module wrote.
-        let scopeByID = Dictionary(
-            types.flattenedTree(counting: counter).map { ($0.id, (module: $0.idScope.module, location: $0.location)) },
-            uniquingKeysWith: { first, _ in first })
+    private func resolvingRelationshipNames(in index: inout ArtifactIndex) -> CodeArtifact {
         var copy = self
         var reporter = AmbiguityReporter(recorded: metadata.parseDiagnostics)
 
         copy.relationships = relationships.map { rel in
             var resolved = rel
-            let scope = scopeByID[rel.source]
-            let source = resolver.resolve(rel.source, referencingModule: scope?.module)
-            let target = resolver.resolve(rel.target, referencingModule: scope?.module)
+            // `source` is already the referencing type's own id, so its module locates both endpoints.
+            let owner = index.type(id: rel.source)
+            let module = owner?.idScope.module
+            let source = index.identity.resolve(rel.source, referencingModule: module)
+            let target = index.identity.resolve(rel.target, referencingModule: module)
             resolved.source = source.canonicalName
             resolved.target = target.canonicalName
             // Only ambiguous names (shared by several declared types, left unresolved) are flagged;
             // genuinely external references (`.external`) are the normal case.
-            let location = rel.referenceLocation(declaredAt: scope?.location)
+            let location = rel.referenceLocation(declaredAt: owner?.location)
             for endpoint in [source, target] {
                 if case .ambiguous(let name) = endpoint {
                     reporter.recordEdge(name, from: resolved.source, at: location)
@@ -68,7 +74,8 @@ extension CodeArtifact {
             }
             return resolved
         }
-        copy.types = types.resolvingInheritedTypeNames(using: resolver, reporting: &reporter)
+        index.resolveInheritedTypeNames(reporting: &reporter)
+        copy.types = index.applyingInheritedTypes(to: types)
         copy.metadata.parseDiagnostics.append(contentsOf: reporter.diagnostics)
         return copy
     }
@@ -79,12 +86,12 @@ extension CodeArtifact {
     /// to a `protocol`/`interface` declared in this codebase. External first-parents are
     /// left as-is.
     public func reclassifyingRelationshipKinds() -> CodeArtifact {
-        reclassifyingRelationshipKinds(counting: nil)
+        reclassifyingRelationshipKinds(in: ArtifactIndex(types: types))
     }
 
-    func reclassifyingRelationshipKinds(counting counter: TypeFlattenCounter?) -> CodeArtifact {
+    private func reclassifyingRelationshipKinds(in index: ArtifactIndex) -> CodeArtifact {
         let protocolIds = Set(
-            types.flattenedTree(counting: counter)
+            index.types
                 .filter { $0.kind == .protocol || $0.kind == .interface }
                 .map(\.id))
         guard !protocolIds.isEmpty else { return self }
@@ -105,20 +112,18 @@ extension CodeArtifact {
     /// `resolver` classifies primitive/collection type names *per type* from its own language, so a
     /// polyglot artifact doesn't misclassify one language's collections under another's rules.
     public func inferringStructuralEdges(using resolver: LanguageConfigurationResolver) -> CodeArtifact {
-        inferringStructuralEdges(using: resolver, counting: nil)
+        inferringStructuralEdges(using: resolver, in: ArtifactIndex(types: types))
     }
 
-    func inferringStructuralEdges(
-        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
+    private func inferringStructuralEdges(
+        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex
     ) -> CodeArtifact {
-        let identity = TypeIdentityResolver(types: types)
-
+        let modules = ModuleMap(artifact: self)
         var edges: [Relationship] = []
-        for type in types.flattenedTree(counting: counter) {
-            let module = type.idScope.module
+        for type in index.types {
             let inference = StructuralEdgeInference(
                 configuration: resolver.configuration(for: type),
-                resolveId: { identity.canonicalName(for: $0, referencingModule: module) })
+                resolveId: { index.canonicalName(for: $0, writtenAt: $1, in: type, modules: modules) })
             edges.append(contentsOf: inference.edges(for: type))
         }
 
@@ -147,11 +152,7 @@ extension CodeArtifact {
     /// every file project-wide, so `AnalysisService.analyzeProject` calls it once after all specs are
     /// merged. Idempotent.
     public func resolvingCallSiteReceivers() -> CodeArtifact {
-        let flat = types.flattenedTree(counting: nil)
-        let resolver = CallSiteReceiverResolver(
-            identity: TypeIdentityResolver(types: types),
-            typesByID: Dictionary(flat.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        )
+        let resolver = CallSiteReceiverResolver(index: ArtifactIndex(types: types))
 
         func resolvingCallSites(_ sites: [CallSite], owningTypeID: String?) -> [CallSite] {
             sites.map { site in
@@ -195,8 +196,7 @@ extension CodeArtifact {
 /// Resolves a call site's deferred receiver (`.unresolvedTypeName`/`.propertyChain`) against the
 /// fully-merged project type graph. Instantiated once per `resolvingCallSiteReceivers()` call.
 private struct CallSiteReceiverResolver {
-    let identity: TypeIdentityResolver
-    let typesByID: [String: TypeDeclaration]
+    let index: ArtifactIndex
 
     /// The receiver unchanged, or promoted to `.type` when it now resolves unambiguously against the
     /// full project; never guesses across an ambiguous or absent match. `owningTypeID` is needed only
@@ -225,16 +225,14 @@ private struct CallSiteReceiverResolver {
     /// requires the simple name, so the resolved declaration's own `.name` is used instead of echoing
     /// `name` back unchanged.
     private func resolvedUnresolvedTypeName(_ name: String, orElse receiver: CallReceiver) -> CallReceiver {
-        guard case .resolved(let id) = identity.resolve(name), let type = typesByID[id.value] else {
-            return receiver
-        }
+        guard let type = index.type(named: name) else { return receiver }
         return .type(type.name)
     }
 
     private func resolvedOwnProperty(
         _ propertyName: String, remainingHops: [String], owningTypeID: String?, orElse receiver: CallReceiver
     ) -> CallReceiver {
-        guard let owningTypeID, let owningType = typesByID[owningTypeID],
+        guard let owningTypeID, let owningType = index.type(id: owningTypeID),
               let property = owningType.members.first(where: { $0.kind == .property && $0.name == propertyName }),
               let propertyType = property.type?.name,
               let finalTypeName = walkChain(headTypeName: propertyType, hops: remainingHops)
@@ -245,10 +243,10 @@ private struct CallSiteReceiverResolver {
     private func resolvedOwnPropertyElement(
         _ propertyName: String, owningTypeID: String?, orElse receiver: CallReceiver
     ) -> CallReceiver {
-        guard let owningTypeID, let owningType = typesByID[owningTypeID],
+        guard let owningTypeID, let owningType = index.type(id: owningTypeID),
               let property = owningType.members.first(where: { $0.kind == .property && $0.name == propertyName }),
               let type = property.type, type.isArray, let elementName = type.genericArguments.first?.name,
-              case .resolved = identity.resolve(elementName)
+              index.type(named: elementName) != nil
         else { return receiver }
         return .type(elementName)
     }
@@ -256,7 +254,7 @@ private struct CallSiteReceiverResolver {
     private func resolvedOwnMethodReturn(
         _ methodName: String, remainingHops: [String], owningTypeID: String?, orElse receiver: CallReceiver
     ) -> CallReceiver {
-        guard let owningTypeID, let owningType = typesByID[owningTypeID],
+        guard let owningTypeID, let owningType = index.type(id: owningTypeID),
               let method = owningType.members.first(where: { $0.kind == .method && $0.name == methodName }),
               let returnTypeName = method.type?.name,
               let finalTypeName = walkChain(headTypeName: returnTypeName, hops: remainingHops)
@@ -270,39 +268,14 @@ private struct CallSiteReceiverResolver {
     private func walkChain(headTypeName: String, hops: [String]) -> String? {
         var currentTypeName = headTypeName
         for hop in hops {
-            guard case .resolved(let id) = identity.resolve(currentTypeName),
-                  let currentType = typesByID[id.value],
+            guard let currentType = index.type(named: currentTypeName),
                   let property = currentType.members.first(where: { $0.kind == .property && $0.name == hop }),
                   let nextTypeName = property.type?.name
             else { return nil }
             currentTypeName = nextTypeName
         }
-        guard case .resolved = identity.resolve(currentTypeName) else { return nil }
+        guard index.type(named: currentTypeName) != nil else { return nil }
         return currentTypeName
-    }
-}
-
-extension Array where Element == TypeDeclaration {
-    /// Rewrites each `inheritedTypes[].name`, nested types included, to its canonical id where one is known.
-    func resolvingInheritedTypeNames(
-        using resolver: TypeIdentityResolver, reporting reporter: inout AmbiguityReporter
-    ) -> [TypeDeclaration] {
-        map { type -> TypeDeclaration in
-            var copy = type
-            let module = type.idScope.module
-            copy.inheritedTypes = type.inheritedTypes.map { ref in
-                var resolved = ref
-                let identity = resolver.resolve(ref.name, referencingModule: module)
-                resolved.name = identity.canonicalName
-                if case .ambiguous(let name) = identity {
-                    reporter.recordSupertype(name, of: type)
-                }
-                return resolved
-            }
-            copy.nestedTypes = type.nestedTypes.resolvingInheritedTypeNames(
-                using: resolver, reporting: &reporter)
-            return copy
-        }
     }
 }
 

@@ -18,7 +18,7 @@ struct AccessibilityAudit {
         file: StaticString = #filePath, line: UInt = #line
     ) {
         XCTAssertTrue(
-            element.waitForExistence(timeout: timeout), "\(name) does not exist", file: file, line: line
+            element.appears(within: timeout), "\(name) does not exist", file: file, line: line
         )
         XCTAssertFalse(element.label.isEmpty, "\(name) has no accessibility label", file: file, line: line)
         logIfBelowMinimumTapTarget(element, name: name)

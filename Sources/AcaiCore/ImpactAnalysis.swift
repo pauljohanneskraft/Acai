@@ -27,15 +27,16 @@ public struct ImpactAnalysis: Sendable {
     }
 
     public var report: Report {
-        let types = artifact.flattened()
+        let index = ArtifactIndex(types: artifact.types)
         let (subset, _) = FocusedSubsetBuilder(
-            types: types,
+            types: index.types,
             relationships: artifact.relationships,
             configuration: FocusConfiguration(
                 rootTypeName: rootType,
                 maxDepth: maxDepth,
                 direction: .dependents,
-                includeInterconnections: false)).subset
+                includeInterconnections: false),
+            index: index).subset
 
         // An unresolvable root yields an empty subset; a resolvable but isolated root yields just
         // itself. Distinguish the two so callers don't read "no dependents" as "type not found".
