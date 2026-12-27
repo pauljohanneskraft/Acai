@@ -21,6 +21,7 @@ final class NewProjectSheetScreen {
 
     func create(title: String, file: StaticString = #filePath, line: UInt = #line) {
         titleField.clearAndTypeText(title, file: file, line: line)
+        titleField.waitUntilHolds(title, "the new project's title field", file: file, line: line)
         createButton.waitUntilEnabled("the new project sheet's Create button", file: file, line: line)
         createButton.tapWhenReady("the new project sheet's Create button", file: file, line: line)
         titleField.waitForDisappearanceOrFail("the new project sheet", file: file, line: line)

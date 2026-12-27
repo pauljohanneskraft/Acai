@@ -9,6 +9,19 @@ extension XCUIElement {
         typeText(text)
     }
 
+    /// `typeText` can return before the last characters land, and a submit button is enabled from the first one.
+    func waitUntilHolds(
+        _ text: String, _ description: String, timeout: TimeInterval = .uiTransition,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if enteredText == text { return }
+            Thread.sleep(forTimeInterval: 0.25)
+        } while Date() < deadline
+        XCTFail("\(description) held '\(enteredText ?? "")' instead of '\(text)'", file: file, line: line)
+    }
+
     /// An empty field reports its placeholder as its value, so the two have to be compared.
     private var enteredText: String? {
         guard let text = value as? String, !text.isEmpty, text != placeholderValue else { return nil }

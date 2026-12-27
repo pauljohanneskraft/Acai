@@ -96,6 +96,7 @@ final class FreeformDiagramScreen: DiagramScreenBase {
         checkpointsSaveButton.tapWhenReady("the checkpoints Save button", file: file, line: line)
         checkpointsNameField.waitOrFail("the checkpoint name field", file: file, line: line)
         checkpointsNameField.clearAndTypeText(name, file: file, line: line)
+        checkpointsNameField.waitUntilHolds(name, "the checkpoint name field", file: file, line: line)
         checkpointsConfirmSaveButton.tapWhenReady("the checkpoint name alert's Save button", file: file, line: line)
     }
 }
