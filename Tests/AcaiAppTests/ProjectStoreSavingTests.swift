@@ -64,6 +64,16 @@ struct ProjectStoreSavingTests {
         #expect(fixture.reloadedProject?.subtitle == "About")
     }
 
+    @Test func anEditIsNotWrittenBeforeItsDelayIsOver() async throws {
+        let fixture = try Fixture(saveDebounce: .seconds(600))
+        defer { fixture.cleanUp() }
+
+        fixture.model.editing.setTitle("Renamed", projectID: fixture.projectID)
+        try await Task.sleep(for: .milliseconds(50))
+
+        #expect(fixture.writer.writes.value.isEmpty)
+    }
+
     @Test func typingACodebaseNameWritesItsProjectOnce() async throws {
         let fixture = try Fixture()
         defer { fixture.cleanUp() }
