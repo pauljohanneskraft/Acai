@@ -146,12 +146,13 @@ struct DiagramSaveOnExitTests {
         #expect(try storedOffset(model, diagramID) == 11)
     }
 
-    /// The older write holds back until the newer one lands, or until half a second shows it is waiting its turn.
+    /// Once the newer save starts, the older write gives it half a second to land first.
     @Test func aTrailingWriteUnderWayDoesNotLandOnTopOfTheNewerState() async throws {
         let (model, projectID) = makeModel(debounce: .zero)
         let diagramID = try addDiagram(to: model, projectID)
         let (olderStarted, startOlder) = AsyncStream.makeStream(of: Void.self)
         let (olderLanded, landOlder) = AsyncStream.makeStream(of: Void.self)
+        let newerStarted = DispatchSemaphore(value: 0)
         let newerLanded = DispatchSemaphore(value: 0)
         writer.interceptor.value = { diagram, write in
             guard diagram.canvasOffsetX == 11 else {
@@ -160,6 +161,7 @@ struct DiagramSaveOnExitTests {
                 return
             }
             startOlder.yield()
+            newerStarted.wait()
             _ = newerLanded.wait(timeout: .now() + 0.5)
             try write()
             landOlder.yield()
@@ -168,10 +170,62 @@ struct DiagramSaveOnExitTests {
         for await _ in olderStarted { break }
         recenter(model, diagramID, offsetX: 22)
 
+        newerStarted.signal()
         model.store.saveWaitingDiagrams()
 
         for await _ in olderLanded { break }
         #expect(try storedOffset(model, diagramID) == 22)
+    }
+
+    /// Once the deletion starts, the write gives it half a second to finish first.
+    @Test func aTrailingWriteUnderWayDoesNotBringADeletedDiagramBack() async throws {
+        let (model, projectID) = makeModel(debounce: .zero)
+        let diagramID = try addDiagram(to: model, projectID)
+        let (writeStarted, startWrite) = AsyncStream.makeStream(of: Void.self)
+        let (writeLanded, landWrite) = AsyncStream.makeStream(of: Void.self)
+        let deletionStarted = DispatchSemaphore(value: 0)
+        let deleted = DispatchSemaphore(value: 0)
+        writer.interceptor.value = { _, write in
+            startWrite.yield()
+            deletionStarted.wait()
+            _ = deleted.wait(timeout: .now() + 0.5)
+            try write()
+            landWrite.yield()
+        }
+        recenter(model, diagramID, offsetX: 11)
+        for await _ in writeStarted { break }
+
+        deletionStarted.signal()
+        model.diagrams.remove(diagramID)
+        deleted.signal()
+
+        for await _ in writeLanded { break }
+        #expect(!FileManager.default.fileExists(atPath: model.store.generatedDiagramURL(diagramID).path))
+    }
+
+    @Test func aFailedTrailingWriteOfADeletedDiagramIsNotReported() async throws {
+        let (model, projectID) = makeModel(debounce: .zero)
+        let deletedID = try addDiagram(to: model, projectID)
+        let keptID = try addDiagram(to: model, projectID)
+        let (writeStarted, startWrite) = AsyncStream.makeStream(of: Void.self)
+        let deletionStarted = DispatchSemaphore(value: 0)
+        writer.interceptor.value = { diagram, write in
+            guard diagram.id == deletedID else { return try write() }
+            startWrite.yield()
+            deletionStarted.wait()
+            throw DiskFull()
+        }
+        recenter(model, deletedID, offsetX: 11)
+        for await _ in writeStarted { break }
+
+        deletionStarted.signal()
+        model.diagrams.remove(deletedID)
+        // Reaches the main actor after the failure does.
+        recenter(model, keptID, offsetX: 22)
+        await model.store.diagramWriter.flush()
+
+        #expect(try storedOffset(model, keptID) == 22)
+        #expect(model.store.lastError == nil)
     }
 
     @Test func anEditMadeDuringATrailingWriteIsStillSaved() async throws {

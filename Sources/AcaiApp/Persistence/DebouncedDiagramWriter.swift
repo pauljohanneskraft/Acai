@@ -46,6 +46,12 @@ final class DebouncedDiagramWriter {
         waiting[diagram.id] = nil
     }
 
+    /// Waits for a write already under way, which would otherwise put the file back.
+    func delete(_ diagramID: UUID, at url: URL) {
+        waiting.removeValue(forKey: diagramID)?.timer.cancel()
+        writing.withLock { try? FileManager.default.removeItem(at: url) }
+    }
+
     /// Schedules a trailing-edge write. `latest` is read when the write happens rather than captured
     /// now, so whatever the burst ended on is what reaches disk.
     func schedule(

@@ -365,8 +365,7 @@ final class ProjectStore: ObservableObject {
 
     func deleteGeneratedDiagramFile(_ id: UUID) {
         generatedDiagrams.removeValue(forKey: id)
-        let url = diagramsDir.appendingPathComponent("generated_\(id.uuidString).json")
-        try? FileManager.default.removeItem(at: url)
+        diagramWriter.delete(id, at: generatedDiagramURL(id))
     }
 
     func deleteFreeformDiagramFile(_ id: UUID) {
