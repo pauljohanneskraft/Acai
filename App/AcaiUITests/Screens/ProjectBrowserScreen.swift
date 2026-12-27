@@ -153,7 +153,6 @@ final class ProjectBrowserScreen {
             XCTFail("Not a URL: \(address)", file: file, line: line)
             return
         }
-        SystemBanners().dismiss(file: file, line: line)
         #if os(macOS)
         // `XCUIApplication.open(_:)` launches another instance on macOS, whose window then covers this
         // one. Launch Services hands the link to the running instance, as it does for a real link.

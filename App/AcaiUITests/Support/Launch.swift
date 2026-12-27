@@ -77,7 +77,7 @@ extension XCUIApplication {
         // `launch()` doesn't guarantee frontmost on macOS — that's a separate driver-side request.
         activate()
         // Absorbs this Debug build's cold-launch cost once, instead of it eating per-test timeouts.
-        guard windows.firstMatch.waitForExistence(timeout: 30) else {
+        guard windows.firstMatch.appears(within: .uiTransition) else {
             let tree = XCTAttachment(string: debugDescription)
             tree.name = "no window after launch — element tree"
             tree.lifetime = .keepAlways

@@ -25,7 +25,8 @@ public struct PackageDiagramBuilder: Sendable {
 
     public func build(from artifact: CodeArtifact) -> PackageDiagram {
         let modules = ModuleMap(artifact: artifact)
-        let nodes = artifact.computeMetrics(modules: modules).modules.map { module in
+        let index = ArtifactIndex(types: artifact.types)
+        let nodes = artifact.computeMetrics(modules: modules, index: index).modules.map { module in
             PackageDiagram.Node(
                 id: module.name,
                 name: module.name,
@@ -39,22 +40,20 @@ public struct PackageDiagramBuilder: Sendable {
         }
 
         let attribution = ModuleAttribution(
-            modules: modules, idToModule: modules.modules(ofTypes: artifact.flattened()))
+            modules: modules, idToModule: modules.modules(ofTypes: index.types))
 
         struct Pair: Hashable { let from: String; let to: String }
         var weights: [Pair: Int] = [:]
         var seenCrossings: Set<String> = []
         for rel in artifact.relationships {
-            guard
-                let from = attribution.sourceModule(of: rel),
-                let to = attribution.targetModule(of: rel),
-                from != to,
+            guard let to = attribution.targetModule(of: rel) else { continue }
+            for (from, _) in attribution.sources(of: rel) where from != to {
                 // Scope the dedup to the attributed module pair too: the same type pair can be
                 // attributed to different module pairs (e.g. one edge from a cross-module extension
                 // file, another from the type's home module), and each is a distinct module crossing.
-                seenCrossings.insert("\(from)→\(to)::\(rel.source)→\(rel.target)").inserted
-            else { continue }
-            weights[Pair(from: from, to: to), default: 0] += 1
+                guard seenCrossings.insert("\(from)→\(to)::\(rel.source)→\(rel.target)").inserted else { continue }
+                weights[Pair(from: from, to: to), default: 0] += 1
+            }
         }
 
         let edges = weights

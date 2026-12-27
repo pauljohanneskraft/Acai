@@ -27,8 +27,13 @@ public struct CallGraphBuilder: Sendable {
     }
 
     public func build(from artifact: CodeArtifact) -> CallGraph {
+        build(from: artifact, index: ArtifactIndex(types: artifact.types))
+    }
+
+    /// `index` must describe the artifact's `types`.
+    public func build(from artifact: CodeArtifact, index: ArtifactIndex) -> CallGraph {
         var accumulator = CallGraphAccumulator(
-            types: artifact.flattened(),
+            index: index,
             freeFunctions: artifact.freestandingFunctions,
             modules: ModuleMap(artifact: artifact))
         accumulator.run(scope: scope)
@@ -43,13 +48,11 @@ private struct CallTarget {
 }
 
 private struct CallGraphAccumulator {
-    private let identityResolver: TypeIdentityResolver
+    private let index: ArtifactIndex
     private let nodeIdentity: CallGraphNodeIdentity
-    private let typesByID: [String: TypeDeclaration]
     /// Type id → member name → every declaration of that name, so an overload set arrives whole.
     private let membersByTypeID: [String: [String: [Member]]]
     private let freeFunctionsByName: [String: [Member]]
-    private let allTypes: [TypeDeclaration]
     private let freeFunctions: [Member]
     private let modules: ModuleMap
 
@@ -60,15 +63,13 @@ private struct CallGraphAccumulator {
 
     private struct Pair: Hashable { let from: String; let to: String }
 
-    init(types: [TypeDeclaration], freeFunctions: [Member], modules: ModuleMap) {
-        allTypes = types
+    init(index: ArtifactIndex, freeFunctions: [Member], modules: ModuleMap) {
+        self.index = index
         self.freeFunctions = freeFunctions
         self.modules = modules
-        identityResolver = TypeIdentityResolver(types: types)
-        nodeIdentity = CallGraphNodeIdentity(types: types)
-        typesByID = Dictionary(types.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        nodeIdentity = CallGraphNodeIdentity(index: index)
         membersByTypeID = Dictionary(
-            types.map { ($0.id, Dictionary(grouping: $0.members, by: \.name)) },
+            index.types.map { ($0.id, Dictionary(grouping: $0.members, by: \.name)) },
             uniquingKeysWith: { first, _ in first })
         freeFunctionsByName = Dictionary(grouping: freeFunctions, by: \.name)
     }
@@ -149,9 +150,8 @@ private struct CallGraphAccumulator {
         case .type(let receiver):
             // A bare receiver name shared by two or more declared types can't be attributed to
             // either without guessing, so it is left unresolved rather than bound to a first match.
-            guard case .resolved(let id) = identityResolver.resolve(receiver), let type = typesByID[id.value]
-            else { return [] }
-            return members(of: type, site: site, inScope: inScopeIDs.contains(id.value))
+            guard let type = index.type(named: receiver) else { return [] }
+            return members(of: type, site: site, inScope: inScopeIDs.contains(type.id))
         case .selfDispatch:
             if let callerType {
                 let own = members(of: callerType, site: site, inScope: inScopeIDs.contains(callerType.id))
@@ -196,7 +196,7 @@ private struct CallGraphAccumulator {
     /// but the call is understood, so it counts toward coverage.
     private func constructsTypeWithImplicitInitializer(_ site: CallSite) -> Bool {
         guard site.isConstruction, case .type(let receiver) = site.receiver,
-              case .resolved(let id) = identityResolver.resolve(receiver), let type = typesByID[id.value]
+              let type = index.type(named: receiver)
         else { return false }
         return !type.members.contains { $0.kind == .initializer }
     }
@@ -206,11 +206,11 @@ private struct CallGraphAccumulator {
     private func scopedTypes(_ scope: CallGraphScope) -> [TypeDeclaration] {
         switch scope {
         case .wholeCodebase:
-            return allTypes
+            return index.types
         case .type(let name):
-            return allTypes.filter { $0.name == name }
+            return index.types.filter { $0.name == name }
         case .module(let module):
-            return allTypes.filter { moduleName(of: $0.location) == module }
+            return index.types.filter { moduleName(of: $0.location) == module }
         }
     }
 
