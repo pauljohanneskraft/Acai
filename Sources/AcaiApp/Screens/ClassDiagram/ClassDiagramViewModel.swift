@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftUI
 import AcaiCore
@@ -23,6 +24,11 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     @Published var nodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     @Published var userNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     let rotorPlanCache = DiagramRotorPlanCache()
+    /// Counts the purges of `nodeSizes`; the view measures every node again for each one.
+    private(set) var measurementPass = 0
+    /// Reports then only refill what the purge dropped, so dragged nodes stay where they are.
+    private var isRefillingAfterPurge = false
+    private var memoryPressureObservation: AnyCancellable?
     @Published var selectedNodeIDs: Set<String> = []
     @Published var isMultiSelectActive = false
     @Published private(set) var hasPerformedMeasuredLayout = false
@@ -164,7 +170,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         // Drop saved positions when the grouping changes so the layout actually reflows;
         // otherwise keep current positions so unrelated tweaks don't disturb them.
         self.restoredPositions = groupingChanged ? nil : nodePositions
-        hasPerformedMeasuredLayout = false
+        awaitMeasuredLayout()
         // The rebuilt node set differs, so a stale snapshot must not be restorable.
         history.clear()
         buildDiagram()
@@ -178,7 +184,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         self.typeDisplayNames = artifact.typeDisplayNames
         self.comparisonArtifact = comparison
         restoredPositions = nil
-        hasPerformedMeasuredLayout = false
+        awaitMeasuredLayout()
         selectedNodeIDs = []
         history.clear()
         let measured = nodeSizes
@@ -234,26 +240,22 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
 
     /// Called when actual rendered sizes are reported via preference keys.
     func updateMeasuredSizes(_ measured: [String: CGSize]) {
-        var changed = false
-        for (id, size) in measured {
-            if let existing = nodeSizes[id] {
-                let dx = abs(existing.width - size.width)
-                let dy = abs(existing.height - size.height)
-                if dx > 2 || dy > 2 {
-                    nodeSizes[id] = size
-                    changed = true
-                }
-            } else {
-                nodeSizes[id] = size
-                changed = true
-            }
+        let changed = measured.filter { id, size in
+            guard let existing = nodeSizes[id] else { return true }
+            return abs(existing.width - size.width) > 2 || abs(existing.height - size.height) > 2
         }
-        if changed && !hasPerformedMeasuredLayout {
-            hasPerformedMeasuredLayout = true
-            if restoredPositions == nil || restoredPositions!.isEmpty {
-                performLayout()
-            }
+        guard !changed.isEmpty else { return }
+        nodeSizes.merge(changed) { $1 }
+        guard !hasPerformedMeasuredLayout else { return }
+        hasPerformedMeasuredLayout = true
+        if !isRefillingAfterPurge, restoredPositions?.isEmpty ?? true {
+            performLayout()
         }
+    }
+
+    private func awaitMeasuredLayout() {
+        hasPerformedMeasuredLayout = false
+        isRefillingAfterPurge = false
     }
 
     /// The environment's current Dynamic Type size, so `groupingBoxes` can reserve the same amount of
@@ -271,7 +273,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     func updateDynamicTypeSize(_ size: DynamicTypeSize) {
         guard size != currentDynamicTypeSize else { return }
         currentDynamicTypeSize = size
-        hasPerformedMeasuredLayout = false
+        awaitMeasuredLayout()
     }
 
     var isDeltaMode: Bool { diff != nil }
@@ -413,5 +415,19 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
             context: RenderingContext(scale: scale),
             colors: ClassColorOverrides(edge: edgeColor, node: nodeColor, badge: nodeBadge)
         )
+    }
+}
+
+// MARK: - Memory Pressure
+
+extension ClassDiagramViewModel {
+    func observe(_ memoryPressure: MemoryPressureSource) {
+        memoryPressureObservation = memoryPressure.observe { [weak self] in self?.purgeMeasuredSizes() }
+    }
+
+    private func purgeMeasuredSizes() {
+        measurementPass += 1
+        isRefillingAfterPurge = true
+        nodeSizes = [:]
     }
 }
