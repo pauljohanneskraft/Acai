@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import AcaiApp
+import AcaiTestSupport
 
 /// `Licenses.json` is a manually regenerated snapshot (`Scripts/generate_licenses.sh`) of
 /// `Package.resolved`, not something the build derives automatically. Nothing stops a dependency
@@ -11,10 +12,7 @@ import Testing
 @Suite("License notices freshness", .timeLimit(.minutes(1)))
 struct LicenseNoticesFreshnessTests {
 
-    private let repoRoot = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
+    private let repoRoot = RepositoryPaths().root
 
     @Test func everyResolvedDependencyHasAMatchingLicenseEntryAtItsPinnedRevision() throws {
         let pinsByIdentity = try resolvedPins()

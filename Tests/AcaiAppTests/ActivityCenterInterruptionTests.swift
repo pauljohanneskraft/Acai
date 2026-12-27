@@ -289,8 +289,7 @@ struct ActivityCenterInterruptionTests {
 
     @Test("The ledger the banner journey stages reads back as one interruption per banner, for the seeded subjects")
     func theJourneyLedgerFixtureNamesTheSeededProjectAndCodebase() throws {
-        let fixture = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let fixture = RepositoryPaths().root
             .appendingPathComponent("App/AcaiUITests/Fixtures/interrupted-ledger.json")
         let store = makeStore()
         try FileManager.default.createDirectory(

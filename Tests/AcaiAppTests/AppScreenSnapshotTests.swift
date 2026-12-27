@@ -6,6 +6,7 @@ import AcaiCore
 import AcaiDiagram
 import AcaiRender
 @testable import AcaiApp
+import AcaiTestSupport
 
 /// Render snapshot tests: perceptually diff a real `AcaiApp` view against a committed golden,
 /// light and dark.
@@ -24,8 +25,7 @@ import AcaiRender
 @Suite("App screen snapshots", .timeLimit(.minutes(1)))
 struct AppScreenSnapshotTests {
 
-    private static let goldenDirectory = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
+    private static let goldenDirectory = RepositoryPaths().testTarget("AcaiAppTests")
         .appendingPathComponent("__Snapshots__")
 
     private static let comparator = SnapshotComparator(goldenDirectory: goldenDirectory)

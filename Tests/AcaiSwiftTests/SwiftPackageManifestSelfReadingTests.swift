@@ -2,13 +2,11 @@ import Foundation
 import Testing
 import AcaiCore
 @testable import AcaiSwift
+import AcaiTestSupport
 
 @Suite("Swift package manifest, read against this repository", .timeLimit(.minutes(1)))
 struct SwiftPackageManifestSelfReadingTests {
-    private let repositoryRoot = URL(fileURLWithPath: "\(#filePath)")
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
+    private let repositoryRoot = RepositoryPaths().root
 
     private func ownManifest() throws -> SwiftPackageManifest {
         let source = try String(

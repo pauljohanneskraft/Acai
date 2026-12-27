@@ -2,8 +2,9 @@ import Foundation
 import AcaiCore
 import AcaiLibrary
 import AcaiTreeSitter
+import AcaiTestSupport
 
-/// The parser goldens' fixtures, the contract matrix's snippets and this target's own, by `#filePath`.
+/// The parser goldens' fixtures, the contract matrix's snippets and this target's own.
 struct NodeKindCorpus {
 
     struct Plugin: Sendable, CustomStringConvertible {
@@ -59,11 +60,7 @@ struct NodeKindCorpus {
         }
     }
 
-    let directory: URL
-
-    init(testFile: StaticString = #filePath) {
-        directory = URL(fileURLWithPath: "\(testFile)").deletingLastPathComponent()
-    }
+    private let paths = RepositoryPaths()
 
     var plugins: [Plugin] { NodeKindPlugins().all }
 
@@ -71,14 +68,10 @@ struct NodeKindCorpus {
     func sources(for plugin: Plugin) -> [Source] {
         let extensions = Set(plugin.grammars.keys)
         let roots = [
-            directory.appendingPathComponent("Fixtures"),
-            directory.deletingLastPathComponent()
-                .appendingPathComponent("AcaiParserGoldenTests")
-                .appendingPathComponent("Fixtures")
+            paths.fixtures(for: "AcaiNodeCoverageTests"),
+            paths.fixtures(for: "AcaiParserGoldenTests")
         ]
-        let contractFeatures = directory.deletingLastPathComponent()
-            .appendingPathComponent("AcaiContractTests")
-            .appendingPathComponent("Features")
+        let contractFeatures = paths.testTarget("AcaiContractTests").appendingPathComponent("Features")
         let fixtures = roots.flatMap { files(in: $0) }
             .filter { extensions.contains($0.pathExtension.lowercased()) }
             .filter { $0.pathExtension.lowercased() != "h" || headerLanguage(of: $0) == plugin.parser.language }

@@ -41,7 +41,7 @@ optionalTargets.append(
         name: "AcaiRenderTests",
         dependencies: [
             "AcaiRender", "AcaiCore", "AcaiLibrary", "AcaiDiagram", "AcaiQuality", "AcaiPNGComparison",
-            "AcaiArtifactGenerator"
+            "AcaiArtifactGenerator", "AcaiTestSupport"
         ])
 )
 cliOptionalDependencies.append(.target(name: "AcaiRender", condition: .when(platforms: [.macOS])))
@@ -88,7 +88,7 @@ optionalTargets.append(
 optionalTargets.append(
     .testTarget(
         name: "AcaiWidgetTests",
-        dependencies: ["AcaiWidget", "AcaiAppModel", "AcaiPNGComparison"],
+        dependencies: ["AcaiWidget", "AcaiAppModel", "AcaiPNGComparison", "AcaiTestSupport"],
         // Render snapshot goldens and captures, read and written by file path.
         exclude: ["__Snapshots__", "__RecordedSnapshots__"]
     )
@@ -395,7 +395,7 @@ let package = Package(
                 .product(name: "TreeSitterJava", package: "tree-sitter-java"),
             ]
         ),
-        .testTarget(name: "AcaiSwiftTests", dependencies: ["AcaiSwift", "AcaiCore"]),
+        .testTarget(name: "AcaiSwiftTests", dependencies: ["AcaiSwift", "AcaiCore", "AcaiTestSupport"]),
         .testTarget(name: "AcaiJSTests", dependencies: ["AcaiJS", "AcaiCore"]),
         .testTarget(name: "AcaiJVMTests", dependencies: ["AcaiJVM", "AcaiCore"]),
         .testTarget(name: "AcaiDartTests", dependencies: ["AcaiDart", "AcaiCore"]),
@@ -417,10 +417,15 @@ let package = Package(
             dependencies: ["AcaiDiff", "AcaiCore", "AcaiDiagram", "AcaiArtifactGenerator"]),
         .testTarget(name: "AcaiQualityTests", dependencies: ["AcaiQuality", "AcaiCore"]),
         // `exclude`, not `resources`: the fixtures are `.swift` files SwiftPM would otherwise compile
-        // into this target instead of leaving as parser input (read by `#filePath`).
+        // into this target instead of leaving as parser input (read by path).
         .testTarget(
             name: "AcaiLibraryTests",
-            dependencies: ["AcaiLibrary", "AcaiDiagram", "AcaiArtifactGenerator"],
+            dependencies: [
+                "AcaiLibrary", "AcaiDiagram", "AcaiArtifactGenerator", "AcaiTestSupport",
+                // `JourneyBudgetTests` reads the UI journeys as syntax trees.
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+            ],
             exclude: ["Fixtures"]
         ),
         // `AcaiMCP` is here for `LanguageSurfaceParityTests`, which compares the CLI and MCP language lists.
@@ -438,29 +443,29 @@ let package = Package(
         ),
 
         // MARK: Characterization goldens pinning every parser's whole encoded `CodeArtifact`.
-        // `exclude`, not `resources`: the tests read both directories by path (via `#filePath`, like
+        // `exclude`, not `resources`: the tests read both directories by path (like
         // `AcaiExamplesTests`), and the fixtures include `.swift`/`.c`/`.cpp` files that SwiftPM
         // would otherwise compile into this target instead of leaving as parser input.
         .testTarget(
             name: "AcaiParserGoldenTests",
-            dependencies: ["AcaiLibrary", "AcaiCore"],
+            dependencies: ["AcaiLibrary", "AcaiCore", "AcaiTestSupport"],
             exclude: ["Fixtures", "__Goldens__"]
         ),
 
         // MARK: The cross-language feature matrix: one hand-written expected shape per canonical
         // language feature, one idiomatic snippet (or a waiver) per language.
-        // `exclude`, not `resources`: the snippets are read by path (via `#filePath`) and include
+        // `exclude`, not `resources`: the snippets are read by path and include
         // `.swift`/`.c`/`.cpp` files SwiftPM would otherwise compile into this target.
         .testTarget(
             name: "AcaiContractTests",
-            dependencies: ["AcaiLibrary", "AcaiCore"],
+            dependencies: ["AcaiLibrary", "AcaiCore", "AcaiTestSupport"],
             exclude: ["Features"]
         ),
 
         // MARK: Checks each parsed artifact against its own source, reading both other test targets' corpora.
-        .testTarget(name: "AcaiSourceFidelityTests", dependencies: ["AcaiLibrary", "AcaiCore"]),
+        .testTarget(name: "AcaiSourceFidelityTests", dependencies: ["AcaiLibrary", "AcaiCore", "AcaiTestSupport"]),
 
-        // MARK: Extractor node-kind coverage, read by path (via `#filePath`) like the parser goldens.
+        // MARK: Extractor node-kind coverage, read by path like the parser goldens.
         .testTarget(
             name: "AcaiNodeCoverageTests",
             dependencies: [
@@ -468,6 +473,7 @@ let package = Package(
                 "AcaiLibrary",
                 "AcaiCore",
                 "AcaiTreeSitter",
+                "AcaiTestSupport",
                 .product(name: "TreeSitterJava", package: "tree-sitter-java"),
                 .product(name: "TreeSitterKotlin", package: "tree-sitter-kotlin"),
                 .product(name: "TreeSitterTypeScript", package: "tree-sitter-typescript"),
@@ -481,6 +487,9 @@ let package = Package(
 
         // MARK: Golden-file regression tests for the checked-in Examples/ exports.
         // Cross-platform (no AcaiRender dependency); the PNG checks live in AcaiRenderTests.
-        .testTarget(name: "AcaiExamplesTests", dependencies: ["AcaiLibrary", "AcaiDiagram", "AcaiDiff", "AcaiCore"])
+        .testTarget(
+            name: "AcaiExamplesTests",
+            dependencies: ["AcaiLibrary", "AcaiDiagram", "AcaiDiff", "AcaiCore", "AcaiTestSupport"]
+        )
     ] + optionalTargets
 )

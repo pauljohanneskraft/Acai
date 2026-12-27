@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import AcaiTestSupport
 
 /// A journey costs its own launch on three platforms, and every shard's wall clock is dominated by
 /// that rather than by the behaviour under test — so the suite's size is budgeted rather than left to
@@ -12,28 +13,68 @@ import Testing
 struct JourneyBudgetTests {
     private static let budget = 36
 
-    private var journeysDirectory: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("App/AcaiUITests/Journeys")
-    }
+    private let journeysDirectory = RepositoryPaths().root.appendingPathComponent("App/AcaiUITests/Journeys")
 
     @Test func theSuiteStaysWithinItsJourneyBudget() throws {
         let files = try FileManager.default.contentsOfDirectory(at: journeysDirectory, includingPropertiesForKeys: nil)
             .filter { $0.pathExtension == "swift" }
-        let counts = try files.map { (name: $0.lastPathComponent, tests: try testMethodCount(in: $0)) }
+        let counts = try files.map {
+            let source = try String(contentsOf: $0, encoding: .utf8)
+            return (name: $0.lastPathComponent, tests: JourneyDeclarations(source: source).names.count)
+        }
         let total = counts.reduce(0) { $0 + $1.tests }
+        let breakdown = counts
+            .sorted { ($1.tests, $0.name) < ($0.tests, $1.name) }
+            .map { "\($0.tests)  \($0.name)" }
+            .joined(separator: "\n")
 
+        #expect(total > 0, "found no journeys under \(journeysDirectory.path)")
         #expect(
             total <= Self.budget,
             """
             \(total) journeys against a budget of \(Self.budget). Prove the new behaviour in a unit \
             test, or fold it into a journey that already opens the same screen — see this suite's \
             documentation before changing the budget.
+            \(breakdown)
             """
         )
-        #expect(!counts.contains { $0.tests == 0 }, "a journey file with no test method is dead weight")
+        #expect(
+            !counts.contains { $0.tests == 0 },
+            "a journey file with no test method is dead weight\n\(breakdown)"
+        )
+    }
+
+    @Test func everyFormOfTestDeclarationCountsOnce() {
+        let source = """
+            final class SampleJourneyTests: UIJourneyTestCase {
+                func testPlain() {}
+                @MainActor func testAttributed() async throws {}
+                override
+                    func testSplitOverLines()
+                    async throws {
+                    func testNested() {}
+                }
+                @Test func swiftTesting() {}
+                @Test("Named", arguments: [1, 2])
+                func swiftTestingWithArguments(_ value: Int) {}
+                @Testing.Test func testBothWays() {}
+                #if os(iOS)
+                func testOnlyOnPhones() {}
+                #endif
+
+                func helper() {}
+                func testing(_ name: String) {}
+                private func testPrivately() {}
+                static func testStatically() {}
+                // func testCommentedOut() {}
+                let text = "func testInAString() {}"
+            }
+            """
+
+        #expect(JourneyDeclarations(source: source).names == [
+            "testPlain", "testAttributed", "testSplitOverLines", "swiftTesting", "swiftTestingWithArguments",
+            "testBothWays", "testOnlyOnPhones"
+        ])
     }
 
     /// XCTest's own waits sleep a second before their first look.
@@ -51,11 +92,5 @@ struct JourneyBudgetTests {
             callers.map(\.lastPathComponent) == ["Interaction.swift"],
             "wait through `appears(within:)`/`disappears(within:)` or the helpers built on them"
         )
-    }
-
-    private func testMethodCount(in url: URL) throws -> Int {
-        try String(contentsOf: url, encoding: .utf8)
-            .split(separator: "\n")
-            .count { $0.trimmingCharacters(in: .whitespaces).hasPrefix("func test") }
     }
 }

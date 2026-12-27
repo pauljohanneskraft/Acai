@@ -1,15 +1,13 @@
 import Foundation
 import Testing
+import AcaiTestSupport
 
 /// The app's `LocalizationCatalogTests`, over the widget's own catalog and the extension's App Intents one.
 @Suite("Widget localization catalogs", .timeLimit(.minutes(1)))
 struct WidgetLocalizationCatalogTests {
     private static let shippedLanguages: Set<String> = ["en", "de", "fr"]
 
-    private let repositoryRoot = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
+    private let repositoryRoot = RepositoryPaths().root
 
     private var moduleSources: URL { repositoryRoot.appendingPathComponent("Sources/AcaiWidget") }
 

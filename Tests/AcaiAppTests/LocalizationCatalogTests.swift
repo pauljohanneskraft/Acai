@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import AcaiApp
+import AcaiTestSupport
 
 /// The app ships in English, German and French, and only Xcode compiles `Localizable.xcstrings` —
 /// so a missing identifier or a missing translation is invisible under `swift build` and surfaces
@@ -11,11 +12,7 @@ struct LocalizationCatalogTests {
 
     private static let shippedLanguages = ["en", "de", "fr"]
 
-    private static let sourceRoot = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .appendingPathComponent("Sources/AcaiApp")
+    private static let sourceRoot = RepositoryPaths().root.appendingPathComponent("Sources/AcaiApp")
 
     /// Every Swift file of the module, parsed once for the whole suite and keyed by file name.
     private static let scans: [String: [LocalizationSourceScan]] = {

@@ -1,8 +1,9 @@
 import Foundation
 import AcaiCore
 import AcaiLibrary
+import AcaiTestSupport
 
-/// Every parser input the checks run on: the golden fixtures and the contract snippets, by `#filePath`.
+/// Every parser input the checks run on: the golden fixtures and the contract snippets.
 struct SourceFidelityCorpus {
 
     struct Subject: Sendable, CustomStringConvertible {
@@ -20,15 +21,10 @@ struct SourceFidelityCorpus {
     private let goldenFixtures: URL
     private let contractFeatures: URL
 
-    init(
-        testFile: StaticString = #filePath,
-        parsers: [any CodeParser] = AnalysisService.standardParsers
-    ) {
-        let tests = URL(fileURLWithPath: "\(testFile)")
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        goldenFixtures = tests.appendingPathComponent("AcaiParserGoldenTests/Fixtures")
-        contractFeatures = tests.appendingPathComponent("AcaiContractTests/Features")
+    init(parsers: [any CodeParser] = AnalysisService.standardParsers) {
+        let paths = RepositoryPaths()
+        goldenFixtures = paths.fixtures(for: "AcaiParserGoldenTests")
+        contractFeatures = paths.testTarget("AcaiContractTests").appendingPathComponent("Features")
         self.parsers = parsers
     }
 
