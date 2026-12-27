@@ -27,6 +27,9 @@ against your build.
 
 ## Install
 
+The Homebrew formula and the prebuilt binaries are available from the first release; until then, build
+from source as shown below.
+
 The primary path is Homebrew, tapping this repository directly (there's no separate tap repo):
 
 ```sh
@@ -718,7 +721,7 @@ lists; each `changed` entry is `{ name, before, after }` over the two signatures
 
 **Gate architecture in CI.** A [GitHub Action](https://github.com/pauljohanneskraft/Acai) is
 published from this repository — it downloads the matching release binary for the runner, so the
-workflow doesn't install a toolchain or reinvent the invocation:
+workflow doesn't install a toolchain or reinvent the invocation. It works from the first release on:
 
 ```yaml
 - uses: pauljohanneskraft/Acai@v1.2.3    # pin to a released tag
