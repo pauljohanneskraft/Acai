@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Release build / install
 
-Release artifacts are built `-c release --arch arm64` by the scripts in `Scripts/` — not by plain `swift build`. The app scripts use macOS-only tools (`sips`, `iconutil`) so they run on macOS only.
+Release artifacts are built `-c release` for the host's architecture by the scripts in `Scripts/` — not by plain `swift build`. The app scripts use macOS-only tools (`sips`, `iconutil`) so they run on macOS only.
 
 Before building, confirm the working tree is in the state the user wants released, and that `swiftlint lint --strict` and `swift test --parallel` pass.
 

@@ -1,9 +1,9 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Turns the `.drift` files ScreenshotComparator writes beside every capture into a table on the CI
 # job summary, so a red run names what moved and by how much without anyone downloading an artifact.
 # Reads files rather than the build log: neither stdout nor XCTActivity survives a
 # `-parallel-testing-enabled` run's console output.
-set -uo pipefail
+set -euo pipefail
 
 cd "$(dirname "$0")/.."
 OUT="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
@@ -16,7 +16,7 @@ DRIFTS=$(for ROOT in "${ROOTS[@]}"; do
     [ -d "$ROOT" ] || continue
     while IFS= read -r FILE; do
         LINE=$(cat "$FILE")
-        [ -n "$LINE" ] && printf '%s %s\n' "$LINE" "$ROOT"
+        if [ -n "$LINE" ]; then printf '%s %s\n' "$LINE" "$ROOT"; fi
     done < <(find "$ROOT" -name '*.drift')
 done | sort -u -k1,1)
 

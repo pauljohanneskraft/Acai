@@ -1,9 +1,9 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 
 # Builds the Açaí MCP server for release and stages the stripped binary in .build/artifacts.
-# Mirrors cli_create.sh — the MCP server is a third entry point over the same engine, so it ships
-# the same way the CLI does. The release pipeline (release.yml) uses this to assemble per-platform
-# archives; a developer can also run it directly before mcp_install.sh.
+# Run it before mcp_install.sh.
+
+set -euo pipefail
 
 # --- CONFIGURATION ---
 readonly MCP_TARGET="AcaiMCP"
@@ -12,9 +12,9 @@ readonly ARTIFACTS_DIR=".build/artifacts"
 # ---------------------
 
 # 1. Build the MCP server for Release
-print "🚀 Building $MCP_TARGET for Release..."
-if ! swift build -c release --arch arm64 --product "$MCP_TARGET"; then
-    print "❌ Build failed."
+echo "🚀 Building $MCP_TARGET for Release..."
+if ! swift build -c release --arch "$(uname -m)" --product "$MCP_TARGET"; then
+    echo "❌ Build failed."
     exit 1
 fi
 
@@ -26,7 +26,7 @@ readonly SOURCE_BIN=".build/release/$MCP_TARGET"
 readonly DEST_BIN="$ARTIFACTS_DIR/$MCP_NAME"
 
 if [ ! -f "$SOURCE_BIN" ]; then
-    print "❌ Expected binary not found at $SOURCE_BIN"
+    echo "❌ Expected binary not found at $SOURCE_BIN"
     exit 1
 fi
 
@@ -39,4 +39,4 @@ if command -v strip >/dev/null 2>&1; then
     strip -x "$DEST_BIN" 2>/dev/null || true
 fi
 
-print "✅ Success! The Açaí MCP server is ready at $(dirs -p | head -1)/$DEST_BIN"
+echo "✅ Success! The Açaí MCP server is ready at $PWD/$DEST_BIN"

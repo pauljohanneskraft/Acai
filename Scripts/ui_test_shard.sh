@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Prints the test identifiers shard <index> of <count> runs (1-based), one per line, taken from the
 # JSON `xcodebuild -enumerate-tests -test-enumeration-style flat -test-enumeration-format json`
 # writes. Every enumerated test lands in exactly one shard, so a new journey needs no registration.

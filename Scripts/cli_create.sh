@@ -1,4 +1,8 @@
-#!/bin/zsh
+#!/usr/bin/env bash
+
+# Builds the CLI for release and stages the stripped binary in .build/artifacts.
+
+set -euo pipefail
 
 # --- CONFIGURATION ---
 readonly CLI_TARGET="AcaiCLI"
@@ -7,9 +11,9 @@ readonly ARTIFACTS_DIR=".build/artifacts"
 # ---------------------
 
 # 1. Build CLI for Release
-print "🚀 Building $CLI_TARGET for Release..."
-if ! swift build -c release --arch arm64 --product "$CLI_TARGET"; then
-    print "❌ Build failed."
+echo "🚀 Building $CLI_TARGET for Release..."
+if ! swift build -c release --arch "$(uname -m)" --product "$CLI_TARGET"; then
+    echo "❌ Build failed."
     exit 1
 fi
 
@@ -21,7 +25,7 @@ readonly SOURCE_BIN=".build/release/$CLI_TARGET"
 readonly DEST_BIN="$ARTIFACTS_DIR/$CLI_NAME"
 
 if [ ! -f "$SOURCE_BIN" ]; then
-    print "❌ Expected binary not found at $SOURCE_BIN"
+    echo "❌ Expected binary not found at $SOURCE_BIN"
     exit 1
 fi
 
@@ -34,4 +38,4 @@ if command -v strip >/dev/null 2>&1; then
     strip -x "$DEST_BIN" 2>/dev/null || true
 fi
 
-print "✅ Success! Your CLI is ready at $(dirs -p | head -1)/$DEST_BIN"
+echo "✅ Success! Your CLI is ready at $PWD/$DEST_BIN"

@@ -6,18 +6,21 @@
 # Full xcodebuild output goes to LOG_PATH; stdout stays to a concise summary.
 #
 # Usage: Scripts/app_test_macos.sh [--run]
-set -uo pipefail
+set -euo pipefail
 
 ACTION="build-for-testing"
 [ "${1:-}" = "--run" ] && ACTION="test"
-LOG_PATH="/tmp/acai-app-test-macos.log"
+LOG_PATH="$(mktemp "${TMPDIR:-/tmp}/acai-app-test-macos.XXXXXX")"
 
-cd "$(dirname "$0")/../App" || exit 1
+cd "$(dirname "$0")/../App"
 
 echo "▸ xcodegen generate"
-xcodegen generate --spec project.yml > "$LOG_PATH" 2>&1
+if ! xcodegen generate --spec project.yml > "$LOG_PATH" 2>&1; then
+    echo "✗ xcodegen generate failed:"; tail -40 "$LOG_PATH"; exit 1
+fi
 
 echo "▸ xcodebuild $ACTION -scheme Acai-macOSUITests -destination platform=macOS (log: $LOG_PATH)"
+STATUS=0
 # A real macOS binary needs at least an ad-hoc signature to launch at all on Apple Silicon —
 # CODE_SIGNING_ALLOWED=NO makes AMFI kill it on launch with "Acai.app is damaged and can't be
 # opened". Ad-hoc signing needs no certificate/team.
@@ -26,11 +29,10 @@ xcodebuild "$ACTION" \
     -scheme Acai-macOSUITests \
     -destination "platform=macOS" \
     CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES DEVELOPMENT_TEAM="" \
-    > "$LOG_PATH" 2>&1
-STATUS=$?
+    > "$LOG_PATH" 2>&1 || STATUS=$?
 
 echo "── Result summary ──"
-grep -E "Test Suite '.*' (passed|failed)|error:|Executed .* tests?, with .* failures?|BUILD SUCCEEDED|BUILD FAILED" "$LOG_PATH" | tail -60
+grep -E "Test Suite '.*' (passed|failed)|error:|Executed .* tests?, with .* failures?|BUILD SUCCEEDED|BUILD FAILED" "$LOG_PATH" | tail -60 || true
 
 if [ $STATUS -eq 0 ]; then
     echo "✓ macOS UI test target ($ACTION) succeeded (full log: $LOG_PATH)"

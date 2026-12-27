@@ -1,18 +1,17 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Launcher for the Açaí MCP server, resolved at plugin start. The plugin lives at
 # .claude/plugins/code-quality/, so its .mcp.json references this as
 # ${CLAUDE_PLUGIN_ROOT}/../../../Scripts/mcp_launch.sh (three levels up to the repo root).
 #
-# Resolution order — the LOCAL build wins, so that while developing the MCP a `swift build` is picked
-# up immediately without reinstalling, and a globally-installed copy never shadows work in progress:
-#   1. A local build under .build (debug first — what `swift build` produces during development —
-#      then release, then the stripped artifact from Scripts/mcp_create.sh).
+# Resolution order — a local build wins, so a globally-installed copy never shadows work in progress:
+#   1. A local build under .build: the stripped artifact from Scripts/mcp_create.sh, then the debug
+#      build, then the release build. A staged artifact therefore hides a newer `swift build`.
 #   2. `acai-mcp` on PATH (a released tarball / Homebrew / Scripts/mcp_install.sh — the end-user path).
 #   3. Build from source with SwiftPM (requires a Swift 6.2.3 toolchain) and run that.
 #
 # The server speaks JSON-RPC over stdio, so exec keeps stdin/stdout wired straight through.
 
-set -eu
+set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 

@@ -60,7 +60,7 @@ sudo mv acai acai-mcp /usr/local/bin/
 Contributors build from a checkout instead:
 
 ```sh
-./Scripts/cli_create.sh     # swift build -c release --arch arm64
+./Scripts/cli_create.sh     # swift build -c release, for this machine's architecture
 ./Scripts/cli_install.sh    # onto your PATH
 ./Scripts/cli_uninstall.sh
 ```

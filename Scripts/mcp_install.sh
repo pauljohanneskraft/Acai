@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 
 # Installs the Açaí MCP server binary built by mcp_create.sh into a system path.
 #
@@ -9,11 +9,13 @@
 # Prompts for sudo if needed. This is the build-from-source path; released binaries can instead be
 # unpacked from a GitHub release archive.
 
+set -euo pipefail
+
 readonly MCP_NAME="acai-mcp"
 readonly SOURCE_BIN=".build/artifacts/$MCP_NAME"
 
 # Determine destination directory
-INSTALL_DIR="$1"
+INSTALL_DIR="${1:-}"
 if [[ -z "$INSTALL_DIR" ]]; then
   if [[ -d "/usr/local/bin" ]]; then
     INSTALL_DIR="/usr/local/bin"
@@ -24,22 +26,22 @@ if [[ -z "$INSTALL_DIR" ]]; then
   fi
 fi
 
-print "🔧 Installing MCP server '$MCP_NAME' to $INSTALL_DIR ..."
+echo "🔧 Installing MCP server '$MCP_NAME' to $INSTALL_DIR ..."
 
 # Ensure source exists
 if [[ ! -f "$SOURCE_BIN" ]]; then
-  print "❌ Source binary not found at $SOURCE_BIN"
-  print "   Build it first with: ./Scripts/mcp_create.sh"
+  echo "❌ Source binary not found at $SOURCE_BIN"
+  echo "   Build it first with: ./Scripts/mcp_create.sh"
   exit 1
 fi
 
 # Ensure destination directory exists
 if [[ ! -d "$INSTALL_DIR" ]]; then
-  print "📁 Creating directory $INSTALL_DIR ..."
+  echo "📁 Creating directory $INSTALL_DIR ..."
   if mkdir -p "$INSTALL_DIR" 2>/dev/null; then
     :
   else
-    sudo mkdir -p "$INSTALL_DIR" || { print "❌ Failed to create $INSTALL_DIR"; exit 1; }
+    sudo mkdir -p "$INSTALL_DIR" || { echo "❌ Failed to create $INSTALL_DIR"; exit 1; }
   fi
 fi
 
@@ -49,14 +51,14 @@ DEST="$INSTALL_DIR/$MCP_NAME"
 if cp "$SOURCE_BIN" "$DEST" 2>/dev/null; then
   :
 else
-  sudo cp "$SOURCE_BIN" "$DEST" || { print "❌ Failed to copy to $DEST"; exit 1; }
+  sudo cp "$SOURCE_BIN" "$DEST" || { echo "❌ Failed to copy to $DEST"; exit 1; }
 fi
 
 # Ensure executable bit
 if chmod +x "$DEST" 2>/dev/null; then
   :
 else
-  sudo chmod +x "$DEST" || { print "❌ Failed to set executable bit on $DEST"; exit 1; }
+  sudo chmod +x "$DEST" || { echo "❌ Failed to set executable bit on $DEST"; exit 1; }
 fi
 
 # Optionally strip symbols to reduce size
@@ -70,7 +72,7 @@ case ":$PATH:" in
   *) IN_PATH=0 ;;
 esac
 
-print "✅ Installed: $DEST"
+echo "✅ Installed: $DEST"
 if [[ $IN_PATH -eq 0 ]]; then
-  print "⚠️  Note: $INSTALL_DIR is not in your PATH. Register '$DEST' directly in your MCP client config."
+  echo "⚠️  Note: $INSTALL_DIR is not in your PATH. Register '$DEST' directly in your MCP client config."
 fi

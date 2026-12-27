@@ -13,7 +13,7 @@ A Swift 6 SwiftPM package that parses source code in eight languages and emits U
 - Single test: `swift test --filter AcaiKotlinTests` (target) or `--filter AcaiKotlinTests/SomeTest/testCase`
 - Lint: `swiftlint lint --strict` (also handles formatting — there is no separate formatter)
 
-Release binaries are **not** plain `swift build` — use the scripts in `Scripts/` (they build `-c release --arch arm64` and assemble the `.app` bundle): `cli_create.sh`, `cli_install.sh`, `app_create.sh`, `app_install.sh` (+ matching `*_uninstall.sh`).
+Release binaries are **not** plain `swift build` — use the scripts in `Scripts/` (they build `-c release` for the host's architecture and assemble the `.app` bundle): `cli_create.sh`, `cli_install.sh`, `app_create.sh`, `app_install.sh` (+ matching `*_uninstall.sh`).
 
 ## Before a change is done
 
