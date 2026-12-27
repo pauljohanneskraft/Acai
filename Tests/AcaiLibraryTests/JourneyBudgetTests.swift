@@ -57,15 +57,18 @@ struct JourneyBudgetTests {
                 @Test func swiftTesting() {}
                 @Test("Named", arguments: [1, 2])
                 func swiftTestingWithArguments(_ value: Int) {}
-                @Testing.Test func testBothWays() {}
+                @Testing.Test func qualifiedSwiftTesting() {}
+                @Test func testBothWays() {}
                 #if os(iOS)
                 func testOnlyOnPhones() {}
                 #endif
 
-                func helper() {}
+                @MainActor func helper() {}
                 func testing(_ name: String) {}
                 private func testPrivately() {}
+                fileprivate func testFilePrivately() {}
                 static func testStatically() {}
+                class func testOnTheClass() {}
                 // func testCommentedOut() {}
                 let text = "func testInAString() {}"
             }
@@ -73,7 +76,7 @@ struct JourneyBudgetTests {
 
         #expect(JourneyDeclarations(source: source).names == [
             "testPlain", "testAttributed", "testSplitOverLines", "swiftTesting", "swiftTestingWithArguments",
-            "testBothWays", "testOnlyOnPhones"
+            "qualifiedSwiftTesting", "testBothWays", "testOnlyOnPhones"
         ])
     }
 
