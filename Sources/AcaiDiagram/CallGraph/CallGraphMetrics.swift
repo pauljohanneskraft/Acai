@@ -47,8 +47,9 @@ public struct CallGraphMetrics: Sendable {
     }
 
     public var report: Report {
-        let graph = CallGraphBuilder(scope: scope, title: title).build(from: artifact)
-        let locations = MethodLocationIndex(artifact: artifact)
+        let index = ArtifactIndex(types: artifact.types)
+        let graph = CallGraphBuilder(scope: scope, title: title).build(from: artifact, index: index)
+        let locations = MethodLocationIndex(artifact: artifact, index: index)
 
         var fanIn: [String: Int] = [:]
         var fanOut: [String: Int] = [:]
