@@ -31,6 +31,8 @@ final class ProjectBrowserViewModel: ObservableObject {
     private(set) var pendingOpen: Task<Void, Never>?
     private(set) var pendingSelectionPrune: Task<Void, Never>?
     private(set) var selectionPruneRuns = 0
+    var memoryPressurePurges = 0
+    @Published var derivedCaches = DerivedCaches()
     var storeSubscriptions: Set<AnyCancellable> = []
     let analyzers: CodebaseAnalyzerProviding
     let comparisonSources: ComparisonArtifactSourcing
@@ -61,7 +63,9 @@ final class ProjectBrowserViewModel: ObservableObject {
                 MainActor.assumeIsolated { self?.dropAnalysis(codebaseID: codebaseID) }
             }
             .store(in: &storeSubscriptions)
-        observeMemoryPressure()
+        store.memoryPressure
+            .observe { [weak self] in self?.purgeCachesUnderMemoryPressure() }
+            .store(in: &storeSubscriptions)
     }
 
     /// Selects an item created in this same turn. Selecting it alongside `persistChanges()`'s animated
@@ -149,12 +153,18 @@ final class ProjectBrowserViewModel: ObservableObject {
     /// Cached artifacts for delta mode, **semantic** (un-flattened, matching `semanticArtifact(for:)`
     /// — flattening happens at read, in `displayArtifact(for:)`), keyed by codebase directory +
     /// resolved git ref. Populated asynchronously by `ensureComparisonLoaded`.
-    @Published var comparisonArtifacts: [ComparisonKey: CodeArtifact] = [:]
+    var comparisonArtifacts: [ComparisonKey: CodeArtifact] {
+        get { derivedCaches.comparisonArtifacts }
+        set { derivedCaches.comparisonArtifacts = newValue }
+    }
     /// Flattened, display-ready derivation of `comparisonArtifacts`, filled lazily on read — mirrors
     /// `displayArtifactCache`'s "not `@Published`, pure derivation" reasoning below.
     var comparisonDisplayCache: [ComparisonKey: CodeArtifact] = [:]
     /// Resolved merge-base SHAs for pull-request comparisons, populated by `ensureComparisonLoaded`.
-    @Published var resolvedMergeBases: [MergeBaseKey: String] = [:]
+    var resolvedMergeBases: [MergeBaseKey: String] {
+        get { derivedCaches.resolvedMergeBases }
+        set { derivedCaches.resolvedMergeBases = newValue }
+    }
 
     /// Most recent comparison load error, surfaced near the picker.
     @Published var comparisonError: String?
@@ -169,7 +179,10 @@ final class ProjectBrowserViewModel: ObservableObject {
 
     /// Cached quality/dead-code/health analysis of `comparisonSemanticArtifact(for:)`, for the
     /// Compare panel's findings delta. Populated asynchronously by `ensureComparisonAnalysisLoaded`.
-    @Published var comparisonAnalyses: [ComparisonKey: CodebaseAnalysis] = [:]
+    var comparisonAnalyses: [ComparisonKey: CodebaseAnalysis] {
+        get { derivedCaches.comparisonAnalyses }
+        set { derivedCaches.comparisonAnalyses = newValue }
+    }
 
     /// Memoised diagram-ready (flattened) form of each codebase's stored semantic artifact, keyed by
     /// codebase and stamped with its `lastIndexed` so a reindex invalidates it. Not `@Published`: it
@@ -198,14 +211,17 @@ final class ProjectBrowserViewModel: ObservableObject {
 
     /// A codebase's analysis is either being computed in the background or ready. The token it was
     /// keyed on is kept so a stale entry (after a reindex during computation) is recomputed.
-    private enum AnalysisState {
+    enum AnalysisState {
         case computing(AnalysisToken)
         case ready(AnalysisToken, CodebaseAnalysis)
     }
 
     /// Cached per-codebase analyses, populated asynchronously by `ensureAnalysisLoaded`; read through
     /// `analysis(for:)`. In-memory only — recomputed on demand rather than persisted.
-    @Published private var analyses: [UUID: AnalysisState] = [:]
+    private var analyses: [UUID: AnalysisState] {
+        get { derivedCaches.analyses }
+        set { derivedCaches.analyses = newValue }
+    }
     /// Bumped by `invalidateAnalysis` to force a recompute when the token's other fields can't see the
     /// change (an in-place managed-rules edit keeps the same rules path and reindex date).
     private var analysisRevisions: [UUID: Int] = [:]
@@ -265,15 +281,6 @@ final class ProjectBrowserViewModel: ObservableObject {
     private func dropAnalysis(codebaseID: UUID) {
         analysisRevisions[codebaseID, default: 0] += 1
         analyses.removeValue(forKey: codebaseID)
-    }
-
-    /// An in-flight analysis is kept: dropping its marker would only start a duplicate recompute.
-    func purgeAnalysesNotOnScreen() {
-        let displayed = displayedCodebaseIDs
-        analyses = analyses.filter { entry in
-            if case .computing = entry.value { return true }
-            return displayed.contains(entry.key)
-        }
     }
 
     // MARK: - Codebase freshness
