@@ -30,6 +30,10 @@ printf '%s' "$DEVELOPMENT_CERTIFICATE_BASE64" | base64 --decode > "$P12" \
 SUBJECT=$(/usr/bin/openssl x509 -in "$PEM" -noout -subject) || fail "The .p12 contains no certificate."
 [[ "$SUBJECT" == *"Apple Development:"* ]] || fail "The .p12 does not hold an Apple Development certificate."
 
+EXPORT_OPTIONS="$(dirname "$0")/../App/ci/ExportOptions-iOS.plist"
+TEAM_ID=$(/usr/libexec/PlistBuddy -c "Print :teamID" "$EXPORT_OPTIONS") || fail "No teamID in $EXPORT_OPTIONS."
+[[ "$SUBJECT/" == *"/OU=$TEAM_ID/"* ]] || fail "The certificate does not belong to team $TEAM_ID."
+
 EXPIRY=$(/usr/bin/openssl x509 -in "$PEM" -noout -enddate | cut -d= -f2)
 /usr/bin/openssl x509 -in "$PEM" -noout -checkend 0 > /dev/null \
     || fail "The certificate expired on $EXPIRY; create a new one and update both DEVELOPMENT_CERTIFICATE secrets."
