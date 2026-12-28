@@ -12,8 +12,8 @@ JOURNEY_INDEPENDENT='^(Sources/(AcaiJS|AcaiJVM|AcaiDart|AcaiPython|CPythonScanne
 JOURNEY_INDEPENDENT+='|Tests/|Examples/|Formula/|\.claude/|\.claude-plugin/|\.github/images/'
 JOURNEY_INDEPENDENT+='|[^ ]*\.docc/|README\.md$|CLAUDE\.md$|LICENSE$|action\.yml$|\.codecov\.yml$|\.swiftlint\.yml$'
 JOURNEY_INDEPENDENT+='|quality\.yml$|\.github/copilot-instructions\.md$|\.github/workflows/(docs|release)\.yml$'
-JOURNEY_INDEPENDENT+='|Scripts/((app|cli|mcp)_[a-z_]+|audit|ci_render_memory_budget|docs_generate|generate_licenses)\.sh$'
-JOURNEY_INDEPENDENT+='|Scripts/(snapshots_accept|verify)\.sh$)'
+JOURNEY_INDEPENDENT+='|Scripts/((app|cli|mcp)_[a-z_]+|audit|ci_import_development_certificate|ci_render_memory_budget)\.sh$'
+JOURNEY_INDEPENDENT+='|Scripts/(docs_generate|generate_licenses|snapshots_accept|verify)\.sh$)'
 
 CHANGED=$(grep -v '^$' || true)
 if [ -z "$CHANGED" ] || grep -qvE "$JOURNEY_INDEPENDENT" <<< "$CHANGED"; then

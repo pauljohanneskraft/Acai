@@ -19,6 +19,7 @@ struct ScriptsTests {
         "README.md", "CLAUDE.md", "LICENSE", "action.yml", ".codecov.yml", ".swiftlint.yml", "quality.yml",
         ".github/copilot-instructions.md", ".github/workflows/docs.yml", ".github/workflows/release.yml",
         "Scripts/app_create.sh", "Scripts/cli_install.sh", "Scripts/mcp_launch.sh", "Scripts/audit.sh",
+        "Scripts/ci_import_development_certificate.sh",
         "Scripts/ci_render_memory_budget.sh", "Scripts/docs_generate.sh", "Scripts/generate_licenses.sh",
         "Scripts/snapshots_accept.sh", "Scripts/verify.sh"
     ])
@@ -53,6 +54,7 @@ struct ScriptsTests {
         "Scripts/xapp_create.sh", "Scripts/xcli_install.sh", "Scripts/xmcp_launch.sh", "Scripts/audits.sh",
         "Scripts/xaudit.sh", "Scripts/xci_render_memory_budget.sh", "Scripts/xdocs_generate.sh",
         "Scripts/xgenerate_licenses.sh", "Scripts/xsnapshots_accept.sh", "Scripts/xverify.sh",
+        "Scripts/xci_import_development_certificate.sh", "Scripts/ci_import_development_certificates.sh",
         "Scripts/ci_render_memory_budgets.sh", "Scripts/docs_generated.sh", "Scripts/generate_license.sh",
         "App/Scripts/verify.sh", "Scripts/snapshots_accepted.sh", "Scripts/verify.sh.swift", "Scripts/verify-sh",
         "Scripts/ci_needs_journeys.sh", "Scripts/simulator_prepare.sh", "Scripts/snapshot_drift_summary.sh",
