@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Release build / install
 
-Release artifacts are built in the release configuration by the scripts in `Scripts/` — not by plain `swift build`. The CLI is built for the architecture `uname -m` reports; the app script leaves the architecture to Xcode. The app scripts use macOS-only tools (`sips`, `iconutil`) so they run on macOS only.
+Release artifacts are built in the release configuration by the scripts in `Scripts/` — not by plain `swift build`. The CLI is built for the architecture `uname -m` reports; the app script leaves the architecture to Xcode. The app is built with Xcode and XcodeGen, so `app_create.sh` runs on macOS only.
 
 Before building, confirm the working tree is in the state the user wants released, and that `swiftlint lint --strict` and `swift test --parallel` pass.
 

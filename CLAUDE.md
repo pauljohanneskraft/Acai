@@ -29,7 +29,7 @@ Release binaries are **not** plain `swift build` — use the scripts in `Scripts
 
    List every break → failing test in the PR. List a test that can't fail this way (e.g. a baseline that passes with and without the change) with the reason. The reviewer runs at least one break that isn't listed. Journeys and screenshot goldens are exempt.
 
-Linux must keep building, but that's verified by CI only — no local Linux gate. Be mindful that `AcaiApp` is macOS-only (`#if canImport(SwiftUI)` in `Package.swift`) and the app scripts use macOS tools (`sips`, `iconutil`).
+Linux must keep building, but that's verified by CI only — no local Linux gate. Be mindful that `AcaiApp` is macOS-only (`#if canImport(SwiftUI)` in `Package.swift`) and the scripts that build or test the app need Xcode and XcodeGen.
 
 ## Architecture
 

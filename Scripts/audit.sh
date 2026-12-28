@@ -4,7 +4,7 @@
 # The tool stays a set of deterministic commands; this script is just the "combination" — it analyzes
 # the source ONCE, then fans every other command out against that stored artifact (--from) so each
 # command reuses the same snapshot instead of re-parsing. Interpretation of the outputs is the
-# operator's job (read report/ and the diagrams); nothing here calls an LLM.
+# operator's job (read OUTPUT_DIR); nothing here calls an LLM.
 #
 # Usage: Scripts/audit.sh [SOURCE_DIR] [OUTPUT_DIR] [RULES_YAML]
 #   SOURCE_DIR  directory to analyze            (default: .)
