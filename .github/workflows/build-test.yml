@@ -74,7 +74,7 @@ jobs:
   build-test-ios:
     name: Unit Test iOS
     needs: [changes]
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - name: Checkout code
@@ -174,7 +174,7 @@ jobs:
 
   build-test-macos:
     name: Unit Test macOS
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 20
     steps:
       - name: Checkout code
@@ -272,7 +272,7 @@ jobs:
     # Runs even if the iOS unit tests failed: journeys report on their own, and a missing bundle fails
     # the download step below instead of silently skipping.
     if: ${{ !cancelled() && needs.changes.outputs.journeys == 'true' }}
-    runs-on: macos-26
+    runs-on: xcode-27
     # A whole serial iPad suite has taken 56 minutes on this runner; a shard gets its share plus margin.
     # A hung test is bounded by the per-test allowance below, not by this.
     timeout-minutes: 40
@@ -376,7 +376,7 @@ jobs:
     name: UI Test macOS
     needs: [changes]
     if: needs.changes.outputs.journeys == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Checkout code

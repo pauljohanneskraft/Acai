@@ -8,6 +8,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      upload-apps:
+        description: Upload the apps to TestFlight
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -50,7 +55,7 @@ jobs:
   build-macos:
     name: Build (macOS ${{ matrix.arch }})
     needs: [prepare]
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     strategy:
       matrix:
@@ -233,9 +238,9 @@ jobs:
           echo "[Open the formula pull request for $GITHUB_REF_NAME]($URL)" >> "$GITHUB_STEP_SUMMARY"
 
   release-ios:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || inputs.upload-apps
     needs: [build-macos, verify-linux]
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -328,9 +333,9 @@ jobs:
         run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
 
   release-macOS:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || inputs.upload-apps
     needs: [build-macos, verify-linux]
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7

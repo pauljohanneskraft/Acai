@@ -3,8 +3,8 @@ description: Selects the one Xcode version every Apple job uses, and optionally 
 
 inputs:
   xcode-version:
-    description: The Xcode every workflow builds with.
-    default: "26.6"
+    description: The Xcode every workflow builds with, on the `xcode-27` runner.
+    default: "27.2"
   generate-project:
     description: Whether to install XcodeGen and generate App/Acai.xcodeproj.
     default: "false"
