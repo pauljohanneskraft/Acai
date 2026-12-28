@@ -27,6 +27,9 @@ against your build.
 
 ## Install
 
+The Homebrew formula and the prebuilt binaries are available from the first release; until then, build
+from source as shown below.
+
 The primary path is Homebrew, tapping this repository directly (there's no separate tap repo):
 
 ```sh
@@ -50,7 +53,8 @@ Without Homebrew, grab a prebuilt binary directly from every
 | `acai-linux-x86_64.tar.gz` | Linux x86_64 |
 | `acai-linux-arm64.tar.gz` | Linux arm64 |
 
-Each ships a `.sha256` sibling.
+Each ships a `.sha256` sibling. The Linux binaries need glibc 2.35 or later (Ubuntu 22.04, Debian 12), and
+`acai-mcp` also needs `libcurl` (`libcurl4` on Debian and Ubuntu).
 
 ```sh
 tar -xzf acai-macos-arm64.tar.gz
@@ -718,7 +722,7 @@ lists; each `changed` entry is `{ name, before, after }` over the two signatures
 
 **Gate architecture in CI.** A [GitHub Action](https://github.com/pauljohanneskraft/Acai) is
 published from this repository — it downloads the matching release binary for the runner, so the
-workflow doesn't install a toolchain or reinvent the invocation:
+workflow doesn't install a toolchain or reinvent the invocation. It works from the first release on:
 
 ```yaml
 - uses: pauljohanneskraft/Acai@v1.2.3    # pin to a released tag
