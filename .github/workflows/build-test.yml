@@ -35,7 +35,7 @@ jobs:
         id: journeys
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            JOURNEYS=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | Scripts/ci_needs_journeys.sh)
+            JOURNEYS=$(git diff --name-only --no-renames "origin/${{ github.base_ref }}...HEAD" | Scripts/ci_needs_journeys.sh)
           else
             JOURNEYS=true
           fi
