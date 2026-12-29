@@ -80,8 +80,12 @@ struct ProjectStoreSavingTests {
         let fixture = try Fixture(saveDebounce: .seconds(600))
         defer { fixture.cleanUp() }
 
-        fixture.model.editing.setTitle("Renamed", projectID: fixture.projectID)
-        try await Task.sleep(for: .milliseconds(50))
+        for text in ["R", "Re"] {
+            fixture.model.editing.setTitle(text, projectID: fixture.projectID)
+            try await Task.sleep(for: .milliseconds(50))
+            fixture.model.editing.setSubtitle(text, projectID: fixture.projectID)
+            try await Task.sleep(for: .milliseconds(50))
+        }
 
         #expect(fixture.writer.writes.value.isEmpty)
     }
