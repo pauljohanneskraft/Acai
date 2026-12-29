@@ -52,7 +52,7 @@ struct FreeformDiagramCatalog: View {
     private var nodeTypeCatalog: some View {
         VStack(alignment: .leading, spacing: .spacingM) {
             ForEach(FreeformDiagramNodeKind.CatalogGroup.allCases, id: \.rawValue) { group in
-                catalogSection(group.rawValue) {
+                catalogSection(group.title) {
                     ForEach(FreeformDiagramNodeKind.cases(in: group)) { kind in
                         catalogButton(kind: kind)
                     }
@@ -62,11 +62,11 @@ struct FreeformDiagramCatalog: View {
     }
 
     private func catalogSection<Content: View>(
-        _ title: String,
+        _ title: LocalizedStringResource,
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: .spacingXXS) {
-            Text(verbatim: title)
+            Text(localized: title)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal)
@@ -86,7 +86,7 @@ struct FreeformDiagramCatalog: View {
             HStack {
                 Image(systemName: kind.systemImage)
                     .frame(width: 20)
-                Text(verbatim: kind.displayName)
+                Text(localized: kind.title)
                 Spacer()
             }
             .padding(.horizontal)
@@ -104,18 +104,18 @@ struct FreeformDiagramCatalog: View {
 
     private var relationshipCatalog: some View {
         VStack(spacing: .spacingXS) {
-            relationshipButton(label: "Inheritance", kind: .inheritance)
-            relationshipButton(label: "Conformance", kind: .conformance)
-            relationshipButton(label: "Composition", kind: .composition)
-            relationshipButton(label: "Aggregation", kind: .aggregation)
-            relationshipButton(label: "Association", kind: .association)
-            relationshipButton(label: "Dependency", kind: .dependency)
-            relationshipButton(label: "Nesting", kind: .nesting)
-            relationshipButton(label: "Extension", kind: .extension)
+            relationshipButton(kind: .inheritance)
+            relationshipButton(kind: .conformance)
+            relationshipButton(kind: .composition)
+            relationshipButton(kind: .aggregation)
+            relationshipButton(kind: .association)
+            relationshipButton(kind: .dependency)
+            relationshipButton(kind: .nesting)
+            relationshipButton(kind: .extension)
         }
     }
 
-    private func relationshipButton(label: String, kind: Relationship.Kind) -> some View {
+    private func relationshipButton(kind: Relationship.Kind) -> some View {
         Button {
             // Selection *order* determines direction: first selected → second selected.
             let selected = viewModel.selectionOrder
@@ -127,7 +127,7 @@ struct FreeformDiagramCatalog: View {
             HStack {
                 Image(systemName: "arrow.right")
                     .frame(width: 20)
-                Text(verbatim: label)
+                Text(localized: kind.title)
                 Spacer()
             }
             .padding(.horizontal)
@@ -147,14 +147,18 @@ struct FreeformDiagramCatalog: View {
         let twoSelected = lifelines.count == 2
         let oneSelected = lifelines.count == 1
         return VStack(spacing: .spacingXS) {
-            messageButton(label: "Message (sync)", icon: "arrow.right", kind: .synchronous,
-                          enabled: twoSelected)
-            messageButton(label: "Message (async)", icon: "arrow.right.to.line", kind: .asynchronous,
-                          enabled: twoSelected)
-            messageButton(label: "Return", icon: "arrowshape.turn.up.left", kind: .return,
-                          enabled: twoSelected)
-            messageButton(label: "Self-Message", icon: "arrow.uturn.down", kind: .synchronous,
-                          enabled: oneSelected, isSelf: true)
+            messageButton(
+                label: .app("View.FreeformDiagramCatalog.SynchronousMessage"),
+                icon: "arrow.right", kind: .synchronous, enabled: twoSelected)
+            messageButton(
+                label: .app("View.FreeformDiagramCatalog.AsynchronousMessage"),
+                icon: "arrow.right.to.line", kind: .asynchronous, enabled: twoSelected)
+            messageButton(
+                label: .app("View.FreeformDiagramCatalog.Return"),
+                icon: "arrowshape.turn.up.left", kind: .return, enabled: twoSelected)
+            messageButton(
+                label: .app("View.FreeformDiagramCatalog.SelfMessage"),
+                icon: "arrow.uturn.down", kind: .synchronous, enabled: oneSelected, isSelf: true)
             if !twoSelected && !oneSelected {
                 Text(.app("View.FreeformDiagramCatalog.SelectOneTwoLifelines"))
                     .font(.caption)
@@ -186,7 +190,9 @@ struct FreeformDiagramCatalog: View {
                 HStack {
                     Image(systemName: "arrow.right")
                         .frame(width: 20)
-                    Text(verbatim: oneSelected ? "Self-Transition" : "Transition")
+                    Text(localized: oneSelected
+                        ? .app("View.FreeformDiagramCatalog.SelfTransition")
+                        : .app("View.FreeformDiagramCatalog.Transition"))
                     Spacer()
                 }
                 .padding(.horizontal)
@@ -204,7 +210,7 @@ struct FreeformDiagramCatalog: View {
     }
 
     private func messageButton(
-        label: String,
+        label: LocalizedStringResource,
         icon: String,
         kind: SequenceDiagram.Message.Kind,
         enabled: Bool,
@@ -223,7 +229,7 @@ struct FreeformDiagramCatalog: View {
             HStack {
                 Image(systemName: icon)
                     .frame(width: 20)
-                Text(verbatim: label)
+                Text(localized: label)
                 Spacer()
             }
             .padding(.horizontal)

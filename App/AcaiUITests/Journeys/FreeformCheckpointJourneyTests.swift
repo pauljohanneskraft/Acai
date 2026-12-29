@@ -4,12 +4,10 @@ import XCTest
 /// catalog insertion (tap a catalog entry, then the canvas, to commit a node) to add nodes.
 @MainActor
 final class FreeformCheckpointJourneyTests: UIJourneyTestCase {
-    private let freeformDiagramID = "33333333-3333-3333-3333-333333333333"
-
     func testAddNodeSaveCheckpointMutateThenRestore() throws {
         let detail = openSeededProject(analysis: .parsed)
         let screen = FreeformDiagramScreen(app: app)
-        detail.freeformDiagramRow(id: freeformDiagramID)
+        detail.freeformDiagramRow(id: seeded.freeformDiagramID)
             .tap("the seeded freeform diagram's row", until: screen.openedIndicator)
 
         // Tapping a catalog entry enters placement mode (ghost + cancel affordance appear)

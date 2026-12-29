@@ -77,16 +77,16 @@ extension SequenceDiagram.Participant.Kind {
     }
 }
 
-extension FreeformDiagram.Node.Content {
+extension FreeformDiagramNodeKind {
     var title: LocalizedStringResource {
         switch self {
-        case .type(let type):
-            type.typeKind.title
+        case .type(let kind):
+            kind.title
         case .state(let kind):
             kind.title
-        case .lifeline(let kind):
-            kind.title
-        case .method:
+        case .lifeline:
+            .app("FreeformKind.Lifeline")
+        case .callGraphMethod:
             .app("DiagramElementDescription.Method")
         case .note:
             .app("FreeformKind.Note")
@@ -111,7 +111,20 @@ extension FreeformDiagram.Node.Content {
         case .entity:
             .app("FreeformKind.Entity")
         case .fragment:
+            .app("FreeformKind.FragmentOperators")
+        }
+    }
+}
+
+extension FreeformDiagram.Node.Content {
+    var title: LocalizedStringResource {
+        switch self {
+        case .lifeline(let participant):
+            participant.title
+        case .fragment:
             .app("FreeformKind.Fragment")
+        default:
+            kind.title
         }
     }
 }

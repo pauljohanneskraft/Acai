@@ -191,10 +191,10 @@ struct HotspotChartView: View {
 
     private func chart(_ hotspots: Hotspots) -> some View {
         Chart {
-            RuleMark(x: .value("Median churn", hotspots.churnThreshold))
+            RuleMark(x: .value(Text(.app("View.HotspotChartView.MedianChurn")), hotspots.churnThreshold))
                 .foregroundStyle(.secondary.opacity(0.5))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-            RuleMark(y: .value("Median complexity", hotspots.complexityThreshold))
+            RuleMark(y: .value(Text(.app("View.HotspotChartView.MedianComplexity")), hotspots.complexityThreshold))
                 .foregroundStyle(.secondary.opacity(0.5))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             ForEach(hotspots.files) { file in
@@ -203,26 +203,38 @@ struct HotspotChartView: View {
         }
         .chartXAxisLabel { Text(.app("View.HotspotChartView.ChurnAxis")) }
         .chartYAxisLabel { Text(.app("View.HotspotChartView.ComplexityAxis")) }
-        .chartForegroundStyleScale(["Hotspot": Color.red, "Normal": Color.blue])
-        .chartSymbolScale(["Hotspot": BasicChartSymbolShape.diamond, "Normal": BasicChartSymbolShape.circle])
+        .chartForegroundStyleScale([
+            category(isHotspot: true): Color.red,
+            category(isHotspot: false): Color.blue
+        ])
+        .chartSymbolScale([
+            category(isHotspot: true): BasicChartSymbolShape.diamond,
+            category(isHotspot: false): BasicChartSymbolShape.circle
+        ])
         .chartLegend(position: .bottom)
     }
 
     /// Split out of `chart`'s `ForEach` body to keep the chained-modifier expression small enough
     /// for the type checker (see `ModuleCouplingChartView.modulePointMark`'s identical rationale).
     private func filePointMark(_ file: Hotspots.File) -> some ChartContent {
-        let category = file.isHotspot ? "Hotspot" : "Normal"
-        let accessibilityText = "\(file.fileName): churn \(file.churn), complexity \(file.complexity)"
-            + (file.isHotspot ? ", hotspot." : ".")
+        let status = category(isHotspot: file.isHotspot)
+        let accessibilityText: LocalizedStringResource = file.isHotspot
+            ? .app("View.HotspotChartView.HotspotValue \(file.fileName) \(file.churn) \(file.complexity)")
+            : .app("View.HotspotChartView.NormalValue \(file.fileName) \(file.churn) \(file.complexity)")
         return PointMark(
-            x: .value("Churn", file.churn),
-            y: .value("Complexity", file.complexity)
+            x: .value(Text(.app("View.HotspotChartView.Churn")), file.churn),
+            y: .value(Text(.app("View.HotspotChartView.Complexity")), file.complexity)
         )
-        .symbol(by: .value("Status", category))
-        .foregroundStyle(by: .value("Status", category))
+        .symbol(by: .value(Text(.app("View.HotspotChartView.Status")), status))
+        .foregroundStyle(by: .value(Text(.app("View.HotspotChartView.Status")), status))
         .symbolSize(file.isHotspot ? 130 : 60)
         .accessibilityLabel(file.fileName)
-        .accessibilityValue(accessibilityText)
+        .accessibilityValue(Text(localized: accessibilityText))
+    }
+
+    /// The legend shows the category itself, so it is localized.
+    private func category(isHotspot: Bool) -> String {
+        String(localized: isHotspot ? .app("View.HotspotChartView.Hotspot") : .app("View.HotspotChartView.Normal"))
     }
 
     // MARK: - Legend / sidebar

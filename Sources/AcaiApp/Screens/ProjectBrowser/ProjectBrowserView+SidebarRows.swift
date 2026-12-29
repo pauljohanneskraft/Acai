@@ -215,6 +215,7 @@ extension ProjectBrowserView {
                 Label(diagram.name, systemImage: FreeformDiagram.systemImage)
                     .tag(ProjectBrowserViewModel.Selection.freeformDiagram(diagram.id))
                     .help(diagram.name)
+                    .accessibilityIdentifier("sidebar.freeformDiagram.\(diagram.id)")
                     .contextMenu {
                         addressMenuItems(
                             for: .freeformDiagram(diagram.id), idPrefix: "sidebar.freeformDiagram.\(diagram.id)")

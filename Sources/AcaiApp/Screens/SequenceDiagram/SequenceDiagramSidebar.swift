@@ -114,7 +114,7 @@ struct SequenceDiagramSidebar: View {
                     Text(.app("View.SequenceDiagramSidebar.Type"))
                 }
 
-                LabeledContent(config.entryTypeName.isEmpty ? "Function" : "Method") {
+                LabeledContent {
                     VStack(alignment: .leading, spacing: .spacingXS) {
                         PickerFilterField(text: $methodQuery)
                         Picker(.app("View.SequenceDiagramSidebar.Method"), selection: $config.entryMethodName) {
@@ -127,6 +127,10 @@ struct SequenceDiagramSidebar: View {
                         .disabled(config.methodNames.isEmpty)
                         .accessibilityIdentifier("diagram.sequenceSettings.methodPicker")
                     }
+                } label: {
+                    Text(localized: config.entryTypeName.isEmpty
+                        ? .app("View.SequenceDiagramSidebar.Function")
+                        : .app("View.SequenceDiagramSidebar.Method"))
                 }
 
                 LabeledContent {

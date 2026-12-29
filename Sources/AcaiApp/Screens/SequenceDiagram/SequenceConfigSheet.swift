@@ -41,7 +41,10 @@ struct SequenceConfigSheet: View {
             #if os(macOS)
             .frame(maxWidth: 460)
             #endif
-            .navigationTitle(model.step == .entryPoint ? "New Sequence Diagram" : "Resolve Interfaces")
+            .navigationTitle(
+                model.step == .entryPoint
+                    ? .app("View.SequenceConfigSheet.NewSequenceDiagram")
+                    : .app("View.SequenceConfigSheet.ResolveInterfaces"))
             .toolbar {
                 if model.step == .resolveInterfaces {
                     ToolbarItem(placement: .navigation) {
@@ -97,7 +100,7 @@ struct SequenceConfigSheet: View {
                     Text(.app("View.SequenceConfigSheet.Type"))
                 }
 
-                LabeledContent(model.entryTypeName.isEmpty ? "Function" : "Method") {
+                LabeledContent {
                     VStack(alignment: .leading, spacing: .spacingXS) {
                         PickerFilterField(text: $methodQuery)
                         Picker(.app("View.SequenceConfigSheet.Method"), selection: $model.entryMethodName) {
@@ -110,6 +113,10 @@ struct SequenceConfigSheet: View {
                         .disabled(model.methodNames.isEmpty)
                         .accessibilityIdentifier("sequenceConfig.methodPicker")
                     }
+                } label: {
+                    Text(localized: model.entryTypeName.isEmpty
+                        ? .app("View.SequenceConfigSheet.Function")
+                        : .app("View.SequenceConfigSheet.Method"))
                 }
 
                 LabeledContent {

@@ -33,7 +33,7 @@ struct OpenCycleDiagramTests {
                 return
             }
             #expect(config.filter == Selector(explicitIDs: ["A", "B", "C"]))
-            #expect(diagram.name == "Cycle: A ↔ B ↔ C")
+            #expect(diagram.name == DerivedDiagramName.cycle(through: "A ↔ B ↔ C").text)
             #expect(diagram.isNameUserDefined)
             #expect(store.projects.first?.generatedDiagramIDs.contains(id!) == true)
         }
@@ -52,7 +52,7 @@ struct OpenCycleDiagramTests {
             let diagram = store.generatedDiagrams[id!]!
             #expect(diagram.type == .packageDiagram)
             #expect(diagram.packageDiagramFilter == Selector(explicitModules: ["ModuleA", "ModuleB"]))
-            #expect(diagram.name == "Cycle: ModuleA ↔ ModuleB")
+            #expect(diagram.name == DerivedDiagramName.cycle(through: "ModuleA ↔ ModuleB").text)
         }
     }
 
@@ -65,7 +65,7 @@ struct OpenCycleDiagramTests {
             let id = model.diagrams.openCycle(
                 to: projectID, codebaseID: UUID(), scope: .types, members: ["A", "B", "C", "D"])
 
-            #expect(store.generatedDiagrams[id!]?.name == "Cycle: A ↔ B ↔ C…")
+            #expect(store.generatedDiagrams[id!]?.name == DerivedDiagramName.cycle(through: "A ↔ B ↔ C…").text)
         }
     }
 

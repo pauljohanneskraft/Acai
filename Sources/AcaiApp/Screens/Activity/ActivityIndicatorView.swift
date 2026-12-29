@@ -13,8 +13,8 @@ struct ActivityIndicatorView: View {
         }
         .help(
             activityCenter.operations.isEmpty
-                ? "No operations in progress"
-                : "\(activityCenter.operations.count) in progress")
+                ? .app("View.ActivityIndicatorView.NoOperations")
+                : .app("View.ActivityIndicatorView.RunningOperations \(activityCenter.operations.count)"))
         .accessibilityIdentifier("activity.indicatorButton")
         .popover(isPresented: $isExpanded) {
             ActivityOperationListView()
