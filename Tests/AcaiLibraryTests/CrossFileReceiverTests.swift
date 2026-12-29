@@ -14,6 +14,15 @@ struct CrossFileReceiverTests {
         func find() async throws -> [Item]?
     }
     protocol Caching: Loading {}
+    protocol Feeding {
+        associatedtype Item
+        func feed() -> [Item]
+    }
+    struct Box<Item> {
+        var contents: [Item]
+        var label: Other
+        var spares: Box<Item>
+    }
     struct Store {
         static let shared = Store()
         var items: [Item]
@@ -24,10 +33,15 @@ struct CrossFileReceiverTests {
         func mixed(_ count: Int) -> [Other] { [] }
         func names() -> [String] { [] }
         func pair() -> (Item, Other) { (parts.first, Other()) }
+        func boxed() -> Box<Other> { fatalError() }
+        func feeder() -> Feeding { fatalError() }
+        func converted<Item>() -> [Item] { [] }
     }
     extension Worker {
         var ownItems: [Item] { [] }
         func ownFound() -> [Item]? { nil }
+        func ownFirst() -> Item { items[0] }
+        func ownFirst(_ count: Int) -> Item? { nil }
     }
     """
 
@@ -73,7 +87,8 @@ struct CrossFileReceiverTests {
         "let (items, _, _) = store.parts; items.forEach { $0.describe() }",
         "let (_, first, _) = store.parts; first.describe()",
         "let (_, _, (nested, _)) = store.parts; nested.describe()",
-        "let (first, _) = store.pair(); first.describe()"
+        "let (first, _) = store.pair(); first.describe()",
+        "let first = ownFirst(); first.describe()"
     ], [false, true])
     func provenReceiverIsAnEdge(body: String, isAccessor: Bool) {
         #expect(callees(ofBody: body, isAccessor: isAccessor) == ["Item.describe()"])
@@ -83,6 +98,9 @@ struct CrossFileReceiverTests {
         "store.mixed(1).forEach { $0.describe() }",
         "store.names().forEach { $0.describe() }",
         "store.missing().forEach { $0.describe() }",
+        "store.boxed().contents.forEach { $0.describe() }",
+        "store.converted().forEach { $0.describe() }",
+        "store.feeder().feed().forEach { $0.describe() }",
         "external.load().forEach { $0.describe() }",
         "ownFound().map { $0.describe() }",
         "(spare?.items).map { $0.describe() }",
@@ -97,6 +115,11 @@ struct CrossFileReceiverTests {
 
     @Test func tupleElementsKeepTheirPositions() {
         let body = "let (first, second) = store.pair(); second.describe()"
+        #expect(callees(ofBody: body, isAccessor: false) == ["Other.describe()"])
+    }
+
+    @Test func memberOfAGenericTypeKeepsItsConcreteType() {
+        let body = "let label = store.boxed().spares.label; label.describe()"
         #expect(callees(ofBody: body, isAccessor: false) == ["Other.describe()"])
     }
 

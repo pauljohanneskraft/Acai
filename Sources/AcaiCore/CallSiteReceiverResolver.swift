@@ -45,21 +45,34 @@ struct CallSiteReceiverResolver {
         }
     }
 
-    /// The nearest declaration in `type` or its supertypes decides; overloads must agree.
+    /// The nearest declaration in `type` or its supertypes decides.
     private func memberType(_ kind: MemberKind, named name: String, at position: Position) -> TypeReference? {
         guard let type = declaration(at: position) else { return nil }
         var visited: Set<String> = [type.id]
         var level = [type]
         while !level.isEmpty {
-            let declared = level.flatMap(\.members).filter { $0.kind == kind && $0.name == name }
-            if let first = declared.first {
-                return declared.allSatisfy { $0.type == first.type } ? first.type : nil
+            let declared = level.flatMap { type in
+                type.members.filter { $0.kind == kind && $0.name == name }.map { $0.type(declaredIn: type) }
             }
+            if !declared.isEmpty { return agreedType(of: declared) }
             level = level.flatMap(\.inheritedTypes)
                 .compactMap { index.type(named: $0.name) }
                 .filter { visited.insert($0.id).inserted }
         }
         return nil
+    }
+
+    /// Overloads may differ only in whether they return an optional, and then the type is one.
+    private func agreedType(of overloads: [TypeReference?]) -> TypeReference? {
+        let types = overloads.compactMap { $0 }
+        guard types.count == overloads.count, var agreed = types.first else { return nil }
+        agreed.isOptional = types.contains(where: \.isOptional)
+        let matches = types.allSatisfy { type in
+            var type = type
+            type.isOptional = agreed.isOptional
+            return type == agreed
+        }
+        return matches ? agreed : nil
     }
 
     private func declaration(at position: Position) -> TypeDeclaration? {
@@ -74,5 +87,22 @@ struct CallSiteReceiverResolver {
     private enum Position {
         case declaration(TypeDeclaration)
         case value(TypeReference)
+    }
+}
+
+private extension Member {
+    func type(declaredIn declaration: TypeDeclaration) -> TypeReference? {
+        let parameters = declaration.genericParameters + declaration.associatedTypes + genericParameters
+        return type?.erasing(Set(parameters.map(\.name)))
+    }
+}
+
+private extension TypeReference {
+    /// Leaves generic parameters nameless, since a project type may share a parameter's name.
+    func erasing(_ parameterNames: Set<String>) -> TypeReference {
+        var copy = self
+        copy.name = parameterNames.contains(name) ? "" : name
+        copy.genericArguments = genericArguments.map { $0.erasing(parameterNames) }
+        return copy
     }
 }

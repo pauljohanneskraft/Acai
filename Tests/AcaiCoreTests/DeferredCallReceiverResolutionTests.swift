@@ -114,6 +114,20 @@ struct DeferredCallReceiverResolutionTests {
         #expect(receiver(of: chain, ownerMembers: disagreeing) == .memberChain(chain))
     }
 
+    @Test func overloadsMayDifferInOptionality() {
+        var optionalItem = TypeReference(name: "Item")
+        optionalItem.isOptional = true
+        let finds = [member("find", .method, returning: TypeReference(name: "Item")),
+                     member("find", .method, returning: optionalItem)]
+        #expect(receiver(of: MemberChain(steps: [.call("find")]), ownerMembers: finds) == .type("Item"))
+
+        var optionalArray = itemArray
+        optionalArray.isOptional = true
+        let loads = [member("load", .method, returning: itemArray), member("load", .method, returning: optionalArray)]
+        let element = MemberChain(steps: [.call("load"), .element])
+        #expect(receiver(of: element, ownerMembers: loads) == .memberChain(element))
+    }
+
     @Test func ambiguousTypeNameResolvesToNothing() {
         let chain = MemberChain(steps: [.property("items"), .element])
         let namesake = TypeDeclaration(
