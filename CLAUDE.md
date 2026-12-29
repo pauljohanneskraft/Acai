@@ -13,7 +13,7 @@ A Swift 6 SwiftPM package that parses source code in eight languages and emits U
 - Single test: `swift test --filter AcaiKotlinTests` (target) or `--filter AcaiKotlinTests/SomeTest/testCase`
 - Lint: `swiftlint lint --strict` (also handles formatting — there is no separate formatter)
 
-Release binaries are **not** plain `swift build` — use the scripts in `Scripts/` (they build `-c release --arch arm64` and assemble the `.app` bundle): `cli_create.sh`, `cli_install.sh`, `app_create.sh`, `app_install.sh` (+ matching `*_uninstall.sh`).
+Release binaries are **not** plain `swift build` — use the scripts in `Scripts/` (they build `-c release`, the CLI and MCP server for the architecture `uname -m` reports, and assemble the `.app` bundle): `cli_create.sh`, `cli_install.sh`, `app_create.sh`, `app_install.sh` (+ matching `*_uninstall.sh`).
 
 ## Before a change is done
 
@@ -29,7 +29,7 @@ Release binaries are **not** plain `swift build` — use the scripts in `Scripts
 
    List every break → failing test in the PR. List a test that can't fail this way (e.g. a baseline that passes with and without the change) with the reason. The reviewer runs at least one break that isn't listed. Journeys and screenshot goldens are exempt.
 
-Linux must keep building, but that's verified by CI only — no local Linux gate. Be mindful that `AcaiApp` is macOS-only (`#if canImport(SwiftUI)` in `Package.swift`) and the app scripts use macOS tools (`sips`, `iconutil`).
+Linux must keep building, but that's verified by CI only — no local Linux gate. Be mindful that `AcaiApp` is macOS-only (`#if canImport(SwiftUI)` in `Package.swift`) and the scripts that build or test the app need Xcode and XcodeGen.
 
 ## Architecture
 
@@ -66,7 +66,7 @@ This separation is load-bearing — keep it:
 
 **A generated page is not a reachable page.** When you add a module, also add it to the module map in `Guides.docc/Guides.md` — the only thing linking the per-module pages together. Skipping this leaves the docs reachable only by guessing the URL. Cross-module links there are written `[AcaiFoo](/documentation/acaifoo/)`, lowercased, no hosting base path (the renderer prepends it).
 
-**`Guides.docc` is a catalog with no target** — articles only, so `docs_generate.sh` builds it with a bare `docc convert` and merges it in alongside the per-target archives. It holds the overview, the module map, `GettingStarted.md` and `AddingALanguage.md`; `Sources/AcaiLibrary/AcaiLibrary.docc/AcaiLibrary.md` describes only the composition root. Its `# Acai Overview & Guides` heading is load-bearing: `docc merge` sorts the landing page's card grid by title, so the leading `Acai ` is what keeps the guides ahead of `AcaiApp`. The navigator's order is the merge argument order instead, which the script sorts explicitly.
+**`Guides.docc` is a catalog with no target** — articles only, so `docs_generate.sh` builds it with a bare `docc convert` and merges it in alongside the per-target archives. It holds the overview, the module map, `GettingStarted.md` and `AddingALanguage.md`; `Sources/AcaiLibrary/AcaiLibrary.docc/AcaiLibrary.md` describes only the composition root. Its `# Acai Overview & Guides` heading is load-bearing: `docc merge` sorts the landing page's card grid by title, so the leading `Acai ` is what keeps the guides ahead of `AcaiApp`. The navigator's order is the merge argument order instead: the guides, then the module archives in bash's sorted glob order.
 
 **The site root redirects to `/documentation/`, never to a module page.** The renderer scopes the sidebar once, from the URL the visitor arrives on, so that combined landing page is the only entry whose navigator lists every module.
 

@@ -62,7 +62,7 @@ The repository ships a `code-quality` plugin that pairs the server with an audit
 
 The plugin launches the server through `Scripts/mcp_launch.sh`, which resolves a binary in this order:
 
-1. A local build in the checkout — `.build/artifacts/acai-mcp`, then `.build/debug/AcaiMCP`, then `.build/release/AcaiMCP`. **Local wins first**, so a `swift build` during development is picked up immediately and an installed copy never shadows work in progress.
+1. A local build in the checkout — `.build/artifacts/acai-mcp`, then `.build/debug/AcaiMCP`, then `.build/release/AcaiMCP`. **Local wins first**, so an installed copy never shadows work in progress. A staged artifact hides a newer `swift build`: delete it, or run `Scripts/mcp_create.sh` again.
 2. `acai-mcp` on your `PATH`.
 3. Otherwise it builds from source on demand (needs a Swift 6.2.3 toolchain), logging to stderr so the stdout JSON-RPC channel stays clean.
 

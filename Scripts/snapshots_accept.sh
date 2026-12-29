@@ -1,11 +1,11 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Refreshes the committed XCUITest screenshot and widget render goldens from a CI run's uploaded captures.
 #
 # CI's renderer is the only one whose output the goldens are compared against, so a local recording
 # run wouldn't produce trustworthy bytes — the artifacts are the source of truth. Every run uploads
 # them (pass or fail), because ScreenshotComparator writes each capture unconditionally.
 #
-#   Scripts/snapshots_accept.sh            # newest Build & Test run for the current branch
+#   Scripts/snapshots_accept.sh            # newest completed Build & Test run of HEAD
 #   Scripts/snapshots_accept.sh 32201788340
 set -euo pipefail
 
@@ -14,10 +14,12 @@ GOLDENS="App/AcaiUITests/__Snapshots__"
 
 RUN_ID="${1:-}"
 if [ -z "$RUN_ID" ]; then
-    BRANCH=$(git rev-parse --abbrev-ref HEAD)
-    RUN_ID=$(gh run list --workflow build-test.yml --branch "$BRANCH" --limit 1 --json databaseId --jq '.[0].databaseId')
-    [ -n "$RUN_ID" ] || { echo "No Build & Test run found for branch $BRANCH." >&2; exit 1; }
-    echo "▸ Using newest Build & Test run for $BRANCH: $RUN_ID"
+    COMMIT=$(git rev-parse HEAD)
+    # A cancelled run counts as completed, but it uploaded only some of the captures.
+    RUN_ID=$(gh run list --workflow build-test.yml --commit "$COMMIT" --status completed \
+        --json databaseId,conclusion --jq 'map(select(.conclusion != "cancelled")) | .[0].databaseId // empty')
+    [ -n "$RUN_ID" ] || { echo "No completed Build & Test run found for commit $COMMIT." >&2; exit 1; }
+    echo "▸ Using newest completed Build & Test run of $COMMIT: $RUN_ID"
 fi
 
 STAGING=$(mktemp -d)

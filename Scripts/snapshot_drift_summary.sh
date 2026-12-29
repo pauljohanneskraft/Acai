@@ -1,9 +1,9 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Writes two tables to the CI job summary: what each journey of an iOS shard cost, and the `.drift`
 # files ScreenshotComparator writes beside every capture, so a red run names what moved and by how
 # much without anyone downloading an artifact. Reads files rather than the build log: neither stdout
 # nor XCTActivity survives a `-parallel-testing-enabled` run's console output.
-set -uo pipefail
+set -euo pipefail
 
 cd "$(dirname "$0")/.."
 OUT="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
@@ -19,7 +19,7 @@ if [ -d "$RESULTS" ]; then
         ] | add // 0);
         [.testNodes[] | recurse(.children[]?) | select(.nodeType == "Test Case")
             | {name: (.nodeIdentifier // .name), seconds: seconds, result}]
-        | sort_by(-.seconds)[] | [.name, .seconds, .result] | @tsv')
+        | sort_by(-.seconds)[] | [.name, .seconds, .result] | @tsv' || true)
     {
         echo "### Journey wall time"
         echo
@@ -44,7 +44,7 @@ DRIFTS=$(for ROOT in "${ROOTS[@]}"; do
     [ -d "$ROOT" ] || continue
     while IFS= read -r FILE; do
         LINE=$(cat "$FILE")
-        [ -n "$LINE" ] && printf '%s %s\n' "$LINE" "$ROOT"
+        if [ -n "$LINE" ]; then printf '%s %s\n' "$LINE" "$ROOT"; fi
     done < <(find "$ROOT" -name '*.drift')
 done | sort -u -k1,1)
 

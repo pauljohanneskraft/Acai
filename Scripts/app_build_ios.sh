@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Regenerates the Xcode project and builds the iOS app target for the Simulator, mirroring the CI
-# `build-ios` job — useful as a quick cross-platform build check without running any tests.
+# Regenerates the Xcode project and builds the iOS app target for the Simulator: a quick
+# cross-platform build check without running any tests.
 #
 # Usage: Scripts/app_build_ios.sh
 set -euo pipefail
