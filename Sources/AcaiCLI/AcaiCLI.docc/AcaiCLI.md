@@ -124,8 +124,8 @@ every analysed artifact carries as its `metadata.toolVersion`.
 
 `--from` resolves in order: an existing `.json` file path; an existing directory, looked up in the
 shared store by its resolved path (this is how the CLI picks up an analysis the app or an MCP
-session already produced for that directory, with no name needed); otherwise it's looked up as a name
-under the store. A directory gives the latest analysis that covered all of it: one limited with
+session already produced for that directory, with no name needed); otherwise, or if that directory has
+no complete analysis stored, it's looked up as a name under the store. A directory gives the latest analysis that covered all of it: one limited with
 `--language` or by the app's file filter is only reachable by its name.
 
 A `.json` path that doesn't load says which of three things went wrong, rather than failing obscurely:

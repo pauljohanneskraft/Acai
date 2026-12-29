@@ -56,7 +56,7 @@ struct ArtifactSource: ParsableArguments {
         return artifact
     }
 
-    /// Tries `--from` as a `.json` path, then a source directory with a stored analysis, then a stored name.
+    /// Tries `--from` as a `.json` path, then a source directory with a complete stored analysis, then a stored name.
     static func loadStored(_ value: String) async throws -> CodeArtifact {
         let directURL = URL(fileURLWithPath: value)
         var isDirectory: ObjCBool = false
@@ -81,10 +81,7 @@ struct ArtifactSource: ParsableArguments {
         }
 
         let store = FragmentStore.standard
-        let lookup = exists
-            ? store.lookup(sourcePath: directURL.standardizedFileURL.resolvingSymlinksInPath().path)
-            : store.lookup(named: value)
-        switch lookup {
+        switch store.lookup(value, inDirectory: exists ? directURL : nil) {
         case .found(let analysis):
             if let artifact = await AnalysisService.standard.artifact(from: analysis, in: store) { return artifact }
         case .unreadable(let schemaVersion?):
@@ -110,6 +107,16 @@ struct ArtifactSource: ParsableArguments {
             "\(description) was produced by a different Açaí version or is incomplete, and can no longer be read. "
             + "Re-run `acai store` to regenerate it."
         )
+    }
+}
+
+extension FragmentStore {
+    /// A name can also be that of a folder here, which wins only with a complete analysis of its own.
+    fileprivate func lookup(_ name: String, inDirectory directory: URL?) -> StoredAnalysis.Lookup {
+        let named = lookup(named: name)
+        guard let directory else { return named }
+        let stored = lookup(sourcePath: directory.standardizedFileURL.resolvingSymlinksInPath().path)
+        return (stored == .absent || stored == .partial) && named != .absent ? named : stored
     }
 }
 

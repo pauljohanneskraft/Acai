@@ -26,10 +26,12 @@ struct FragmentStoreFixture {
     }
 
     func store(
-        build: String = "test", byteLimit: Int = .max, activity: FragmentStoreActivity? = nil
+        build: String = "test", byteLimit: Int = .max, unreferencedLifetime: TimeInterval = 0,
+        activity: FragmentStoreActivity? = nil
     ) -> FragmentStore {
         FragmentStore(
-            directory: storeDirectory, build: ToolBuild(identifier: build), byteLimit: byteLimit, activity: activity)
+            directory: storeDirectory, build: ToolBuild(identifier: build), byteLimit: byteLimit,
+            unreferencedLifetime: unreferencedLifetime, activity: activity)
     }
 
     func cache(
@@ -38,9 +40,10 @@ struct FragmentStoreFixture {
         AnalysisCache(store: store(build: build, byteLimit: byteLimit, activity: activity), for: source ?? root)
     }
 
-    var fragmentFiles: [URL] {
-        let files = FileManager.default.enumerator(
-            at: storeDirectory.appendingPathComponent("fragments"), includingPropertiesForKeys: nil)
+    var fragmentFiles: [URL] { fragmentFiles(in: store()) }
+
+    func fragmentFiles(in store: FragmentStore) -> [URL] {
+        let files = FileManager.default.enumerator(at: store.fragmentsDirectory, includingPropertiesForKeys: nil)
         return (files?.allObjects as? [URL] ?? []).filter { $0.pathExtension == "fragment" }
     }
 

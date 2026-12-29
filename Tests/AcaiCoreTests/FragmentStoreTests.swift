@@ -220,6 +220,32 @@ struct FragmentStoreTests {
         #expect(fixture.fragmentFiles.count == 3)
     }
 
+    /// An analysis names its fragments only once every file is parsed.
+    @Test func fragmentsOfAnAnalysisStillRunningElsewhereStay() async throws {
+        let fixture = try FragmentStoreFixture()
+        defer { fixture.remove() }
+        let gone = try fixture.makeSourceTree(named: "gone", files: ["G.fx": "content-G"])
+        try await analyze(gone, in: fixture)
+        try await analyze(fixture.root, in: fixture)
+        let indexes = fixture.store().files(in: fixture.store().projectsDirectory)
+        for url in indexes where ProjectIndex(contentsOf: url)?.sourcePath == fixture.sourcePath {
+            try FileManager.default.removeItem(at: url)
+        }
+        try FileManager.default.removeItem(at: gone)
+
+        FragmentEviction(store: fixture.store(unreferencedLifetime: 60)).run()
+        #expect(!isKnown(gone, in: fixture))
+        #expect(fixture.fragmentFiles.count == 4)
+
+        for fragment in fixture.fragmentFiles.prefix(1) {
+            try FileManager.default.setAttributes(
+                [.modificationDate: Date().addingTimeInterval(-120)], ofItemAtPath: fragment.path)
+        }
+        try Data().write(to: try #require(indexes.first))
+        FragmentEviction(store: fixture.store(unreferencedLifetime: 60)).run()
+        #expect(fixture.fragmentFiles.count == 3, "one that nothing named in time goes")
+    }
+
     @Test func removingAnAppEntryAlsoRemovesItsFragments() async throws {
         let fixture = try FragmentStoreFixture()
         defer { fixture.remove() }
@@ -229,6 +255,9 @@ struct FragmentStoreTests {
         let store = FragmentStore(beside: analyses)
         #expect(store.projectIndex(forSourceAt: fixture.sourcePath) != nil)
 
+        for fragment in fixture.fragmentFiles(in: store) {
+            try FileManager.default.setAttributes([.modificationDate: Date.distantPast], ofItemAtPath: fragment.path)
+        }
         try analyses.removeEntry(forResolvedPath: fixture.sourcePath)
 
         #expect(store.lookup(sourcePath: fixture.sourcePath) == .absent)

@@ -6,6 +6,7 @@ struct FragmentEviction {
         let url: URL
         let digest: ContentDigest
         let size: Int
+        let modified: Date
     }
 
     private struct References: Decodable {
@@ -38,7 +39,10 @@ struct FragmentEviction {
             for digest in index.fragments { users[digest, default: 0] += 1 }
         }
 
-        remove(stored.filter { users[$0.digest] == nil && !pinned.contains($0.digest) })
+        let abandoned = Date().addingTimeInterval(-store.unreferencedLifetime)
+        remove(stored.filter {
+            users[$0.digest] == nil && !pinned.contains($0.digest) && $0.modified <= abandoned
+        })
         let evictable = Dictionary(
             stored.filter { users[$0.digest] != nil && !pinned.contains($0.digest) }.map { ($0.digest, $0) },
             uniquingKeysWith: { first, _ in first })
@@ -82,9 +86,9 @@ struct FragmentEviction {
             at: store.fragmentsDirectory, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
         return shards.flatMap { store.files(in: $0, withExtension: "fragment") }.compactMap { url in
             guard let digest = ContentDigest(hex: url.deletingPathExtension().lastPathComponent),
-                  let size = url.fileAttributes?.size
+                  let attributes = url.fileAttributes
             else { return nil }
-            return StoredFragment(url: url, digest: digest, size: size)
+            return StoredFragment(url: url, digest: digest, size: attributes.size, modified: attributes.modified)
         }
     }
 

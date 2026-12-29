@@ -75,6 +75,23 @@ struct StoreUnderAcaiHomeTests {
         }
     }
 
+    @Test func aFolderNamedLikeAStoredAnalysisWinsOnlyWithItsOwn() async throws {
+        try await withSource { source, name in
+            let folder = URL(fileURLWithPath: name, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            try await runStore([name, source.path])
+            #expect(try await ArtifactSource.loadStored(name).metadata.filePaths.count == 1)
+
+            let other = "\(name)-folder"
+            defer { try? FileManager.default.removeItem(at: store.url(forName: other)) }
+            try CLITestSupport.writeSampleSwiftSource(in: folder)
+            try writeKotlinFile(in: folder)
+            try await runStore([other, folder.path])
+            #expect(try await ArtifactSource.loadStored(name).metadata.filePaths.count == 2)
+        }
+    }
+
     @Test func aDirectoryNothingStoredSaysSo() async throws {
         try await withSource { source, _ in
             #expect(await thrownMessage(loading: source.path).contains("No stored analysis found"))

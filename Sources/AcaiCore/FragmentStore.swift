@@ -12,17 +12,22 @@ public struct FragmentStore: Sendable {
     /// Ceiling on the bytes of fragments no named analysis holds.
     let byteLimit: Int
 
+    /// How long a new fragment stays although nothing refers to it: its analysis may still be running elsewhere.
+    let unreferencedLifetime: TimeInterval
+
     private let activity: FragmentStoreActivity?
 
     public init(
         directory: URL = AcaiConstants.standard.fragmentStoreDirectory,
         build: ToolBuild = .current,
         byteLimit: Int = AcaiConstants.standard.maximumStoredFragmentBytes,
+        unreferencedLifetime: TimeInterval = 3600,
         activity: FragmentStoreActivity? = nil
     ) {
         self.directory = directory
         self.build = build
         self.byteLimit = byteLimit
+        self.unreferencedLifetime = unreferencedLifetime
         self.activity = activity
     }
 
