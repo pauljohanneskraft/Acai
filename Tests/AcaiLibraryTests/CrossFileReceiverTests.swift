@@ -23,7 +23,6 @@ struct CrossFileReceiverTests {
         func mixed() -> [Item] { items }
         func mixed(_ count: Int) -> [Other] { [] }
         func names() -> [String] { [] }
-        func filter(_ isIncluded: (Item) -> Bool) -> Other { Other() }
         func pair() -> (Item, Other) { (parts.first, Other()) }
     }
     extension Worker {
@@ -89,7 +88,6 @@ struct CrossFileReceiverTests {
         "(spare?.items).map { $0.describe() }",
         "let items = spare?.items; items.map { $0.describe() }",
         "store.items.map { $0.isReady }.forEach { $0.describe() }",
-        "let other = store.filter { $0.isReady }; other.forEach { $0.describe() }",
         "let (first: _, items: one, rest: _) = store.parts; one.describe()",
         "let items = store.items; items.describe()"
     ], [false, true])

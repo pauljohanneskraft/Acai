@@ -82,9 +82,9 @@ struct DeferredCallReceiverResolutionTests {
     }
 
     @Test func memberChainStaysUnresolvedForTheElementOfANonArray() {
-        let chain = MemberChain(steps: [.property("item"), .element])
-        let item = member("item", .property, returning: TypeReference(name: "Item"))
-        #expect(receiver(of: chain, ownerMembers: [item]) == .memberChain(chain))
+        let chain = MemberChain(steps: [.property("box"), .element])
+        let box = TypeReference(name: "Box", genericArguments: [TypeReference(name: "Item")])
+        #expect(receiver(of: chain, ownerMembers: [member("box", .property, returning: box)]) == .memberChain(chain))
     }
 
     @Test func optionalArrayHasAnElementOnlyOnceUnwrapped() {
