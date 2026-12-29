@@ -2,19 +2,20 @@
 struct CallSiteReceiverResolver {
     let index: ArtifactIndex
 
-    /// `owningTypeID` is the type declaring the call site, `nil` for a freestanding function.
-    func resolved(_ receiver: CallReceiver, owningTypeID: String?) -> CallReceiver {
+    /// `owningTypeID` is the type declaring `caller`, `nil` for a freestanding function.
+    func resolved(_ receiver: CallReceiver, in caller: Member, owningTypeID: String?) -> CallReceiver {
         if case .unresolvedTypeName(let name) = receiver {
             // `name` may be a dotted path, while `.type` takes the simple name.
             return index.type(named: name).map { .type($0.name) } ?? receiver
         }
         guard let chain = receiver.deferredChain,
-              let typeName = typeName(endOf: chain, owner: owningTypeID.flatMap(index.type(id:)))
+              let typeName = typeName(endOf: chain, in: caller, owner: owningTypeID.flatMap(index.type(id:)))
         else { return receiver }
         return .type(typeName)
     }
 
-    private func typeName(endOf chain: MemberChain, owner: TypeDeclaration?) -> String? {
+    private func typeName(endOf chain: MemberChain, in caller: Member, owner: TypeDeclaration?) -> String? {
+        if let name = chain.rootTypeName, isShadowed(name, in: caller, of: owner) { return nil }
         let root = chain.rootTypeName.map { Position.value(TypeReference(name: $0)) } ?? owner.map(Position.declaration)
         let end = chain.steps.reduce(root) { position, step in
             position.flatMap { self.position(after: step, from: $0) }
@@ -70,10 +71,11 @@ struct CallSiteReceiverResolver {
 
     /// Nameless wherever the declaration's own scope gives the name another meaning than the project does.
     private func type(of member: Member, declaredIn declaration: TypeDeclaration) -> TypeReference? {
-        let parameterNames = Set(member.genericParameters.map(\.name))
-        return member.type?.erasingNames { name in
-            parameterNames.contains(name) || isShadowed(name, in: declaration)
-        }
+        member.type?.erasingNames { isShadowed($0, in: member, of: declaration) }
+    }
+
+    private func isShadowed(_ name: String, in member: Member, of owner: TypeDeclaration?) -> Bool {
+        member.genericParameters.contains { $0.name == name } || owner.map { isShadowed(name, in: $0) } ?? false
     }
 
     private func isShadowed(_ name: String, in declaration: TypeDeclaration) -> Bool {

@@ -152,17 +152,17 @@ extension CodeArtifact {
     public func resolvingCallSiteReceivers() -> CodeArtifact {
         let resolver = CallSiteReceiverResolver(index: ArtifactIndex(types: types))
 
-        func resolvingCallSites(_ sites: [CallSite], owningTypeID: String?) -> [CallSite] {
-            sites.map { site in
+        func resolvingCallSites(of member: Member, owningTypeID: String?) -> [CallSite] {
+            member.callSites.map { site in
                 var copy = site
-                copy.receiver = resolver.resolved(site.receiver, owningTypeID: owningTypeID)
+                copy.receiver = resolver.resolved(site.receiver, in: member, owningTypeID: owningTypeID)
                 return copy
             }
         }
         func resolvingMembers(_ members: [Member], owningTypeID: String?) -> [Member] {
             members.map { member in
                 var copy = member
-                copy.callSites = resolvingCallSites(member.callSites, owningTypeID: owningTypeID)
+                copy.callSites = resolvingCallSites(of: member, owningTypeID: owningTypeID)
                 return copy
             }
         }

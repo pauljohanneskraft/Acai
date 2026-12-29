@@ -70,7 +70,7 @@ struct CrossFileReceiverTests {
     """
 
     private func callees(ofBody body: String, isAccessor: Bool) -> [String] {
-        let worker = """
+        callees(ofRunIn: """
         struct Worker {
             let loader: any Loading
             let cache: Caching
@@ -80,13 +80,16 @@ struct CrossFileReceiverTests {
                 \(body)
             }
         }
-        """
+        """)
+    }
+
+    private func callees(ofRunIn worker: String) -> [String] {
         let artifact = SwiftCodeParser().parse(source: Self.declarations, fileName: "Store.swift")
             .merging(with: SwiftCodeParser().parse(source: worker, fileName: "Worker.swift"))
             .resolvingExtensions()
             .resolvingCallSiteReceivers()
         return CallGraphBuilder().build(from: artifact).edges
-            .filter { $0.from.contains("Worker.run") && $0.to.contains("describe") }
+            .filter { $0.from.contains(".run") && $0.to.contains("describe") }
             .map(\.to)
     }
 
@@ -139,6 +142,19 @@ struct CrossFileReceiverTests {
     ], [false, true])
     func unprovenReceiverIsNoEdge(body: String, isAccessor: Bool) {
         #expect(callees(ofBody: body, isAccessor: isAccessor).isEmpty)
+    }
+
+    @Test(arguments: [
+        "struct Worker<Store: Holding> { let store: Store; func run() { store.items.forEach { $0.describe() } } }",
+        "struct Worker { let store: Store; func run() { store.items.forEach { $0.describe() } }; struct Store {} }",
+        "struct Worker { let store: Store; typealias Store = Box; func run() { store.items.map { $0.describe() } } }",
+        "protocol Worker { associatedtype Store; var store: Store { get } }"
+            + "; extension Worker { func run() { store.items.forEach { $0.describe() } } }",
+        "struct Worker { func run<Store: Holding>(store: Store) { store.items.forEach { $0.describe() } } }",
+        "struct Worker { struct Store {}; struct Inner { func run() { Store().load().forEach { $0.describe() } } } }"
+    ])
+    func typeNameOfTheCallersOwnScopeIsNoProjectType(worker: String) {
+        #expect(callees(ofRunIn: worker).isEmpty)
     }
 
     @Test func tupleElementsKeepTheirPositions() {
