@@ -11,6 +11,7 @@ struct CallSiteAccumulator {
     /// An array's element is a receiver only through an iteration closure's parameter.
     var arrayElementPropertyMap: [String: ArrayElementType] = [:]
     var bindings = LocalBindings()
+    var enclosingTypeName: String?
 
     var receiverMap: [String: String] {
         bindings.receiverTypes(over: propertyMap)

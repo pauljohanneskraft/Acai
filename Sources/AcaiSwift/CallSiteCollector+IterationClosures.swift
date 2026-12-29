@@ -8,7 +8,7 @@ extension CallSiteCollector {
     }
 
     /// Sequence methods answering with the element type they were called on.
-    private var elementPreservingMethodNames: Set<String> {
+    var elementPreservingMethodNames: Set<String> {
         ["filter", "sorted", "reversed", "shuffled", "dropFirst", "dropLast", "prefix", "suffix"]
     }
 
@@ -28,8 +28,8 @@ extension CallSiteCollector {
         switch resolution {
         case .known(let type, _):
             return (iteration.parameterName, .concrete(type.name))
-        case .ownProperty(let propertyName):
-            return (iteration.parameterName, .deferred(.ownPropertyElement(propertyName: propertyName)))
+        case .deferred(let chain, _):
+            return (iteration.parameterName, .deferred(.memberChain(chain.appending(.element))))
         }
     }
 
@@ -58,6 +58,17 @@ extension CallSiteCollector {
     }
 
     func elementResolution(of expr: ExprSyntax, in scope: BindingScope) -> ArrayElementResolution? {
+        if let wrapped = wrappedValue(in: expr) {
+            let resolution = elementResolution(of: wrapped.value, in: scope)
+            switch wrapped.wrapping {
+            case .transparent:
+                return resolution
+            case .coalesced:
+                return resolution?.coalesced
+            case .optionalTry:
+                return resolution?.chained
+            }
+        }
         if let chained = expr.as(OptionalChainingExprSyntax.self) {
             return elementResolution(of: chained.expression, in: scope)?.chained
         }
@@ -65,7 +76,7 @@ extension CallSiteCollector {
             return elementResolution(of: forced.expression, in: scope)?.unwrapped
         }
         if let name = bareLowercaseIdentifier(expr) {
-            return bindingElementResolution(named: name, in: scope)
+            return bindingElementResolution(of: expr, named: name, in: scope)
         }
         if let memberAccess = expr.as(MemberAccessExprSyntax.self) {
             return memberAccessElementResolution(memberAccess, in: scope)
@@ -91,12 +102,20 @@ extension CallSiteCollector {
         return ArrayElementType(name: name)
     }
 
-    private func bindingElementResolution(named name: String, in scope: BindingScope) -> ArrayElementResolution? {
+    private func bindingElementResolution(
+        of expr: ExprSyntax, named name: String, in scope: BindingScope
+    ) -> ArrayElementResolution? {
         if let elementType = scope.elementType(ofBinding: name) {
             return .known(elementType, isChained: false)
         }
-        guard !name.hasPrefix("$"), scope.enclosingTypeName != nil, scope.bindings[name] == nil else { return nil }
-        return .ownProperty(name)
+        if case .deferredElements(let chain) = scope.bindings[name] {
+            return .deferred(chain, isChained: false)
+        }
+        return deferredResolution(of: expr, in: scope)
+    }
+
+    private func deferredResolution(of expr: ExprSyntax, in scope: BindingScope) -> ArrayElementResolution? {
+        memberChain(of: expr, in: scope).map { .deferred($0, isChained: isOptionallyChained(expr)) }
     }
 
     /// `self.specs`, and `specs.lazy` — the one element-preserving hop spelled as a property.
@@ -108,7 +127,9 @@ extension CallSiteCollector {
         if hop == "lazy" {
             return elementResolution(of: base, in: scope)?.asSequence
         }
-        guard isSelfReference(base), let elementType = scope.propertyElementTypes[hop] else { return nil }
+        guard isSelfReference(base), let elementType = scope.propertyElementTypes[hop] else {
+            return deferredResolution(of: ExprSyntax(memberAccess), in: scope)
+        }
         return .known(elementType, isChained: false)
     }
 
@@ -116,18 +137,14 @@ extension CallSiteCollector {
         _ call: FunctionCallExprSyntax, in scope: BindingScope
     ) -> ArrayElementResolution? {
         let callee = unwrappedCallee(call.calledExpression)
-        if let declRef = callee.as(DeclReferenceExprSyntax.self) {
-            return scope.methodReturns.elements[declRef.baseName.text].map { .known($0, isChained: false) }
-        }
-        guard let memberAccess = callee.as(MemberAccessExprSyntax.self), let base = memberAccess.base else {
-            return nil
-        }
-        let name = memberAccess.declName.baseName.text
-        if elementPreservingMethodNames.contains(name) {
+        if let memberAccess = callee.as(MemberAccessExprSyntax.self), let base = memberAccess.base,
+           elementPreservingMethodNames.contains(memberAccess.declName.baseName.text) {
             return elementResolution(of: base, in: scope)?.asSequence
         }
-        guard isSelfReference(base) else { return nil }
-        return scope.methodReturns.elements[name].map { .known($0, isChained: false) }
+        if let elementType = calleeMethodName(call).flatMap({ scope.methodReturns.elements[$0] }) {
+            return .known(elementType, isChained: false)
+        }
+        return deferredResolution(of: ExprSyntax(call), in: scope)
     }
 
     private func isSelfReference(_ expr: ExprSyntax) -> Bool {

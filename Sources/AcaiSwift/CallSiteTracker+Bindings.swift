@@ -15,13 +15,13 @@ extension CallSiteTracker {
         return bindings
     }
 
-    func bindingScope(enclosingTypeName: String? = nil) -> BindingScope {
+    func bindingScope() -> BindingScope {
         BindingScope(
             propertyTypes: callSiteState.propertyMap,
             propertyElementTypes: callSiteState.arrayElementPropertyMap,
             bindings: callSiteState.bindings,
             methodReturns: currentMethodReturns,
-            enclosingTypeName: enclosingTypeName)
+            enclosingTypeName: callSiteState.enclosingTypeName)
     }
 
     func enterBlock(_ block: CodeBlockSyntax) {

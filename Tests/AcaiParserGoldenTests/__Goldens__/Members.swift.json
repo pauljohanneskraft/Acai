@@ -24,7 +24,7 @@
       "target" : "Error"
     }
   ],
-  "schemaVersion" : 4,
+  "schemaVersion" : 5,
   "types" : [
     {
       "accessLevel" : "internal",
@@ -1470,20 +1470,6 @@
               "receiver" : {
                 "type" : {
                   "_0" : "Array"
-                }
-              }
-            },
-            {
-              "location" : {
-                "column" : 51,
-                "endLine" : 91,
-                "filePath" : "Members.swift",
-                "line" : 91
-              },
-              "methodName" : "total",
-              "receiver" : {
-                "selfDispatch" : {
-
                 }
               }
             }

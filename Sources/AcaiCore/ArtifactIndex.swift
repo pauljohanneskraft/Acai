@@ -34,6 +34,14 @@ public struct ArtifactIndex: Sendable {
         identity.resolvedID(for: name).flatMap { type(id: $0.value) }
     }
 
+    func nestedTypes(ofID ownerID: String) -> [TypeDeclaration] {
+        nestedOffsetsByOwnerID[ownerID, default: []].map { types[$0] }
+    }
+
+    func enclosingType(of type: TypeDeclaration) -> TypeDeclaration? {
+        type.id.lastIndex(of: ".").flatMap { self.type(id: String(type.id[..<$0])) }
+    }
+
     /// In another module than `owner`'s: a type nested in `owner` or its supertypes, else a top-level one there.
     func canonicalName(
         for name: String, writtenAt location: SourceLocation?, in owner: TypeDeclaration, modules: ModuleMap
@@ -69,7 +77,7 @@ public struct ArtifactIndex: Sendable {
     }
 
     private func nestedID(named name: String, directlyIn ownerID: String, visibleFrom scope: TypeIDScope) -> String? {
-        let visible = nestedOffsetsByOwnerID[ownerID, default: []].map { types[$0] }
+        let visible = nestedTypes(ofID: ownerID)
             .filter { $0.name == name && $0.isVisible(from: scope) }
         return visible.soleID
     }

@@ -161,7 +161,7 @@ private struct CallGraphAccumulator {
             return freeFunctionTargets(site: site)
         case .free:
             return freeFunctionTargets(site: site)
-        case .unknown, .unresolvedTypeName, .propertyChain, .ownProperty, .ownPropertyElement, .ownMethodReturn:
+        case .unknown, .unresolvedTypeName, .propertyChain, .ownProperty, .ownMethodReturn, .memberChain:
             // `CodeArtifact.resolvingCallSiteReceivers()` already promoted whatever it could to
             // `.type`; anything still deferred here is genuinely unresolvable.
             return []

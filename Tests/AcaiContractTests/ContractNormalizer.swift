@@ -219,12 +219,29 @@ struct ContractNormalizer {
             return ([simpleName(head)] + hops + [site.methodName]).joined(separator: ".")
         case .ownProperty(let property, let hops):
             return (["self", property] + hops + [site.methodName]).joined(separator: ".")
-        case .ownPropertyElement(let property):
-            return "self.\(property)[].\(site.methodName)"
         case .ownMethodReturn(let method, let hops):
             return (["self", "\(method)()"] + hops + [site.methodName]).joined(separator: ".")
+        case .memberChain(let chain):
+            return "\(description(of: chain)).\(site.methodName)"
         case .unknown:
             return "?.\(site.methodName)"
+        }
+    }
+
+    private func description(of chain: MemberChain) -> String {
+        chain.steps.reduce(chain.rootTypeName.map(simpleName) ?? "self") { path, step in
+            switch step {
+            case .property(let name):
+                return "\(path).\(name)"
+            case .call(let name):
+                return "\(path).\(name)()"
+            case .tupleElement(let position):
+                return "\(path).\(position)"
+            case .element:
+                return "\(path)[]"
+            case .unwrapped:
+                return path
+            }
         }
     }
 

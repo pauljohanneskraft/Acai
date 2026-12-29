@@ -144,9 +144,7 @@ extension CodeArtifact {
 
     // MARK: - Deferred call-site receiver resolution (cross-file + multi-hop)
 
-    /// Resolves deferred call-site receivers — `.unresolvedTypeName` (a capitalised receiver not found
-    /// in-file) and `.propertyChain` (a multi-hop property access whose middle hop wasn't resolvable
-    /// in-file) — against the fully-merged project type graph, promoting either to `.type` when unambiguous.
+    /// Promotes each deferred call-site receiver to `.type` where the merged project proves it.
     ///
     /// Unlike the rest of `enriched(using:)` (run per-language-group before the final merge), this needs
     /// every file project-wide, so `AnalysisService.analyzeProject` calls it once after all specs are
@@ -154,17 +152,17 @@ extension CodeArtifact {
     public func resolvingCallSiteReceivers() -> CodeArtifact {
         let resolver = CallSiteReceiverResolver(index: ArtifactIndex(types: types))
 
-        func resolvingCallSites(_ sites: [CallSite], owningTypeID: String?) -> [CallSite] {
-            sites.map { site in
+        func resolvingCallSites(of member: Member, owningTypeID: String?) -> [CallSite] {
+            member.callSites.map { site in
                 var copy = site
-                copy.receiver = resolver.resolved(site.receiver, owningTypeID: owningTypeID)
+                copy.receiver = resolver.resolved(site.receiver, in: member, owningTypeID: owningTypeID)
                 return copy
             }
         }
         func resolvingMembers(_ members: [Member], owningTypeID: String?) -> [Member] {
             members.map { member in
                 var copy = member
-                copy.callSites = resolvingCallSites(member.callSites, owningTypeID: owningTypeID)
+                copy.callSites = resolvingCallSites(of: member, owningTypeID: owningTypeID)
                 return copy
             }
         }
@@ -190,92 +188,6 @@ extension CodeArtifact {
     /// cleared). Ids are already fully qualified, so they remain unique.
     public func flattened() -> [TypeDeclaration] {
         types.flattenedTree(counting: nil)
-    }
-}
-
-/// Resolves a call site's deferred receiver (`.unresolvedTypeName`/`.propertyChain`) against the
-/// fully-merged project type graph. Instantiated once per `resolvingCallSiteReceivers()` call.
-private struct CallSiteReceiverResolver {
-    let index: ArtifactIndex
-
-    /// The receiver unchanged, or promoted to `.type` when it now resolves unambiguously against the
-    /// full project; never guesses across an ambiguous or absent match. `owningTypeID` is needed only
-    /// to resolve `.ownProperty` against the call site's own type (`nil` for a freestanding function).
-    func resolved(_ receiver: CallReceiver, owningTypeID: String?) -> CallReceiver {
-        switch receiver {
-        case .unresolvedTypeName(let name):
-            return resolvedUnresolvedTypeName(name, orElse: receiver)
-        case .propertyChain(let headTypeName, let hops):
-            guard let finalTypeName = walkChain(headTypeName: headTypeName, hops: hops) else { return receiver }
-            return .type(finalTypeName)
-        case .ownProperty(let propertyName, let remainingHops):
-            return resolvedOwnProperty(
-                propertyName, remainingHops: remainingHops, owningTypeID: owningTypeID, orElse: receiver)
-        case .ownPropertyElement(let propertyName):
-            return resolvedOwnPropertyElement(propertyName, owningTypeID: owningTypeID, orElse: receiver)
-        case .ownMethodReturn(let methodName, let remainingHops):
-            return resolvedOwnMethodReturn(
-                methodName, remainingHops: remainingHops, owningTypeID: owningTypeID, orElse: receiver)
-        case .selfDispatch, .type, .free, .unknown:
-            return receiver
-        }
-    }
-
-    /// `name` may be simple or a dotted qualified path (e.g. `Outer.Inner.method()`); either way `.type`
-    /// requires the simple name, so the resolved declaration's own `.name` is used instead of echoing
-    /// `name` back unchanged.
-    private func resolvedUnresolvedTypeName(_ name: String, orElse receiver: CallReceiver) -> CallReceiver {
-        guard let type = index.type(named: name) else { return receiver }
-        return .type(type.name)
-    }
-
-    private func resolvedOwnProperty(
-        _ propertyName: String, remainingHops: [String], owningTypeID: String?, orElse receiver: CallReceiver
-    ) -> CallReceiver {
-        guard let owningTypeID, let owningType = index.type(id: owningTypeID),
-              let property = owningType.members.first(where: { $0.kind == .property && $0.name == propertyName }),
-              let propertyType = property.type?.name,
-              let finalTypeName = walkChain(headTypeName: propertyType, hops: remainingHops)
-        else { return receiver }
-        return .type(finalTypeName)
-    }
-
-    private func resolvedOwnPropertyElement(
-        _ propertyName: String, owningTypeID: String?, orElse receiver: CallReceiver
-    ) -> CallReceiver {
-        guard let owningTypeID, let owningType = index.type(id: owningTypeID),
-              let property = owningType.members.first(where: { $0.kind == .property && $0.name == propertyName }),
-              let type = property.type, type.isArray, let elementName = type.genericArguments.first?.name,
-              index.type(named: elementName) != nil
-        else { return receiver }
-        return .type(elementName)
-    }
-
-    private func resolvedOwnMethodReturn(
-        _ methodName: String, remainingHops: [String], owningTypeID: String?, orElse receiver: CallReceiver
-    ) -> CallReceiver {
-        guard let owningTypeID, let owningType = index.type(id: owningTypeID),
-              let method = owningType.members.first(where: { $0.kind == .method && $0.name == methodName }),
-              let returnTypeName = method.type?.name,
-              let finalTypeName = walkChain(headTypeName: returnTypeName, hops: remainingHops)
-        else { return receiver }
-        return .type(finalTypeName)
-    }
-
-    /// Walks `hops` from `headTypeName`'s declared properties, resolving each hop's property type
-    /// through the project type graph. Returns the final type name only if every hop resolves
-    /// unambiguously; otherwise returns `nil` rather than guessing.
-    private func walkChain(headTypeName: String, hops: [String]) -> String? {
-        var currentTypeName = headTypeName
-        for hop in hops {
-            guard let currentType = index.type(named: currentTypeName),
-                  let property = currentType.members.first(where: { $0.kind == .property && $0.name == hop }),
-                  let nextTypeName = property.type?.name
-            else { return nil }
-            currentTypeName = nextTypeName
-        }
-        guard index.type(named: currentTypeName) != nil else { return nil }
-        return currentTypeName
     }
 }
 

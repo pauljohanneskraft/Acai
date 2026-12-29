@@ -32,6 +32,15 @@ final class CallSiteTracker {
         self.sourceLocations = sourceLocations
     }
 
+    /// Tracks one property body of `enclosing`'s innermost type.
+    private init(body context: CallSiteAccumulator, of enclosing: CallSiteTracker) {
+        callSites = enclosing.callSites
+        sourceLocations = enclosing.sourceLocations
+        methodReturnsStack = [enclosing.currentMethodReturns]
+        methodNameMapStack = [enclosing.currentMethodNames]
+        callSiteState = context
+    }
+
     var currentMethodReturns: OwnMethodReturns { methodReturnsStack.last ?? OwnMethodReturns() }
     var currentMethodNames: Set<String> { methodNameMapStack.last ?? [] }
 
@@ -55,13 +64,15 @@ final class CallSiteTracker {
 
     func resetCallSiteState(
         propertyMap: [String: String], arrayElementPropertyMap: [String: ArrayElementType],
-        parameterClause: FunctionParameterClauseSyntax, fieldReadScope: FieldReadScope
+        parameterClause: FunctionParameterClauseSyntax, fieldReadScope: FieldReadScope,
+        enclosingTypeName: String?
     ) {
         callSiteState = CallSiteAccumulator(
             fieldReadScope: fieldReadScope,
             propertyMap: propertyMap,
             arrayElementPropertyMap: arrayElementPropertyMap,
-            bindings: LocalBindings(parameterBindings(from: parameterClause))
+            bindings: LocalBindings(parameterBindings(from: parameterClause)),
+            enclosingTypeName: enclosingTypeName
         )
     }
 
@@ -96,17 +107,15 @@ final class CallSiteTracker {
         callSiteState.bindings.bind(names, to: .unproven)
     }
 
-    func enterNestedFunction(parameterClause: FunctionParameterClauseSyntax) {
-        callSiteState.bindings.enterScope()
-        for (name, origin) in parameterBindings(from: parameterClause) {
-            callSiteState.bindings.bind(name, to: origin)
-        }
+    func enterNestedFunction(_ function: FunctionDeclSyntax) {
+        enterScope()
+        bindUnproven(Set(function.genericParameterClause?.parameters.map(\.name.text) ?? []))
+        callSiteState.bindings.bind(parameterBindings(from: function.signature.parameterClause))
     }
 
     /// The parameter's element type is resolved against the scope around the closure.
-    func enterClosure(_ closure: ClosureExprSyntax, enclosingTypeName: String?) {
-        let iterationParameter = callSites.iterationParameterBinding(
-            of: closure, in: bindingScope(enclosingTypeName: enclosingTypeName))
+    func enterClosure(_ closure: ClosureExprSyntax) {
+        let iterationParameter = callSites.iterationParameterBinding(of: closure, in: bindingScope())
         callSiteState.bindings.enterScope()
         callSiteState.bindings.bind(callSites.parameterNames(of: closure), to: .unproven)
         if let iterationParameter {
@@ -117,11 +126,7 @@ final class CallSiteTracker {
     /// A name isn't in scope inside its own initializer.
     func endLocalBindings(_ bindings: PatternBindingListSyntax) {
         for binding in bindings {
-            let origin = callSites.localBinding(from: binding, in: bindingScope())
-            callSiteState.bindings.bind(DeclaredNames(in: binding.pattern).names, to: .unproven)
-            if let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
-                callSiteState.bindings.bind(name, to: origin ?? .unproven)
-            }
+            callSiteState.bindings.bind(callSites.localBindings(from: binding, in: bindingScope()))
         }
     }
 
@@ -130,11 +135,7 @@ final class CallSiteTracker {
     }
 
     func endConditionBinding(_ node: OptionalBindingConditionSyntax) {
-        let origin = callSites.localBinding(from: node, in: bindingScope())
-        callSiteState.bindings.bind(DeclaredNames(in: node.pattern).names, to: .unproven)
-        if let name = node.pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
-            callSiteState.bindings.bind(name, to: origin ?? .unproven)
-        }
+        callSiteState.bindings.bind(callSites.localBindings(from: node, in: bindingScope()))
     }
 
     // MARK: - Top-level (script-style) call collection
@@ -153,19 +154,18 @@ final class CallSiteTracker {
     /// declaration, so a method reached only from a computed property (a SwiftUI `body`, a derived
     /// value) is not mistaken for dead code, and the property joins its fields' cohesion cluster.
     func accessorAnalysis(
-        from node: VariableDeclSyntax, propertyMap: [String: String], enclosingTypeName: String?,
-        isExtension: Bool
+        from node: VariableDeclSyntax, in context: CallSiteAccumulator, isExtension: Bool
     ) -> PropertyBodyAnalysis {
         var analysis = PropertyBodyAnalysis()
         for binding in node.bindings {
             guard let accessor = binding.accessorBlock else { continue }
-            let readScope = fieldReadScope(propertyMap: propertyMap, declaredIn: accessor, isExtension: isExtension)
-            let walker = propertyCallSiteWalker(
-                propertyMap: propertyMap, enclosingTypeName: enclosingTypeName, fieldReadScope: readScope)
-            walker.walk(accessor)
-            analysis.callSites.append(contentsOf: walker.collected)
-            analysis.fieldReads.append(contentsOf: walker.fieldReads)
-            analysis.deferredFieldReads.append(contentsOf: walker.deferredFieldReads)
+            var context = context
+            context.fieldReadScope = fieldReadScope(
+                propertyMap: context.propertyMap, declaredIn: accessor, isExtension: isExtension)
+            let body = bodyAnalysis(of: accessor, in: context)
+            analysis.callSites.append(contentsOf: body.callSites)
+            analysis.fieldReads.append(contentsOf: body.fieldReads)
+            analysis.deferredFieldReads.append(contentsOf: body.deferredFieldReads)
         }
         return analysis
     }
@@ -173,40 +173,27 @@ final class CallSiteTracker {
     /// The initializer-expression analogue of `accessorCallSites` (`static let light = make(isDark:
     /// false)`), which only walks computed accessor bodies. Without this, a call made only from a
     /// stored property's initializer is invisible to the call graph.
-    func initializerCallSites(
-        from node: VariableDeclSyntax, propertyMap: [String: String], enclosingTypeName: String?
-    ) -> [CallSite] {
-        var sites: [CallSite] = []
-        for binding in node.bindings {
-            guard let value = binding.initializer?.value else { continue }
-            let walker = propertyCallSiteWalker(
-                propertyMap: propertyMap, enclosingTypeName: enclosingTypeName)
-            walker.walk(value)
-            sites.append(contentsOf: walker.collected)
-        }
-        return sites
+    func initializerCallSites(from node: VariableDeclSyntax, in context: CallSiteAccumulator) -> [CallSite] {
+        node.bindings.compactMap { $0.initializer?.value }.flatMap { bodyAnalysis(of: $0, in: context).callSites }
     }
 
-    private func propertyCallSiteWalker(
-        propertyMap: [String: String], enclosingTypeName: String?, fieldReadScope: FieldReadScope? = nil
-    ) -> AccessorCallSiteWalker {
-        AccessorCallSiteWalker(
-            collector: callSites, propertyMap: propertyMap, enclosingTypeName: enclosingTypeName,
-            methodReturnTypes: currentMethodReturns.scalar, methodNames: currentMethodNames,
-            fieldReadScope: fieldReadScope)
+    private func bodyAnalysis(of body: some SyntaxProtocol, in context: CallSiteAccumulator) -> PropertyBodyAnalysis {
+        let walker = AccessorCallSiteWalker(scope: CallSiteTracker(body: context, of: self))
+        walker.walk(body)
+        return walker.analysis
     }
 
     // MARK: - Call-Site, Assignment & Field-Read Recording
 
     func recordCallSite(
         from node: FunctionCallExprSyntax, scope: CallSiteScope,
-        enclosingTypeName: String?, topLevelGlobalPropertyMap: @autoclosure () -> [String: String]
+        topLevelGlobalPropertyMap: @autoclosure () -> [String: String]
     ) {
         switch scope {
         case .functionBody:
             // Bindings stay out of field-read detection, so they're laid over the properties only here.
             if let site = callSites.callSite(
-                from: node, propertyMap: callSiteState.receiverMap, enclosingTypeName: enclosingTypeName,
+                from: node, propertyMap: callSiteState.receiverMap, enclosingTypeName: callSiteState.enclosingTypeName,
                 knownLocalNames: callSiteState.bindings.names) ?? callSites.deferredCallSite(
                     from: node, localReceiverOriginMap: callSiteState.bindings.deferredOrigins) {
                 callSiteState.pendingCallSites.append(site)
@@ -230,12 +217,12 @@ final class CallSiteTracker {
     /// or is dropped.
     func recordSubscriptCallSite(
         from node: SubscriptCallExprSyntax, scope: CallSiteScope,
-        enclosingTypeName: String?, topLevelGlobalPropertyMap: @autoclosure () -> [String: String]
+        topLevelGlobalPropertyMap: @autoclosure () -> [String: String]
     ) {
         switch scope {
         case .functionBody:
             if let site = callSites.subscriptCallSite(
-                from: node, propertyMap: callSiteState.receiverMap, enclosingTypeName: enclosingTypeName,
+                from: node, propertyMap: callSiteState.receiverMap, enclosingTypeName: callSiteState.enclosingTypeName,
                 knownLocalNames: callSiteState.bindings.names) {
                 callSiteState.pendingCallSites.append(site)
             }
@@ -267,7 +254,7 @@ final class CallSiteTracker {
 
     func recordFieldReadAndMethodReference(from node: DeclReferenceExprSyntax) {
         record(callSites.fieldRead(from: node, in: callSiteState.fieldReadScope))
-        if callSites.isBareReferenceUse(node),
+        if callSiteState.bindings[node.baseName.text] == nil, callSites.isBareReferenceUse(node),
            let site = callSites.methodReference(
             from: node, propertyMap: callSiteState.propertyMap, methodNames: currentMethodNames) {
             callSiteState.pendingCallSites.append(site)
