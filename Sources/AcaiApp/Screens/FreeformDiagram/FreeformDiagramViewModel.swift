@@ -127,10 +127,13 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
 
     // MARK: - Node CRUD
 
-    func addNode(kind: FreeformDiagramNodeKind, name: String, at position: CGPoint) {
+    @discardableResult
+    func addNode(kind: FreeformDiagramNodeKind, name: String, at position: CGPoint) -> String {
         recordUndo()
-        nodes.append(makeNode(kind: kind, name: name, at: position))
+        let node = makeNode(kind: kind, name: name, at: position)
+        nodes.append(node)
         save()
+        return node.id
     }
 
     private func makeNode(
@@ -289,12 +292,39 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     /// The next canvas tap commits the node here — see `commitPlacement(at:)`.
     @Published private(set) var pendingPlacement: FreeformDiagramNodeKind?
 
+    /// `.place` shows `FreeformBottomToolbar`'s catalog strip above the compact bottom bar.
+    enum BottomBarMode: Hashable { case select, place }
+    @Published var bottomBarMode: BottomBarMode = .select {
+        didSet {
+            if bottomBarMode == .select { cancelPlacement() }
+        }
+    }
+
+    /// Whether the pending placement came from the bottom bar's one-shot Note button.
+    private var isAddingNote = false
+    /// A just-placed note whose text field takes the keyboard once the inspector shows it.
+    @Published private(set) var noteAwaitingTextFocus: String?
+
     func beginPlacement(kind: FreeformDiagramNodeKind) {
+        isAddingNote = false
         pendingPlacement = kind
+    }
+
+    func beginAddingNote() {
+        beginPlacement(kind: .note)
+        isAddingNote = true
+        bottomBarMode = .place
     }
 
     func cancelPlacement() {
         pendingPlacement = nil
+        guard isAddingNote else { return }
+        isAddingNote = false
+        bottomBarMode = .select
+    }
+
+    func noteTextDidTakeFocus() {
+        noteAwaitingTextFocus = nil
     }
 
     /// The node the next placement tap would insert, for previewing it under the pointer or pencil.
@@ -307,8 +337,13 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     @discardableResult
     func commitPlacement(at position: CGPoint) -> Bool {
         guard let kind = pendingPlacement else { return false }
-        pendingPlacement = nil
-        addNode(kind: kind, name: kind.defaultNodeName, at: position)
+        let opensNoteText = isAddingNote
+        cancelPlacement()
+        let nodeID = addNode(kind: kind, name: kind.defaultNodeName, at: position)
+        if opensNoteText {
+            selectNode(nodeID, extending: false)
+            noteAwaitingTextFocus = nodeID
+        }
         return true
     }
 
@@ -348,38 +383,6 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
         diagram.canvasScale = Double(scale)
         diagram.canvasOffsetX = Double(offset.x)
         diagram.canvasOffsetY = Double(offset.y)
-        browserModel?.freeforms.update(diagramID: diagramID, diagram: diagram)
-    }
-
-    // MARK: - Checkpoints
-
-    /// The diagram's saved checkpoints, newest first.
-    var checkpoints: [FreeformDiagram.Checkpoint] {
-        guard let diagramID else { return [] }
-        return (browserModel?.freeformDiagram(for: diagramID)?.checkpoints ?? []).reversed()
-    }
-
-    func saveCheckpoint(named name: String) {
-        guard let diagramID, var diagram = browserModel?.freeformDiagram(for: diagramID) else { return }
-        diagram.nodes = nodes
-        diagram.edges = edges
-        diagram.saveCheckpoint(named: name)
-        browserModel?.freeforms.update(diagramID: diagramID, diagram: diagram)
-    }
-
-    /// One undoable step.
-    func restoreCheckpoint(_ checkpointID: FreeformDiagram.Checkpoint.ID) {
-        guard let diagramID, var diagram = browserModel?.freeformDiagram(for: diagramID) else { return }
-        recordUndo()
-        diagram.restoreCheckpoint(checkpointID)
-        nodes = diagram.nodes
-        edges = diagram.edges
-        browserModel?.freeforms.update(diagramID: diagramID, diagram: diagram)
-    }
-
-    func deleteCheckpoint(_ checkpointID: FreeformDiagram.Checkpoint.ID) {
-        guard let diagramID, var diagram = browserModel?.freeformDiagram(for: diagramID) else { return }
-        diagram.deleteCheckpoint(checkpointID)
         browserModel?.freeforms.update(diagramID: diagramID, diagram: diagram)
     }
 

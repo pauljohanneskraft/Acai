@@ -98,7 +98,7 @@ extension FreeformDiagramView {
         Dictionary(viewModel.nodes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     }
 
-    private func showDetails(forNode id: String) {
+    func showDetails(forNode id: String) {
         viewModel.selectNode(id, extending: false)
         sidebarTab = .inspector
         showSidebar = true
