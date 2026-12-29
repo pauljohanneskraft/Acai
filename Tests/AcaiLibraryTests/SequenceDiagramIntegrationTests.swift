@@ -3,6 +3,7 @@ import Testing
 import AcaiCore
 import AcaiDiagram
 @testable import AcaiLibrary
+import AcaiTestSupport
 
 /// End-to-end sequence-diagram generation over a real parse of a real directory: `AnalysisService`
 /// discovers and parses `Fixtures/SequenceIntegration`, then call graphs are traced from real entry
@@ -21,9 +22,7 @@ struct SequenceDiagramIntegrationTests {
     /// artifact or the same rethrown failure, so every test fails with the *original* error instead
     /// of confusing empty-artifact asserts.
     private static let analysisTask = Task { () throws -> CodeArtifact in
-        let fixture = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .appendingPathComponent("Fixtures")
+        let fixture = RepositoryPaths().fixtures(for: "AcaiLibraryTests")
             .appendingPathComponent("SequenceIntegration")
         return try await AnalysisService.standard.analyzeProject(at: fixture, allowedLanguages: [])
     }

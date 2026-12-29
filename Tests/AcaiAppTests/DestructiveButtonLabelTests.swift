@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import AcaiApp
+import AcaiTestSupport
 
 /// Reads source rather than a rendered view: these buttons live in forms the render snapshots cannot resolve.
 @Suite("Destructive button labels", .timeLimit(.minutes(1)))
@@ -10,11 +11,7 @@ struct DestructiveButtonLabelTests {
 
     private static let maximumDeclarationLines = 40
 
-    private let sourceRoot = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .appendingPathComponent("Sources/AcaiApp")
+    private let sourceRoot = RepositoryPaths().root.appendingPathComponent("Sources/AcaiApp")
 
     @Test("Every destructive button states its action, not just an icon")
     func destructiveButtonsCarryATitle() throws {

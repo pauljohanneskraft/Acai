@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import AcaiCore
 @testable import AcaiApp
+import AcaiTestSupport
 
 /// Not run by default (`ACAI_RECORD_FIXTURE_ARTIFACTS` gates it) — regenerates the pre-baked
 /// `CodeArtifact` JSON fixtures `CompareGitRevisionTests` and friends decode via
@@ -11,16 +12,12 @@ import AcaiCore
 @Suite("Fixture CodeArtifact generation (record mode)", .timeLimit(.minutes(1)))
 struct FixtureArtifactGeneratorTests {
     private var sampleSwiftPackageDirectory: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
+        RepositoryPaths().root
             .appendingPathComponent("App/AcaiUITests/Fixtures/seeded/SampleSwiftPackage")
     }
 
     private var artifactsDirectory: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
+        RepositoryPaths().root
             .appendingPathComponent("App/AcaiUITests/Fixtures/seeded/artifacts")
     }
 

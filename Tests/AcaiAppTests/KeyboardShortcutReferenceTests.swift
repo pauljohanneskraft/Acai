@@ -1,14 +1,11 @@
 import Foundation
 import Testing
 @testable import AcaiApp
+import AcaiTestSupport
 
 @Suite("Keyboard Shortcut Reference", .timeLimit(.minutes(1)))
 struct KeyboardShortcutReferenceTests {
-    private let sourceRoot = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .appendingPathComponent("Sources/AcaiApp")
+    private let sourceRoot = RepositoryPaths().root.appendingPathComponent("Sources/AcaiApp")
 
     private var allShortcuts: [KeyboardShortcutReference] {
         KeyboardShortcutReference.allGroups.flatMap(\.shortcuts)

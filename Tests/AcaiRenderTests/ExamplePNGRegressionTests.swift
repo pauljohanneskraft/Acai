@@ -6,6 +6,7 @@ import AcaiPNGComparison
 import AcaiCore
 import AcaiDiagram
 @testable import AcaiLibrary
+import AcaiTestSupport
 
 /// Path/pipeline conveniences for the proof PNGs committed under `Examples/`. The actual
 /// PNG-comparison math lives in `ExampleGoldenComparator` below, not here.
@@ -18,14 +19,8 @@ import AcaiDiagram
 struct ExamplePNGs {
     static let standard = ExamplePNGs()
 
-    /// `Tests/AcaiRenderTests/<file>.swift` → repo root is three levels up.
-    let repoRoot = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-
     func examples(_ components: String...) -> URL {
-        components.reduce(repoRoot.appendingPathComponent("Examples")) { $0.appendingPathComponent($1) }
+        components.reduce(RepositoryPaths().examples) { $0.appendingPathComponent($1) }
     }
 
     private struct CacheKey: Hashable {
