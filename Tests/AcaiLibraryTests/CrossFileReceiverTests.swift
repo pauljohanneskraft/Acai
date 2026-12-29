@@ -188,7 +188,8 @@ struct CrossFileReceiverTests {
     }
 
     @Test func accessorParameterEndsWithItsAccessor() {
-        let worker = "struct Worker { var run: [Other] { set(ownItems) {} get { ownItems.forEach { $0.describe() } } } }"
+        let worker = "struct Worker { var run: [Other] { set(ownItems) {}"
+            + " get { ownItems.forEach { $0.describe() } } } }"
         #expect(callees(ofRunIn: worker) == ["Item.describe()"])
     }
 
