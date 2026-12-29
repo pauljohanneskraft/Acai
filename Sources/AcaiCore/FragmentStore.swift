@@ -1,11 +1,6 @@
 import Foundation
 
-/// The on-disk store of parsed files shared by the command line, the MCP server and the app.
-///
-/// Three directories make it up: `fragments` holds each file's raw parse, named by a digest of its
-/// content, path, language and the build that parsed it; `projects` holds one ``ProjectIndex`` per
-/// source tree and build; `manifests` holds each named ``StoredAnalysis``. Enriched artifacts are
-/// never stored — they are assembled from the fragments on every read.
+/// The parsed files the command line, the MCP server and the app share; every read enriches them anew.
 public struct FragmentStore: Sendable {
     /// Resolved per access, so a process that sets `ACAI_HOME` after launch still follows it.
     public static var standard: FragmentStore { FragmentStore() }

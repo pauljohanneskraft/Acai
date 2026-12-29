@@ -1,5 +1,4 @@
-/// The compact binary form of a stored fragment: this version byte, a table of every distinct string, then
-/// one value. Object fields carry their coding key, so a field added or dropped reads as in JSON.
+/// A fragment's binary form: a version byte, a table of its distinct strings, then one value with keyed fields.
 enum FragmentFormat {
     static let version: UInt8 = 1
 

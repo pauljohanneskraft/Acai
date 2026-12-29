@@ -55,8 +55,7 @@ struct FragmentEviction {
         }
     }
 
-    /// An index this build can't read, or one emptied by ``FragmentStore/removeProject(sourcePath:)``, is
-    /// dropped with them.
+    /// An unreadable index counts as gone, as does one ``FragmentStore/removeProject(sourcePath:)`` emptied.
     private func forgetMissingSources() -> Bool {
         var forgotten = false
         for url in store.files(in: store.projectsDirectory) {

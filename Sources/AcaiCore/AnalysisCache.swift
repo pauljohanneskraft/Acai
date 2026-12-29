@@ -74,8 +74,7 @@ struct ProjectFragments: Sendable {
             path: relativePath, file: ProjectIndex.File(fingerprint, fragment: digest)))
     }
 
-    /// Writes the index only when the source tree changed, and reports whether it did. Best effort: a failed
-    /// write only costs the next analysis a parse.
+    /// Whether the source tree changed; only then is its index written, on a best-effort basis.
     func save(_ files: [String: [String: ProjectIndex.File]], completeAnalysis: StoredAnalysis?) -> Bool {
         var updated = index
         if let completeAnalysis {

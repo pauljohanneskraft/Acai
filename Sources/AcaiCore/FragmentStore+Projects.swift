@@ -33,8 +33,7 @@ extension FragmentStore {
         return indexes.isEmpty ? .absent : .partial
     }
 
-    /// Empties the source tree's indexes, which the next ``FragmentEviction`` takes as gone. Returns at once;
-    /// the fragments no other source tree or named analysis holds go in the background.
+    /// Returns at once; the fragments nothing else holds go in the background, or with the next eviction.
     func removeProject(sourcePath: String) throws {
         let prefix = namePrefix(forSourceAt: sourcePath)
         let indexes = files(in: projectsDirectory).filter { $0.lastPathComponent.hasPrefix(prefix) }
