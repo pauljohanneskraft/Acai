@@ -272,9 +272,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         didSet { rotorPlanCache.invalidate() }
     }
 
-    /// The system text size changed while this diagram was open (or the view is reporting it for the
-    /// first time). Positions computed for the old size would leave the resized boxes overlapping, and
-    /// boxes off screen never report a size, so the layout runs on predicted sizes right away.
+    /// Lays out from predicted sizes at once: a box off screen never reports the size it grew to.
     func updateDynamicTypeSize(_ size: DynamicTypeSize) {
         guard size != currentDynamicTypeSize else { return }
         currentDynamicTypeSize = size
