@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 
 # Uninstalls the Açaí MCP server binary installed by mcp_install.sh
 #
@@ -7,11 +7,13 @@
 #
 # If no install-dir is provided, common locations like /usr/local/bin and /opt/homebrew/bin are tried.
 
+set -euo pipefail
+
 readonly MCP_NAME="acai-mcp"
 
 # Determine candidate directories
 CANDIDATES=()
-if [[ -n "$1" ]]; then
+if [[ -n "${1:-}" ]]; then
   CANDIDATES+=("$1")
 fi
 CANDIDATES+=("/usr/local/bin" "/opt/homebrew/bin" "/usr/bin" "/usr/sbin")
@@ -32,15 +34,15 @@ if [[ -z "$TARGET" ]]; then
 fi
 
 if [[ -z "$TARGET" ]]; then
-  print "ℹ️  '$MCP_NAME' not found in common locations. Nothing to uninstall."
+  echo "ℹ️  '$MCP_NAME' not found in common locations. Nothing to uninstall."
   exit 0
 fi
 
-print "🧹 Uninstalling MCP server at $TARGET ..."
+echo "🧹 Uninstalling MCP server at $TARGET ..."
 if rm -f "$TARGET" 2>/dev/null; then
   :
 else
-  sudo rm -f "$TARGET" || { print "❌ Failed to remove $TARGET"; exit 1; }
+  sudo rm -f "$TARGET" || { echo "❌ Failed to remove $TARGET"; exit 1; }
 fi
 
-print "✅ Uninstalled '$MCP_NAME'"
+echo "✅ Uninstalled '$MCP_NAME'"

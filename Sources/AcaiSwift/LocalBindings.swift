@@ -36,6 +36,10 @@ struct LocalBindings {
         origins[name] = origin
     }
 
+    mutating func bind(_ origins: [String: LocalBindingOrigin]) {
+        self.origins.merge(origins) { $1 }
+    }
+
     mutating func bind(_ names: Set<String>, to origin: LocalBindingOrigin) {
         for name in names {
             origins[name] = origin

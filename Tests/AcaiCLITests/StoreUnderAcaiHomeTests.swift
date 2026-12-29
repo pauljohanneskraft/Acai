@@ -5,23 +5,130 @@ import AcaiCore
 import AcaiTestSupport
 @testable import AcaiCLI
 
+/// `--from` takes a name or a directory, so both are read through `ArtifactSource`, as every command does.
 @Suite("`acai store` under ACAI_HOME", .timeLimit(.minutes(2)))
 struct StoreUnderAcaiHomeTests {
-    private let home = TemporaryAcaiHome.current
+    private let store = FragmentStore.standard
 
-    @Test func storeWritesUnderTheRedirectedHomeAndListReadsItBack() async throws {
+    private func withSource(_ body: (_ source: URL, _ name: String) async throws -> Void) async throws {
         try await CLITestSupport.withTempDirectory { directory in
             try CLITestSupport.writeSampleSwiftSource(in: directory)
             let name = "acai-home-\(UUID().uuidString)"
-            let root = try AcaiCommand.parseAsRoot(["store", name, directory.path])
-            var command = try #require(root as? AcaiCommand.Store)
-            try await command.run()
-
-            let written = home.analysisDirectory.appendingPathComponent("\(name).json")
-            defer { try? FileManager.default.removeItem(at: written) }
-            #expect(FileManager.default.fileExists(atPath: written.path))
-            #expect(!written.path.hasPrefix(AcaiConstants.standard.defaultBaseDirectory.path))
-            #expect(AnalysisStore.standard.lookup(named: name) != .absent)
+            defer {
+                if let manifest = try? store.url(forName: name) { try? FileManager.default.removeItem(at: manifest) }
+            }
+            try await body(directory, name)
         }
+    }
+
+    private func runStore(_ arguments: [String]) async throws {
+        let root = try AcaiCommand.parseAsRoot(["store"] + arguments)
+        var command = try #require(root as? AcaiCommand.Store)
+        try await command.run()
+    }
+
+    private func writeKotlinFile(in directory: URL) throws {
+        try "class Extra".write(to: directory.appendingPathComponent("Extra.kt"), atomically: true, encoding: .utf8)
+    }
+
+    private func thrownMessage(loading value: String) async -> String {
+        do {
+            _ = try await ArtifactSource.loadStored(value)
+            return ""
+        } catch {
+            return String(describing: error)
+        }
+    }
+
+    @Test func storeWritesUnderTheRedirectedHome() async throws {
+        try await withSource { source, name in
+            try await runStore([name, source.path])
+
+            let manifest = try store.url(forName: name)
+            #expect(FileManager.default.fileExists(atPath: manifest.path))
+            #expect(manifest.path.hasPrefix(TemporaryAcaiHome.current.directory.path))
+            #expect(!manifest.path.hasPrefix(AcaiConstants.standard.defaultBaseDirectory.path))
+        }
+    }
+
+    @Test func aStoredNameAndItsDirectoryBothGiveTheAnalysisBack() async throws {
+        try await withSource { source, name in
+            let expected = try await ArtifactSource.resolve(from: nil, source: source.path, language: [])
+            try await runStore([name, source.path])
+            try writeKotlinFile(in: source)
+
+            #expect(try await ArtifactSource.loadStored(name) == expected)
+            #expect(try await ArtifactSource.loadStored(source.path) == expected, "read as stored, not as it is now")
+        }
+    }
+
+    @Test func aFilteredAnalysisIsReachableByNameButNotAsTheDirectorysOwn() async throws {
+        try await withSource { source, name in
+            try writeKotlinFile(in: source)
+            try await runStore([name, source.path, "--language", "swift"])
+
+            #expect(try await ArtifactSource.loadStored(name).metadata.filePaths.count == 1)
+            #expect(await thrownMessage(loading: source.path).contains("limited to some languages or files"))
+
+            try await runStore([name, source.path])
+            #expect(try await ArtifactSource.loadStored(source.path).metadata.filePaths.count == 2)
+        }
+    }
+
+    @Test func aFolderNamedLikeAStoredAnalysisWinsOnlyWithItsOwn() async throws {
+        try await withSource { source, name in
+            let folder = URL(fileURLWithPath: name, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            try await runStore([name, source.path])
+            #expect(try await ArtifactSource.loadStored(name).metadata.filePaths.count == 1)
+
+            let other = "\(name)-folder"
+            defer { try? FileManager.default.removeItem(at: store.url(forName: other)) }
+            try CLITestSupport.writeSampleSwiftSource(in: folder)
+            try writeKotlinFile(in: folder)
+            try await runStore([other, folder.path])
+            #expect(try await ArtifactSource.loadStored(name).metadata.filePaths.count == 2)
+        }
+    }
+
+    @Test func aDirectoryNothingStoredSaysSo() async throws {
+        try await withSource { source, _ in
+            #expect(await thrownMessage(loading: source.path).contains("No stored analysis found"))
+        }
+    }
+
+    @Test(arguments: ["{", #"{"schemaVersion": 999}"#])
+    func anUnreadableStoredAnalysisSaysHowToReplaceIt(contents: String) async throws {
+        try await withSource { source, name in
+            try await runStore([name, source.path])
+            try Data(contents.utf8).write(to: store.url(forName: name))
+
+            let message = await thrownMessage(loading: name)
+            #expect(message.contains("different Açaí version"))
+            #expect(message.contains("999") == contents.contains("999"))
+        }
+    }
+
+    // MARK: - acai list
+
+    @Test func listReadsTheManifests() async throws {
+        try await withSource { source, name in
+            try await runStore([name, source.path])
+            let resolved = source.standardizedFileURL.resolvingSymlinksInPath().path
+
+            let row = try #require(AcaiCommand.List().lines(for: store).first { $0.hasPrefix(name) })
+            #expect(row.contains("swift"))
+            #expect(row.split(separator: " ").suffix(3) == ["2", "1", Substring(resolved)])
+
+            try Data("{".utf8).write(to: store.url(forName: name))
+            let damaged = try #require(AcaiCommand.List().lines(for: store).first { $0.hasPrefix(name) })
+            #expect(damaged.contains("(error reading)"))
+        }
+    }
+
+    @Test func listOfAnEmptyStoreSaysSo() {
+        let empty = FragmentStore(directory: TemporaryAcaiHome.current.directory.appendingPathComponent("nothing"))
+        #expect(AcaiCommand.List().lines(for: empty) == ["No stored analyses found."])
     }
 }

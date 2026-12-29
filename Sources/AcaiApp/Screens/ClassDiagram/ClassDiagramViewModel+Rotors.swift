@@ -20,13 +20,25 @@ extension ClassDiagramViewModel {
                     return nil
                 }
                 return DiagramRotorPlan.Element(
-                    connection: edge.rotorID, label: edgeAccessibility(for: edge, nodeNames: names).label,
-                    delta: deltaStatus(for: edge), from: source, to: target
+                    connection: edge.rotorID, label: edgeDescription(for: edge, nodeNames: names).summary,
+                    delta: deltaStatus(for: edge), from: source, to: target,
+                    identifier: edge.accessibilityIdentifier
                 )
             },
             groupingBoxes: groupingBoxes.map { box in
                 DiagramRotorPlan.Element(id: box.rotorID, label: box.label, delta: nil, frame: box.rect)
             }
+        )
+    }
+
+    private func edgeDescription(
+        for edge: GeneratedDiagramEdge, nodeNames: [String: String]
+    ) -> DiagramElementDescription {
+        DiagramElementDescription(
+            classEdge: edge,
+            sourceName: nodeNames[edge.sourceID] ?? edge.sourceID,
+            targetName: nodeNames[edge.targetID] ?? edge.targetID,
+            delta: deltaStatus(for: edge)
         )
     }
 }

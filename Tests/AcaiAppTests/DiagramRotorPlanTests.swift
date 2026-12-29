@@ -209,6 +209,7 @@ struct ClassDiagramRotorPlanTests {
         #expect(plan.elements.map(\.id) == ["C", "A", "B"])
         #expect(Set(plan.connections.map(\.id)) == Set(viewModel.edges.map(\.rotorID)))
         #expect(plan.connections.count == 2)
+        #expect(Set(plan.drawnConnections.compactMap(\.identifier)) == ["diagram.edge.A->B", "diagram.edge.C->A"])
     }
 
     @Test("A comparison's added and removed relationships join the changed rotor; kept ones don't")
@@ -288,6 +289,8 @@ struct FreeformDiagramRotorPlanTests {
         let expected = Set(layout.messages.map(\.freeformRotorID) + [relationship.rotorID])
         #expect(Set(plan.connections.map(\.id)) == expected)
         #expect(layout.messages.count == 1)
+        // A message's tap target is its own accessibility element.
+        #expect(plan.drawnConnections.map(\.id) == [relationship.rotorID])
     }
 
     @Test("Selection and a drag tick reuse the plan; a committed drag or a new edge rebuilds it")

@@ -40,7 +40,7 @@ struct ArtifactSource: ParsableArguments {
     ) async throws -> CodeArtifact {
         let artifact: CodeArtifact
         if let from {
-            artifact = try loadStored(from)
+            artifact = try await loadStored(from)
         } else if let source {
             let url = URL(fileURLWithPath: source).standardizedFileURL
             guard FileManager.default.fileExists(atPath: url.path) else {
@@ -56,8 +56,8 @@ struct ArtifactSource: ParsableArguments {
         return artifact
     }
 
-    /// Tries `--from` as a `.json` path, then a source directory with a stored entry, then a stored name.
-    static func loadStored(_ value: String) throws -> CodeArtifact {
+    /// Tries `--from` as a `.json` path, then a source directory with a complete stored analysis, then a stored name.
+    static func loadStored(_ value: String) async throws -> CodeArtifact {
         let directURL = URL(fileURLWithPath: value)
         var isDirectory: ObjCBool = false
         let exists = FileManager.default.fileExists(atPath: directURL.path, isDirectory: &isDirectory)
@@ -80,54 +80,43 @@ struct ArtifactSource: ParsableArguments {
             }
         }
 
-        let store = AnalysisStore.standard
-
-        if exists, isDirectory.boolValue {
-            let resolvedPath = directURL.standardizedFileURL.resolvingSymlinksInPath().path
-            let lookup = store.lookup(forResolvedPath: resolvedPath)
-            if let artifact = try artifact(from: lookup, describedAs: description) {
-                return artifact
-            }
+        let store = FragmentStore.standard
+        switch store.lookup(value, inDirectory: exists ? directURL : nil) {
+        case .found(let analysis):
+            if let artifact = await AnalysisService.standard.artifact(from: analysis, in: store) { return artifact }
+        case .unreadable(let schemaVersion?):
+            try StoredSchemaVersion(schemaVersion: schemaVersion).validate(describedAs: description)
+        case .unreadable(nil):
+            break
+        case .partial:
+            throw ValidationError(
+                "Only an analysis limited to some languages or files is stored for '\(value)'. "
+                + "Run `acai store` without --language, or pass --source to analyze it."
+            )
+        case .absent where exists:
             throw ValidationError(
                 "No stored analysis found for '\(value)'. Run `acai store` or pass --source to analyze it."
             )
-        }
-
-        if let artifact = try artifact(from: store.lookup(named: value), describedAs: description) {
-            return artifact
-        }
-        guard FileManager.default.fileExists(atPath: store.url(forName: value).path) else {
+        case .absent:
             throw ValidationError(
                 "Could not find analysis '\(value)'. "
                 + "Provide a path to a .json file or the name of a stored analysis."
             )
         }
         throw ValidationError(
-            "Stored analysis '\(value)' was produced by an older Açaí version and can no longer be read. "
-            + "Re-run `acai analyze` / `acai store` to regenerate it."
+            "\(description) was produced by a different Açaí version or is incomplete, and can no longer be read. "
+            + "Re-run `acai store` to regenerate it."
         )
-    }
-
-    /// Unwraps a store lookup into its artifact, validating its schema version — `nil` only for
-    /// `.absent`, so each caller supplies its own "nothing there" message.
-    private static func artifact(
-        from lookup: AnalysisStore.Lookup, describedAs description: String
-    ) throws -> CodeArtifact? {
-        switch lookup {
-        case .entry(let entry):
-            try entry.artifact.validatingSchemaVersion(describedAs: description)
-            return entry.artifact
-        case .absent:
-            return nil
-        }
     }
 }
 
-extension CodeArtifact {
-    /// Rejects a stored analysis this build's schema doesn't cover, naming both versions rather than
-    /// letting the mismatch surface later as some unrelated decode or usage failure.
-    fileprivate func validatingSchemaVersion(describedAs description: String) throws {
-        try StoredSchemaVersion(schemaVersion: schemaVersion).validate(describedAs: description)
+extension FragmentStore {
+    /// A name can also be that of a folder here, which wins only with a complete analysis of its own.
+    fileprivate func lookup(_ name: String, inDirectory directory: URL?) -> StoredAnalysis.Lookup {
+        let named = lookup(named: name)
+        guard let directory else { return named }
+        let stored = lookup(sourcePath: directory.standardizedFileURL.resolvingSymlinksInPath().path)
+        return (stored == .absent || stored == .partial) && named != .absent ? named : stored
     }
 }
 

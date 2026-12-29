@@ -211,6 +211,19 @@ extension XCUIElement {
         XCTFail("\(description) never took keyboard focus", file: file, line: line)
     }
 
+    /// For a field the app focuses itself: `focus` would tap it and hide a missing focus.
+    func waitUntilFocused(
+        _ description: String, timeout: TimeInterval = .uiTransition,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        waitOrFail(description, timeout: timeout, file: file, line: line)
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: self)
+        if XCTWaiter().wait(for: [expectation], timeout: timeout) != .completed {
+            XCTFail("\(description) never took keyboard focus", file: file, line: line)
+        }
+    }
+
     /// Taps, and taps again only while `destination` hasn't appeared. Only for idempotent navigation
     /// (selecting a row, opening a sheet) or a toggle whose `destination` is its open state — a retried
     /// create action makes a duplicate. A loaded simulator can drop a tap aimed squarely at its target.

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Imports the shared Apple Development certificate into an unlocked keychain. Without a usable one,
 # automatic signing creates a new certificate in the developer account on every release job.
 #

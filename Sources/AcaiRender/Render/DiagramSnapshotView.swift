@@ -72,11 +72,11 @@ public struct DiagramSnapshotView: View {
             ForEach(edges.removingDuplicates(by: \.id)) { edge in
                 if let sourceRect = rect(for: edge.sourceID),
                    let targetRect = rect(for: edge.targetID) {
-                    RelationshipEdgeView(
+                    RelationshipEdgeView(RelationshipEdge(
                         kind: edge.kind, sourceRect: sourceRect, targetRect: targetRect,
                         sourceLabel: edge.sourceLabel, targetLabel: edge.targetLabel,
                         strokeColor: edgeColor?(edge)
-                    )
+                    ))
                 }
             }
 

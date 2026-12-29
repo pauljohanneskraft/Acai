@@ -64,7 +64,7 @@ sudo mv acai acai-mcp /usr/local/bin/
 Contributors build from a checkout instead:
 
 ```sh
-./Scripts/cli_create.sh     # swift build -c release --arch arm64
+./Scripts/cli_create.sh     # swift build -c release, for this machine's architecture
 ./Scripts/cli_install.sh    # onto your PATH
 ./Scripts/cli_uninstall.sh
 ```
@@ -127,9 +127,10 @@ every analysed artifact carries as its `metadata.toolVersion`.
 `--language` accepts, case-insensitively: `swift`, `kotlin`, `java`, `typescript`, `javascript`, `dart`, `python`, `c`, `cpp`. Repeat for several: `--language kotlin --language java`. Unknown values are rejected at parse time.
 
 `--from` resolves in order: an existing `.json` file path; an existing directory, looked up in the
-shared analysis store by its resolved path (this is how the CLI picks up an analysis the app or an MCP
-session already produced for that directory, with no name needed); otherwise it's looked up as a name
-under the store.
+shared store by its resolved path (this is how the CLI picks up an analysis the app or an MCP
+session already produced for that directory, with no name needed); otherwise, or if that directory has
+no complete analysis stored, it's looked up as a name under the store. A directory gives the latest analysis that covered all of it: one limited with
+`--language` or by the app's file filter is only reachable by its name.
 
 A `.json` path that doesn't load says which of three things went wrong, rather than failing obscurely:
 
@@ -301,25 +302,30 @@ acai store <name> <source-dir> [--language <language> ...]
 | --- | --- |
 | `--language` | Restrict analysis to one or more languages. Repeatable. |
 
-Both arguments are positional. Writes `<name>.json` into the shared analysis store and prints the path.
-The store also records the source directory's resolved path, so `--from <source-dir>` below and the app
-pointed at that directory read the stored analysis as it is. An MCP session reuses an entry only when the
-same executable wrote it, so its first call over that directory after `acai store` analyzes again and
-overwrites the entry. The stored `CodeArtifact` carries its `schemaVersion`, checked on every read.
+Both arguments are positional; a name can't contain `/` or start with `.`. Parses only the files that
+changed since the last analysis of that directory, then writes `<name>.json` and prints its path. That
+file is a small manifest: it lists the parsed files the analysis is made of, and `--from <name>` puts
+them together again without reading the sources. Both stay until you delete the manifest or store
+another analysis under the name. For a file you can move elsewhere, use `acai analyze --output`.
 
 ```sh
 acai store main-baseline ./MyProject
 acai store mobile ./MyProject --language kotlin --language java
 ```
 
-**Where it lands:** `$ACAI_HOME/analysis/` when `ACAI_HOME` is set. Otherwise `~/.acai/analysis/` on macOS, and on Linux `<documentDirectory>/analysis/`, falling back to a temporary directory if that can't be resolved.
+**Where it lands:** `$ACAI_HOME/cache/manifests/` when `ACAI_HOME` is set. Otherwise `~/.acai/cache/manifests/` on macOS, and on Linux `<documentDirectory>/cache/manifests/`, falling back to a temporary directory if that can't be resolved.
+
+**What is kept:** the parsed files live beside the manifests, in `cache/fragments/`, shared with the MCP
+server and the app. Each executable reuses only the ones its own build parsed. Those of a source
+directory that no longer exists are removed by the next analysis that stores something, and beyond 1 GB
+the least recently used go first. Parsed files a named analysis needs are never removed and don't count.
 
 ### `list`
 
 > List all stored analyses.
 
-No options. Prints a `NAME · LANGUAGE · TYPES · FILES · PATH` table, or `No stored analyses found.` An
-artifact that can't be decoded shows `(error reading)` rather than aborting the listing.
+No options. Lists what `acai store` wrote under a name. Prints a `NAME · LANGUAGE · TYPES · FILES · PATH` table, or `No stored analyses found.` A
+manifest that can't be decoded shows `(error reading)` rather than aborting the listing.
 
 ### `diagram`
 

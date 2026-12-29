@@ -1,15 +1,13 @@
 import Foundation
 import Testing
 @testable import AcaiLibrary
+import AcaiTestSupport
 
 /// Indexes Acai's own sources: a large, many-module Swift codebase whose type names repeat across
 /// modules (`AcaiCLI.ThemeOption`, `AcaiMCP.ThemeOption`), which a hand-written fixture can't match.
 @Suite("Self-analysis", .timeLimit(.minutes(5)))
 struct SelfAnalysisTests {
-    private let packageRoot = URL(fileURLWithPath: "\(#filePath)")
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
+    private let packageRoot = RepositoryPaths().root
 
     /// Modules behind the manifest's `#if canImport(SwiftUI)` are absent on other hosts.
     private var smallestPackage: (types: Int, modules: Int) {

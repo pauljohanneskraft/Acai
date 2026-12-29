@@ -1,15 +1,14 @@
 import Foundation
 import Testing
 @testable import AcaiApp
+import AcaiTestSupport
 
 /// Pins the journeys' hand-written `signed-in-github-token.json` to what signing in would store.
 @Suite("Signed-in GitHub account fixture", .timeLimit(.minutes(1)))
 @MainActor
 struct SignedInGitHubAccountFixtureTests {
     private var stagedTokenFile: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
+        RepositoryPaths().root
             .appendingPathComponent("App/AcaiUITests/Fixtures/seeded/signed-in-github-token.json")
     }
 

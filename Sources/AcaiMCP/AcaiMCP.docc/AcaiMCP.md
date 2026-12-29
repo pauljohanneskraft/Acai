@@ -63,7 +63,7 @@ The repository ships a `code-quality` plugin that pairs the server with an audit
 
 The plugin launches the server through `Scripts/mcp_launch.sh`, which resolves a binary in this order:
 
-1. A local build in the checkout — `.build/artifacts/acai-mcp`, then `.build/debug/AcaiMCP`, then `.build/release/AcaiMCP`. **Local wins first**, so a `swift build` during development is picked up immediately and an installed copy never shadows work in progress.
+1. A local build in the checkout — `.build/artifacts/acai-mcp`, then `.build/debug/AcaiMCP`, then `.build/release/AcaiMCP`. **Local wins first**, so an installed copy never shadows work in progress. A staged artifact hides a newer `swift build`: delete it, or run `Scripts/mcp_create.sh` again.
 2. `acai-mcp` on your `PATH`.
 3. Otherwise it builds from source on demand (needs a Swift 6.2.3 toolchain), logging to stderr so the stdout JSON-RPC channel stays clean.
 
@@ -279,7 +279,7 @@ Structural delta between two revisions — added/removed types, changed relation
 | `refresh` | boolean | Applies to both sides. |
 | `includeGenerated` | boolean | Applies to both sides before diffing, so a generated type is never reported as added or removed by the filtering itself. Default `false`. |
 
-Note there's no `path` here. **Both sides must be real filesystem paths** — unlike the CLI, a bare stored-analysis name is not resolved. Produce baselines with `acai store` on the CLI and pass the resulting `.json` path. A baseline whose `schemaVersion` is newer than this build understands is rejected with the found and expected version numbers, rather than being misread.
+Note there's no `path` here. **Both sides must be real filesystem paths** — unlike the CLI, a bare stored-analysis name is not resolved. Produce baselines with `acai analyze --output` on the CLI and pass the resulting `.json` path. A baseline whose `schemaVersion` is newer than this build understands is rejected with the found and expected version numbers, rather than being misread.
 
 Types are matched by **module plus qualified name**, not by artifact id — an id is re-scoped to the file path as soon as a second file declares the same name, and always for a file-private type, so a new same-named type or a renamed file leaves an untouched type unchanged. Relationship endpoints resolve through the same match. The file path separates two declarations of one qualified name inside one module and nothing else.
 
@@ -364,17 +364,17 @@ Returns `{ path, formatVersion, diagramCount, findingCount, byteCount, unrendere
 
 ## The snapshot cache
 
-One parse per project path, shared by every tool in the process. This is what makes a multi-tool audit affordable.
+One analysis per project path and language filter, shared by every tool in the process. This is what makes a multi-tool audit affordable.
 
-- **Keyed on the resolved path only.** Symlinks resolved, path standardised.
+- **Keyed on the resolved path and the `languages` filter.** Symlinks resolved, path standardised. The filter's order and spelling make no difference.
 - **Invalidated by a source-tree signature** — latest modification time, file count, and a content digest — not by a timer. Renames, moves and content swaps that preserve mtime are all caught. Build and dependency directories (`.build`, `.git`, `node_modules`, `DerivedData`, `Pods`, `__pycache__`, `.venv`, …) are skipped.
-- **`refresh: true`** forces a re-parse. Rarely needed, since the signature detects edits on its own. It bypasses the per-file cache below as well.
-- **Lifetime is the process.** No eviction, no expiry. Cross-session baselines have to go through `acai store` on the CLI.
+- **`refresh: true`** forces a re-parse. Rarely needed, since the signature detects edits on its own. It reads none of the stored files below either, but stores what it parses.
+- **Lifetime is the process.** An entry goes when its tree changes. Cross-session baselines have to go through `acai analyze --output` on the CLI.
 - **Concurrent calls serialise safely.** Two simultaneous calls on an uncached project queue rather than parsing twice.
-- **A whole-tree signature miss doesn't mean a full reparse.** Underneath it, a per-file cache keyed on each file's own path, modification time and size lives alongside the project's entry in `~/.acai/analysis` (`$ACAI_HOME/analysis` when `ACAI_HOME` is set) — editing one file in a large project reparses only that file on the next call. Enrichment and cross-file resolution still run over the whole project, so a warm result is identical to a cold one. The cache is discarded wholesale whenever the tool is upgraded or rebuilt, and removed with the project's entry.
+- **A miss doesn't mean a full reparse.** Each file's parse is stored under `~/.acai/cache` (`$ACAI_HOME/cache` when `ACAI_HOME` is set), named by its content, path and the server's own build — so a new session starts without parsing, and editing one file in a large project reparses only that file. Enrichment and cross-file resolution still run over the whole project, so a warm result is identical to a cold one. An upgraded or rebuilt server parses again. [`acai store`](/documentation/acaicli/) describes what is kept and for how long.
 - `path` may be a `.json` artifact instead of a directory — that's how `acai_diff` consumes baselines.
 
-> ⚠️ **`languages` is not part of the cache key.** Calling `acai_analyze(path: X, languages: ["swift"])` and then `acai_metrics(path: X, languages: ["kotlin"])` silently returns the **Swift-filtered** artifact — the language filter only takes effect on a cache miss. If you need to switch language filters on the same path, pass `refresh: true`. (`includeGenerated` is applied after the cache and is safe to vary freely.)
+`includeGenerated` is applied after the cache and is safe to vary freely.
 
 ---
 

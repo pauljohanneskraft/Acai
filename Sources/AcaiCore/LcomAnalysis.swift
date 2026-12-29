@@ -95,7 +95,7 @@ public struct LcomAnalysis {
             return true
         case .type(let name):
             return name == type.name
-        case .free, .unknown, .unresolvedTypeName, .propertyChain, .ownProperty, .ownPropertyElement, .ownMethodReturn:
+        case .free, .unknown, .unresolvedTypeName, .propertyChain, .ownProperty, .ownMethodReturn, .memberChain:
             return false
         }
     }

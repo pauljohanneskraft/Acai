@@ -6,6 +6,8 @@ enum LocalBindingOrigin {
     case concrete(String)
     case elements(ArrayElementType)
     case deferred(CallReceiver)
+    /// The array the chain ends in, seen through element-preserving calls.
+    case deferredElements(MemberChain)
     case unproven
 
     var receiverTypeName: String? {
@@ -14,14 +16,23 @@ enum LocalBindingOrigin {
             return type
         case .elements:
             return "Array"
-        case .deferred, .unproven:
+        case .deferred, .deferredElements, .unproven:
             return nil
         }
     }
 
     func unwrapping(_ isUnwrapping: Bool) -> LocalBindingOrigin {
-        guard isUnwrapping, case .elements(let type) = self else { return self }
-        return .elements(type.unwrapped)
+        guard isUnwrapping else { return self }
+        switch self {
+        case .elements(let type):
+            return .elements(type.unwrapped)
+        case .deferred(let receiver):
+            return receiver.deferredChain.map { .deferred(.memberChain($0.appending(.unwrapped))) } ?? self
+        case .deferredElements(let chain):
+            return .deferredElements(chain.appending(.unwrapped))
+        case .concrete, .unproven:
+            return self
+        }
     }
 }
 
@@ -104,7 +115,7 @@ struct CallSiteCollector {
             return true
         case .type(let name), .unresolvedTypeName(let name):
             return knownTypeNames.contains(name) || (isTypeName(name) && !builtInTypeNames.contains(name))
-        case .free, .unknown, .propertyChain, .ownProperty, .ownPropertyElement, .ownMethodReturn:
+        case .free, .unknown, .propertyChain, .ownProperty, .ownMethodReturn, .memberChain:
             return false
         }
     }
@@ -120,9 +131,12 @@ struct CallSiteCollector {
               let name = bareLowercaseIdentifier(memberAccess.base),
               let origin = localReceiverOriginMap[name]
         else { return nil }
+        var isSpeculative = false
+        if case .memberChain = origin { isSpeculative = true }
         return CallSite(
             receiver: origin, methodName: memberAccess.declName.baseName.text,
-            location: sourceLocations.sourceLocation(of: node), arguments: node.callSiteArguments
+            location: sourceLocations.sourceLocation(of: node), isSpeculative: isSpeculative,
+            arguments: node.callSiteArguments
         )
     }
 
@@ -379,7 +393,7 @@ struct CallSiteCollector {
     /// The dotted path of a pure capitalised-identifier chain, or `nil` when `expr` isn't itself such a
     /// chain — only a genuine namespace/type-path prefix is joined, never a value chain that happens
     /// to end in a capitalised segment.
-    private func capitalizedChainPath(_ expr: ExprSyntax) -> String? {
+    func capitalizedChainPath(_ expr: ExprSyntax) -> String? {
         let unwrapped = unwrappedReceiverBase(expr)
         if let declRef = unwrapped.as(DeclReferenceExprSyntax.self) {
             let name = declRef.baseName.text

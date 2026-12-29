@@ -18,17 +18,17 @@ extension StateDiagramView {
             activeDragCanvasLocation: activeDragCanvasLocation,
             autoPanController: canvasAutoPanController,
             onViewportSizeChange: { canvasViewportSize = $0 },
-            content: {
-                // A plain Sendable dictionary, not a closure capturing `viewModel` directly —
-                // `StateEnsembleView.edgeColor` is `@Sendable`, and `viewModel` (a `@MainActor`
-                // class) isn't, so this mirrors `ClassDiagramViewModel.exportPNGData`'s precomputed-
-                // dictionary pattern for the same reason.
-                let edgeColors = Dictionary(uniqueKeysWithValues: layout.edges.compactMap { edge in
-                    viewModel.transitionDeltaColor(edge).map { (edge.id, $0) }
-                })
+            content: { viewport in
                 ZStack(alignment: .topLeading) {
-                    StateEnsembleView(layout: layout, edgeColor: { edgeColors[$0.id] })
-                    ForEach(layout.nodes) { node in
+                    DiagramEdgeLayer(
+                        edges: layout.edges.compactMap { edge in
+                            layout.relationshipEdge(for: edge, strokeColor: viewModel.transitionDeltaColor(edge))
+                        },
+                        viewport: viewport, rotors: rotors, rotorNamespace: rotorNamespace
+                    )
+                    DiagramNodeLayer(
+                        nodes: layout.nodes, viewport: viewport, draggedIDs: dragStartPositions.keys, rect: \.rect
+                    ) { node in
                         stateNode(node, rotors: rotors)
                     }
                     ForEach(layout.edges) { edge in

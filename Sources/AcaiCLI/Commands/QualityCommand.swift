@@ -85,7 +85,10 @@ extension AcaiCommand {
                 rules: ruleSet,
                 languageResolver: artifact.standardLanguageResolver
             )
-            let baselineArtifact = try baseline.map { try ArtifactSource.loadStored($0) }
+            var baselineArtifact: CodeArtifact?
+            if let baseline {
+                baselineArtifact = try await ArtifactSource.loadStored(baseline)
+            }
             var report = evaluator.evaluate(artifact, baseline: baselineArtifact)
             if explore && ruleSet.cycles == nil {
                 report.violations += cycleFindings(artifact)

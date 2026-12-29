@@ -1,9 +1,7 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 
-# Builds the macOS app via the XcodeGen-generated Xcode project (App/project.yml) rather than a raw
-# `swift build` + hand-assembled bundle — Xcode's own build system now handles Info.plist
-# generation and app-icon compilation (from App/macOS/Assets.xcassets) natively, so the old
-# iconutil/sips/PlistBuddy steps are no longer needed.
+# Builds the macOS app for release via the XcodeGen-generated Xcode project (App/project.yml) and
+# stages the bundle in .build/artifacts.
 
 set -euo pipefail
 
@@ -33,4 +31,4 @@ rm -rf "$APP_BUNDLE_DIR"
 mkdir -p "$(dirname "$APP_BUNDLE_DIR")"
 cp -R "$DERIVED_DATA_DIR/Build/Products/Release/$APP_NAME.app" "$APP_BUNDLE_DIR"
 
-echo "✅ Success! Your app is ready at $(dirs -p | head -1)/$APP_BUNDLE_DIR"
+echo "✅ Success! Your app is ready at $PWD/$APP_BUNDLE_DIR"

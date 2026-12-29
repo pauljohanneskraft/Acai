@@ -79,7 +79,7 @@ extension FreeformDiagramView {
     private func placementChip(_ kind: FreeformDiagramNodeKind) -> some View {
         HStack(spacing: .spacingXS) {
             Image(systemName: kind.systemImage)
-            Text(verbatim: kind.displayName)
+            Text(localized: kind.title)
         }
         .font(.callout.weight(.medium))
         .padding(.horizontal, .spacingS)

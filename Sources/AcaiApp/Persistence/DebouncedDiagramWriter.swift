@@ -1,17 +1,5 @@
 import Foundation
 
-/// Encodes one generated diagram to its own file. A protocol so a test can count writes instead of
-/// inferring them from file contents, which can't tell one write from three.
-protocol GeneratedDiagramWriting: Sendable {
-    func write(_ diagram: GeneratedDiagram, to url: URL) throws
-}
-
-struct JSONGeneratedDiagramWriter: GeneratedDiagramWriting {
-    func write(_ diagram: GeneratedDiagram, to url: URL) throws {
-        try JSONEncoder().encode(diagram).write(to: url, options: .atomic)
-    }
-}
-
 /// Persists generated diagrams, coalescing a burst of saves for the same diagram into a single
 /// trailing-edge write performed off the main actor.
 ///
@@ -24,31 +12,31 @@ final class DebouncedDiagramWriter {
         let url: URL
         let latest: @MainActor () -> GeneratedDiagram?
         let onFailure: @MainActor (any Error) -> Void
-        let timer: Task<Void, Never>
     }
 
-    private let debounce: Duration
-    private let writer: any GeneratedDiagramWriting
+    private let debounce: TrailingDebounce
+    private let writer: any StoreWriting
     /// Held for each write, so a trailing one already under way can't land on top of a newer one.
     private let writing = NSLock()
     /// Every scheduled write that hasn't reached the disk yet, a failed one included.
     private var waiting: [UUID: WaitingWrite] = [:]
 
-    init(debounce: Duration = .milliseconds(400), writer: any GeneratedDiagramWriting = JSONGeneratedDiagramWriter()) {
-        self.debounce = debounce
+    init(debounce: Duration, writer: any StoreWriting) {
+        self.debounce = TrailingDebounce(delay: debounce)
         self.writer = writer
     }
 
     /// Writes on the spot, superseding any debounced write for the same diagram.
     func writeNow(_ diagram: GeneratedDiagram, to url: URL) throws {
-        waiting[diagram.id]?.timer.cancel()
+        debounce.cancel(diagram.id)
         try writing.withLock { try writer.write(diagram, to: url) }
         waiting[diagram.id] = nil
     }
 
     /// Waits for a write already under way, which would otherwise put the file back.
     func delete(_ diagramID: UUID, at url: URL) {
-        waiting.removeValue(forKey: diagramID)?.timer.cancel()
+        debounce.cancel(diagramID)
+        waiting[diagramID] = nil
         writing.withLock { try? FileManager.default.removeItem(at: url) }
     }
 
@@ -60,20 +48,14 @@ final class DebouncedDiagramWriter {
         latest: @escaping @MainActor () -> GeneratedDiagram?,
         onFailure: @escaping @MainActor (any Error) -> Void
     ) {
-        waiting[diagramID]?.timer.cancel()
-        let timer = Task { [weak self, debounce] in
-            guard (try? await Task.sleep(for: debounce)) != nil else { return }
-            await self?.writeWaiting(diagramID)
-        }
-        waiting[diagramID] = WaitingWrite(url: url, latest: latest, onFailure: onFailure, timer: timer)
+        waiting[diagramID] = WaitingWrite(url: url, latest: latest, onFailure: onFailure)
+        debounce.schedule(diagramID) { [weak self] in await self?.writeWaiting(diagramID) }
     }
 
     /// Awaits every scheduled write, so a caller that needs the trailing write to have happened
     /// doesn't have to guess at the timing.
     func flush() async {
-        for write in Array(waiting.values) {
-            await write.timer.value
-        }
+        await debounce.flush()
     }
 
     /// Writes everything still waiting before it returns, for an app about to be suspended or terminated.

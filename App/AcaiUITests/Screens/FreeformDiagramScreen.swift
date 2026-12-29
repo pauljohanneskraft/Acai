@@ -56,6 +56,17 @@ final class FreeformDiagramScreen: DiagramScreenBase {
         placementGhost.waitForDisappearanceOrFail("the placement preview once placed", file: file, line: line)
     }
 
+    var noteTextField: XCUIElement { app.textViews["inspector.noteTextField"] }
+
+    /// Compact width only: the bottom bar isn't there otherwise.
+    func addNoteViaBottomBar(file: StaticString = #filePath, line: UInt = #line) {
+        app.buttons["diagram.bottomBar.noteButton"].tapWhenReady("the Note button", file: file, line: line)
+        placementGhost.waitOrFail("the preview of the note about to be placed", file: file, line: line)
+        tapCanvasCenter(file: file, line: line)
+        placementGhost.waitForDisappearanceOrFail("the note's preview once placed", file: file, line: line)
+        noteTextField.waitUntilFocused("the placed note's text field", file: file, line: line)
+    }
+
     /// `TypeNodeView` carries this identifier already (`diagram.typeNode.<name>`), same as
     /// `ClassDiagramScreen.typeNode`.
     func typeNode(named name: String) -> XCUIElement {
@@ -96,6 +107,7 @@ final class FreeformDiagramScreen: DiagramScreenBase {
         checkpointsSaveButton.tapWhenReady("the checkpoints Save button", file: file, line: line)
         checkpointsNameField.waitOrFail("the checkpoint name field", file: file, line: line)
         checkpointsNameField.clearAndTypeText(name, file: file, line: line)
+        checkpointsNameField.waitUntilHolds(name, "the checkpoint name field", file: file, line: line)
         checkpointsConfirmSaveButton.tapWhenReady("the checkpoint name alert's Save button", file: file, line: line)
     }
 }

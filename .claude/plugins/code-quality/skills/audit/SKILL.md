@@ -85,8 +85,8 @@ metric outliers against the diagrams before acting.
 **Verify deterministically, don't eyeball two reports.** Before editing, write a snapshot outside
 the analyzed tree: `acai analyze --source . --include-generated --output <tmp>/baseline.json`.
 Pass that `.json` as `baseline:` — not the project directory, which is analyzed as it is *now* and
-so is rejected as its own baseline, and not an `acai store` entry, which `baseline:` can't resolve
-and the next MCP re-analysis overwrites. Then state the movement you intend in the rules file and
+so is rejected as its own baseline, and not an `acai store` entry, which `baseline:` can't resolve.
+Then state the movement you intend in the rules file and
 let the tool judge it:
 
 ```yaml

@@ -97,6 +97,7 @@ extension FreeformDiagramInspector {
     private func nodeInspector(node: FreeformDiagram.Node) -> some View {
         Form {
             nodeNameSection(node: node)
+            noteTextSection(node: node)
             nodeKindSection(node: node)
             nodePositionSection(node: node)
             nodeContentSections(node: node)
@@ -130,6 +131,33 @@ extension FreeformDiagramInspector {
         }
     }
 
+    @ViewBuilder
+    private func noteTextSection(node: FreeformDiagram.Node) -> some View {
+        if case .note(let text) = node.content {
+            Section {
+                TextEditor(text: Binding(
+                    get: { text },
+                    set: { viewModel.members.updateNoteText(node.id, text: $0) }
+                ))
+                .font(.system(size: 12, design: .monospaced))
+                .frame(minHeight: 80)
+                .border(Color.secondary.opacity(0.3))
+                .focused($focusedField, equals: .note)
+                .accessibilityLabel(.app("View.FreeformDiagramInspector.NoteText"))
+                .accessibilityIdentifier("inspector.noteTextField")
+                .onChange(of: viewModel.noteAwaitingTextFocus, initial: true) { _, noteID in
+                    guard noteID == node.id else { return }
+                    focusedField = .note
+                    viewModel.noteTextDidTakeFocus()
+                }
+            } header: {
+                Text(.app("View.FreeformDiagramInspector.NoteText"))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
     private func nodeKindSection(node: FreeformDiagram.Node) -> some View {
         Section {
             Picker(.app("View.FreeformDiagramInspector.Kind"), selection: Binding(
@@ -137,9 +165,9 @@ extension FreeformDiagramInspector {
                 set: { viewModel.updateNode(node.id, kind: $0) }
             )) {
                 ForEach(FreeformDiagramNodeKind.CatalogGroup.allCases, id: \.rawValue) { group in
-                    Section(group.rawValue) {
+                    Section(group.title) {
                         ForEach(FreeformDiagramNodeKind.cases(in: group)) { elementKind in
-                            Text(verbatim: elementKind.displayName).tag(elementKind)
+                            Text(localized: elementKind.title).tag(elementKind)
                         }
                     }
                 }
@@ -234,22 +262,6 @@ extension FreeformDiagramInspector {
             propertiesSection(nodeID: node.id, content: content)
             methodsSection(nodeID: node.id, content: content)
         }
-        if case .note(let text) = node.content {
-            Section {
-                TextEditor(text: Binding(
-                    get: { text },
-                    set: { viewModel.members.updateNoteText(node.id, text: $0) }
-                ))
-                .font(.system(size: 12, design: .monospaced))
-                .frame(minHeight: 80)
-                .border(Color.secondary.opacity(0.3))
-                .focused($focusedField, equals: .note)
-            } header: {
-                Text(.app("View.FreeformDiagramInspector.NoteText"))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-            }
-        }
         if case .lifeline(let kind) = node.content {
             Section {
                 Picker(.app("View.FreeformDiagramInspector.Role"), selection: Binding(
@@ -257,7 +269,7 @@ extension FreeformDiagramInspector {
                     set: { viewModel.sequence.updateLifelineKind(node.id, kind: $0) }
                 )) {
                     ForEach(SequenceDiagram.Participant.Kind.allCases, id: \.self) { role in
-                        Text(verbatim: role.rawValue.capitalized).tag(role)
+                        Text(localized: role.title).tag(role)
                     }
                 }
                 .labelsHidden()
@@ -366,8 +378,11 @@ extension FreeformDiagramInspector {
         // Same predicates the canvas renders by, so the editor always matches what's drawn.
         let isMessage = viewModel.sequence.isMessageEdge(edge)
         let isTransition = edge.transition != nil
-        let deleteTitle = isMessage ? "Delete Message"
-            : isTransition ? "Delete Transition" : "Delete Relationship"
+        let deleteTitle: LocalizedStringResource = isMessage
+            ? .app("View.FreeformDiagramInspector.DeleteMessage")
+            : isTransition
+                ? .app("View.FreeformDiagramInspector.DeleteTransition")
+                : .app("View.FreeformDiagramInspector.DeleteRelationship")
         return Form {
             if isMessage {
                 messageSection(edge: edge)

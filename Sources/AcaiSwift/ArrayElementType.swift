@@ -1,3 +1,5 @@
+import AcaiCore
+
 struct ArrayElementType: Hashable {
     let name: String
     var isOptional = false
@@ -10,14 +12,15 @@ struct ArrayElementType: Hashable {
 enum ArrayElementResolution {
     /// `isChained` when the expression sits inside an optional chain (`items?.filter {…}`).
     case known(ArrayElementType, isChained: Bool)
-    case ownProperty(String)
+    /// The array itself, not its element.
+    case deferred(MemberChain, isChained: Bool)
 
     var unwrapped: ArrayElementResolution {
         switch self {
         case .known(let type, let isChained):
             return .known(type.unwrapped, isChained: isChained)
-        case .ownProperty:
-            return self
+        case .deferred(let chain, let isChained):
+            return .deferred(chain.appending(.unwrapped), isChained: isChained)
         }
     }
 
@@ -25,8 +28,17 @@ enum ArrayElementResolution {
         switch self {
         case .known(let type, _):
             return .known(type.unwrapped, isChained: true)
-        case .ownProperty:
-            return self
+        case .deferred(let chain, _):
+            return .deferred(chain.appending(.unwrapped), isChained: true)
+        }
+    }
+
+    var coalesced: ArrayElementResolution {
+        switch self {
+        case .known(let type, _):
+            return .known(type.unwrapped, isChained: false)
+        case .deferred(let chain, _):
+            return .deferred(chain.appending(.unwrapped), isChained: false)
         }
     }
 

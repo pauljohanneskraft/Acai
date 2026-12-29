@@ -1,18 +1,20 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 
-# Uninstalls the CLI binary installed by install_cli.sh
+# Uninstalls the CLI binary installed by cli_install.sh
 #
 # Usage:
-#   ./uninstall_cli.sh [install-dir]
+#   ./Scripts/cli_uninstall.sh [install-dir]
 #
 # If no install-dir is provided, the script will attempt common locations
 # like /usr/local/bin and /opt/homebrew/bin.
+
+set -euo pipefail
 
 readonly CLI_NAME="acai"
 
 # Determine candidate directories
 CANDIDATES=()
-if [[ -n "$1" ]]; then
+if [[ -n "${1:-}" ]]; then
   CANDIDATES+=("$1")
 fi
 CANDIDATES+=("/usr/local/bin" "/opt/homebrew/bin" "/usr/bin" "/usr/sbin")
@@ -33,15 +35,15 @@ if [[ -z "$TARGET" ]]; then
 fi
 
 if [[ -z "$TARGET" ]]; then
-  print "ℹ️  '$CLI_NAME' not found in common locations. Nothing to uninstall."
+  echo "ℹ️  '$CLI_NAME' not found in common locations. Nothing to uninstall."
   exit 0
 fi
 
-print "🧹 Uninstalling CLI at $TARGET ..."
+echo "🧹 Uninstalling CLI at $TARGET ..."
 if rm -f "$TARGET" 2>/dev/null; then
   :
 else
-  sudo rm -f "$TARGET" || { print "❌ Failed to remove $TARGET"; exit 1; }
+  sudo rm -f "$TARGET" || { echo "❌ Failed to remove $TARGET"; exit 1; }
 fi
 
-print "✅ Uninstalled '$CLI_NAME'"
+echo "✅ Uninstalled '$CLI_NAME'"

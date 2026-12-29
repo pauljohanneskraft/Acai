@@ -1,7 +1,7 @@
 import SwiftSyntax
 import AcaiCore
 
-final class DeclarationVisitor: SyntaxVisitor {
+final class DeclarationVisitor: LexicalScopeVisitor {
     private let sourceLocations: SourceLocationResolver
     /// The file's completed declarations; a type still being walked lives on `typeStack` until its
     /// `visitPost`, so nesting is derived from the stack rather than the builder's namespace.
@@ -20,7 +20,6 @@ final class DeclarationVisitor: SyntaxVisitor {
     private let relationships = RelationshipExtractor()
     private let members: MemberExtractor
     let signatures = DeclarationSignatureExtractor()
-    let scope: CallSiteTracker
 
     /// `knownTypeNames` are the simple names of every type declared in the file, seeded up front so
     /// `TypeName.method()` static calls resolve regardless of declaration order, including
@@ -33,10 +32,9 @@ final class DeclarationVisitor: SyntaxVisitor {
         self.protocolProperties = protocolProperties
         self.typeDeclarations = TypeDeclarationExtractor(sourceLocations: sourceLocations)
         self.members = MemberExtractor(knownTypeNames: knownTypeNames, sourceLocations: sourceLocations)
-        self.scope = CallSiteTracker(
-            knownTypeNames: knownTypeNames, builtInTypeNames: builtInTypeNames, sourceLocations: sourceLocations)
         declarations.declaredTypeNames = knownTypeNames
-        super.init(viewMode: .sourceAccurate)
+        super.init(scope: CallSiteTracker(
+            knownTypeNames: knownTypeNames, builtInTypeNames: builtInTypeNames, sourceLocations: sourceLocations))
     }
 
     func buildArtifact() -> CodeArtifact {
@@ -152,12 +150,13 @@ final class DeclarationVisitor: SyntaxVisitor {
         let isNested = functionBodyDepth > 0
         functionBodyDepth += 1
         if isNested {
-            scope.enterNestedFunction(parameterClause: node.signature.parameterClause)
+            scope.enterNestedFunction(node)
             return .visitChildren
         }
         scope.resetCallSiteState(
             propertyMap: buildPropertyMap(), arrayElementPropertyMap: buildArrayElementPropertyMap(),
-            parameterClause: node.signature.parameterClause, fieldReadScope: fieldReadScope(of: node))
+            parameterClause: node.signature.parameterClause, fieldReadScope: fieldReadScope(of: node),
+            enclosingTypeName: typeStack.last?.name)
         return .visitChildren
     }
 
@@ -193,58 +192,6 @@ final class DeclarationVisitor: SyntaxVisitor {
         scope.endConditionBinding(node)
     }
 
-    override func visitPost(_ node: MatchingPatternConditionSyntax) {
-        scope.bindUnproven(DeclaredNames(in: node.pattern).names)
-    }
-
-    // MARK: - Lexical Scopes
-
-    override func visit(_ node: CodeBlockSyntax) -> SyntaxVisitorContinueKind {
-        scope.enterBlock(node)
-        return .visitChildren
-    }
-
-    override func visitPost(_ node: CodeBlockSyntax) {
-        scope.exitScope()
-    }
-
-    override func visit(_ node: IfExprSyntax) -> SyntaxVisitorContinueKind {
-        scope.enterIf(node)
-        return .visitChildren
-    }
-
-    override func visitPost(_ node: IfExprSyntax) {
-        scope.exitScope()
-    }
-
-    override func visit(_ node: WhileStmtSyntax) -> SyntaxVisitorContinueKind {
-        scope.enterScope()
-        return .visitChildren
-    }
-
-    override func visitPost(_ node: WhileStmtSyntax) {
-        scope.exitScope()
-    }
-
-    override func visit(_ node: SwitchCaseSyntax) -> SyntaxVisitorContinueKind {
-        scope.enterScope()
-        scope.bindUnproven(DeclaredNames(in: node.label).names)
-        return .visitChildren
-    }
-
-    override func visitPost(_ node: SwitchCaseSyntax) {
-        scope.exitScope()
-    }
-
-    override func visit(_ node: ClosureExprSyntax) -> SyntaxVisitorContinueKind {
-        scope.enterClosure(node, enclosingTypeName: typeStack.last?.name)
-        return .visitChildren
-    }
-
-    override func visitPost(_ node: ClosureExprSyntax) {
-        scope.exitScope()
-    }
-
     override func visit(_ node: VariableDeclSyntax) -> SyntaxVisitorContinueKind {
         guard functionBodyDepth == 0 else { return .visitChildren }
         var extractedMembers = attachingInitializerReferencedTypes(
@@ -274,7 +221,8 @@ final class DeclarationVisitor: SyntaxVisitor {
         guard !isNested, !typeStack.isEmpty else { return .skipChildren }
         scope.resetCallSiteState(
             propertyMap: buildPropertyMap(), arrayElementPropertyMap: buildArrayElementPropertyMap(),
-            parameterClause: node.signature.parameterClause, fieldReadScope: fieldReadScope(of: node))
+            parameterClause: node.signature.parameterClause, fieldReadScope: fieldReadScope(of: node),
+            enclosingTypeName: typeStack.last?.name)
         return .visitChildren
     }
 
@@ -336,14 +284,14 @@ final class DeclarationVisitor: SyntaxVisitor {
     override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
         scope.recordCallSite(
             from: node, scope: functionBodyDepth > 0 ? .functionBody : (typeStack.isEmpty ? .fileScope : .other),
-            enclosingTypeName: typeStack.last?.name, topLevelGlobalPropertyMap: topLevelGlobalPropertyMap())
+            topLevelGlobalPropertyMap: topLevelGlobalPropertyMap())
         return .visitChildren
     }
 
     override func visit(_ node: SubscriptCallExprSyntax) -> SyntaxVisitorContinueKind {
         scope.recordSubscriptCallSite(
             from: node, scope: functionBodyDepth > 0 ? .functionBody : (typeStack.isEmpty ? .fileScope : .other),
-            enclosingTypeName: typeStack.last?.name, topLevelGlobalPropertyMap: topLevelGlobalPropertyMap())
+            topLevelGlobalPropertyMap: topLevelGlobalPropertyMap())
         return .visitChildren
     }
 

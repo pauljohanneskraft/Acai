@@ -4,30 +4,67 @@ import AcaiCore
 /// Local/guard-let binding type resolution.
 extension CallSiteCollector {
     /// For a walker without a binding scope.
-    func localBinding(
-        from binding: PatternBindingSyntax, methodReturnTypes: [String: String] = [:]
-    ) -> (name: String, origin: LocalBindingOrigin)? {
+    func localBinding(from binding: PatternBindingSyntax) -> (name: String, origin: LocalBindingOrigin)? {
         guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
         return localBindingType(
             name: name, typeAnnotation: binding.typeAnnotation?.type,
-            initializerValue: binding.initializer?.value, methodReturnTypes: methodReturnTypes,
+            initializerValue: binding.initializer?.value, methodReturnTypes: [:],
             ambiguousMethodNames: [])
     }
 
-    func localBinding(from binding: PatternBindingSyntax, in scope: BindingScope) -> LocalBindingOrigin? {
-        guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
-        return localBindingOrigin(
-            name: name, typeAnnotation: binding.typeAnnotation?.type, initializerValue: binding.initializer?.value,
-            isUnwrapping: false, in: scope)
+    /// Every name the pattern declares, `.unproven` where its type is.
+    func localBindings(
+        from binding: PatternBindingSyntax, in scope: BindingScope
+    ) -> [String: LocalBindingOrigin] {
+        localBindings(
+            pattern: binding.pattern, typeAnnotation: binding.typeAnnotation?.type,
+            initializerValue: binding.initializer?.value, isUnwrapping: false, in: scope)
     }
 
     /// Binds the unwrapped value.
-    func localBinding(from binding: OptionalBindingConditionSyntax, in scope: BindingScope) -> LocalBindingOrigin? {
-        guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { return nil }
-        let value = binding.initializer?.value ?? ExprSyntax(DeclReferenceExprSyntax(baseName: .identifier(name)))
-        return localBindingOrigin(
-            name: name, typeAnnotation: binding.typeAnnotation?.type, initializerValue: value,
-            isUnwrapping: true, in: scope)
+    func localBindings(
+        from binding: OptionalBindingConditionSyntax, in scope: BindingScope
+    ) -> [String: LocalBindingOrigin] {
+        let shorthand = binding.pattern.as(IdentifierPatternSyntax.self).map {
+            ExprSyntax(DeclReferenceExprSyntax(baseName: $0.identifier.trimmed))
+        }
+        return localBindings(
+            pattern: binding.pattern, typeAnnotation: binding.typeAnnotation?.type,
+            initializerValue: binding.initializer?.value ?? shorthand, isUnwrapping: true, in: scope)
+    }
+
+    private func localBindings(
+        pattern: PatternSyntax, typeAnnotation: TypeSyntax?, initializerValue: ExprSyntax?, isUnwrapping: Bool,
+        in scope: BindingScope
+    ) -> [String: LocalBindingOrigin] {
+        var origins = Dictionary(
+            DeclaredNames(in: pattern).names.map { ($0, LocalBindingOrigin.unproven) }, uniquingKeysWith: { $1 })
+        if let name = pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
+            origins[name] = localBindingOrigin(
+                name: name, typeAnnotation: typeAnnotation, initializerValue: initializerValue,
+                isUnwrapping: isUnwrapping, in: scope) ?? .unproven
+        } else if let tuple = pattern.as(TuplePatternSyntax.self), typeAnnotation == nil,
+                  let chain = initializerValue.flatMap({ memberChain(of: $0, in: scope) }) {
+            origins.merge(tupleElementOrigins(of: tuple, from: chain)) { $1 }
+        }
+        return origins
+    }
+
+    /// A labelled pattern may name the elements out of order, so it proves none of them.
+    private func tupleElementOrigins(
+        of tuple: TuplePatternSyntax, from chain: MemberChain
+    ) -> [String: LocalBindingOrigin] {
+        guard tuple.elements.allSatisfy({ $0.label == nil }) else { return [:] }
+        var origins: [String: LocalBindingOrigin] = [:]
+        for (position, element) in tuple.elements.enumerated() {
+            let elementChain = chain.appending(.tupleElement(position))
+            if let name = element.pattern.as(IdentifierPatternSyntax.self)?.identifier.text {
+                origins[name] = .deferred(.memberChain(elementChain))
+            } else if let nested = element.pattern.as(TuplePatternSyntax.self) {
+                origins.merge(tupleElementOrigins(of: nested, from: elementChain)) { $1 }
+            }
+        }
+        return origins
     }
 
     private func localBindingOrigin(
@@ -49,7 +86,24 @@ extension CallSiteCollector {
         return localBindingType(
             name: name, typeAnnotation: typeAnnotation, initializerValue: initializerValue,
             methodReturnTypes: scope.methodReturns.scalar, ambiguousMethodNames: scope.methodReturns.ambiguous
-        )?.origin
+        )?.origin.unwrapping(isUnwrapping)
+            ?? (typeAnnotation == nil ? initializerValue : nil).flatMap {
+                deferredOrigin(of: $0, isUnwrapping: isUnwrapping, in: scope)
+            }
+    }
+
+    /// `nil` for a value an optional chain leaves optional, since the chain can't say so.
+    private func deferredOrigin(
+        of value: ExprSyntax, isUnwrapping: Bool, in scope: BindingScope
+    ) -> LocalBindingOrigin? {
+        guard isUnwrapping || !isOptionallyChained(value) else { return nil }
+        if let chain = memberChain(of: value, in: scope) {
+            return LocalBindingOrigin.deferred(.memberChain(chain)).unwrapping(isUnwrapping)
+        }
+        guard case .deferred(let chain, let isChained) = elementResolution(of: value, in: scope),
+              isUnwrapping || !isChained
+        else { return nil }
+        return LocalBindingOrigin.deferredElements(chain).unwrapping(isUnwrapping)
     }
 
     private func aliasedOrigin(of value: ExprSyntax, in scope: BindingScope) -> LocalBindingOrigin? {

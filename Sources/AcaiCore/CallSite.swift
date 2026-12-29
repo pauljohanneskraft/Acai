@@ -34,17 +34,14 @@ public enum CallReceiver: Codable, Equatable, Hashable, Sendable {
     /// post-merge the same way as `propertyChain`, against the call site's own enclosing type.
     case ownProperty(propertyName: String, remainingHops: [String])
 
-    /// A closure's implicit `$0`, bound to the *element* type of a same-type array-typed stored
-    /// property not resolvable within the file (`addedRelationships.map { $0.reportPhrase() }` when
-    /// `addedRelationships` lives in a sibling `extension` block). Unlike `ownProperty`, resolves to
-    /// the property's *element* type; `propertyName` must name an array-typed property.
-    case ownPropertyElement(propertyName: String)
-
     /// A local/guard-let binding from a same-type method call whose return type isn't resolvable
     /// within the file — typically because the method is declared in a sibling `extension` block.
     /// `methodName` is the method whose return type this defers to; `remainingHops` mirrors
     /// `ownProperty`. Resolved post-merge against the call site's own enclosing type.
     case ownMethodReturn(methodName: String, remainingHops: [String])
+
+    /// What a path of member accesses ends in, where the file alone can't prove its type.
+    case memberChain(MemberChain)
 }
 
 /// Dynamic dispatch (e.g. protocol witness calls through an existential, closures stored in

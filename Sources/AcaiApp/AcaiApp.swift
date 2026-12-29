@@ -46,7 +46,10 @@ public struct AcaiRootScene: Scene {
         NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: nil
         ) { _ in
-            MainActor.assumeIsolated { ProjectStore.app.saveWaitingDiagrams() }
+            MainActor.assumeIsolated {
+                ProjectStore.app.saveUnsavedProjects()
+                ProjectStore.app.saveWaitingDiagrams()
+            }
         }
         #endif
     }
@@ -66,6 +69,7 @@ public struct AcaiRootScene: Scene {
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
                     case .background:
+                        projectStore.saveUnsavedProjects()
                         projectStore.saveWaitingDiagrams()
                         projectStore.activityCenter.continueInBackground()
                     case .active:

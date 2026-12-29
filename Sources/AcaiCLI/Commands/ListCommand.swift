@@ -9,46 +9,31 @@ extension AcaiCommand {
         )
 
         mutating func run() throws {
-            let storageDir = AcaiConstants.standard.analysisDirectory
-            let fileManager = FileManager.default
-
-            guard fileManager.fileExists(atPath: storageDir.path) else {
-                print("No stored analyses found.")
-                return
+            for line in lines(for: .standard) {
+                print(line)
             }
+        }
 
-            let contents = try fileManager.contentsOfDirectory(
-                at: storageDir,
-                includingPropertiesForKeys: nil,
-                options: [.skipsHiddenFiles]
+        func lines(for store: FragmentStore) -> [String] {
+            let names = store.storedNames
+            guard !names.isEmpty else { return ["No stored analyses found."] }
+            return [
+                Row(name: "NAME", language: "LANGUAGE", types: "TYPES", files: "FILES", path: "PATH").formatted,
+                String(repeating: "-", count: 70)
+            ] + names.map { row(named: $0, in: store).formatted }
+        }
+
+        private func row(named name: String, in store: FragmentStore) -> Row {
+            guard case .found(let analysis) = store.lookup(named: name) else {
+                return Row(name: name, language: "(error reading)", types: "", files: "", path: "")
+            }
+            return Row(
+                name: name,
+                language: analysis.sourceLanguage.rawValue,
+                types: String(analysis.typeCount),
+                files: String(analysis.fileCount),
+                path: analysis.sourcePath
             )
-
-            let jsonFiles = contents.filter { $0.pathExtension == "json" }
-
-            if jsonFiles.isEmpty {
-                print("No stored analyses found.")
-                return
-            }
-
-            print(Row(name: "NAME", language: "LANGUAGE", types: "TYPES", files: "FILES", path: "PATH").formatted)
-            print(String(repeating: "-", count: 70))
-
-            let store = AnalysisStore.standard
-            for file in jsonFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-                let name = file.deletingPathExtension().lastPathComponent
-                switch store.lookup(named: name) {
-                case .entry(let entry):
-                    print(Row(
-                        name: name,
-                        language: entry.artifact.metadata.sourceLanguage.rawValue,
-                        types: String(entry.artifact.types.count),
-                        files: String(entry.artifact.metadata.filePaths.count),
-                        path: entry.sourcePath
-                    ).formatted)
-                case .absent:
-                    print(Row(name: name, language: "(error reading)", types: "", files: "", path: "").formatted)
-                }
-            }
         }
 
         /// One line of the `acai list` table. Columns are space-padded to fixed widths;

@@ -197,11 +197,11 @@ struct ClassDiagramView: View {
             activeDragCanvasLocation: activeDragCanvasLocation,
             autoPanController: canvasAutoPanController,
             onViewportSizeChange: { canvasViewportSize = $0 },
-            content: {
+            content: { viewport in
                 ZStack {
                     GroupingBoxLayer(viewModel: viewModel, rotors: rotors)
-                    nodeLayer(rotors: rotors)
-                    edgeLayer(rotors: rotors)
+                    nodeLayer(in: viewport, rotors: rotors)
+                    edgeLayer(in: viewport, rotors: rotors)
                     resizeHandleLayer
                     selectionRectangleLayer
                 }
@@ -276,25 +276,19 @@ struct ClassDiagramView: View {
 extension ClassDiagramView {
     // MARK: - Edge Layer
 
-    private func edgeLayer(rotors: DiagramRotorPlan) -> some View {
-        let edges = viewModel.edges.removingDuplicates(by: \.id)
-        return ForEach(edges) { edge in
-            if let sourceRect = viewModel.nodeRect(for: edge.sourceID),
-               let targetRect = viewModel.nodeRect(for: edge.targetID) {
-                RelationshipEdgeView(
-                    kind: edge.kind,
-                    sourceRect: sourceRect,
-                    targetRect: targetRect,
-                    sourceLabel: edge.sourceLabel,
-                    targetLabel: edge.targetLabel,
-                    strokeColor: viewModel.deltaColor(for: edge),
-                    accessibilityDescription: rotors.edgeAccessibility(
-                        of: edge.rotorID, identifier: edge.accessibilityIdentifier, namespace: rotorNamespace
-                    ) ?? viewModel.edgeAccessibility(for: edge, nodeNames: viewModel.nodeNamesByID)
-                        .rotorMember(id: edge.rotorID, in: rotors, namespace: rotorNamespace)
+    private func edgeLayer(in viewport: CanvasViewport, rotors: DiagramRotorPlan) -> some View {
+        DiagramEdgeLayer(
+            edges: viewModel.edges.removingDuplicates(by: \.id).compactMap { edge in
+                guard let sourceRect = viewModel.nodeRect(for: edge.sourceID),
+                      let targetRect = viewModel.nodeRect(for: edge.targetID) else { return nil }
+                return RelationshipEdge(
+                    kind: edge.kind, sourceRect: sourceRect, targetRect: targetRect,
+                    sourceLabel: edge.sourceLabel, targetLabel: edge.targetLabel,
+                    strokeColor: viewModel.deltaColor(for: edge)
                 )
-            }
-        }
+            },
+            viewport: viewport, rotors: rotors, rotorNamespace: rotorNamespace
+        )
     }
 
     // MARK: - Node Layer
@@ -309,11 +303,14 @@ extension ClassDiagramView {
         ClassDiagramConfigEditor(model: model, viewModel: viewModel, diagramID: diagram.id, artifact: artifact)
     }
 
-    private func nodeLayer(rotors: DiagramRotorPlan) -> some View {
+    private func nodeLayer(in viewport: CanvasViewport, rotors: DiagramRotorPlan) -> some View {
         let isSearching = !viewModel.searchQuery.isEmpty
         let searchMatches = Set(viewModel.searchMatchIDs)
         let currentSearchMatch = viewModel.currentSearchNodeID
-        return ForEach(viewModel.nodes.removingDuplicates { $0.id }) { node in
+        return DiagramNodeLayer(
+            nodes: viewModel.nodes.removingDuplicates { $0.id }, viewport: viewport,
+            draggedIDs: dragStartPositions.keys, rect: rect(of:)
+        ) { node in
             if let position = viewModel.nodePositions[node.id] {
                 let selected = viewModel.selectedNodeIDs.contains(node.id)
                 typeNodeBody(node, isSelected: selected)
@@ -356,17 +353,21 @@ extension ClassDiagramView {
         }
     }
 
+    private func rect(of node: GeneratedDiagramNode) -> CGRect? {
+        viewModel.nodeRect(for: node.id)
+    }
+
     @ViewBuilder
     private func typeNodeBody(_ node: GeneratedDiagramNode, isSelected: Bool) -> some View {
-        let deltaBorder = viewModel.deltaColor(for: node)
+        let deltaColor = viewModel.deltaColor(for: node)
         let deltaBadge = viewModel.deltaBadge(for: node)
         if viewModel.userNodeSizes[node.id] != nil {
             let size = viewModel.effectiveSize(for: node.id)
-            TypeNodeView(node: node, isSelected: isSelected, borderOverride: deltaBorder, badge: deltaBadge)
+            TypeNodeView(node: node, isSelected: isSelected, borderOverride: deltaColor, badge: deltaBadge)
                 .frame(width: size.width, height: size.height)
                 .contentShape(Rectangle().inset(by: 6))
         } else {
-            TypeNodeView(node: node, isSelected: isSelected, borderOverride: deltaBorder, badge: deltaBadge)
+            TypeNodeView(node: node, isSelected: isSelected, borderOverride: deltaColor, badge: deltaBadge)
                 .measuredNode(id: node.id, pass: viewModel.measurementPass)
         }
     }
@@ -458,7 +459,8 @@ extension ClassDiagramView {
     /// landing on a stale fit; fit once both are in, and only count it done when it actually applied.
     private func centerOnceMeasured() {
         let hasBeenFitted = hostHasBeenFitted?.wrappedValue ?? hasCenteredAfterMeasurement
-        guard !hasBeenFitted, viewModel.hasPerformedMeasuredLayout, centerDiagram() else { return }
+        let viewport = CanvasViewport(size: canvasViewportSize, scale: canvasScale, offset: canvasOffset)
+        guard !hasBeenFitted, viewModel.isReadyForInitialFit(in: viewport), centerDiagram() else { return }
         hasCenteredAfterMeasurement = true
         hostHasBeenFitted?.wrappedValue = true
     }

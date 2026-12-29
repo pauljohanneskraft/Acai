@@ -83,9 +83,11 @@ The class diagram is the deepest. Its inspector covers:
 ### The freeform editor
 
 Beyond generated diagrams there is a freeform canvas: drag classes, actors, use cases, lifelines,
-states, components, packages, databases and notes from a catalog and wire them up by hand. **Save as
-Freeform** converts any generated diagram into an editable one — optionally carrying a read-only note
-summarising its metrics. Named checkpoints snapshot a whole layout so you can explore and come back.
+states, components, packages, databases and notes from a catalog and wire them up by hand. On iPhone,
+the bottom bar's **Add Note** button places a note with the next tap and opens its text for typing.
+**Save as Freeform** converts any generated diagram into an editable one — optionally carrying a
+read-only note summarising its metrics. Named checkpoints snapshot a whole layout so you can explore
+and come back.
 
 ### Export
 
@@ -234,11 +236,12 @@ the three, and fails on any label the layout truncates.
 
 ## Storage
 
-Indexed analyses live in `~/.acai/analysis`, one JSON file per analysed directory, shared with the
-`acai` command line and an MCP session so indexing a codebase once serves all three. Setting
-`ACAI_HOME` moves the whole store, which is how a test run keeps its analyses out of yours.
+Indexed analyses live in `~/.acai/analysis`, one JSON file per analysed directory. The parsed files a
+reindex reuses live in `~/.acai/cache`, shared with the `acai` command line and MCP sessions; see
+[what the store keeps](/documentation/acaicli/). Setting `ACAI_HOME` moves both, which is how a test
+run keeps its analyses out of yours.
 
-A lookup that misses scans every stored entry, so entries for directories that no longer exist
+A lookup in `~/.acai/analysis` that misses scans every stored entry, so entries for directories that no longer exist
 slow every lookup down. A development machine's store can hold thousands of them, one per
 temporary directory a test run analysed. Nothing is removed automatically — to clear those entries
 and their parse caches yourself:

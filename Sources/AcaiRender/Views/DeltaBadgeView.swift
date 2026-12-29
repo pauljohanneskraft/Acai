@@ -28,6 +28,15 @@ public struct DeltaBadgeView: View {
 }
 
 extension View {
+    /// Outlines a node box in its delta tint; `nil` draws nothing.
+    public func deltaBorder(_ color: Color?) -> some View {
+        overlay {
+            if let color {
+                RoundedRectangle(cornerRadius: 8).stroke(color, lineWidth: 3)
+            }
+        }
+    }
+
     /// Overlays `DeltaBadgeView` in the top-trailing corner when `status` carries a glyph, so a
     /// changed diagram element (a node, a participant, a state, …) is never colour-alone. `nil`
     /// leaves the view untouched — no badge, matching an unchanged element or a non-delta diagram.

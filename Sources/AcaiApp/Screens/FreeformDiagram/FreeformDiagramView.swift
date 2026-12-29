@@ -19,6 +19,7 @@ struct FreeformDiagramView: View {
     // Not `private`: `FreeformDiagramView+Canvas.swift`'s `canvasContextMenu` sets this too.
     @State var showDeleteConfirmation = false
     @State var cursorLocation: CGPoint = .zero
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var canvasViewportSize = CGSize(width: 900, height: 600)
     @State private var showCheckpoints = false
     @State var isEditingText = false
@@ -32,11 +33,6 @@ struct FreeformDiagramView: View {
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     #endif
 
-    /// `.place` shows `FreeformBottomToolbar`'s catalog strip above the bar so a node kind can be
-    /// picked without ever opening the sidebar.
-    enum BottomBarMode: Hashable { case select, place }
-    @State private var bottomBarMode: BottomBarMode = .select
-
     var body: some View {
         canvasArea
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -46,6 +42,8 @@ struct FreeformDiagramView: View {
             .ignoresSafeArea()
             #endif
             .onGeometryChange(for: CGSize.self) { $0.size } action: { canvasViewportSize = $0 }
+            .onAppear { viewModel.updateDynamicTypeSize(dynamicTypeSize) }
+            .onChange(of: dynamicTypeSize) { _, newValue in viewModel.updateDynamicTypeSize(newValue) }
             .inspector(isPresented: $showSidebar) {
                 sidebarContent
                     .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
@@ -53,14 +51,12 @@ struct FreeformDiagramView: View {
             .onChange(of: viewModel.pendingPlacement) { _, newValue in
                 beginningPlacementClosesCompactSidebar(newValue)
             }
-            #if os(iOS)
-            .onChange(of: bottomBarMode) { _, newValue in
-                if newValue == .select {
-                    viewModel.cancelPlacement()
-                }
+            .onChange(of: viewModel.noteAwaitingTextFocus) { _, noteID in
+                if let noteID { showDetails(forNode: noteID) }
             }
+            #if os(iOS)
             .safeAreaInset(edge: .bottom) {
-                if horizontalSizeClass == .compact, bottomBarMode == .place {
+                if horizontalSizeClass == .compact, viewModel.bottomBarMode == .place {
                     FreeformBottomToolbar(viewModel: viewModel)
                 }
             }
@@ -107,15 +103,25 @@ struct FreeformDiagramView: View {
                 #if os(iOS)
                 if horizontalSizeClass == .compact {
                     ToolbarItemGroup(placement: .bottomBar) {
-                        Picker(.app("View.FreeformDiagramView.BottomBarMode"), selection: $bottomBarMode) {
+                        Picker(.app("View.FreeformDiagramView.BottomBarMode"), selection: $viewModel.bottomBarMode) {
                             Label(.app("View.FreeformDiagramView.Select"), systemImage: "cursorarrow")
-                                .tag(BottomBarMode.select)
+                                .tag(FreeformDiagramViewModel.BottomBarMode.select)
                             Label(.app("View.FreeformDiagramView.Place"), systemImage: "plus.square.on.square")
-                                .tag(BottomBarMode.place)
+                                .tag(FreeformDiagramViewModel.BottomBarMode.place)
                         }
                         .pickerStyle(.segmented)
                         .labelsHidden()
                         .accessibilityIdentifier("diagram.bottomBar.modePicker")
+
+                        Button {
+                            viewModel.beginAddingNote()
+                        } label: {
+                            Label(
+                                .app("View.FreeformDiagramView.AddNote"),
+                                systemImage: FreeformDiagramNodeKind.note.systemImage
+                            )
+                        }
+                        .accessibilityIdentifier("diagram.bottomBar.noteButton")
 
                         Spacer()
 
@@ -134,7 +140,7 @@ struct FreeformDiagramView: View {
                 #endif
             }
             #if os(macOS)
-            .navigationTitle(browserModel.freeformDiagram(for: diagramID)?.name ?? "Freeform Diagram")
+            .navigationTitle(diagramName)
             #else
             // A large title would eat vertical space from the canvas for little benefit — the
             // back button already carries the project context, so the diagram screen goes titleless.
@@ -199,8 +205,12 @@ struct FreeformDiagramView: View {
     /// Renders the current diagram (WYSIWYG, including manual placement) to PNG and writes it —
     /// on the same terms as a generated diagram's own "Export Image" action.
     private func exportImage() {
-        browserModel.exportImage(
-            named: browserModel.freeformDiagram(for: diagramID)?.name ?? "Freeform Diagram", using: viewModel)
+        browserModel.exportImage(named: diagramName, using: viewModel)
+    }
+
+    private var diagramName: String {
+        browserModel.freeformDiagram(for: diagramID)?.name
+            ?? String(localized: .app("View.FreeformDiagramView.FreeformDiagram"))
     }
 
     private var deleteAlertTitle: LocalizedStringResource {
@@ -222,12 +232,12 @@ struct FreeformDiagramView: View {
             activeDragCanvasLocation: activeDragCanvasLocation,
             autoPanController: canvasAutoPanController,
             onBackgroundTap: handleBackgroundTap
-        ) {
+        ) { viewport in
             ZStack {
-                containerNodeLayer(rotors: rotors)
+                containerNodeLayer(in: viewport, rotors: rotors)
                 sequenceLayer(sequenceLayout, rotors: rotors)
-                regularNodeLayer(rotors: rotors)
-                edgeLayer(rotors: rotors)
+                regularNodeLayer(in: viewport, rotors: rotors)
+                edgeLayer(in: viewport, rotors: rotors)
                 resizeHandleLayer
             }
             // While a catalog placement is pending, nodes stop intercepting taps so *any* tap on the

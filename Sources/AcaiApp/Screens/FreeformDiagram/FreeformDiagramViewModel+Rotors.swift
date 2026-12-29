@@ -26,7 +26,8 @@ extension FreeformDiagramViewModel {
                     freeformEdge: edge, sourceName: names[edge.sourceNodeID] ?? "",
                     targetName: names[edge.targetNodeID] ?? ""
                 ).summary,
-                delta: nil, from: nodeRect(edge.sourceNodeID), to: nodeRect(edge.targetNodeID)
+                delta: nil, from: nodeRect(edge.sourceNodeID), to: nodeRect(edge.targetNodeID),
+                identifier: edge.rotorID
             )
         }
         guard let sequenceLayout else {

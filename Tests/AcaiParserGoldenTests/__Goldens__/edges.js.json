@@ -277,7 +277,7 @@
       "target" : "Leaf"
     }
   ],
-  "schemaVersion" : 4,
+  "schemaVersion" : 5,
   "types" : [
     {
       "accessLevel" : "internal",

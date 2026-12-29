@@ -9,7 +9,7 @@
 # recursive copy, no per-file renaming needed.
 #
 # Usage: Scripts/sync_ui_snapshots.sh
-set -uo pipefail
+set -euo pipefail
 
 DEST="/private/tmp/AcaiUITestSnapshots"
 
@@ -18,7 +18,7 @@ DEST="/private/tmp/AcaiUITestSnapshots"
 # fall back to searching every UI-test-runner container for the sandboxed macOS case.
 STAGING="${TMPDIR:-/tmp}/AcaiUITestSnapshots"
 if [ ! -d "$STAGING" ]; then
-    STAGING="$(find "$HOME/Library/Containers" -maxdepth 5 -type d -name AcaiUITestSnapshots -print 2>/dev/null | head -1)"
+    STAGING="$(find "$HOME/Library/Containers" -maxdepth 5 -type d -name AcaiUITestSnapshots -print 2>/dev/null | head -1 || true)"
 fi
 
 if [ -z "$STAGING" ] || [ ! -d "$STAGING" ]; then

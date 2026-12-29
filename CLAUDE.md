@@ -13,7 +13,7 @@ A Swift 6 SwiftPM package that parses source code in eight languages and emits U
 - Single test: `swift test --filter AcaiKotlinTests` (target) or `--filter AcaiKotlinTests/SomeTest/testCase`
 - Lint: `swiftlint lint --strict` (also handles formatting — there is no separate formatter)
 
-Release binaries are **not** plain `swift build` — use the scripts in `Scripts/` (they build `-c release --arch arm64` and assemble the `.app` bundle): `cli_create.sh`, `cli_install.sh`, `app_create.sh`, `app_install.sh` (+ matching `*_uninstall.sh`).
+Release binaries are **not** plain `swift build` — use the scripts in `Scripts/` (they build `-c release`, the CLI and MCP server for the architecture `uname -m` reports, and assemble the `.app` bundle): `cli_create.sh`, `cli_install.sh`, `app_create.sh`, `app_install.sh` (+ matching `*_uninstall.sh`).
 
 ## Before a change is done
 
@@ -29,7 +29,7 @@ Release binaries are **not** plain `swift build` — use the scripts in `Scripts
 
    List every break → failing test in the PR. List a test that can't fail this way (e.g. a baseline that passes with and without the change) with the reason. The reviewer runs at least one break that isn't listed. Journeys and screenshot goldens are exempt.
 
-Linux must keep building, but that's verified by CI only — no local Linux gate. Be mindful that `AcaiApp` is macOS-only (`#if canImport(SwiftUI)` in `Package.swift`) and the app scripts use macOS tools (`sips`, `iconutil`).
+Linux must keep building, but that's verified by CI only — no local Linux gate. Be mindful that `AcaiApp` is macOS-only (`#if canImport(SwiftUI)` in `Package.swift`) and the scripts that build or test the app need Xcode and XcodeGen.
 
 ## Architecture
 
@@ -66,7 +66,7 @@ This separation is load-bearing — keep it:
 
 **A generated page is not a reachable page.** When you add a module, also add it to the module map in `Guides.docc/Guides.md` — the only thing linking the per-module pages together. Skipping this leaves the docs reachable only by guessing the URL. Cross-module links there are written `[AcaiFoo](/documentation/acaifoo/)`, lowercased, no hosting base path (the renderer prepends it).
 
-**`Guides.docc` is a catalog with no target** — articles only, so `docs_generate.sh` builds it with a bare `docc convert` and merges it in alongside the per-target archives. It holds the overview, the module map, `GettingStarted.md` and `AddingALanguage.md`; `Sources/AcaiLibrary/AcaiLibrary.docc/AcaiLibrary.md` describes only the composition root. Its `# Acai Overview & Guides` heading is load-bearing: `docc merge` sorts the landing page's card grid by title, so the leading `Acai ` is what keeps the guides ahead of `AcaiApp`. The navigator's order is the merge argument order instead, which the script sorts explicitly.
+**`Guides.docc` is a catalog with no target** — articles only, so `docs_generate.sh` builds it with a bare `docc convert` and merges it in alongside the per-target archives. It holds the overview, the module map, `GettingStarted.md` and `AddingALanguage.md`; `Sources/AcaiLibrary/AcaiLibrary.docc/AcaiLibrary.md` describes only the composition root. Its `# Acai Overview & Guides` heading is load-bearing: `docc merge` sorts the landing page's card grid by title, so the leading `Acai ` is what keeps the guides ahead of `AcaiApp`. The navigator's order is the merge argument order instead: the guides, then the module archives in bash's sorted glob order.
 
 **The site root redirects to `/documentation/`, never to a module page.** The renderer scopes the sidebar once, from the URL the visitor arrives on, so that combined landing page is the only entry whose navigator lists every module.
 
@@ -212,10 +212,11 @@ in the *app* bundle and silently renders the identifier.
   its `loanwordDiagramNames` list.
 - **Content is not chrome.** Type names, member signatures, file paths, coordinates, sizes, metric
   readouts and anything else the parser produced are never translated: write `Text(verbatim:)`, or a
-  `format:` initializer for a number. So are strings that leave the app — persisted diagram names,
-  the exported codebase atlas, CLI/MCP output — which is why `DiagramType` keeps an English
+  `format:` initializer for a number. So are strings that leave the app — a generated diagram's
+  automatic name, the exported codebase atlas, CLI/MCP output — which is why `DiagramType` keeps an English
   `displayName` alongside its localized `title`, and why the app's `Finding` takes its severity and
-  wording from `AcaiRender`'s shared, English `AtlasFinding`.
+  wording from `AcaiRender`'s shared, English `AtlasFinding`. The default name of a new, copied or
+  derived diagram is localized once, when it is created, and stored that way.
 - **`AcaiCore`, `AcaiGit`, `AcaiDiagram` are not localized** — they are shared with the CLI and MCP
   server. An error thrown from them is presented in a localized frame with its own text shown
   untranslated as detail.
@@ -273,9 +274,10 @@ what they exercise; keep that list to paths a journey provably can't reach.
 because each one costs its own launch on three platforms and a shard's wall clock is dominated by
 launches rather than by the behaviour under test. Adding one means proving something in a unit test and
 deleting a journey, or folding the new steps into a journey that already reaches that screen; raising
-the budget needs a reason in the commit that raises it. What earns a journey is wiring (a tap reaches
-its action), presentation (sheets, alerts, focus, navigation), platform integration (Quick Look, the
-share sheet, file pickers) and screenshots — not logic, which belongs in the lowest layer that owns it.
+the budget needs a reason in the commit that raises it. Each iOS shard's job summary lists its journeys
+by wall time, most expensive first. What earns a journey is wiring (a tap reaches its action),
+presentation (sheets, alerts, focus, navigation), platform integration (Quick Look, the share sheet, file
+pickers) and screenshots — not logic, which belongs in the lowest layer that owns it.
 Real indexing, cloning, git history and PNG rendering each stay in exactly **one** named journey; every
 other journey uses the canned fixtures and instant fakes behind `UITestFixtureResolver`.
 
@@ -309,6 +311,8 @@ copy.
   loses the panel the same way.
 - `waitUntilEnabled` before relying on a control that input enables (a typed token, a picked option):
   it updates a render pass after that input, so an instant `isEnabled` read races it.
+- `waitUntilHolds` before tapping a button that submits typed text: `typeText` can return before the last
+  characters land, and the first one already enables the button.
 - Never XCTest's own `waitForExistence`/`waitForNonExistence`: they sleep a second before their first
   look, which cost each iOS shard about five minutes. `appears(within:)` and `disappears(within:)`, which
   every helper is built on, look first; `JourneyBudgetTests` fails on the raw calls.

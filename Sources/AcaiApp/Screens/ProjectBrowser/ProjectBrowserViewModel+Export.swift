@@ -193,7 +193,7 @@ extension ProjectBrowserViewModel {
         )
         store.projects[pIdx].freeformDiagramIDs.append(freeformDiagram.id)
         store.saveFreeformDiagram(freeformDiagram)
-        persistChanges()
+        persistChanges(to: store.projects[pIdx].id)
         open(.freeformDiagram(freeformDiagram.id))
     }
 }

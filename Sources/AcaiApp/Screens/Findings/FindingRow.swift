@@ -35,7 +35,7 @@ struct FindingRow: View {
                 if let onToggleSuppressed {
                     Button(action: onToggleSuppressed) {
                         Label(
-                            isSuppressed ? "Show" : "Suppress",
+                            isSuppressed ? .app("View.FindingRow.Show") : .app("View.FindingRow.Suppress"),
                             systemImage: isSuppressed ? "eye" : "eye.slash")
                     }
                     .accessibilityIdentifier(

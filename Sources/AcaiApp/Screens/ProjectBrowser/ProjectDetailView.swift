@@ -17,17 +17,13 @@ struct ProjectDetailView: View {
         model.store.projects.first(where: { $0.id == projectID })
     }
 
-    private var projectIndex: Int? {
-        model.store.projects.firstIndex(where: { $0.id == projectID })
-    }
-
     var body: some View {
-        if let project, let index = projectIndex {
+        if let project {
             Group {
                 if horizontalSizeClass == .compact {
-                    compactContent(project: project, index: index)
+                    compactContent(project: project)
                 } else {
-                    regularContent(project: project, index: index)
+                    regularContent(project: project)
                 }
             }
             .navigationTitle(project.title)
@@ -105,10 +101,10 @@ struct ProjectDetailView: View {
 
     // MARK: - Regular width (iPad, macOS) — unchanged
 
-    private func regularContent(project: Project, index: Int) -> some View {
+    private func regularContent(project: Project) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: .zero) {
-                projectHeader(project: project, index: index, showActions: !isEmpty(project))
+                projectHeader(showActions: !isEmpty(project))
                 interruptedClonesBanner
                     .padding(.horizontal)
 
@@ -168,10 +164,10 @@ struct ProjectDetailView: View {
 
     // MARK: - Compact width (iPhone)
 
-    private func compactContent(project: Project, index: Int) -> some View {
+    private func compactContent(project: Project) -> some View {
         List {
             Section {
-                projectTitleFields(index: index)
+                projectTitleFields
             }
             Section {
                 interruptedClonesBanner
@@ -296,7 +292,7 @@ struct ProjectDetailView: View {
     /// `emptyProjectContentState` renders the same two actions itself, larger and centered, so
     /// showing them here too would duplicate them. On iPad these actions live in the nav bar
     /// toolbar instead; macOS keeps them here, matching its persistent in-content controls pattern.
-    private func projectHeader(project: Project, index: Int, showActions: Bool) -> some View {
+    private func projectHeader(showActions: Bool) -> some View {
         HStack(spacing: .spacingS) {
             Image(systemName: "tray.full")
                 .font(.title)
@@ -304,7 +300,7 @@ struct ProjectDetailView: View {
                 .frame(width: 44, height: 44)
                 .background(Color.gray.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
-            projectTitleFields(index: index)
+            projectTitleFields
             Spacer()
             #if os(macOS)
             if showActions {
@@ -345,17 +341,17 @@ private extension ProjectDetailView {
     }
 
     #if os(macOS)
-    func projectTitleFields(index: Int) -> some View {
+    var projectTitleFields: some View {
         VStack(alignment: .leading, spacing: .spacingXS) {
             PlainTextField(
-                text: titleBinding(index: index),
+                text: titleBinding,
                 placeholder: .app("View.ProjectDetailView.ProjectName"),
                 font: NSFont.preferredFont(forTextStyle: .title2).bold,
                 accessibilityIdentifier: "projectDetail.titleField"
             )
 
             PlainTextField(
-                text: subtitleBinding(index: index),
+                text: subtitleBinding,
                 placeholder: .app("View.ProjectDetailView.ProjectDescription"),
                 font: NSFont.preferredFont(forTextStyle: .subheadline),
                 accessibilityIdentifier: "projectDetail.subtitleField",
@@ -364,15 +360,15 @@ private extension ProjectDetailView {
         }
     }
     #else
-    func projectTitleFields(index: Int) -> some View {
+    var projectTitleFields: some View {
         VStack(alignment: .leading, spacing: .spacingXS) {
-            TextField(text: titleBinding(index: index)) {
+            TextField(text: titleBinding) {
                 Text(.app("View.ProjectDetailView.ProjectName"))
             }
             .font(.title2.bold())
             .textFieldStyle(.plain)
 
-            TextField(text: subtitleBinding(index: index)) {
+            TextField(text: subtitleBinding) {
                 Text(.app("View.ProjectDetailView.ProjectDescription"))
             }
             .font(.subheadline)
@@ -384,21 +380,17 @@ private extension ProjectDetailView {
     }
     #endif
 
-    func titleBinding(index: Int) -> Binding<String> {
+    var titleBinding: Binding<String> {
         Binding(
-            get: { model.store.projects[safe: index]?.title ?? "" },
-            set: { model.store.projects[index].title = $0; model.store.save(); model.objectWillChange.send() }
+            get: { project?.title ?? "" },
+            set: { model.editing.setTitle($0, projectID: projectID) }
         )
     }
 
-    func subtitleBinding(index: Int) -> Binding<String> {
+    var subtitleBinding: Binding<String> {
         Binding(
-            get: { model.store.projects[safe: index]?.subtitle ?? "" },
-            set: {
-                model.store.projects[index].subtitle = $0
-                model.store.save()
-                model.objectWillChange.send()
-            }
+            get: { project?.subtitle ?? "" },
+            set: { model.editing.setSubtitle($0, projectID: projectID) }
         )
     }
 }

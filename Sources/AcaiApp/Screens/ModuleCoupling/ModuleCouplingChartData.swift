@@ -1,4 +1,5 @@
 import AcaiCore
+import Foundation
 
 /// Chart-ready view over `CodeMetrics.ModuleCoupling`: one point per module on Robert
 /// Martin's Abstractness-vs-Instability "main sequence" chart, plus which zone it falls in relative
@@ -33,6 +34,17 @@ struct ModuleCouplingChartData {
         case balanced = "Balanced"
 
         var id: String { rawValue }
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .painful:
+                .app("ModuleCouplingChartData.Zone.Painful")
+            case .useless:
+                .app("ModuleCouplingChartData.Zone.Useless")
+            case .balanced:
+                .app("ModuleCouplingChartData.Zone.Balanced")
+            }
+        }
 
         var symbolName: String {
             switch self {

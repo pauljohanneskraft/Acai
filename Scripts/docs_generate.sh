@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 
 # Generates the DocC documentation site for all Açaí modules, ready for static
 # hosting on GitHub Pages.
@@ -10,6 +10,8 @@
 # transformed for static hosting under the "/Acai/" base path (the GitHub Pages repo
 # path) and a top-level index.html redirects to the combined landing page.
 
+set -euo pipefail
+
 # --- CONFIGURATION ---
 readonly HOSTING_BASE_PATH="Acai"
 readonly LANDING_PATH="documentation"
@@ -20,9 +22,9 @@ readonly GUIDES_CATALOG="Guides.docc"
 
 OUTPUT_DIR="${1:-.build/docs}"
 
-DOCC="$(xcrun --find docc 2>/dev/null)"
+DOCC="$(xcrun --find docc 2>/dev/null || true)"
 if [[ -z "$DOCC" ]]; then
-    print "❌ Could not locate 'docc'. This script requires an Xcode toolchain."
+    echo "❌ Could not locate 'docc'. This script requires an Xcode toolchain."
     exit 1
 fi
 
@@ -39,26 +41,27 @@ readonly ARCHIVES_DIR="$WORK_DIR/archives"
 # Platform-conditional targets (AcaiRender, AcaiApp, AcaiGit, AcaiPNGComparison, gated on
 # `canImport(SwiftUI)` in Package.swift) appear here only when the manifest compiles on a
 # SwiftUI-capable host — the docs workflow runs on macOS, so they are included there.
-TARGETS=("${(@f)$(swift package dump-package | python3 -c '
+TARGET_NAMES="$(swift package dump-package | python3 -c '
 import json, sys
 for target in json.load(sys.stdin)["targets"]:
     if target["type"] != "test":
         print(target["name"])
-')}")
+' || true)"
 
-if [[ ${#TARGETS[@]} -eq 0 ]]; then
-    print "❌ Could not read any targets from the package manifest."
+if [[ -z "$TARGET_NAMES" ]]; then
+    echo "❌ Could not read any targets from the package manifest."
     exit 1
 fi
 
-# Build the repeated --target flags from the TARGETS array.
+TARGETS=()
 target_flags=()
-for target in "${TARGETS[@]}"; do
+while IFS= read -r target; do
+    TARGETS+=("$target")
     target_flags+=(--target "$target")
-done
+done <<< "$TARGET_NAMES"
 
-print "📚 Generating DocC archives for ${#TARGETS[@]} modules ..."
-print "   ${TARGETS[*]}"
+echo "📚 Generating DocC archives for ${#TARGETS[@]} modules ..."
+echo "   ${TARGETS[*]}"
 
 # 1️⃣ One archive per target. Deliberately not `--enable-experimental-combined-documentation`:
 # that merges the archives itself, in task-completion order, which makes the navigator's
@@ -68,14 +71,14 @@ if ! swift package --allow-writing-to-directory "$ARCHIVES_DIR" \
     generate-documentation \
     --output-path "$ARCHIVES_DIR" \
     "${target_flags[@]}"; then
-    print "❌ Documentation generation failed."
+    echo "❌ Documentation generation failed."
     exit 1
 fi
 
 # 2️⃣ The prose archive, built straight from the catalog.
-print "📝 Building $GUIDES_CATALOG ..."
+echo "📝 Building $GUIDES_CATALOG ..."
 if ! "$DOCC" convert "$GUIDES_CATALOG" --output-path "$ARCHIVES_DIR/Guides.doccarchive"; then
-    print "❌ Building $GUIDES_CATALOG failed."
+    echo "❌ Building $GUIDES_CATALOG failed."
     exit 1
 fi
 
@@ -83,40 +86,40 @@ fi
 # exactly the navigator's order. (The landing page's own card grid is sorted by DocC on the
 # page title, which is why the guides page is titled to sort ahead of the modules.)
 archive_paths=("$ARCHIVES_DIR/Guides.doccarchive")
-for archive in "${(@f)$(print -l "$ARCHIVES_DIR"/*.doccarchive | sort)}"; do
-    [[ "$archive" == "$ARCHIVES_DIR/Guides.doccarchive" ]] && continue
+for archive in "$ARCHIVES_DIR"/*.doccarchive; do
+    [[ -e "$archive" && "$archive" != "$ARCHIVES_DIR/Guides.doccarchive" ]] || continue
     archive_paths+=("$archive")
 done
 
 if [[ ${#archive_paths[@]} -le 1 ]]; then
-    print "❌ No module archives were produced."
+    echo "❌ No module archives were produced."
     exit 1
 fi
 
-print "🧩 Merging ${#archive_paths[@]} archives ..."
+echo "🧩 Merging ${#archive_paths[@]} archives ..."
 if ! "$DOCC" merge "${archive_paths[@]}" \
     --synthesized-landing-page-name "Acai" \
     --synthesized-landing-page-kind "Package" \
     --synthesized-landing-page-topics-style detailedGrid \
     --output-path "$WORK_DIR/Acai.doccarchive"; then
-    print "❌ Merging the documentation archives failed."
+    echo "❌ Merging the documentation archives failed."
     exit 1
 fi
 
 # 4️⃣ Lay the merged archive out for a static host under "/$HOSTING_BASE_PATH/".
-print "🌐 Transforming for static hosting under /$HOSTING_BASE_PATH/ ..."
+echo "🌐 Transforming for static hosting under /$HOSTING_BASE_PATH/ ..."
 rm -rf "$OUTPUT_DIR"
 if ! "$DOCC" process-archive transform-for-static-hosting "$WORK_DIR/Acai.doccarchive" \
     --output-path "$OUTPUT_DIR" \
     --hosting-base-path "$HOSTING_BASE_PATH"; then
-    print "❌ Transforming the archive for static hosting failed."
+    echo "❌ Transforming the archive for static hosting failed."
     exit 1
 fi
 
 # 🧭 Redirect the site root to the combined landing page. That page is the only entry point
 # whose sidebar lists every module: the renderer scopes the navigator once, from the URL the
 # visitor arrives on, so landing on any single module's page would hide the rest.
-print "🧭 Writing root redirect → $LANDING_PATH ..."
+echo "🧭 Writing root redirect → $LANDING_PATH ..."
 cat > "$OUTPUT_DIR/index.html" <<EOF
 <!DOCTYPE html>
 <html lang="en">
@@ -132,6 +135,6 @@ cat > "$OUTPUT_DIR/index.html" <<EOF
 </html>
 EOF
 
-print "✅ Done. Site written to $OUTPUT_DIR"
-print "▶️  Preview locally:  (cd $OUTPUT_DIR && python3 -m http.server 8000)  then open"
-print "    http://localhost:8000/$LANDING_PATH/"
+echo "✅ Done. Site written to $OUTPUT_DIR"
+echo "▶️  Preview locally:  (cd $OUTPUT_DIR && python3 -m http.server 8000)  then open"
+echo "    http://localhost:8000/$LANDING_PATH/"

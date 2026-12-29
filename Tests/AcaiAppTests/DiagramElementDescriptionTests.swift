@@ -90,12 +90,10 @@ struct DiagramElementDescriptionTests {
             "RelationshipKind.Composition", "DiagramElementDescription.SourceMultiplicity %@",
             "DiagramElementDescription.TargetMultiplicity %@", "DiagramElementDescription.Removed"
         ])
-        let accessibility = description.edgeAccessibility(identifier: "diagram.edge.Order->Line")
-        #expect(accessibility.identifier == "diagram.edge.Order->Line")
         // Every detail belongs in the label: macOS speaks no accessibility value for a drawn edge.
-        #expect(accessibility.label.contains("Order"))
+        #expect(description.summary.contains("Order"))
         for detail in description.details {
-            #expect(accessibility.label.contains(String(localized: detail)))
+            #expect(description.summary.contains(String(localized: detail)))
         }
     }
 

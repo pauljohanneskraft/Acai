@@ -178,8 +178,8 @@ struct ModuleCouplingChartView: View {
         Chart {
             ForEach(mainSequenceLine, id: \.self.instability) { point in
                 LineMark(
-                    x: .value("Instability", point.instability),
-                    y: .value("Abstractness", point.abstractness)
+                    x: .value(Text(.app("View.ModuleCouplingChartView.InstabilityAxis")), point.instability),
+                    y: .value(Text(.app("View.ModuleCouplingChartView.AbstractnessAxis")), point.abstractness)
                 )
                 .foregroundStyle(.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
@@ -194,14 +194,14 @@ struct ModuleCouplingChartView: View {
         .chartXAxisLabel { Text(.app("View.ModuleCouplingChartView.InstabilityAxis")) }
         .chartYAxisLabel { Text(.app("View.ModuleCouplingChartView.AbstractnessAxis")) }
         .chartForegroundStyleScale([
-            ModuleCouplingChartData.Zone.painful.rawValue: Color.red,
-            ModuleCouplingChartData.Zone.useless.rawValue: Color.orange,
-            ModuleCouplingChartData.Zone.balanced.rawValue: Color.green
+            category(.painful): Color.red,
+            category(.useless): Color.orange,
+            category(.balanced): Color.green
         ])
         .chartSymbolScale([
-            ModuleCouplingChartData.Zone.painful.rawValue: BasicChartSymbolShape.triangle,
-            ModuleCouplingChartData.Zone.useless.rawValue: BasicChartSymbolShape.square,
-            ModuleCouplingChartData.Zone.balanced.rawValue: BasicChartSymbolShape.circle
+            category(.painful): BasicChartSymbolShape.triangle,
+            category(.useless): BasicChartSymbolShape.square,
+            category(.balanced): BasicChartSymbolShape.circle
         ])
         .chartLegend(position: .bottom)
     }
@@ -209,18 +209,26 @@ struct ModuleCouplingChartView: View {
     /// Split out of `chart`'s `ForEach` body — chaining every modifier inline made the containing
     /// expression too large for the type checker to solve in reasonable time.
     private func modulePointMark(_ point: ModuleCouplingChartData.Point) -> some ChartContent {
-        let accessibilityText = "\(point.zone.rawValue). Instability \(percent(point.instability)), "
-            + "abstractness \(percent(point.abstractness)), "
-            + "distance from main sequence \(percent(point.distance))."
+        let zone = point.zone.title
+        let instability = percent(point.instability)
+        let abstractness = percent(point.abstractness)
+        let distance = percent(point.distance)
+        let value: LocalizedStringResource =
+            .app("View.ModuleCouplingChartView.PointValue \(zone) \(instability) \(abstractness) \(distance)")
         return PointMark(
-            x: .value("Instability", point.instability),
-            y: .value("Abstractness", point.abstractness)
+            x: .value(Text(.app("View.ModuleCouplingChartView.InstabilityAxis")), point.instability),
+            y: .value(Text(.app("View.ModuleCouplingChartView.AbstractnessAxis")), point.abstractness)
         )
-        .symbol(by: .value("Zone", point.zone.rawValue))
-        .foregroundStyle(by: .value("Zone", point.zone.rawValue))
+        .symbol(by: .value(Text(.app("View.ModuleCouplingChartView.ZoneCategory")), category(point.zone)))
+        .foregroundStyle(by: .value(Text(.app("View.ModuleCouplingChartView.ZoneCategory")), category(point.zone)))
         .symbolSize(symbolSize(for: point.distance))
         .accessibilityLabel(point.name)
-        .accessibilityValue(accessibilityText)
+        .accessibilityValue(Text(localized: value))
+    }
+
+    /// The legend shows the category itself, so it is the zone's localized name.
+    private func category(_ zone: ModuleCouplingChartData.Zone) -> String {
+        String(localized: zone.title)
     }
 
     /// Two endpoints are enough for `Charts` to draw the whole `A + I = 1` line.
@@ -251,7 +259,7 @@ struct ModuleCouplingChartView: View {
                 }
                 let instability = percent(point.instability)
                 let abstractness = percent(point.abstractness)
-                Text(.app("View.ModuleCouplingChartView.Zone \(point.zone.rawValue) \(instability) \(abstractness)"))
+                Text(.app("View.ModuleCouplingChartView.Zone \(point.zone.title) \(instability) \(abstractness)"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

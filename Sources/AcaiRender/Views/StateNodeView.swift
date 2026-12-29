@@ -145,15 +145,8 @@ public struct StateEnsembleView: View {
     public var body: some View {
         ZStack(alignment: .topLeading) {
             ForEach(layout.edges) { edge in
-                if let sourceRect = layout.frame(for: edge.from),
-                   let targetRect = layout.frame(for: edge.to) {
-                    RelationshipEdgeView(
-                        kind: .association,
-                        sourceRect: sourceRect,
-                        targetRect: targetRect,
-                        label: edge.label,
-                        strokeColor: edgeColor?(edge)
-                    )
+                if let drawn = layout.relationshipEdge(for: edge, strokeColor: edgeColor?(edge)) {
+                    RelationshipEdgeView(drawn)
                 }
             }
         }

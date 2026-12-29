@@ -43,7 +43,7 @@ extension FreeformDiagramView {
         }
         Divider()
         ForEach(FreeformDiagramNodeKind.CatalogGroup.allCases, id: \.rawValue) { group in
-            Menu(group.rawValue) {
+            Menu {
                 ForEach(FreeformDiagramNodeKind.cases(in: group)) { kind in
                     Button {
                         let canvasPoint = CGPoint(
@@ -52,51 +52,43 @@ extension FreeformDiagramView {
                         )
                         insertNode(kind: kind, at: canvasPoint)
                     } label: {
-                        Label(kind.displayName, systemImage: kind.systemImage)
+                        Label(kind.title, systemImage: kind.systemImage)
                     }
                 }
+            } label: {
+                Text(localized: group.title)
             }
         }
     }
 
     // MARK: - Edge Layer
 
-    func edgeLayer(rotors: DiagramRotorPlan) -> some View {
+    @ViewBuilder
+    func edgeLayer(in viewport: CanvasViewport, rotors: DiagramRotorPlan) -> some View {
         // Sequence messages are drawn by `sequenceLayer` through the shared layout.
         let messageEdgeIDs = Set(viewModel.sequence.messageEdges.map(\.id))
-        return ForEach(viewModel.edges.filter { !messageEdgeIDs.contains($0.id) }) { edge in
-            RelationshipEdgeView(
-                kind: edge.kind,
-                sourceRect: viewModel.nodeRect(edge.sourceNodeID),
-                targetRect: viewModel.nodeRect(edge.targetNodeID),
-                // Transitions draw their UML `event [guard] / action` label; ordinary
-                // relationship edges show their free-form label, when set.
-                label: edge.transition?.label ?? edge.label,
-                accessibilityDescription: rotors.edgeAccessibility(
-                    of: edge.rotorID, identifier: edge.rotorID, namespace: rotorNamespace
-                ) ?? DiagramElementDescription(
-                    freeformEdge: edge,
-                    sourceName: nodeNames[edge.sourceNodeID] ?? "",
-                    targetName: nodeNames[edge.targetNodeID] ?? ""
-                ).edgeAccessibility(identifier: edge.rotorID)
-                    .rotorMember(id: edge.rotorID, in: rotors, namespace: rotorNamespace)
-            )
-            .onTapGesture(count: 2) {
-                viewModel.selectedEdgeID = (viewModel.selectedEdgeID == edge.id) ? nil : edge.id
+        let edges = viewModel.edges.filter { !messageEdgeIDs.contains($0.id) }
+            .map { (edge: $0, drawn: relationshipEdge(for: $0)) }
+            .filter { viewport.realises($0.drawn) }
+        DiagramEdgeLayer(
+            edges: edges.map { $0.drawn }, viewport: viewport, rotors: rotors, rotorNamespace: rotorNamespace,
+            onActivate: { rotorID in toggleEdgeSelection(viewModel.edges.first { $0.rotorID == rotorID }) }
+        )
+        RelationshipEdgeTapLayer(edges: edges.map { $0.drawn }) { index, count in
+            toggleEdgeSelection(edges[index].edge)
+            if count == 2 {
                 sidebarTab = .inspector
                 showSidebar = true
-            }
-            .onTapGesture(count: 1) {
-                viewModel.selectedEdgeID = (viewModel.selectedEdgeID == edge.id) ? nil : edge.id
             }
         }
     }
 
-    private var nodeNames: [String: String] {
-        Dictionary(viewModel.nodes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+    private func relationshipEdge(for edge: FreeformDiagram.Edge) -> RelationshipEdge {
+        RelationshipEdge(
+            edge, from: viewModel.nodeRect(edge.sourceNodeID), to: viewModel.nodeRect(edge.targetNodeID))
     }
 
-    private func showDetails(forNode id: String) {
+    func showDetails(forNode id: String) {
         viewModel.selectNode(id, extending: false)
         sidebarTab = .inspector
         showSidebar = true
@@ -133,16 +125,22 @@ extension FreeformDiagramView {
 
     // MARK: - Container Node Layer (lowest z-level)
 
-    func containerNodeLayer(rotors: DiagramRotorPlan) -> some View {
-        ForEach(viewModel.containerLayerNodes) { node in
+    func containerNodeLayer(in viewport: CanvasViewport, rotors: DiagramRotorPlan) -> some View {
+        DiagramNodeLayer(
+            nodes: viewModel.containerLayerNodes, viewport: viewport,
+            draggedIDs: dragStartPositions.keys, rect: viewModel.nodeRect(of:)
+        ) { node in
             nodeView(for: node, rotors: rotors)
         }
     }
 
     // MARK: - Regular Node Layer (highest z-level)
 
-    func regularNodeLayer(rotors: DiagramRotorPlan) -> some View {
-        ForEach(viewModel.regularLayerNodes) { node in
+    func regularNodeLayer(in viewport: CanvasViewport, rotors: DiagramRotorPlan) -> some View {
+        DiagramNodeLayer(
+            nodes: viewModel.regularLayerNodes, viewport: viewport,
+            draggedIDs: dragStartPositions.keys, rect: viewModel.nodeRect(of:)
+        ) { node in
             nodeView(for: node, rotors: rotors)
         }
     }

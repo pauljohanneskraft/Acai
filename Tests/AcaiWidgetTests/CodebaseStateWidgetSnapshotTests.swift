@@ -7,6 +7,7 @@ import WidgetKit
 import AcaiPNGComparison
 @testable import AcaiAppModel
 @testable import AcaiWidget
+import AcaiTestSupport
 
 /// iOS only: the Xcode-built package tests are the one CI run that compiles the widget's `.xcstrings`.
 @Suite("Widget render snapshots", .timeLimit(.minutes(1)))
@@ -62,7 +63,7 @@ struct CodebaseStateWidgetSnapshotTests {
     }
 
     private let snapshots = WidgetSnapshotFiles(
-        testsDirectory: URL(fileURLWithPath: #filePath).deletingLastPathComponent())
+        testsDirectory: RepositoryPaths().testTarget("AcaiWidgetTests"))
 
     @Test("The widget's strings resolve here, so no golden can capture raw identifiers")
     func stringsResolve() {

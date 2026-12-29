@@ -30,14 +30,8 @@ public struct PackageDiagramSnapshotView: View {
                     .position(x: box.rect.midX, y: box.rect.midY)
             }
             ForEach(layout.edges) { edge in
-                if let source = layout.frame(for: edge.from), let target = layout.frame(for: edge.to) {
-                    RelationshipEdgeView(
-                        kind: .dependency,
-                        sourceRect: source,
-                        targetRect: target,
-                        lineWidthScale: min(1 + CGFloat(edge.weight - 1) * 0.35, 3),
-                        strokeColor: edgeColor?(edge.from, edge.to)
-                    )
+                if let drawn = layout.relationshipEdge(for: edge, strokeColor: edgeColor?(edge.from, edge.to)) {
+                    RelationshipEdgeView(drawn)
                 }
             }
             ForEach(layout.nodes) { node in

@@ -60,34 +60,93 @@ struct DeferredCallReceiverResolutionTests {
         #expect(site?.receiver == .type("Payload"))
     }
 
-    /// `.ownPropertyElement` promotes to the *element* type of an array-typed stored property on the
-    /// call site's own (fully-merged) enclosing type — the closure-`$0` receiver case. A non-array
-    /// property (or an absent one) must not resolve.
-    @Test func ownPropertyElementResolvesArrayPropertyElementType() {
-        let item = type("Item", members: [method("describe")])
-        let owner = type("Owner", members: [
-            Member(
-                name: "items", kind: .property, accessLevel: .internal,
-                type: TypeReference(name: "Array", genericArguments: [TypeReference(name: "Item")], isArray: true)),
-            method("run", callSites: [
-                CallSite(receiver: .ownPropertyElement(propertyName: "items"), methodName: "describe")
-            ])
-        ])
-        let resolved = artifact([owner, item]).resolvingCallSiteReceivers()
-        let site = resolved.types.first { $0.name == "Owner" }?.members.first { $0.name == "run" }?.callSites.first
-        #expect(site?.receiver == .type("Item"))
+    private let itemArray = TypeReference(name: "Array", genericArguments: [TypeReference(name: "Item")], isArray: true)
+
+    private func member(_ name: String, _ kind: MemberKind, returning type: TypeReference?) -> Member {
+        Member(name: name, kind: kind, accessLevel: .internal, type: type)
     }
 
-    @Test func ownPropertyElementStaysUnresolvedForNonArrayProperty() {
-        let owner = type("Owner", members: [
-            Member(name: "count", kind: .property, accessLevel: .internal, type: TypeReference(name: "Int")),
-            method("run", callSites: [
-                CallSite(receiver: .ownPropertyElement(propertyName: "count"), methodName: "describe")
-            ])
-        ])
-        let resolved = artifact([owner]).resolvingCallSiteReceivers()
-        let site = resolved.types.first { $0.name == "Owner" }?.members.first { $0.name == "run" }?.callSites.first
-        #expect(site?.receiver == .ownPropertyElement(propertyName: "count"))
+    /// What a call on `chain` made inside `Owner`, which declares `members`, resolves to.
+    private func receiver(of chain: MemberChain, ownerMembers members: [Member], _ others: [TypeDeclaration] = [])
+        -> CallReceiver? {
+        let site = CallSite(receiver: .memberChain(chain), methodName: "describe")
+        let owner = type("Owner", members: members + [method("run", callSites: [site])])
+        let item = type("Item", members: [method("describe")])
+        let resolved = artifact([owner, item] + others).resolvingCallSiteReceivers()
+        return resolved.types.first { $0.name == "Owner" }?.members.last?.callSites.first?.receiver
+    }
+
+    @Test func memberChainResolvesArrayPropertyElementType() {
+        let chain = MemberChain(steps: [.property("items"), .element])
+        #expect(receiver(of: chain, ownerMembers: [member("items", .property, returning: itemArray)]) == .type("Item"))
+    }
+
+    @Test func memberChainStaysUnresolvedForTheElementOfANonArray() {
+        let chain = MemberChain(steps: [.property("box"), .element])
+        let box = TypeReference(name: "Box", genericArguments: [TypeReference(name: "Item")])
+        #expect(receiver(of: chain, ownerMembers: [member("box", .property, returning: box)]) == .memberChain(chain))
+    }
+
+    @Test func optionalArrayHasAnElementOnlyOnceUnwrapped() {
+        var optional = itemArray
+        optional.isOptional = true
+        let items = member("items", .property, returning: optional)
+        let wrapped = MemberChain(steps: [.property("items"), .element])
+        let unwrapped = MemberChain(steps: [.property("items"), .unwrapped, .element])
+        #expect(receiver(of: wrapped, ownerMembers: [items]) == .memberChain(wrapped))
+        #expect(receiver(of: unwrapped, ownerMembers: [items]) == .type("Item"))
+    }
+
+    @Test(arguments: [(0, "Item"), (1, nil), (2, nil)])
+    func tupleElementCarriesItsOwnType(position: Int, expected: String?) {
+        let pair = TypeReference(
+            name: "(Item, External)", genericArguments: [TypeReference(name: "Item"), TypeReference(name: "External")])
+        let chain = MemberChain(steps: [.property("pair"), .tupleElement(position)])
+        #expect(receiver(of: chain, ownerMembers: [member("pair", .property, returning: pair)])
+            == expected.map(CallReceiver.type) ?? .memberChain(chain))
+    }
+
+    @Test func overloadsThatDisagreeResolveToNothing() {
+        let chain = MemberChain(steps: [.call("load"), .element])
+        let agreeing = [member("load", .method, returning: itemArray), member("load", .method, returning: itemArray)]
+        #expect(receiver(of: chain, ownerMembers: agreeing) == .type("Item"))
+        let disagreeing = agreeing + [member("load", .method, returning: TypeReference(name: "Item"))]
+        #expect(receiver(of: chain, ownerMembers: disagreeing) == .memberChain(chain))
+    }
+
+    @Test func overloadsMayDifferInOptionality() {
+        var optionalItem = TypeReference(name: "Item")
+        optionalItem.isOptional = true
+        let finds = [member("find", .method, returning: TypeReference(name: "Item")),
+                     member("find", .method, returning: optionalItem)]
+        #expect(receiver(of: MemberChain(steps: [.call("find")]), ownerMembers: finds) == .type("Item"))
+
+        var optionalArray = itemArray
+        optionalArray.isOptional = true
+        let loads = [member("load", .method, returning: itemArray), member("load", .method, returning: optionalArray)]
+        let element = MemberChain(steps: [.call("load"), .element])
+        #expect(receiver(of: element, ownerMembers: loads) == .memberChain(element))
+    }
+
+    @Test func ambiguousTypeNameResolvesToNothing() {
+        let chain = MemberChain(steps: [.property("items"), .element])
+        let namesake = TypeDeclaration(
+            id: "Other.Item", name: "Item", qualifiedName: "Item", kind: .struct, accessLevel: .internal)
+        #expect(receiver(
+            of: chain, ownerMembers: [member("items", .property, returning: itemArray)], [namesake])
+            == .memberChain(chain))
+    }
+
+    /// `Base` and `Derived` inherit from each other, as an unfinished edit can leave them.
+    @Test func memberIsFoundOnASupertype() {
+        var derived = type("Derived")
+        derived.inheritedTypes = [TypeReference(name: "Base")]
+        var base = type("Base", kind: .protocol, members: [member("load", .method, returning: itemArray)])
+        base.inheritedTypes = [TypeReference(name: "Derived")]
+        let found = MemberChain(rootTypeName: "Derived", steps: [.call("load"), .element])
+        let missing = MemberChain(rootTypeName: "Derived", steps: [.call("missing"), .element])
+        #expect(receiver(of: found, ownerMembers: [], [derived, base]) == .type("Item"))
+        #expect(receiver(of: missing, ownerMembers: [], [derived, base]) == .memberChain(missing))
     }
 
     /// `.ownMethodReturn` promotes to a same-type method's declared return type — the cross-file
