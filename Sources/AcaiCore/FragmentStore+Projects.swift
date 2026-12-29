@@ -33,15 +33,16 @@ extension FragmentStore {
         return indexes.isEmpty ? .absent : .partial
     }
 
-    /// Fragments another source tree or a named analysis holds stay.
+    /// Empties the source tree's indexes, which the next ``FragmentEviction`` takes as gone. Returns at once;
+    /// the fragments no other source tree or named analysis holds go in the background.
     func removeProject(sourcePath: String) throws {
         let prefix = namePrefix(forSourceAt: sourcePath)
         let indexes = files(in: projectsDirectory).filter { $0.lastPathComponent.hasPrefix(prefix) }
         guard !indexes.isEmpty else { return }
         for index in indexes {
-            try FileManager.default.removeItem(at: index)
+            try Data().write(to: index, options: .atomic)
         }
-        FragmentEviction(store: self).removeUnreferencedFragments()
+        DispatchQueue.global(qos: .utility).async { FragmentEviction(store: self).run() }
     }
 
     private func url(forSourceAt path: String) -> URL {

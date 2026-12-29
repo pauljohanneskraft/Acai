@@ -56,7 +56,7 @@ public struct FragmentStore: Sendable {
         let name = digest.hex
         return fragmentsDirectory
             .appendingPathComponent(String(name.prefix(2)), isDirectory: true)
-            .appendingPathComponent("\(name).json")
+            .appendingPathComponent("\(name).fragment")
     }
 
     func holdsFragment(_ digest: ContentDigest) -> Bool {
@@ -66,13 +66,13 @@ public struct FragmentStore: Sendable {
     func fragment(_ digest: ContentDigest) -> CodeArtifact? {
         guard let data = try? Data(contentsOf: url(forFragment: digest)) else { return nil }
         activity?.recordDecodedFragment()
-        return try? JSONDecoder().decode(CodeArtifact.self, from: data)
+        return try? FragmentDecoder().decode(CodeArtifact.self, from: data)
     }
 
     /// Best effort: a failed write only costs the next analysis a parse.
     func write(_ fragment: CodeArtifact, as digest: ContentDigest) {
         activity?.recordEncodedFragment()
-        guard let data = try? JSONEncoder().encode(fragment) else { return }
+        guard let data = try? FragmentEncoder().encode(fragment) else { return }
         try? write(data, to: url(forFragment: digest))
     }
 
@@ -107,9 +107,9 @@ public struct FragmentStore: Sendable {
         activity?.recordWrite(ofBytes: data.count)
     }
 
-    func files(in directory: URL) -> [URL] {
+    func files(in directory: URL, withExtension pathExtension: String = "json") -> [URL] {
         let contents = (try? FileManager.default.contentsOfDirectory(
             at: directory, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
-        return contents.filter { $0.pathExtension == "json" }
+        return contents.filter { $0.pathExtension == pathExtension }
     }
 }

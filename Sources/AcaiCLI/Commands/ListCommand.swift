@@ -9,30 +9,31 @@ extension AcaiCommand {
         )
 
         mutating func run() throws {
-            let store = FragmentStore.standard
+            for line in lines(for: .standard) {
+                print(line)
+            }
+        }
+
+        func lines(for store: FragmentStore) -> [String] {
             let names = store.storedNames
-            guard !names.isEmpty else {
-                print("No stored analyses found.")
-                return
-            }
+            guard !names.isEmpty else { return ["No stored analyses found."] }
+            return [
+                Row(name: "NAME", language: "LANGUAGE", types: "TYPES", files: "FILES", path: "PATH").formatted,
+                String(repeating: "-", count: 70)
+            ] + names.map { row(named: $0, in: store).formatted }
+        }
 
-            print(Row(name: "NAME", language: "LANGUAGE", types: "TYPES", files: "FILES", path: "PATH").formatted)
-            print(String(repeating: "-", count: 70))
-
-            for name in names {
-                switch store.lookup(named: name) {
-                case .found(let analysis):
-                    print(Row(
-                        name: name,
-                        language: analysis.sourceLanguage.rawValue,
-                        types: String(analysis.typeCount),
-                        files: String(analysis.fileCount),
-                        path: analysis.sourcePath
-                    ).formatted)
-                case .absent, .partial, .unreadable:
-                    print(Row(name: name, language: "(error reading)", types: "", files: "", path: "").formatted)
-                }
+        private func row(named name: String, in store: FragmentStore) -> Row {
+            guard case .found(let analysis) = store.lookup(named: name) else {
+                return Row(name: name, language: "(error reading)", types: "", files: "", path: "")
             }
+            return Row(
+                name: name,
+                language: analysis.sourceLanguage.rawValue,
+                types: String(analysis.typeCount),
+                files: String(analysis.fileCount),
+                path: analysis.sourcePath
+            )
         }
 
         /// One line of the `acai list` table. Columns are space-padded to fixed widths;

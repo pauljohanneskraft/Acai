@@ -6,7 +6,7 @@ import AcaiTestSupport
 @testable import AcaiMCP
 
 /// Shared helpers for driving the MCP tools in-process. Fixtures live under a unique temp directory
-/// that the caller removes; tests never touch the user's config or the real `~/.acai/analysis`.
+/// that the caller removes; tests never touch the user's config or the real `~/.acai`.
 enum MCPTestSupport {
 
     static func withTempDirectory<T>(_ body: (URL) async throws -> T) async throws -> T {
@@ -17,10 +17,10 @@ enum MCPTestSupport {
         return try await body(dir)
     }
 
-    /// An `AnalysisStore` under a fresh temp directory, so a test's writes/reads never reach the
-    /// real analysis store the production server uses.
-    static func freshStore() -> AnalysisStore {
-        AnalysisStore(directory: TemporaryAcaiHome.current.directory
+    /// A `FragmentStore` under a fresh temp directory, so a test's writes/reads never reach the
+    /// real store the production server uses.
+    static func freshStore() -> FragmentStore {
+        FragmentStore(directory: TemporaryAcaiHome.current.directory
             .appendingPathComponent("AcaiMCPTests-store-\(UUID().uuidString)", isDirectory: true))
     }
 

@@ -1,15 +1,21 @@
 import Foundation
 import Testing
 import AcaiCore
+import AcaiLibrary
 @testable import AcaiMCP
 
 private final class CountingFixtureParser: CodeParser, @unchecked Sendable {
-    var language: CodeArtifact.SourceLanguage { .init(rawValue: "fixture") }
-    var fileExtensions: [String] { ["fx"] }
+    let language: CodeArtifact.SourceLanguage
+    let fileExtensions: [String]
     var configuration: LanguageConfiguration { LanguageConfiguration() }
 
     private let lock = NSLock()
     private var count = 0
+
+    init(_ language: CodeArtifact.SourceLanguage = .init(rawValue: "fixture"), fileExtension: String = "fx") {
+        self.language = language
+        self.fileExtensions = [fileExtension]
+    }
 
     var parsedCount: Int {
         lock.lock()
@@ -32,8 +38,8 @@ private final class CountingFixtureParser: CodeParser, @unchecked Sendable {
 
 /// Covers the parse-once-per-task contract: a cache hit reuses the snapshot, an edit or `refresh`
 /// invalidates it, a missing path is rejected, and a fresh cache instance starts warm from the
-/// shared `AnalysisStore` instead of re-parsing. Every cache here is built with its own temp-directory
-/// store — never `AnalysisStore.standard` — so tests never touch the real `~/.acai/analysis`.
+/// shared `FragmentStore` instead of re-parsing. Every cache here is built with its own temp-directory
+/// store — never `FragmentStore.standard` — so tests never touch the real `~/.acai`.
 @Suite("Analysis Snapshot Cache")
 struct AnalysisSnapshotCacheTests {
 
@@ -180,49 +186,61 @@ struct AnalysisSnapshotCacheTests {
 
     // MARK: - Shared store
 
-    @Test func startsWarmFromAnAlreadyStoredAnalysis() async throws {
+    @Test func aLaterSessionAssemblesWithoutParsing() async throws {
         try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+            try "one".write(to: dir.appendingPathComponent("A.fx"), atomically: true, encoding: .utf8)
             let store = MCPTestSupport.freshStore()
-            let resolvedPath = dir.resolvingSymlinksInPath().path
-            let artifact = try await AnalysisService.standard.analyzeProject(at: dir, allowedLanguages: [])
-            let fingerprint = SourceTreeFingerprint(directory: dir).compute()
-            try store.write(artifact, sourcePath: resolvedPath, fingerprint: fingerprint)
+            let parser = CountingFixtureParser()
+            let service = AnalysisService(parsers: [parser])
 
-            let cache = AnalysisSnapshotCache(store: store)
-            _ = try await cache.artifact(path: dir.path)
-            #expect(await cache.analysisCount == 0)
+            let first = try await AnalysisSnapshotCache(service: service, store: store).artifact(path: dir.path)
+            let second = try await AnalysisSnapshotCache(service: service, store: store).artifact(path: dir.path)
+
+            #expect(parser.parsedCount == 1)
+            #expect(second == first)
         }
     }
 
-    @Test func writesBackWhatItAnalyzesForTheNextSessionToReuse() async throws {
+    // MARK: - Language filter
+
+    /// Within one session and across two, in both orders.
+    @Test(arguments: [true, false], [true, false])
+    func eachLanguageFilterGetsItsOwnFiles(filteredFirst: Bool, sameSession: Bool) async throws {
         try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+            for name in ["A.swift", "B.swift", "C.kt"] {
+                try "source".write(to: dir.appendingPathComponent(name), atomically: true, encoding: .utf8)
+            }
+            let service = AnalysisService(parsers: [
+                CountingFixtureParser(.swift, fileExtension: "swift"), CountingFixtureParser(.kotlin, fileExtension: "kt")
+            ])
             let store = MCPTestSupport.freshStore()
+            var cache = AnalysisSnapshotCache(service: service, store: store)
 
-            let first = AnalysisSnapshotCache(store: store)
-            _ = try await first.artifact(path: dir.path)
-
-            let second = AnalysisSnapshotCache(store: store)
-            _ = try await second.artifact(path: dir.path)
-            #expect(await second.analysisCount == 0)
+            for languages in filteredFirst ? [["swift"], []] : [[], ["swift"]] {
+                let artifact = try await cache.artifact(path: dir.path, languageNames: languages)
+                #expect(artifact.metadata.filePaths.count == (languages.isEmpty ? 3 : 2))
+                if !sameSession {
+                    cache = AnalysisSnapshotCache(service: service, store: store)
+                }
+            }
         }
     }
 
-    @Test func aStaleStoredAnalysisIsReanalyzedNotReturnedAsCurrent() async throws {
+    @Test func anEditInvalidatesTheSnapshotOfEveryFilter() async throws {
         try await MCPTestSupport.withTempDirectory { dir in
             try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let store = MCPTestSupport.freshStore()
-            let resolvedPath = dir.resolvingSymlinksInPath().path
-            let artifact = try await AnalysisService.standard.analyzeProject(at: dir, allowedLanguages: [])
-            // A fingerprint that can never match the real tree.
-            let staleFingerprint = CodeStateFingerprint.fileSystem(
-                latestModification: .distantPast, fileCount: 999, contentDigest: 0)
-            try store.write(artifact, sourcePath: resolvedPath, fingerprint: staleFingerprint)
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            for languages in [[], ["swift"], ["Swift", "swift"]] {
+                _ = try await cache.artifact(path: dir.path, languageNames: languages)
+            }
+            #expect(await cache.analysisCount == 2, "a filter's spelling makes no difference")
 
-            let cache = AnalysisSnapshotCache(store: store)
-            _ = try await cache.artifact(path: dir.path)
-            #expect(await cache.analysisCount == 1)
+            try "class Extra {}".write(
+                to: dir.appendingPathComponent("Extra.swift"), atomically: true, encoding: .utf8)
+            for languages in [[], ["swift"]] {
+                let artifact = try await cache.artifact(path: dir.path, languageNames: languages)
+                #expect(artifact.flattened().count == 3)
+            }
         }
     }
 }

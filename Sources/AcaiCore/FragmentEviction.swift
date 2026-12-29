@@ -55,14 +55,8 @@ struct FragmentEviction {
         }
     }
 
-    func removeUnreferencedFragments() {
-        let referenced = store.files(in: store.projectsDirectory)
-            .compactMap { ProjectIndex(contentsOf: $0)?.fragments }
-            .reduce(into: pinnedFragments()) { $0.formUnion($1) }
-        remove(storedFragments().filter { !referenced.contains($0.digest) })
-    }
-
-    /// An index this build can't read is dropped with them: nothing will ever look it up.
+    /// An index this build can't read, or one emptied by ``FragmentStore/removeProject(sourcePath:)``, is
+    /// dropped with them.
     private func forgetMissingSources() -> Bool {
         var forgotten = false
         for url in store.files(in: store.projectsDirectory) {
@@ -87,7 +81,7 @@ struct FragmentEviction {
     private func storedFragments() -> [StoredFragment] {
         let shards = (try? FileManager.default.contentsOfDirectory(
             at: store.fragmentsDirectory, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
-        return shards.flatMap(store.files(in:)).compactMap { url in
+        return shards.flatMap { store.files(in: $0, withExtension: "fragment") }.compactMap { url in
             guard let digest = ContentDigest(hex: url.deletingPathExtension().lastPathComponent),
                   let size = url.fileAttributes?.size
             else { return nil }
