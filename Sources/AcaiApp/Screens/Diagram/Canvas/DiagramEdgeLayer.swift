@@ -75,7 +75,7 @@ struct RelationshipEdgeTapLayer: View {
     let onTap: (_ index: Int, _ count: Int) -> Void
 
     private struct HitShape: Shape {
-        static let lineWidth: CGFloat = 8
+        nonisolated static let lineWidth: CGFloat = 8
         let edges: [RelationshipEdge]
 
         func path(in rect: CGRect) -> Path {

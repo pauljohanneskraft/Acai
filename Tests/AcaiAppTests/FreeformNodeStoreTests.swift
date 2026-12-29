@@ -141,4 +141,57 @@ struct FreeformNodeStoreTests {
             x: 10 - size.width / 2, y: 20 - size.height / 2, width: size.width, height: size.height
         ))
     }
+
+    @Test("A size is predicted once per name and content, however often the node moves")
+    func sizesArePredictedOncePerContent() {
+        let store = FreeformNodeStore()
+        var node = makeNodes(1)[0]
+        var measurements = 0
+        func predict() -> CGSize {
+            store.predictedSize(of: node) {
+                measurements += 1
+                return CGSize(width: measurements, height: 1)
+            }
+        }
+
+        _ = predict()
+        node.positionX += 50
+        store.invalidate()
+        #expect(predict().width == 1)
+
+        node.name = "Renamed"
+        #expect(predict().width == 2)
+        node.content = .note(text: "Text")
+        #expect(predict().width == 3)
+        store.forgetPredictedSizes()
+        #expect(predict().width == 4)
+    }
+
+    @Test("A measurement that confirms the predicted size keeps the reading order")
+    func confirmedSizesKeepTheRotorPlan() {
+        let viewModel = FreeformDiagramViewModel()
+        viewModel.nodes = makeNodes(2)
+        _ = viewModel.rotorPlan
+        let size = viewModel.nodeSize("n0")
+
+        viewModel.updateMeasuredSizes(["n0": CGSize(width: size.width - 1, height: size.height)])
+        _ = viewModel.rotorPlan
+        #expect(viewModel.rotorPlanCache.buildCount == 1)
+
+        viewModel.updateMeasuredSizes(["n0": CGSize(width: size.width + 50, height: size.height)])
+        _ = viewModel.rotorPlan
+        #expect(viewModel.rotorPlanCache.buildCount == 2)
+        #expect(viewModel.nodeSize("n0").width == size.width + 50)
+    }
+
+    @Test("Larger text makes the unrendered boxes larger")
+    func largerTextGrowsPredictedSizes() {
+        let viewModel = FreeformDiagramViewModel()
+        viewModel.nodes = makeNodes(1)
+        let size = viewModel.nodeSize("n0")
+
+        viewModel.updateDynamicTypeSize(.accessibility3)
+
+        #expect(viewModel.nodeSize("n0").height > size.height * 1.5)
+    }
 }

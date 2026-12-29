@@ -174,12 +174,26 @@ struct ClassDiagramViewModelTests {
         #expect(vm.nodePositions == positionsAfterFirstMeasurement)
         #expect(vm.effectiveSize(for: "A").height == 260)
 
-        // A Dynamic Type size change resets the latch, so the next measurement — now reflecting the
-        // larger rendered box — is allowed to relayout again instead of leaving stale positions
-        // under a box that grew out from under them.
+        // Boxes off screen never report a size, so the layout moves on with predicted sizes at once…
         vm.updateDynamicTypeSize(.accessibility5)
-        vm.updateMeasuredSizes(["A": CGSize(width: 200, height: 400)])
-        #expect(vm.nodePositions != positionsAfterFirstMeasurement)
+        let positionsAtLargerText = vm.nodePositions
+        #expect(positionsAtLargerText != positionsAfterFirstMeasurement)
+        #expect(vm.effectiveSize(for: "B").height > 100)
+
+        // …and the next measurement may correct it once more.
+        vm.updateMeasuredSizes(["A": CGSize(width: 200, height: 900)])
+        #expect(vm.nodePositions != positionsAtLargerText)
+    }
+
+    @Test func measurementsThatConfirmThePredictedSizesMoveNothing() {
+        let vm = viewModel(types: [type("A", .public), type("B", .public)])
+        let dragged = CGPoint(x: 1_234, y: 987)
+        vm.moveNode("B", to: dragged)
+
+        vm.updateMeasuredSizes(["A": vm.effectiveSize(for: "A")])
+
+        #expect(vm.hasPerformedMeasuredLayout)
+        #expect(vm.nodePosition("B") == dragged)
     }
 
     /// `groupingBoxes` reserves space above each box for `GroupingBoxView`'s title tab — that space
