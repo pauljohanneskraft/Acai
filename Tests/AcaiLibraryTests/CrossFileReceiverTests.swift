@@ -1,0 +1,114 @@
+import Testing
+import AcaiCore
+import AcaiDiagram
+import AcaiLibrary
+
+@Suite("Call receivers whose type another Swift file declares")
+struct CrossFileReceiverTests {
+    private static let declarations = """
+    struct Item { func describe() {}; var isReady: Bool { true } }
+    struct Other { func describe() {} }
+    protocol Loading {
+        func load(from path: String) -> [Item]
+        func load(from path: String, limit: Int) -> [Item]
+        func find() async throws -> [Item]?
+    }
+    protocol Caching: Loading {}
+    struct Store {
+        static let shared = Store()
+        var items: [Item]
+        var parts: (items: [Item], first: Item, rest: (Item, Int))
+        func loader() -> Store { self }
+        func load() -> [Item] { items }
+        func mixed() -> [Item] { items }
+        func mixed(_ count: Int) -> [Other] { [] }
+        func names() -> [String] { [] }
+        func filter(_ isIncluded: (Item) -> Bool) -> Other { Other() }
+        func pair() -> (Item, Other) { (parts.first, Other()) }
+    }
+    extension Worker {
+        var ownItems: [Item] { [] }
+        func ownFound() -> [Item]? { nil }
+    }
+    """
+
+    private func callees(ofBody body: String, isAccessor: Bool) -> [String] {
+        let worker = """
+        struct Worker {
+            let loader: any Loading
+            let cache: Caching
+            let store: Store
+            let spare: Store?
+            \(isAccessor ? "var run: Int" : "func run() async throws") {
+                \(body)
+            }
+        }
+        """
+        let artifact = SwiftCodeParser().parse(source: Self.declarations, fileName: "Store.swift")
+            .merging(with: SwiftCodeParser().parse(source: worker, fileName: "Worker.swift"))
+            .resolvingExtensions()
+            .resolvingCallSiteReceivers()
+        return CallGraphBuilder().build(from: artifact).edges
+            .filter { $0.from.contains("Worker.run") && $0.to.contains("describe") }
+            .map(\.to)
+    }
+
+    @Test(arguments: [
+        "loader.load(from: \"a\").forEach { $0.describe() }",
+        "loader.load(from: \"a\", limit: 1).filter { $0.isReady }.map { $0.describe() }",
+        "cache.load(from: \"a\").forEach { item in item.describe() }",
+        "store.items.forEach { $0.describe() }",
+        "store.loader().loader().load().sorted().forEach { $0.describe() }",
+        "Store.shared.items.forEach { $0.describe() }",
+        "Store(items: []).load().forEach { $0.describe() }",
+        "spare?.items.forEach { $0.describe() }",
+        "(spare?.load() ?? store.load()).forEach { $0.describe() }",
+        "(spare?.load() ?? []).forEach { $0.describe() }",
+        "let items = spare?.load() ?? store.load(); return items.filter { $0.isReady }.map { $0.describe() }",
+        "let items = store.items.filter { $0.isReady }; items.forEach { $0.describe() }",
+        "guard let items = try? await loader.find() else { return }; items.forEach { $0.describe() }",
+        "guard let items = spare?.items else { return }; items.forEach { $0.describe() }",
+        "guard let items = ownFound() else { return }; items.forEach { $0.describe() }",
+        "self.ownItems.forEach { $0.describe() }",
+        "ownItems.forEach { $0.describe() }",
+        "let (items, _, _) = store.parts; items.forEach { $0.describe() }",
+        "let (_, first, _) = store.parts; first.describe()",
+        "let (_, _, (nested, _)) = store.parts; nested.describe()",
+        "let (first, _) = store.pair(); first.describe()"
+    ], [false, true])
+    func provenReceiverIsAnEdge(body: String, isAccessor: Bool) {
+        #expect(callees(ofBody: body, isAccessor: isAccessor) == ["Item.describe()"])
+    }
+
+    @Test(arguments: [
+        "store.mixed(1).forEach { $0.describe() }",
+        "store.names().forEach { $0.describe() }",
+        "store.missing().forEach { $0.describe() }",
+        "external.load().forEach { $0.describe() }",
+        "ownFound().map { $0.describe() }",
+        "(spare?.items).map { $0.describe() }",
+        "let items = spare?.items; items.map { $0.describe() }",
+        "store.items.map { $0.isReady }.forEach { $0.describe() }",
+        "let other = store.filter { $0.isReady }; other.forEach { $0.describe() }",
+        "let (first: _, items: one, rest: _) = store.parts; one.describe()",
+        "let items = store.items; items.describe()"
+    ], [false, true])
+    func unprovenReceiverIsNoEdge(body: String, isAccessor: Bool) {
+        #expect(callees(ofBody: body, isAccessor: isAccessor).isEmpty)
+    }
+
+    @Test func tupleElementsKeepTheirPositions() {
+        let body = "let (first, second) = store.pair(); second.describe()"
+        #expect(callees(ofBody: body, isAccessor: false) == ["Other.describe()"])
+    }
+
+    @Test func unprovenReceiverLeavesCoverageAlone() {
+        let artifact = SwiftCodeParser().parse(source: """
+        struct Worker {
+            let session: Session
+            func run() { let task = session.task(); task.resume() }
+        }
+        """, fileName: "Worker.swift").resolvingCallSiteReceivers()
+        #expect(CallGraphBuilder().build(from: artifact).coverage.total == 1)
+    }
+}

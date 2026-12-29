@@ -44,7 +44,7 @@
       "target" : "com.example.graph.Shape"
     }
   ],
-  "schemaVersion" : 4,
+  "schemaVersion" : 5,
   "types" : [
     {
       "accessLevel" : "packagePrivate",

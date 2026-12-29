@@ -210,7 +210,7 @@ private struct SequenceTraversal {
     ///   lives only on a base class) drops the call rather than drawing a dead-end self-message.
     /// - **`.free`** resolves to a top-level function on its own lifeline.
     /// - **`.unknown`** and any still-unresolved deferred case (**`.unresolvedTypeName`**,
-    ///   **`.propertyChain`**, **`.ownProperty`**, **`.ownPropertyElement`**) are dropped —
+    ///   **`.propertyChain`**, **`.ownProperty`**, **`.ownMethodReturn`**, **`.memberChain`**) are dropped —
     ///   `CodeArtifact.resolvingCallSiteReceivers()` already promoted whatever it could to `.type`.
     private func resolveTarget(site: CallSite, callerId: String) -> ResolvedTarget? {
         switch site.receiver {
@@ -243,7 +243,7 @@ private struct SequenceTraversal {
                 id: SequenceTraversal.freeFunctionID(site.methodName), name: site.methodName,
                 member: function, decl: nil, isFreeFunction: true
             )
-        case .unknown, .unresolvedTypeName, .propertyChain, .ownProperty, .ownPropertyElement, .ownMethodReturn:
+        case .unknown, .unresolvedTypeName, .propertyChain, .ownProperty, .ownMethodReturn, .memberChain:
             return nil
         }
     }

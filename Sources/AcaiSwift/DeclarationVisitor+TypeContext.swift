@@ -82,12 +82,12 @@ extension DeclarationVisitor {
     /// is walked separately by the visitor's own top-level `FunctionCallExprSyntax` handling.
     func analysingPropertyBodies(of node: VariableDeclSyntax) -> PropertyBodyAnalysis {
         guard let currentType = typeStack.last else { return PropertyBodyAnalysis() }
-        let propertyMap = buildPropertyMap()
+        let context = CallSiteAccumulator(
+            propertyMap: buildPropertyMap(), arrayElementPropertyMap: buildArrayElementPropertyMap(),
+            enclosingTypeName: currentType.name)
         var analysis = scope.accessorAnalysis(
-            from: node, propertyMap: propertyMap, enclosingTypeName: currentType.name,
-            isExtension: currentType.kind == .extension)
-        analysis.callSites += scope.initializerCallSites(
-            from: node, propertyMap: propertyMap, enclosingTypeName: currentType.name)
+            from: node, in: context, isExtension: currentType.kind == .extension)
+        analysis.callSites += scope.initializerCallSites(from: node, in: context)
         return analysis
     }
 
