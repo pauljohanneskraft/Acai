@@ -3,28 +3,30 @@ import MCP
 import AcaiCore
 import AcaiLibrary
 
-/// The in-process parse cache behind every tool: one enriched `CodeArtifact` per project path, reused
-/// across a task until the tree changes (or a tool passes `refresh`). On an in-memory miss it consults
-/// the shared `AnalysisStore` before re-analyzing, and writes back what it analyzes. A stored entry is
-/// reused only if this same executable wrote it, so a later MCP session starts warm but an entry the
-/// CLI or the app wrote is analyzed again and overwritten. An `actor` so concurrent tool calls
-/// serialize safely on the cache.
+/// The in-process cache behind every tool: one enriched `CodeArtifact` per project path and language
+/// filter, reused across a task until the tree changes (or a tool passes `refresh`). A miss assembles the
+/// analysis from the shared `FragmentStore`, parsing only files it does not hold, so a later MCP session
+/// starts warm. An `actor` so concurrent tool calls serialize safely on the cache.
 actor AnalysisSnapshotCache {
+    private struct Key: Hashable {
+        let path: String
+        let languages: Set<CodeArtifact.SourceLanguage>
+    }
+
     private struct Entry {
         let fingerprint: CodeStateFingerprint
         let artifact: CodeArtifact
     }
 
     private let service: AnalysisService
-    private let store: AnalysisStore
+    private let store: FragmentStore
     private let languageResolver = SourceLanguageResolver()
-    private var entries: [String: Entry] = [:]
+    private var entries: [Key: Entry] = [:]
 
-    /// Counts fresh analyses only (in-memory and on-disk misses alike), so this is the observable
-    /// proof a snapshot is being reused rather than recomputed.
+    /// Counts in-memory misses, so this is the observable proof a snapshot is being reused.
     private(set) var analysisCount = 0
 
-    init(service: AnalysisService = .standard, store: AnalysisStore = .standard) {
+    init(service: AnalysisService = .standard, store: FragmentStore = .standard) {
         self.service = service
         self.store = store
     }
@@ -37,27 +39,20 @@ actor AnalysisSnapshotCache {
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
             throw MCPError.invalidParams("Path does not exist: \(path)")
         }
-        let key = url.path
+        let isStoredArtifact = !isDirectory.boolValue && url.pathExtension == "json"
+        let languages = isStoredArtifact ? [] : languageResolver.resolve(names: languageNames)
+        let key = Key(path: url.path, languages: Set(languages))
         let fingerprint = SourceTreeFingerprint(directory: url).compute()
         if !refresh, let cached = entries[key], cached.fingerprint == fingerprint {
             return cached.artifact
         }
-        if !refresh, case .entry(let stored) = store.lookup(forResolvedPath: key),
-           stored.isCurrent(sourcePath: key, fingerprint: fingerprint) {
-            try validateSchemaVersion(of: stored.artifact, at: key)
-            entries[key] = Entry(fingerprint: fingerprint, artifact: stored.artifact)
-            return stored.artifact
-        }
-        let artifact: CodeArtifact
-        if !isDirectory.boolValue && url.pathExtension == "json" {
-            artifact = try decodeArtifact(at: url)
-        } else {
-            artifact = try await service.analyzeProject(
-                at: url, allowedLanguages: languageResolver.resolve(names: languageNames),
-                reusing: refresh ? .disabled : AnalysisCache(store: store, forResolvedPath: key))
-            _ = try? store.write(artifact, sourcePath: key, fingerprint: fingerprint)
-        }
+        let artifact = isStoredArtifact
+            ? try decodeArtifact(at: url)
+            : try await service.analyzeProject(
+                at: url, allowedLanguages: languages,
+                reusing: AnalysisCache(store: store, for: url, reparsing: refresh))
         analysisCount += 1
+        entries = entries.filter { $0.key.path != key.path || $0.value.fingerprint == fingerprint }
         entries[key] = Entry(fingerprint: fingerprint, artifact: artifact)
         return artifact
     }

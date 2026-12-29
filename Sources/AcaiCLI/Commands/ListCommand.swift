@@ -9,23 +9,9 @@ extension AcaiCommand {
         )
 
         mutating func run() throws {
-            let storageDir = AcaiConstants.standard.analysisDirectory
-            let fileManager = FileManager.default
-
-            guard fileManager.fileExists(atPath: storageDir.path) else {
-                print("No stored analyses found.")
-                return
-            }
-
-            let contents = try fileManager.contentsOfDirectory(
-                at: storageDir,
-                includingPropertiesForKeys: nil,
-                options: [.skipsHiddenFiles]
-            )
-
-            let jsonFiles = contents.filter { $0.pathExtension == "json" }
-
-            if jsonFiles.isEmpty {
+            let store = FragmentStore.standard
+            let names = store.storedNames
+            guard !names.isEmpty else {
                 print("No stored analyses found.")
                 return
             }
@@ -33,19 +19,17 @@ extension AcaiCommand {
             print(Row(name: "NAME", language: "LANGUAGE", types: "TYPES", files: "FILES", path: "PATH").formatted)
             print(String(repeating: "-", count: 70))
 
-            let store = AnalysisStore.standard
-            for file in jsonFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-                let name = file.deletingPathExtension().lastPathComponent
+            for name in names {
                 switch store.lookup(named: name) {
-                case .entry(let entry):
+                case .found(let analysis):
                     print(Row(
                         name: name,
-                        language: entry.artifact.metadata.sourceLanguage.rawValue,
-                        types: String(entry.artifact.types.count),
-                        files: String(entry.artifact.metadata.filePaths.count),
-                        path: entry.sourcePath
+                        language: analysis.sourceLanguage.rawValue,
+                        types: String(analysis.typeCount),
+                        files: String(analysis.fileCount),
+                        path: analysis.sourcePath
                     ).formatted)
-                case .absent:
+                case .absent, .partial, .unreadable:
                     print(Row(name: name, language: "(error reading)", types: "", files: "", path: "").formatted)
                 }
             }

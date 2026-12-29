@@ -5,11 +5,8 @@ import Foundation
 struct SourceFileBatchParser {
 
     struct Outcome {
-        let files: [CodeArtifact]
-        let diagnostics: [ParseDiagnostic]
-        let fileCacheEntries: [String: ParsedFileCache.Entry]
-
-        static let empty = Outcome(files: [], diagnostics: [], fileCacheEntries: [:])
+        var files: [ParsedFile] = []
+        var diagnostics: [ParseDiagnostic] = []
     }
 
     let codeParser: any CodeParser
@@ -23,37 +20,24 @@ struct SourceFileBatchParser {
 
     let sharedParses: SharedParses?
 
-    /// A `nil` cache skips fingerprinting and yields no cache entries.
-    func parse(_ files: [URL], reusing cache: ParsedFileCache?) async throws -> Outcome {
-        guard !files.isEmpty else { return .empty }
+    /// `nil` parses every file and stores none.
+    let fragments: ProjectFragments?
 
-        let plan = ParsedFileBatchPlan(
-            files: files, rootURL: rootURL, cache: cache, maximumFileBytes: maximumFileBytes
-        )
-        var outcomeByIndex = plan.outcomeByIndex
-        try await parseMisses(plan.indicesNeedingParse, in: files, into: &outcomeByIndex)
-        let entries = cache == nil ? [:] : plan.cacheEntries(addingFreshlyParsed: outcomeByIndex)
-        return merge(outcomeByIndex, fileCacheEntries: entries)
-    }
-
-    // MARK: - Parsing
-
-    private func parseMisses(
-        _ indices: [Int], in files: [URL], into outcomeByIndex: inout [FileOutcome?]
-    ) async throws {
-        guard !indices.isEmpty else { return }
+    func parse(_ files: [URL]) async throws -> Outcome {
+        guard !files.isEmpty else { return Outcome() }
+        var outcomeByIndex = [FileOutcome?](repeating: nil, count: files.count)
         let concurrency = concurrencyLimit ?? ProcessInfo.processInfo.activeProcessorCount
-        let limit = max(1, min(indices.count, concurrency))
+        let limit = max(1, min(files.count, concurrency))
         try await withThrowingTaskGroup(of: (index: Int, outcome: FileOutcome).self) { group in
             var cursor = 0
             func scheduleNext() {
-                guard cursor < indices.count else { return }
-                let index = indices[cursor]
+                guard cursor < files.count else { return }
+                let index = cursor
                 cursor += 1
                 let file = files[index]
                 group.addTask {
                     try Task.checkCancellation()
-                    let outcome = await self.parseFile(file)
+                    let outcome = await self.outcome(for: file)
                     try Task.checkCancellation()
                     return (index, outcome)
                 }
@@ -64,28 +48,63 @@ struct SourceFileBatchParser {
                 scheduleNext()
             }
         }
+        return merge(outcomeByIndex)
     }
 
-    /// A read failure becomes a `.unreadable` diagnostic rather than failing the whole batch. The size
-    /// check resolves the symlink first, since `attributesOfItem(atPath:)` reports a link's own size.
-    private func parseFile(_ file: URL) async -> FileOutcome {
+    // MARK: - One file
+
+    /// A read failure becomes a `.unreadable` diagnostic rather than failing the whole batch.
+    private func outcome(for file: URL) async -> FileOutcome {
         let relativePath = file.relativePath(from: rootURL)
-        let resolvedPath = file.resolvingSymlinksInPath().path
-        let attributes = try? FileManager.default.attributesOfItem(atPath: resolvedPath)
-        if let size = (attributes?[.size] as? NSNumber)?.intValue, size > maximumFileBytes {
+        let fingerprint = SourceFileFingerprint(file: file)
+        if let size = fingerprint?.size, size > maximumFileBytes {
             return .diagnostic(ParseDiagnostic(
                 location: SourceLocation(filePath: relativePath, line: 0, column: 0),
                 kind: .skipped,
                 message: "\(size) bytes, over the \(maximumFileBytes)-byte per-file ceiling"
             ))
         }
-        let source: String
-        do {
-            source = try String(contentsOf: file, encoding: .utf8)
-        } catch {
-            return await decodedLossily(file, relativePath: relativePath, strictFailure: error)
+        if let fragments, let fingerprint, let unchanged = await fragments.unchangedFile(
+            at: relativePath, language: codeParser.language, fingerprint: fingerprint
+        ) {
+            return .parsed(unchanged)
         }
-        return await .parsed(artifact(parsing: source, as: relativePath))
+        let content: Data
+        do {
+            content = try Data(contentsOf: file)
+        } catch {
+            return .diagnostic(ParseDiagnostic(
+                location: SourceLocation(filePath: relativePath, line: 0, column: 0),
+                kind: .unreadable,
+                message: error.localizedDescription
+            ))
+        }
+        guard let fragments, let fingerprint else {
+            return .parsed(ParsedFile(artifact: await parse(content, as: relativePath)))
+        }
+        let digest = fragments.store.digest(
+            ofFragmentFor: content, at: relativePath, language: codeParser.language)
+        if let known = await fragments.storedFile(digest, at: relativePath, fingerprint: fingerprint) {
+            return .parsed(known)
+        }
+        return .parsed(await fragments.store(
+            parse(content, as: relativePath), as: digest, at: relativePath, fingerprint: fingerprint))
+    }
+
+    private func parse(_ content: Data, as relativePath: String) async -> CodeArtifact {
+        if let source = String(data: content, encoding: .utf8) {
+            return await artifact(parsing: source, as: relativePath)
+        }
+        // The failable initializer returns nil for invalid UTF-8; replacing those bytes is the point.
+        // swiftlint:disable:next optional_data_string_conversion
+        var parsed = await artifact(parsing: String(decoding: content, as: UTF8.self), as: relativePath)
+        parsed.metadata.parseDiagnostics.append(ParseDiagnostic(
+            location: SourceLocation(filePath: relativePath, line: 0, column: 0),
+            kind: .lossyDecoding,
+            message: "\(relativePath) is not valid UTF-8. Every invalid byte was replaced with "
+                + "U+FFFD, so an identifier spelled with one is not the one in the source."
+        ))
+        return parsed
     }
 
     private func artifact(parsing source: String, as fileName: String) async -> CodeArtifact {
@@ -95,50 +114,34 @@ struct SourceFileBatchParser {
         return await sharedParses.artifact(parsing: source, as: fileName, with: codeParser)
     }
 
-    private func decodedLossily(
-        _ file: URL, relativePath: String, strictFailure: any Error
-    ) async -> FileOutcome {
-        guard let data = try? Data(contentsOf: file) else {
-            return .diagnostic(ParseDiagnostic(
-                location: SourceLocation(filePath: relativePath, line: 0, column: 0),
-                kind: .unreadable,
-                message: strictFailure.localizedDescription
-            ))
-        }
-        // The failable initializer returns nil for invalid UTF-8; replacing those bytes is the point.
-        // swiftlint:disable:next optional_data_string_conversion
-        let decoded = String(decoding: data, as: UTF8.self)
-        var parsed = await artifact(parsing: decoded, as: relativePath)
-        guard !decoded.utf8.elementsEqual(data) else { return .parsed(parsed) }
-        parsed.metadata.parseDiagnostics.append(ParseDiagnostic(
-            location: SourceLocation(filePath: relativePath, line: 0, column: 0),
-            kind: .lossyDecoding,
-            message: "\(relativePath) is not valid UTF-8. Every invalid byte was replaced with "
-                + "U+FFFD, so an identifier spelled with one is not the one in the source."
-        ))
-        return .parsed(parsed)
-    }
-
     // MARK: - Merging
 
-    private func merge(
-        _ outcomeByIndex: [FileOutcome?], fileCacheEntries: [String: ParsedFileCache.Entry]
-    ) -> Outcome {
-        var files: [CodeArtifact] = []
-        var diagnostics: [ParseDiagnostic] = []
-        for case let outcome? in outcomeByIndex {
+    private func merge(_ outcomeByIndex: [FileOutcome?]) -> Outcome {
+        outcomeByIndex.reduce(into: Outcome()) { merged, outcome in
             switch outcome {
-            case .parsed(let parsed):
-                files.append(parsed)
+            case .parsed(let file):
+                merged.files.append(file)
             case .diagnostic(let diagnostic):
-                diagnostics.append(diagnostic)
+                merged.diagnostics.append(diagnostic)
+            case nil:
+                break
             }
         }
-        return Outcome(files: files, diagnostics: diagnostics, fileCacheEntries: fileCacheEntries)
     }
 }
 
-enum FileOutcome: Sendable {
-    case parsed(CodeArtifact)
+/// One file's raw parse, with its place in the ``FragmentStore`` when the analysis has one.
+struct ParsedFile: Sendable {
+    let artifact: CodeArtifact
+    var record: StoredRecord?
+
+    struct StoredRecord: Sendable {
+        let path: String
+        let file: ProjectIndex.File
+    }
+}
+
+private enum FileOutcome: Sendable {
+    case parsed(ParsedFile)
     case diagnostic(ParseDiagnostic)
 }

@@ -27,17 +27,12 @@ extension AcaiCommand {
             guard FileManager.default.fileExists(atPath: url.path) else {
                 throw ValidationError("Source directory does not exist: \(sourceDir)")
             }
-            let resolvedPath = url.resolvingSymlinksInPath().path
 
-            let allowedLanguages = language.map { $0.sourceLanguage }
-            let artifact = try await AnalysisService.standard.analyzeProject(
-                at: url, allowedLanguages: allowedLanguages)
+            let store = FragmentStore.standard
+            let artifact = try await AnalysisService.standard.storeAnalysis(
+                named: name, of: url, allowedLanguages: language.map(\.sourceLanguage), in: store)
             artifact.warnIfLowHealth()
-
-            let fingerprint = SourceTreeFingerprint(directory: url).compute()
-            let filePath = try AnalysisStore.standard.write(
-                artifact, sourcePath: resolvedPath, fingerprint: fingerprint, named: name)
-            print("Stored analysis '\(name)' at \(filePath.path)")
+            print("Stored analysis '\(name)' at \(try store.url(forName: name).path)")
         }
     }
 }
