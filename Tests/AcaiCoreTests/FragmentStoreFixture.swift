@@ -5,13 +5,13 @@ import Foundation
 struct FragmentStoreFixture {
     let directory: URL
     let root: URL
-    let parser = CountingParser()
+    let parser = FragmentCountingParser()
 
     var storeDirectory: URL { directory.appendingPathComponent("store", isDirectory: true) }
 
     /// `.gx` files are a second language beside the `.fx` ones.
     var service: AnalysisService {
-        AnalysisService(parsers: [parser, CountingParser(language: "second", fileExtension: "gx")])
+        AnalysisService(parsers: [parser, FragmentCountingParser(language: "second", fileExtension: "gx")])
     }
 
     var sourcePath: String { root.standardizedFileURL.resolvingSymlinksInPath().path }

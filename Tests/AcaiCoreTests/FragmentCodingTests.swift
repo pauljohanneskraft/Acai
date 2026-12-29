@@ -57,7 +57,8 @@ struct FragmentCodingTests {
     @Test func damagedBytesNeverTrap() throws {
         let data = try FragmentEncoder().encode(Everything())
         for length in 0..<data.count {
-            #expect(throws: (any Error).self) { try FragmentDecoder().decode(Everything.self, from: data.prefix(length)) }
+            let cut = data.prefix(length)
+            #expect(throws: (any Error).self) { try FragmentDecoder().decode(Everything.self, from: cut) }
         }
         for index in data.indices {
             for replacement in [0x00, 0x7F, 0x80, 0xFF] as [UInt8] {

@@ -5,7 +5,7 @@ import Testing
 /// A `CodeParser` that counts every `parse` call and derives its one declared type's name from the
 /// file's own content — so a test can tell a cached fragment from a freshly reparsed one just by
 /// reading the artifact, not only by the call count.
-final class CountingParser: CodeParser, @unchecked Sendable {
+final class FragmentCountingParser: CodeParser, @unchecked Sendable {
     let language: CodeArtifact.SourceLanguage
     let fileExtensions: [String]
     var configuration: LanguageConfiguration { LanguageConfiguration() }

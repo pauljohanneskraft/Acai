@@ -72,8 +72,8 @@ struct UnreadableFileDiagnosticTests {
         try await withTempDir { root in
             let parser = SourceFileBatchParser(
                 codeParser: StubParser(), rootURL: root, concurrencyLimit: 1,
-                maximumFileBytes: AcaiConstants.standard.maximumSourceFileBytes, sharedParses: nil)
-            let outcome = try await parser.parse([root.appendingPathComponent("gone.stub")], reusing: nil)
+                maximumFileBytes: AcaiConstants.standard.maximumSourceFileBytes, sharedParses: nil, fragments: nil)
+            let outcome = try await parser.parse([root.appendingPathComponent("gone.stub")])
 
             #expect(outcome.files.isEmpty)
             #expect(outcome.diagnostics.map(\.kind) == [.unreadable])

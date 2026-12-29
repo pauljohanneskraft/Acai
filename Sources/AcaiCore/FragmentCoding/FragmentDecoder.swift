@@ -206,32 +206,29 @@ private final class ObjectDecoder<Key: CodingKey>: KeyedDecodingContainerProtoco
         try input.tag(at: required(key)) == .null
     }
 
-    func decode<Value: Decodable>(_ type: Value.Type, forKey key: Key) throws -> Value {
+    @inline(__always)
+    private func read<Value>(_ key: Key, with reader: (inout Int) throws -> Value) throws -> Value {
         var position = try required(key)
-        let value = try input.value(type, at: &position)
+        let value = try reader(&position)
+        guard position <= contents.upperBound else { throw DamagedFragment() }
         next = position
         return value
+    }
+
+    func decode<Value: Decodable>(_ type: Value.Type, forKey key: Key) throws -> Value {
+        try read(key) { try input.value(type, at: &$0) }
     }
 
     func decode(_ type: String.Type, forKey key: Key) throws -> String {
-        var position = try required(key)
-        let value = try input.string(at: &position)
-        next = position
-        return value
+        try read(key) { try input.string(at: &$0) }
     }
 
     func decode(_ type: Bool.Type, forKey key: Key) throws -> Bool {
-        var position = try required(key)
-        let value = try input.bool(at: &position)
-        next = position
-        return value
+        try read(key) { try input.bool(at: &$0) }
     }
 
     func decode(_ type: Int.Type, forKey key: Key) throws -> Int {
-        var position = try required(key)
-        let value = try input.integer(at: &position)
-        next = position
-        return value
+        try read(key) { try input.integer(at: &$0) }
     }
 
     func nestedContainer<Nested: CodingKey>(

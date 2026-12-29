@@ -79,10 +79,11 @@ struct FragmentStoreTests {
             named: "baseline", of: fixture.root, allowedLanguages: [], in: store)
         let earlier = try storedAnalysis("baseline", in: store)
 
+        let language = fixture.parser.language
         let broken = StoredAnalysis(
-            of: CodeArtifact(metadata: .init(sourceLanguage: fixture.parser.language)),
+            of: CodeArtifact(metadata: .init(sourceLanguage: language)),
             from: AnalysisRecipe(
-                parts: [.init(language: fixture.parser.language, fragments: [ContentDigest(of: "gone")], diagnostics: [])],
+                parts: [.init(language: language, fragments: [ContentDigest(of: "gone")], diagnostics: [])],
                 discoveredRoots: [], diagnostics: []),
             sourcePath: fixture.sourcePath, build: store.build)
         #expect(throws: ValidationError.self) { try store.write(broken, named: "baseline") }
@@ -224,7 +225,8 @@ struct FragmentStoreTests {
     @Test func theRunningBuildIsIdentified() {
         #expect(!ToolBuild.current.identifier.isEmpty)
         let executable = Bundle.main.executableURL
-        #expect(ToolBuild(toolVersion: "1", executable: executable) != ToolBuild(toolVersion: "2", executable: executable))
-        #expect(ToolBuild(toolVersion: "1", executable: executable) != ToolBuild(toolVersion: "1", executable: nil))
+        let build = ToolBuild(toolVersion: "1", executable: executable)
+        #expect(build != ToolBuild(toolVersion: "2", executable: executable))
+        #expect(build != ToolBuild(toolVersion: "1", executable: nil))
     }
 }

@@ -211,7 +211,8 @@ struct AnalysisSnapshotCacheTests {
                 try "source".write(to: dir.appendingPathComponent(name), atomically: true, encoding: .utf8)
             }
             let service = AnalysisService(parsers: [
-                CountingFixtureParser(.swift, fileExtension: "swift"), CountingFixtureParser(.kotlin, fileExtension: "kt")
+                CountingFixtureParser(.swift, fileExtension: "swift"),
+                CountingFixtureParser(.kotlin, fileExtension: "kt")
             ])
             let store = MCPTestSupport.freshStore()
             var cache = AnalysisSnapshotCache(service: service, store: store)
