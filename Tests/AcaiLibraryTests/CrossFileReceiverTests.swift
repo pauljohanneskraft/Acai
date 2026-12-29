@@ -18,8 +18,28 @@ struct CrossFileReceiverTests {
         associatedtype Item
         func feed() -> [Item]
     }
+    protocol Refeeding: Feeding { func refeed() -> [Item] }
+    struct Tag { func describe() {} }
+    struct Shelf {
+        struct Tag { func describe() {} }
+        var tags: [Tag]
+    }
+    struct Aliased {
+        typealias Item = Other
+        var all: [Item]
+    }
+    protocol Marking {
+        associatedtype Mark
+        var mark: Mark { get }
+    }
+    struct Marker: Marking {
+        struct Mark { func describe() {} }
+        var mark: Mark
+    }
     struct Box<Item> {
+        struct Slot { var kept: [Item] }
         var contents: [Item]
+        var slot: Slot
         var label: Other
         var spares: Box<Item>
     }
@@ -35,6 +55,10 @@ struct CrossFileReceiverTests {
         func pair() -> (Item, Other) { (parts.first, Other()) }
         func boxed() -> Box<Other> { fatalError() }
         func feeder() -> Feeding { fatalError() }
+        func refeeder() -> Refeeding { fatalError() }
+        var shelf: Shelf
+        var aliased: Aliased
+        var marker: Marker
         func converted<Item>() -> [Item] { [] }
     }
     extension Worker {
@@ -101,6 +125,10 @@ struct CrossFileReceiverTests {
         "store.boxed().contents.forEach { $0.describe() }",
         "store.converted().forEach { $0.describe() }",
         "store.feeder().feed().forEach { $0.describe() }",
+        "store.refeeder().refeed().forEach { $0.describe() }",
+        "store.boxed().slot.kept.forEach { $0.describe() }",
+        "store.aliased.all.forEach { $0.describe() }",
+        "store.shelf.tags.forEach { $0.describe() }",
         "external.load().forEach { $0.describe() }",
         "ownFound().map { $0.describe() }",
         "(spare?.items).map { $0.describe() }",
@@ -121,6 +149,11 @@ struct CrossFileReceiverTests {
     @Test func memberOfAGenericTypeKeepsItsConcreteType() {
         let body = "let label = store.boxed().spares.label; label.describe()"
         #expect(callees(ofBody: body, isAccessor: false) == ["Other.describe()"])
+    }
+
+    @Test func nestedTypeOutranksTheAssociatedTypeItSatisfies() {
+        let body = "let mark = store.marker.mark; mark.describe()"
+        #expect(callees(ofBody: body, isAccessor: false) == ["Mark.describe()"])
     }
 
     @Test func unprovenReceiverLeavesCoverageAlone() {

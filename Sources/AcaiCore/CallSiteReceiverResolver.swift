@@ -45,21 +45,49 @@ struct CallSiteReceiverResolver {
         }
     }
 
-    /// The nearest declaration in `type` or its supertypes decides.
+    /// The nearest declaration in the type or its supertypes decides.
     private func memberType(_ kind: MemberKind, named name: String, at position: Position) -> TypeReference? {
         guard let type = declaration(at: position) else { return nil }
-        var visited: Set<String> = [type.id]
-        var level = [type]
-        while !level.isEmpty {
+        for level in inheritanceLevels(from: type) {
             let declared = level.flatMap { type in
-                type.members.filter { $0.kind == kind && $0.name == name }.map { $0.type(declaredIn: type) }
+                type.members.filter { $0.kind == kind && $0.name == name }.map { self.type(of: $0, declaredIn: type) }
             }
             if !declared.isEmpty { return agreedType(of: declared) }
-            level = level.flatMap(\.inheritedTypes)
-                .compactMap { index.type(named: $0.name) }
-                .filter { visited.insert($0.id).inserted }
         }
         return nil
+    }
+
+    /// `type`, then its direct supertypes, then theirs.
+    private func inheritanceLevels(from type: TypeDeclaration) -> [[TypeDeclaration]] {
+        var visited: Set<String> = [type.id]
+        return Array(sequence(first: [type]) { level in
+            let next = level.flatMap(\.inheritedTypes)
+                .compactMap { index.type(named: $0.name) }
+                .filter { visited.insert($0.id).inserted }
+            return next.isEmpty ? nil : next
+        })
+    }
+
+    /// Nameless wherever the declaration's own scope gives the name another meaning than the project does.
+    private func type(of member: Member, declaredIn declaration: TypeDeclaration) -> TypeReference? {
+        let parameterNames = Set(member.genericParameters.map(\.name))
+        return member.type?.erasingNames { name in
+            parameterNames.contains(name) || isShadowed(name, in: declaration)
+        }
+    }
+
+    private func isShadowed(_ name: String, in declaration: TypeDeclaration) -> Bool {
+        guard let projectType = index.type(named: name) else { return false }
+        for scope in sequence(first: declaration, next: index.enclosingType(of:)) {
+            if scope.genericParameters.contains(where: { $0.name == name }) { return true }
+            for type in inheritanceLevels(from: scope).joined() {
+                if let nested = index.nestedTypes(ofID: type.id).first(where: { $0.name == name }) {
+                    return nested.id != projectType.id
+                }
+                if type.associatedTypes.contains(where: { $0.name == name }) { return true }
+            }
+        }
+        return false
     }
 
     /// Overloads may differ only in whether they return an optional, and then the type is one.
@@ -90,19 +118,11 @@ struct CallSiteReceiverResolver {
     }
 }
 
-private extension Member {
-    func type(declaredIn declaration: TypeDeclaration) -> TypeReference? {
-        let parameters = declaration.genericParameters + declaration.associatedTypes + genericParameters
-        return type?.erasing(Set(parameters.map(\.name)))
-    }
-}
-
 private extension TypeReference {
-    /// Leaves generic parameters nameless, since a project type may share a parameter's name.
-    func erasing(_ parameterNames: Set<String>) -> TypeReference {
+    func erasingNames(where isErased: (String) -> Bool) -> TypeReference {
         var copy = self
-        copy.name = parameterNames.contains(name) ? "" : name
-        copy.genericArguments = genericArguments.map { $0.erasing(parameterNames) }
+        copy.name = isErased(name) ? "" : name
+        copy.genericArguments = genericArguments.map { $0.erasingNames(where: isErased) }
         return copy
     }
 }
