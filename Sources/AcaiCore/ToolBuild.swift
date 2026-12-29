@@ -30,7 +30,7 @@ public struct ToolBuild: Codable, Hashable, Sendable {
         self.init(toolVersion: AcaiConstants.standard.toolVersion, executable: executable)
     }
     #else
-    /// SwiftPM links no build ID into an ELF binary, so the executable's own state stands in for one.
+    /// Only a Mach-O image's build ID is read; elsewhere the executable's own state stands in for it.
     private init(imageContaining _: UnsafeRawPointer, executable: URL?) {
         self.init(toolVersion: AcaiConstants.standard.toolVersion, executable: executable)
     }

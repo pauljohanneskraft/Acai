@@ -249,11 +249,12 @@ struct FragmentStoreTests {
 
     /// Whether a timestamp is old enough to trust changes with the clock alone, so it can't count as a change.
     @Test func aRecordThatMerelyAgedIsUnchanged() throws {
-        let fixture = try FragmentStoreFixture(modifiedSecondsAgo: 0)
+        let fixture = try FragmentStoreFixture()
         defer { fixture.remove() }
         let file = fixture.root.appendingPathComponent("A.fx")
-        let fresh = try #require(SourceFileFingerprint(file: file))
-        let aged = try #require(SourceFileFingerprint(file: file, now: Date().addingTimeInterval(60)))
+        let modified = try #require(file.fileAttributes?.modified)
+        let fresh = try #require(SourceFileFingerprint(file: file, now: modified))
+        let aged = try #require(SourceFileFingerprint(file: file, now: modified.addingTimeInterval(60)))
         let digest = ContentDigest(of: "A")
 
         #expect(!fresh.isSettled && aged.isSettled)

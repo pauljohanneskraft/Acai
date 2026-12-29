@@ -76,7 +76,7 @@ struct AnalysisServiceFileCacheTests {
     }
 
     /// `ages` covers files still too fresh for their timestamp to be trusted, which must not cause a write either.
-    @Test(arguments: [3600, 0] as [TimeInterval])
+    @Test(arguments: [3600, -3600] as [TimeInterval])
     func anUnchangedRerunWritesNothing(age: TimeInterval) async throws {
         let fixture = try FragmentStoreFixture(modifiedSecondsAgo: age)
         defer { fixture.remove() }
@@ -94,10 +94,11 @@ struct AnalysisServiceFileCacheTests {
     }
 
     /// On a second-granular filesystem a same-size rewrite within that second keeps `(modified, size)`.
+    /// The date lies ahead so that a slow machine can't make the file look settled.
     @Test func aJustWrittenFileIsRecognizedByItsContent() async throws {
         let fixture = try FragmentStoreFixture()
         defer { fixture.remove() }
-        let modified = Date()
+        let modified = Date().addingTimeInterval(3600)
         try fixture.write("content-1", to: "D.fx", modified: modified)
         _ = try await fixture.service.analyzeProject(
             at: fixture.root, allowedLanguages: [], reusing: fixture.cache())
