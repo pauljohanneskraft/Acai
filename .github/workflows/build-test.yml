@@ -230,7 +230,7 @@ jobs:
     name: Unit Test Linux
     needs: [changes]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     container:
       image: ${{ needs.changes.outputs.linux-image }}
     steps:

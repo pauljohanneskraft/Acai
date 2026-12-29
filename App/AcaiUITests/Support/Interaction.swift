@@ -144,7 +144,14 @@ extension XCUIElement {
 
     /// Every helper's tap; `tap()` alone loses the ones the simulator cancels.
     func tapDelivered(_ description: String, file: StaticString = #filePath, line: UInt = #line) {
-        TapDelivery(target: self).perform(description, file: file, line: line) { tap() }
+        TapDelivery(target: self).perform(description, file: file, line: line) {
+            #if os(macOS)
+            // macOS 27 never delivers `tap()`.
+            click()
+            #else
+            tap()
+            #endif
+        }
     }
 
     func tapDelivered(
@@ -152,7 +159,12 @@ extension XCUIElement {
         file: StaticString = #filePath, line: UInt = #line
     ) {
         TapDelivery(target: self).perform(description, file: file, line: line) {
-            coordinate(withNormalizedOffset: offset).tap()
+            let point = coordinate(withNormalizedOffset: offset)
+            #if os(macOS)
+            point.click()
+            #else
+            point.tap()
+            #endif
         }
     }
 
