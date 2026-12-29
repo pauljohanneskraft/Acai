@@ -29,19 +29,8 @@ struct SequenceDiagramView: View {
     @State var canvasAutoPanController = EdgeAutoPanController()
     @State var canvasViewportSize = CGSize(width: 900, height: 600)
     @State var showSidebar = false
-    @State var sidebarTab: SequenceDiagramSidebarTab = .settings
+    @State var sidebarTab: DiagramSidebarTab = .settings
     @Namespace var rotorNamespace
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
-
-    private var isCompactWidth: Bool {
-        #if os(iOS)
-        horizontalSizeClass == .compact
-        #else
-        false
-        #endif
-    }
 
     init(
         diagram: GeneratedDiagram, artifact: CodeArtifact, codebase: Codebase,
@@ -68,50 +57,18 @@ struct SequenceDiagramView: View {
         sidebarPresentedCanvas
             .toolbar { toolbarContent }
             .diagramCanvasLifecycle(
-                title: diagram.name, model: viewModel, onSave: savePositions, onCenter: centerDiagram
+                title: diagram.name, model: viewModel, onSave: canvasActions.savePositions,
+                onCenter: canvasActions.fitToView
             )
             .onChange(of: comparisonIdentity) { _, _ in
                 viewModel.updateComparison(artifact: artifact, comparison: comparisonArtifact)
             }
     }
 
-    /// See `ClassDiagramView.sidebarPresentedCanvas`'s doc comment for why compact width (iPhone)
-    /// uses a real `.sheet` here instead of relying on `.inspector`'s own collapsed presentation.
-    @ViewBuilder
     private var sidebarPresentedCanvas: some View {
-        #if os(iOS)
-        if isCompactWidth {
-            diagramContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .sheet(isPresented: $showSidebar) {
-                    NavigationStack {
-                        sidebar
-                            .navigationTitle(diagram.name)
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button(.app("View.SequenceDiagramView.Done")) { showSidebar = false }
-                                        .accessibilityIdentifier("diagram.sidebarDoneButton")
-                                }
-                            }
-                    }
-                }
-        } else {
-            diagramContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .inspector(isPresented: $showSidebar) {
-                    sidebar
-                        .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-                }
-        }
-        #else
         diagramContent
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .inspector(isPresented: $showSidebar) {
-                sidebar
-                    .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-            }
-        #endif
+            .diagramInspector(isPresented: $showSidebar, title: Text(verbatim: diagram.name)) { sidebar }
     }
 
     /// The config-sheet fields fold into the Settings tab (live draft + Apply, not a modal);
@@ -122,24 +79,11 @@ struct SequenceDiagramView: View {
             onApply: { config in
                 viewModel.applyConfiguration(config)
                 model.diagrams.updateSequenceConfiguration(diagramID: diagram.id, configuration: config)
-                centerDiagram()
+                canvasActions.fitToView()
             },
             onApplyFilter: applyFilter,
-            onSaveAsFreeform: {
-                // Pass every participant's live x (not just dragged overrides) so the freeform
-                // copy reproduces the current layout exactly.
-                let layoutPositions = Dictionary(
-                    viewModel.layout.participants.map { ($0.id, CGPoint(x: $0.lifelineX, y: 0)) },
-                    uniquingKeysWith: { first, _ in first }
-                )
-                model.saveAsFreeformDiagram(
-                    id: diagram.id,
-                    positions: layoutPositions,
-                    scale: canvasScale,
-                    offset: canvasOffset
-                )
-            },
-            onExportImage: exportImage
+            onSaveAsFreeform: canvasActions.saveAsFreeform,
+            onExportImage: canvasActions.exportImage
         )
     }
 
@@ -158,14 +102,12 @@ struct SequenceDiagramView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup {
-            UndoRedoToolbarButtons(model: viewModel, onChange: savePositions)
+            UndoRedoToolbarButtons(model: viewModel, onChange: canvasActions.savePositions)
             #if !os(macOS)
             MultiSelectToggleButton(model: viewModel)
             #endif
 
-            Button {
-                centerDiagram()
-            } label: {
+            Button(action: canvasActions.fitToView) {
                 Label(.app("View.SequenceDiagramView.FitView"), systemImage: "rectangle.dashed")
             }
             .help(.app("View.SequenceDiagramView.FitDiagramVisibleCanvas"))
@@ -209,41 +151,12 @@ struct SequenceDiagramView: View {
         model.diagrams.updateSequenceFilter(diagramID: diagram.id, filter: filter)
     }
 
-    // MARK: - Persistence & layout
+    // MARK: - Canvas actions
 
-    func savePositions() {
-        model.diagrams.updatePositions(
-            diagramID: diagram.id,
-            positions: viewModel.positionOverrides,
-            scale: canvasScale,
-            offset: canvasOffset
+    var canvasActions: LayoutBackedCanvasActions<SequenceDiagramViewModel> {
+        LayoutBackedCanvasActions(
+            browser: model, diagram: diagram, model: viewModel,
+            scale: $canvasScale, offset: $canvasOffset, viewportSize: $canvasViewportSize
         )
-    }
-
-    /// `FitToView` unions whatever rects it's handed, so header rects alone would center just the
-    /// ~44pt header strip and push messages/activation bars/fragments below vertical center.
-    /// `layout.contentSize` (anchored at the same origin `SequenceEnsembleView` renders from) covers
-    /// the vertical extent; the header rects stay in the union too, since a dragged header left of
-    /// the layout's default origin isn't captured by `contentSize`'s own width.
-    private func centerDiagram() {
-        let layout = viewModel.layout
-        let headerIDs = layout.participants.map(\.id)
-        guard let headerUnion = headerIDs
-            .compactMap({ viewModel.nodeRect($0) })
-            .reduce(into: CGRect?.none, { $0 = $0?.union($1) ?? $1 })
-        else { return }
-        let fullExtent = headerUnion.union(CGRect(origin: .zero, size: layout.contentSize))
-        guard let fit = FitToView(
-            nodeIDs: ["sequenceDiagram.fullExtent"],
-            rect: { _ in fullExtent },
-            viewport: canvasViewportSize
-        ).transform else { return }
-        canvasScale = fit.scale
-        canvasOffset = fit.offset
-        savePositions()
-    }
-
-    private func exportImage() {
-        model.exportImage(named: diagram.name, using: viewModel)
     }
 }

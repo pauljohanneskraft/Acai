@@ -9085,28 +9085,6 @@
         }
       }
     },
-    "View.CallGraphCanvasView.Done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
-          }
-        }
-      }
-    },
     "View.CallGraphCanvasView.FitDiagramVisibleCanvas" : {
       "localizations" : {
         "de" : {
@@ -9657,94 +9635,6 @@
         }
       }
     },
-    "View.CallGraphSidebar.Export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter"
-          }
-        }
-      }
-    },
-    "View.CallGraphSidebar.ExportDiagramImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagramm als Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export the diagram as an image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter le diagramme sous forme d'image"
-          }
-        }
-      }
-    },
-    "View.CallGraphSidebar.ExportImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export Image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter l'image"
-          }
-        }
-      }
-    },
-    "View.CallGraphSidebar.Inspector" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspektor"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspector"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecteur"
-          }
-        }
-      }
-    },
     "View.CallGraphSidebar.Modules" : {
       "localizations" : {
         "de" : {
@@ -9767,50 +9657,6 @@
         }
       }
     },
-    "View.CallGraphSidebar.SaveCopyEditableFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopie als bearbeitbares Freeform-Diagramm speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save a copy as an editable Freeform diagram"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer une copie sous forme de diagramme Freeform modifiable"
-          }
-        }
-      }
-    },
-    "View.CallGraphSidebar.SaveFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Freeform speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save as Freeform"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer en tant que Freeform"
-          }
-        }
-      }
-    },
     "View.CallGraphSidebar.Scope" : {
       "localizations" : {
         "de" : {
@@ -9829,28 +9675,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Portée"
-          }
-        }
-      }
-    },
-    "View.CallGraphSidebar.Settings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
           }
         }
       }
@@ -10273,72 +10097,6 @@
         }
       }
     },
-    "View.ClassDiagramSidebar.Export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter"
-          }
-        }
-      }
-    },
-    "View.ClassDiagramSidebar.ExportDiagramImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagramm als Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export the diagram as an image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter le diagramme sous forme d'image"
-          }
-        }
-      }
-    },
-    "View.ClassDiagramSidebar.ExportImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export Image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter l'image"
-          }
-        }
-      }
-    },
     "View.ClassDiagramSidebar.Grouping" : {
       "localizations" : {
         "de" : {
@@ -10423,28 +10181,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Héritage"
-          }
-        }
-      }
-    },
-    "View.ClassDiagramSidebar.Inspector" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspektor"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspector"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecteur"
           }
         }
       }
@@ -10801,50 +10537,6 @@
         }
       }
     },
-    "View.ClassDiagramSidebar.SaveCopyEditableFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopie als bearbeitbares Freeform-Diagramm speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save a copy as an editable Freeform diagram"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer une copie sous forme de diagramme Freeform modifiable"
-          }
-        }
-      }
-    },
-    "View.ClassDiagramSidebar.SaveFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Freeform speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save as Freeform"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer en tant que Freeform"
-          }
-        }
-      }
-    },
     "View.ClassDiagramSidebar.SelectNodeInspect" : {
       "localizations" : {
         "de" : {
@@ -10863,28 +10555,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélectionner un nœud à inspecter"
-          }
-        }
-      }
-    },
-    "View.ClassDiagramSidebar.Settings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
           }
         }
       }
@@ -11193,28 +10863,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagramme trop grand"
-          }
-        }
-      }
-    },
-    "View.ClassDiagramView.Done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
           }
         }
       }
@@ -14873,6 +14521,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aucun · couverture du graphe d'appels %lld %%"
+          }
+        }
+      }
+    },
+    "View.DiagramExportSection.Export" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter"
+          }
+        }
+      }
+    },
+    "View.DiagramExportSection.ExportDiagramImage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagramm als Bild exportieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export the diagram as an image"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter le diagramme sous forme d'image"
+          }
+        }
+      }
+    },
+    "View.DiagramExportSection.ExportImage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild exportieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Image"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter l'image"
+          }
+        }
+      }
+    },
+    "View.DiagramExportSection.SaveCopyEditableFreeform" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie als bearbeitbares Freeform-Diagramm speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a copy as an editable Freeform diagram"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer une copie sous forme de diagramme Freeform modifiable"
+          }
+        }
+      }
+    },
+    "View.DiagramExportSection.SaveFreeform" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Freeform speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as Freeform"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer en tant que Freeform"
+          }
+        }
+      }
+    },
+    "View.DiagramInspectorPresentation.Done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        }
+      }
+    },
+    "View.DiagramSidebar.Inspector" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspektor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspector"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspecteur"
+          }
+        }
+      }
+    },
+    "View.DiagramSidebar.Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
           }
         }
       }
@@ -20019,28 +19843,6 @@
         }
       }
     },
-    "View.ModuleCouplingChartView.Done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
-          }
-        }
-      }
-    },
     "View.ModuleCouplingChartView.InstabilityAxis" : {
       "localizations" : {
         "de" : {
@@ -21965,182 +21767,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld types"
-          }
-        }
-      }
-    },
-    "View.PackageDiagramSidebar.Export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter"
-          }
-        }
-      }
-    },
-    "View.PackageDiagramSidebar.ExportDiagramImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagramm als Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export the diagram as an image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter le diagramme sous forme d'image"
-          }
-        }
-      }
-    },
-    "View.PackageDiagramSidebar.ExportImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export Image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter l'image"
-          }
-        }
-      }
-    },
-    "View.PackageDiagramSidebar.Inspector" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspektor"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspector"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecteur"
-          }
-        }
-      }
-    },
-    "View.PackageDiagramSidebar.SaveCopyEditableFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopie als bearbeitbares Freeform-Diagramm speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save a copy as an editable Freeform diagram"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer une copie sous forme de diagramme Freeform modifiable"
-          }
-        }
-      }
-    },
-    "View.PackageDiagramSidebar.SaveFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Freeform speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save as Freeform"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer en tant que Freeform"
-          }
-        }
-      }
-    },
-    "View.PackageDiagramSidebar.Settings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
-          }
-        }
-      }
-    },
-    "View.PackageDiagramView.Done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
           }
         }
       }
@@ -25841,94 +25467,6 @@
         }
       }
     },
-    "View.SequenceDiagramSidebar.Export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter"
-          }
-        }
-      }
-    },
-    "View.SequenceDiagramSidebar.ExportDiagramImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagramm als Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export the diagram as an image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter le diagramme sous forme d'image"
-          }
-        }
-      }
-    },
-    "View.SequenceDiagramSidebar.ExportImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export Image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter l'image"
-          }
-        }
-      }
-    },
-    "View.SequenceDiagramSidebar.Inspector" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspektor"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspector"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecteur"
-          }
-        }
-      }
-    },
     "View.SequenceDiagramSidebar.LeaveAbstract" : {
       "localizations" : {
         "de" : {
@@ -26039,50 +25577,6 @@
         }
       }
     },
-    "View.SequenceDiagramSidebar.SaveCopyEditableFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopie als bearbeitbares Freeform-Diagramm speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save a copy as an editable Freeform diagram"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer une copie sous forme de diagramme Freeform modifiable"
-          }
-        }
-      }
-    },
-    "View.SequenceDiagramSidebar.SaveFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Freeform speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save as Freeform"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer en tant que Freeform"
-          }
-        }
-      }
-    },
     "View.SequenceDiagramSidebar.Select" : {
       "localizations" : {
         "de" : {
@@ -26123,28 +25617,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélectionner…"
-          }
-        }
-      }
-    },
-    "View.SequenceDiagramSidebar.Settings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
           }
         }
       }
@@ -26211,28 +25683,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les appels sont suivis via des récepteurs de propriété explicitement typés."
-          }
-        }
-      }
-    },
-    "View.SequenceDiagramView.Done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
           }
         }
       }
@@ -27007,72 +26457,6 @@
         }
       }
     },
-    "View.StateDiagramSidebar.Export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter"
-          }
-        }
-      }
-    },
-    "View.StateDiagramSidebar.ExportDiagramImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagramm als Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export the diagram as an image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter le diagramme sous forme d'image"
-          }
-        }
-      }
-    },
-    "View.StateDiagramSidebar.ExportImage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bild exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export Image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter l'image"
-          }
-        }
-      }
-    },
     "View.StateDiagramSidebar.GlobalVariables" : {
       "localizations" : {
         "de" : {
@@ -27135,28 +26519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrant (%lld)"
-          }
-        }
-      }
-    },
-    "View.StateDiagramSidebar.Inspector" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspektor"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspector"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecteur"
           }
         }
       }
@@ -27271,50 +26633,6 @@
         }
       }
     },
-    "View.StateDiagramSidebar.SaveCopyEditableFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopie als bearbeitbares Freeform-Diagramm speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save a copy as an editable Freeform diagram"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer une copie sous forme de diagramme Freeform modifiable"
-          }
-        }
-      }
-    },
-    "View.StateDiagramSidebar.SaveFreeform" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Freeform speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save as Freeform"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer en tant que Freeform"
-          }
-        }
-      }
-    },
     "View.StateDiagramSidebar.Scope" : {
       "localizations" : {
         "de" : {
@@ -27377,28 +26695,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélectionnez un état ou une transition à inspecter"
-          }
-        }
-      }
-    },
-    "View.StateDiagramSidebar.Settings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
           }
         }
       }
@@ -27531,28 +26827,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurer"
-          }
-        }
-      }
-    },
-    "View.StateDiagramView.Done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
           }
         }
       }

@@ -72,7 +72,7 @@ extension StateDiagramView {
             model: viewModel,
             dragStartPositions: $dragStartPositions,
             activeDragCanvasLocation: $activeDragCanvasLocation,
-            onCommit: savePositions
+            onCommit: canvasActions.savePositions
         )
     }
 

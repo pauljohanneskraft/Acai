@@ -4,10 +4,6 @@ import AcaiDiagram
 import AcaiDiff
 import AcaiQuality
 
-enum CallGraphSidebarTab {
-    case settings, inspector
-}
-
 /// Applying a new scope rebuilds the whole graph (`CallGraphView`'s `.id(scope)` gives the canvas a
 /// fresh identity, dropping positions/undo history), so scope edits stage into a local draft
 /// applied only on an explicit "Apply" tap.
@@ -17,7 +13,7 @@ struct CallGraphSidebar: View {
     let scope: CallGraphScope
     @Binding var filter: AcaiQuality.Selector?
     let codebaseID: UUID
-    @Binding var tab: CallGraphSidebarTab
+    @Binding var tab: DiagramSidebarTab
     let onSelect: (String) -> Void
     let onApplyScope: (CallGraphScope) -> Void
     let onSaveAsFreeform: () -> Void
@@ -37,7 +33,7 @@ struct CallGraphSidebar: View {
         scope: CallGraphScope,
         filter: Binding<AcaiQuality.Selector?>,
         codebaseID: UUID,
-        tab: Binding<CallGraphSidebarTab>,
+        tab: Binding<DiagramSidebarTab>,
         onSelect: @escaping (String) -> Void,
         onApplyScope: @escaping (CallGraphScope) -> Void,
         onSaveAsFreeform: @escaping () -> Void,
@@ -59,33 +55,12 @@ struct CallGraphSidebar: View {
     }
 
     var body: some View {
-        VStack(spacing: .zero) {
-            Picker("", selection: $tab) {
-                Text(.app("View.CallGraphSidebar.Settings")).tag(CallGraphSidebarTab.settings)
-                Text(.app("View.CallGraphSidebar.Inspector")).tag(CallGraphSidebarTab.inspector)
-            }
-            .pickerStyle(.segmented)
-            .padding(.spacingS)
-
-            Divider()
-
-            switch tab {
-            case .settings:
-                settingsContent
-                    .accessibilityIdentifier("diagram.sidebarContent.settings")
-            case .inspector:
-                CallGraphInspector(
-                    graph: graph, selectedNodeIDs: selectedNodeIDs, onSelect: onSelect, deltaStatus: deltaStatus
-                )
-                .accessibilityIdentifier("diagram.sidebarContent.inspector")
-            }
-        }
-        .background {
-            #if os(macOS)
-            Color(nsColor: .controlBackgroundColor)
-            #else
-            Color(uiColor: .secondarySystemBackground)
-            #endif
+        DiagramSidebar(tab: $tab) {
+            settingsContent
+        } inspector: {
+            CallGraphInspector(
+                graph: graph, selectedNodeIDs: selectedNodeIDs, onSelect: onSelect, deltaStatus: deltaStatus
+            )
         }
     }
 
@@ -132,18 +107,7 @@ struct CallGraphSidebar: View {
                 projectID: model.projectID(for: codebaseID) ?? codebaseID
             )
 
-            Section(.app("View.CallGraphSidebar.Export")) {
-                Button(action: onSaveAsFreeform) {
-                    Label(.app("View.CallGraphSidebar.SaveFreeform"), systemImage: "document.on.document")
-                }
-                .help(.app("View.CallGraphSidebar.SaveCopyEditableFreeform"))
-                .accessibilityIdentifier("diagram.saveAsFreeformButton")
-                Button(action: onExportImage) {
-                    Label(.app("View.CallGraphSidebar.ExportImage"), systemImage: "photo")
-                }
-                .help(.app("View.CallGraphSidebar.ExportDiagramImage"))
-                .accessibilityIdentifier("diagram.exportImageButton")
-            }
+            DiagramExportSection(onSaveAsFreeform: onSaveAsFreeform, onExportImage: onExportImage)
         }
         .formStyle(.grouped)
     }
