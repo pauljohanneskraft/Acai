@@ -19,6 +19,15 @@ public struct LanguageRegistry: Sendable {
         configurations[language]
     }
 
+    /// Throws ``UnregisteredLanguageError`` when `artifact` or one of its types is in an unregistered language.
+    public func validateLanguages(of artifact: CodeArtifact) throws {
+        let languages = Set(artifact.flattened().compactMap(\.sourceLanguage) + [artifact.metadata.sourceLanguage])
+        let unregistered = languages.filter { configurations[$0] == nil }
+        guard unregistered.isEmpty else {
+            throw UnregisteredLanguageError(languages: unregistered.sorted { $0.rawValue < $1.rawValue })
+        }
+    }
+
     public var excludedDirectories: Set<String> {
         configurations.values.reduce(into: Set<String>()) { $0.formUnion($1.excludedDirectories) }
     }

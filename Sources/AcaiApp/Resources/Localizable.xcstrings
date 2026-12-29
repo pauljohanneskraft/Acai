@@ -4275,6 +4275,28 @@
         }
       }
     },
+    "Error.CodebaseAnalyzer.NoSourceFiles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurden keine Quelldateien in einer Sprache gefunden, die Açaí unterstützt. Prüfe, ob die Codebase auf den richtigen Ordner zeigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No source files in a language Açaí supports were found. Check that the codebase points to the right folder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun fichier source dans un langage pris en charge par Açaí n'a été trouvé. Vérifiez que la codebase pointe vers le bon dossier."
+          }
+        }
+      }
+    },
     "Error.ProjectBrowserViewModel.AtlasAnalysisNotReady %@" : {
       "localizations" : {
         "de" : {
@@ -6075,6 +6097,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "\"%@\" pointe hors du répertoire de la codebase et a été rejeté."
+          }
+        }
+      }
+    },
+    "Error.ProjectStore.UnregisteredLanguage %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Analyse enthält Code in einer Sprache, die diese Version von Açaí nicht unterstützt: %@. Indiziere die Codebase neu, um sie zu aktualisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This analysis contains code in a language this build of Açaí doesn't support: %@. Reindex the codebase to update it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette analyse contient du code dans un langage que cette version d'Açaí ne prend pas en charge : %@. Réindexez la codebase pour la mettre à jour."
           }
         }
       }

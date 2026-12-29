@@ -46,9 +46,12 @@ struct ArtifactSource: ParsableArguments {
             guard FileManager.default.fileExists(atPath: url.path) else {
                 throw ValidationError("Source directory does not exist: \(source)")
             }
-            artifact = try await service.analyzeProject(
-                at: url, allowedLanguages: language.map(\.sourceLanguage)
-            )
+            do {
+                artifact = try await service.analyzeProject(
+                    at: url, allowedLanguages: language.map(\.sourceLanguage))
+            } catch let error as NoSourceFilesError {
+                throw ValidationError(error.commandLineMessage)
+            }
         } else {
             throw ValidationError("Either --from or --source must be specified.")
         }
@@ -64,20 +67,7 @@ struct ArtifactSource: ParsableArguments {
         let description = "Stored analysis '\(value)'"
 
         if exists, !isDirectory.boolValue {
-            let data = try Data(contentsOf: directURL)
-            let header = try? JSONDecoder().decode(StoredSchemaVersion.self, from: data)
-            try header?.validate(describedAs: description)
-            do {
-                return try JSONDecoder().decode(CodeArtifact.self, from: data)
-            } catch is DecodingError {
-                if let header, header.schemaVersion != CodeArtifact.currentSchemaVersion {
-                    throw header.mismatch(describedAs: description)
-                }
-                throw ValidationError(
-                    "'\(value)' is not an Açaí analysis. Pass a .json file written by "
-                    + "`acai analyze --output <file>.json`, or the name of a stored analysis."
-                )
-            }
+            return try decodedArtifact(at: directURL, namedOnCommandLine: value, describedAs: description)
         }
 
         let store = FragmentStore.standard
@@ -107,6 +97,29 @@ struct ArtifactSource: ParsableArguments {
             "\(description) was produced by a different Açaí version or is incomplete, and can no longer be read. "
             + "Re-run `acai store` to regenerate it."
         )
+    }
+
+    private static func decodedArtifact(
+        at url: URL, namedOnCommandLine value: String, describedAs description: String
+    ) throws -> CodeArtifact {
+        let data = try Data(contentsOf: url)
+        let header = try? JSONDecoder().decode(StoredSchemaVersion.self, from: data)
+        try header?.validate(describedAs: description)
+        do {
+            let artifact = try JSONDecoder().decode(CodeArtifact.self, from: data)
+            try AnalysisService.standard.registry.validateLanguages(of: artifact)
+            return artifact
+        } catch let error as UnregisteredLanguageError {
+            throw ValidationError("\(description) can't be used. \(error.localizedDescription)")
+        } catch is DecodingError {
+            if let header, header.schemaVersion != CodeArtifact.currentSchemaVersion {
+                throw header.mismatch(describedAs: description)
+            }
+            throw ValidationError(
+                "'\(value)' is not an Açaí analysis. Pass a .json file written by "
+                + "`acai analyze --output <file>.json`, or the name of a stored analysis."
+            )
+        }
     }
 }
 

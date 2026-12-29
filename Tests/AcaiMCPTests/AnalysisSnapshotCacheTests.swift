@@ -1,4 +1,5 @@
 import Foundation
+import MCP
 import Testing
 import AcaiCore
 import AcaiLibrary
@@ -119,6 +120,48 @@ struct AnalysisSnapshotCacheTests {
         }
     }
 
+    @Test func buildOutputAnyLanguageExcludesKeepsTheSnapshot() async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            _ = try await cache.artifact(path: dir.path)
+
+            let output = dir.appendingPathComponent("target", isDirectory: true)
+            try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+            try "built".write(to: output.appendingPathComponent("out.txt"), atomically: true, encoding: .utf8)
+
+            _ = try await cache.artifact(path: dir.path)
+            #expect(await cache.analysisCount == 1)
+        }
+    }
+
+    private func rejection(of path: String, languages: [String] = []) async -> String {
+        let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        let error = await #expect(throws: MCPError.self) {
+            _ = try await cache.artifact(path: path, languageNames: languages)
+        }
+        guard case .invalidParams(let detail) = error else { return "" }
+        return detail ?? ""
+    }
+
+    @Test(arguments: [([String](), "Point 'path'"), (["kotlin"], "Change 'languages'")])
+    func aDirectoryWithoutSourcesIsExplainedInToolTerms(languages: [String], hint: String) async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            let message = await rejection(of: dir.path, languages: languages)
+            #expect(message.contains(hint))
+            #expect(!message.contains("--language"))
+        }
+    }
+
+    @Test func jsonBaselineInAnUnknownLanguageIsRefusedByName() async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            let file = dir.appendingPathComponent("baseline.json")
+            try JSONEncoder().encode(CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "cobol"))))
+                .write(to: file)
+            #expect(await rejection(of: file.path).contains("cobol"))
+        }
+    }
+
     @Test func missingPathThrows() async {
         let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
         await #expect(throws: (any Error).self) {
@@ -158,14 +201,14 @@ struct AnalysisSnapshotCacheTests {
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let file = try MCPTestSupport.writeSampleSwiftSource(in: dir)
-        let before = SourceTreeFingerprint(directory: dir).compute()
+        let before = AnalysisService.standard.sourceTreeFingerprint(of: dir)
 
         let mtime = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate]
         let renamed = dir.appendingPathComponent("Renamed.swift")
         try FileManager.default.moveItem(at: file, to: renamed)
         try FileManager.default.setAttributes([.modificationDate: mtime as Any], ofItemAtPath: renamed.path)
 
-        let after = SourceTreeFingerprint(directory: dir).compute()
+        let after = AnalysisService.standard.sourceTreeFingerprint(of: dir)
         #expect(after != before)
     }
 
@@ -176,12 +219,12 @@ struct AnalysisSnapshotCacheTests {
         defer { try? FileManager.default.removeItem(at: dir) }
 
         try MCPTestSupport.writeSampleSwiftSource(in: dir)
-        let before = SourceTreeFingerprint(directory: dir).compute()
-        #expect(SourceTreeFingerprint(directory: dir).compute() == before)
+        let before = AnalysisService.standard.sourceTreeFingerprint(of: dir)
+        #expect(AnalysisService.standard.sourceTreeFingerprint(of: dir) == before)
 
         try "class Extra {}".write(
             to: dir.appendingPathComponent("Extra.swift"), atomically: true, encoding: .utf8)
-        #expect(SourceTreeFingerprint(directory: dir).compute() != before)
+        #expect(AnalysisService.standard.sourceTreeFingerprint(of: dir) != before)
     }
 
     // MARK: - Shared store

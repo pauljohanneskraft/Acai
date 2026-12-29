@@ -44,15 +44,14 @@ actor AnalysisSnapshotCache {
         let isStoredArtifact = !isDirectory.boolValue && url.pathExtension == "json"
         let languages = isStoredArtifact ? [] : languageResolver.resolve(names: languageNames)
         let key = Key(path: url.path, languages: Set(languages))
-        let fingerprint = SourceTreeFingerprint(directory: url).compute()
+        let fingerprint = service.sourceTreeFingerprint(of: url)
         if !refresh, let cached = entries[key], cached.fingerprint == fingerprint {
             return cached.artifact
         }
         let artifact = isStoredArtifact
             ? try decodeArtifact(at: url)
-            : try await service.analyzeProject(
-                at: url, allowedLanguages: languages,
-                reusing: AnalysisCache(store: store, for: url, reparsing: refresh))
+            : try await analyze(
+                url, languages: languages, reusing: AnalysisCache(store: store, for: url, reparsing: refresh))
         analysisCount += 1
         entries = entries.filter { $0.key.path != key.path || $0.value.fingerprint == fingerprint }
         entries[key] = Entry(fingerprint: fingerprint, artifact: artifact)
@@ -61,6 +60,20 @@ actor AnalysisSnapshotCache {
 
     nonisolated func resolvedURL(for path: String) -> URL {
         URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
+    }
+
+    private func analyze(
+        _ url: URL, languages: [CodeArtifact.SourceLanguage], reusing cache: AnalysisCache
+    ) async throws -> CodeArtifact {
+        do {
+            return try await service.analyzeProject(at: url, allowedLanguages: languages, reusing: cache)
+        } catch let error as NoSourceFilesError {
+            let hint = error.requestedLanguages.isEmpty
+                ? "Point 'path' at a directory with sources in a supported language: "
+                    + "\(languageResolver.names.joined(separator: ", "))."
+                : "Change 'languages', or omit it to analyze every language."
+            throw MCPError.invalidParams("\(error.localizedDescription) \(hint)")
+        }
     }
 
     private func decodeArtifact(at url: URL) throws -> CodeArtifact {
@@ -72,6 +85,11 @@ actor AnalysisSnapshotCache {
                 "Could not read an Açaí artifact from \(url.path): \(error.localizedDescription)")
         }
         try validateSchemaVersion(of: artifact, at: url.path)
+        do {
+            try AnalysisService.standard.registry.validateLanguages(of: artifact)
+        } catch {
+            throw MCPError.invalidParams("Could not use the artifact at \(url.path): \(error.localizedDescription)")
+        }
         return artifact
     }
 
