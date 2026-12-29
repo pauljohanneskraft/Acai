@@ -58,7 +58,7 @@ struct FragmentStoreTests {
         #expect(activity.bytesWritten == 0)
     }
 
-    @Test(arguments: ["", ".hidden", "../escape", "a/b"])
+    @Test(arguments: ["", ".hidden", "../escape", "a/b", "a\0b"])
     func aNameThatWouldLeaveTheManifestsIsRejected(name: String) async throws {
         let fixture = try FragmentStoreFixture()
         defer { fixture.remove() }
@@ -110,6 +110,25 @@ struct FragmentStoreTests {
         #expect(fixture.fragmentFiles.count == 4)
     }
 
+    @Test func aSourceTreeGivesTheAnalysisUsedLastWhicheverBuildMadeIt() async throws {
+        let fixture = try FragmentStoreFixture()
+        defer { fixture.remove() }
+        _ = try await fixture.service.analyzeProject(
+            at: fixture.root, allowedLanguages: [], reusing: fixture.cache(build: "older"))
+        try age(fixture.root, by: 100, in: fixture)
+        try FileManager.default.removeItem(at: fixture.root.appendingPathComponent("C.fx"))
+        _ = try await fixture.service.analyzeProject(
+            at: fixture.root, allowedLanguages: [], reusing: fixture.cache(build: "newer"))
+
+        for build in ["older", "newer"] {
+            guard case .found(let stored) = fixture.store(build: build).lookup(sourcePath: fixture.sourcePath) else {
+                Issue.record("both builds find the complete analysis")
+                continue
+            }
+            #expect(stored.fileCount == 2)
+        }
+    }
+
     // MARK: - Eviction
 
     @Test func fragmentsOfADeletedSourceTreeAreEvicted() async throws {
@@ -154,7 +173,7 @@ struct FragmentStoreTests {
     @Test func theLeastRecentlyUsedSourceTreeGoesFirst() async throws {
         let fixture = try FragmentStoreFixture()
         defer { fixture.remove() }
-        let second = try fixture.makeSourceTree(named: "second", files: ["S.fx": "content-S"])
+        let second = try fixture.makeSourceTree(named: "second", files: ["S.fx": "content-S", "A.fx": "content-A"])
         let third = try fixture.makeSourceTree(named: "third", files: ["T.fx": "content-T"])
         try await analyze(fixture.root, in: fixture)
         try await analyze(second, in: fixture)
@@ -170,6 +189,9 @@ struct FragmentStoreTests {
         #expect(isKnown(third, in: fixture))
         #expect(fixture.fragmentBytes <= limit)
         #expect(fixture.fragmentFiles.count == 4)
+        let parsed = fixture.parser.parsedCount
+        try await analyze(fixture.root, in: fixture)
+        #expect(fixture.parser.parsedCount == parsed, "a file both trees hold stays with the one that is left")
     }
 
     private func age(_ source: URL, by seconds: TimeInterval, in fixture: FragmentStoreFixture) throws {
