@@ -3,10 +3,7 @@ import Testing
 import AcaiCore
 @testable import AcaiApp
 
-/// Regression test for a real ordering bug: `reindex` used to mark itself "done" in `ActivityCenter`
-/// before `ProjectStore.saveArtifact`'s fire-and-forget disk write had even started, so a caller
-/// keying an "is this settled" signal off `ActivityCenter` could observe "done" before the artifact
-/// actually landed on disk.
+/// A caller may treat the end of a reindex as the moment its artifact is on disk.
 @Suite("reindex artifact persistence", .timeLimit(.minutes(1)))
 @MainActor
 struct ReindexArtifactPersistenceTests {

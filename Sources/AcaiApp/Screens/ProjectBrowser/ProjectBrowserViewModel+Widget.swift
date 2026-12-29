@@ -1,6 +1,15 @@
+import Combine
 import Foundation
 
 extension ProjectBrowserViewModel {
+    func publishWidgetSnapshotsOnDebouncedSaves() {
+        store.debouncedEditSaves
+            .sink { [weak self] in
+                MainActor.assumeIsolated { self?.publishWidgetSnapshots() }
+            }
+            .store(in: &storeSubscriptions)
+    }
+
     func publishWidgetSnapshots() {
         guard let publisher = store.widgetPublisher else { return }
         publisher.submit(widgetInputs())

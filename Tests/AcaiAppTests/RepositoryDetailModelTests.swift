@@ -77,7 +77,7 @@ struct RepositoryDetailModelTests {
 
         service.inspections.value[remoteURL]?.worktreeNames = ["codebase-b"]
         let editor = ProjectCodebaseEditor(
-            store: store, persist: {}, notify: {}, invalidateAnalysis: { _ in }, remoteService: service)
+            store: store, persist: { _ in }, notify: {}, invalidateAnalysis: { _ in }, remoteService: service)
         await editor.removeCodebase(first.id)
 
         #expect(details.referencingCodebases.map(\.name) == ["b"])

@@ -76,7 +76,7 @@ struct MultiRootCodebaseTests {
                 at: folder.appendingPathComponent(subfolder, isDirectory: true), withIntermediateDirectories: true)
         }
         let store = ProjectStore(baseDir: storeDir)
-        let editor = ProjectCodebaseEditor(store: store, persist: {}, notify: {}, invalidateAnalysis: { _ in })
+        let editor = ProjectCodebaseEditor(store: store, persist: { _ in }, notify: {}, invalidateAnalysis: { _ in })
         let projectID = editor.addProject(title: "Demo", subtitle: "")
         let sheet = NewCodebaseSheetModel(
             projectID: projectID, editor: editor, hubStoreDirectory: store.gitRepositoriesDir,

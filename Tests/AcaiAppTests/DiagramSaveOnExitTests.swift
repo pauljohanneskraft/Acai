@@ -5,15 +5,22 @@ import AcaiCore
 import AcaiTestSupport
 @testable import AcaiApp
 
-private struct InterceptedDiagramWriter: GeneratedDiagramWriting {
+private struct InterceptedDiagramWriter: StoreWriting {
     typealias Write = @Sendable () throws -> Void
 
     let interceptor = Locked<(@Sendable (GeneratedDiagram, Write) throws -> Void)?>(nil)
 
-    func write(_ diagram: GeneratedDiagram, to url: URL) throws {
-        let write: Write = { try JSONGeneratedDiagramWriter().write(diagram, to: url) }
-        guard let interceptor = interceptor.value else { return try write() }
-        try interceptor(diagram, write)
+    func write(_ value: some Encodable, to url: URL) throws {
+        guard let diagram = value as? GeneratedDiagram, let interceptor = interceptor.value else {
+            return try DiskStoreWriter().write(value, to: url)
+        }
+        try interceptor(diagram) { try DiskStoreWriter().write(diagram, to: url) }
+    }
+
+    func write(
+        _ artifact: CodeArtifact, sourcePath: String, fingerprint: CodeStateFingerprint, in store: AnalysisStore
+    ) throws {
+        try DiskStoreWriter().write(artifact, sourcePath: sourcePath, fingerprint: fingerprint, in: store)
     }
 }
 
@@ -29,9 +36,7 @@ struct DiagramSaveOnExitTests {
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("acai-exit-tests-\(UUID().uuidString)", isDirectory: true)
         let store = ProjectStore(
-            baseDir: tempDir,
-            diagramWriter: DebouncedDiagramWriter(debounce: debounce, writer: writer),
-            backgroundTask: assertion
+            baseDir: tempDir, writer: writer, saveDebounce: debounce, backgroundTask: assertion
         )
         let project = Project(
             id: UUID(), title: "P", subtitle: "",

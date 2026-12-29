@@ -51,7 +51,7 @@ struct LocalRevisionAnalysisTests {
         let filesBefore = try snapshot(of: repository.directory)
 
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
-        let editor = ProjectCodebaseEditor(store: store, persist: {}, notify: {}, invalidateAnalysis: { _ in })
+        let editor = ProjectCodebaseEditor(store: store, persist: { _ in }, notify: {}, invalidateAnalysis: { _ in })
         let projectID = editor.addProject(title: "Demo", subtitle: "")
         editor.addCodebase(to: projectID, name: "checkout", directoryURL: repository.directory)
         let codebaseID = try #require(store.projects.first?.codebases.first?.id)
@@ -80,7 +80,7 @@ struct LocalRevisionAnalysisTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let repository = try makeDirtyCheckout(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
-        let editor = ProjectCodebaseEditor(store: store, persist: {}, notify: {}, invalidateAnalysis: { _ in })
+        let editor = ProjectCodebaseEditor(store: store, persist: { _ in }, notify: {}, invalidateAnalysis: { _ in })
         let projectID = editor.addProject(title: "Demo", subtitle: "")
         editor.addCodebase(to: projectID, name: "checkout", directoryURL: repository.directory)
         let codebaseID = try #require(store.projects.first?.codebases.first?.id)
