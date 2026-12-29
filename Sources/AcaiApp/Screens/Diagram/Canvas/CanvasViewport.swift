@@ -17,8 +17,10 @@ struct CanvasViewport: Equatable {
     }
 
     func realises(_ rect: CGRect) -> Bool {
-        guard scale > 0 else { return false }
-        return visibleRect.insetBy(dx: -margin / scale, dy: -margin / scale).intersects(rect)
+        let onScreen = CGRect(
+            x: rect.minX * scale + offset.x, y: rect.minY * scale + offset.y,
+            width: rect.width * scale, height: rect.height * scale)
+        return CGRect(origin: .zero, size: size).insetBy(dx: -margin, dy: -margin).intersects(onScreen)
     }
 
     func realises(_ edge: RelationshipEdge) -> Bool {

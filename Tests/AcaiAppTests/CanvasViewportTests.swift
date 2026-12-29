@@ -44,8 +44,8 @@ struct CanvasViewportTests {
         #expect(!viewport().realises(outside))
     }
 
-    @Test("A canvas without a scale realises nothing")
-    func unscaledCanvasRealisesNothing() {
-        #expect(!viewport(scale: 0).realises(box(x: 0, y: 0)))
+    @Test("A canvas without a scale shows nothing")
+    func unscaledCanvasShowsNothing() {
+        #expect(viewport(scale: 0).visibleRect == .zero)
     }
 }

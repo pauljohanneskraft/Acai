@@ -87,34 +87,13 @@ extension CGRect {
         CGPoint(x: midX, y: midY)
     }
 
-    /// Where the line from the centre to `other` leaves the rect; the centre itself when it never does.
+    /// Where the line from the centre to `other` leaves the rect; the centre itself when it has no direction.
     fileprivate func borderPoint(toward other: CGPoint) -> CGPoint {
-        let horizontal = AxisRay(origin: midX, delta: other.x - midX)
-        let vertical = AxisRay(origin: midY, delta: other.y - midY)
-        guard abs(horizontal.delta) > 0.001 || abs(vertical.delta) > 0.001 else { return center }
-        let crossings = [
-            horizontal.time(reaching: maxX, whileCrossing: vertical, within: minY...maxY),
-            horizontal.time(reaching: minX, whileCrossing: vertical, within: minY...maxY),
-            vertical.time(reaching: maxY, whileCrossing: horizontal, within: minX...maxX),
-            vertical.time(reaching: minY, whileCrossing: horizontal, within: minX...maxX)
-        ]
-        guard let time = crossings.compactMap(\.self).min() else { return center }
-        return CGPoint(x: horizontal.position(at: time), y: vertical.position(at: time))
-    }
-}
-
-/// One axis of a ray cast from a rect's centre.
-private struct AxisRay {
-    let origin: CGFloat
-    let delta: CGFloat
-
-    func position(at time: CGFloat) -> CGFloat {
-        origin + time * delta
-    }
-
-    func time(reaching edge: CGFloat, whileCrossing other: AxisRay, within range: ClosedRange<CGFloat>) -> CGFloat? {
-        guard delta != 0 else { return nil }
-        let time = (edge - origin) / delta
-        return time > 0 && range.contains(other.position(at: time)) ? time : nil
+        let dx = other.x - midX
+        let dy = other.y - midY
+        guard abs(dx) > 0.001 || abs(dy) > 0.001 else { return center }
+        // The side reached first is where the line leaves.
+        let time = min(width / 2 / abs(dx), height / 2 / abs(dy))
+        return CGPoint(x: midX + time * dx, y: midY + time * dy)
     }
 }
