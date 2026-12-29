@@ -67,7 +67,7 @@ struct PerFileCacheEquivalenceTests {
             try? FileManager.default.removeItem(at: root)
             try? FileManager.default.removeItem(at: storeDirectory)
         }
-        let cache = AnalysisCache(store: AnalysisStore(directory: storeDirectory), for: root)
+        let cache = AnalysisCache(store: FragmentStore(directory: storeDirectory), for: root)
 
         let (coldService, coldParsers) = countingService()
         let cold = try await coldService.analyzeProject(at: root, allowedLanguages: [], reusing: cache)
@@ -79,6 +79,29 @@ struct PerFileCacheEquivalenceTests {
         #expect(warmParsers.map(\.parsedCount).reduce(0, +) == 0, "every file is answered from disk")
         #expect(warm == cold)
         #expect(try canonicalJSON(warm) == canonicalJSON(cold))
+    }
+
+    @Test func aNamedAnalysisAssembledFromItsFragmentsMatchesAColdOne() async throws {
+        let root = try copyPolyglotCorpus()
+        let storeDirectory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("AcaiNamedAnalysisStore-\(UUID().uuidString)", isDirectory: true)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: storeDirectory)
+        }
+        try Data([0x2F, 0x2F, 0xFF, 0x0A]).write(to: root.appendingPathComponent("NotUTF8.swift"))
+        let store = FragmentStore(directory: storeDirectory)
+        let cold = try await AnalysisService.standard.analyzeProject(at: root, allowedLanguages: [])
+        _ = try await AnalysisService.standard.storeAnalysis(
+            named: "corpus", of: root, allowedLanguages: [], in: store)
+
+        guard case .found(let stored) = store.lookup(named: "corpus") else {
+            Issue.record("the analysis was stored")
+            return
+        }
+        let assembled = try #require(await AnalysisService.standard.artifact(from: stored, in: store))
+        #expect(try canonicalJSON(assembled) == canonicalJSON(cold))
+        #expect(assembled.metadata.parseDiagnostics.contains { $0.kind == .lossyDecoding })
     }
 
     private func write(_ files: [String: String], in root: URL) throws {
@@ -116,7 +139,7 @@ struct PerFileCacheEquivalenceTests {
             try? FileManager.default.removeItem(at: storeDirectory)
         }
         try write(scopedTree, in: root)
-        let cache = AnalysisCache(store: AnalysisStore(directory: storeDirectory), for: root)
+        let cache = AnalysisCache(store: FragmentStore(directory: storeDirectory), for: root)
 
         let cold = try await countingService().0.analyzeProject(at: root, allowedLanguages: [], reusing: cache)
         let ids = Set(cold.flattened().map(\.id))

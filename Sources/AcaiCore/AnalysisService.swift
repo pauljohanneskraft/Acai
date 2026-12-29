@@ -104,10 +104,42 @@ public struct AnalysisService: Sendable {
         reusing cache: AnalysisCache = .disabled,
         includingFile: (String) -> Bool = { _ in true }
     ) async throws -> CodeArtifact {
+        let run = try await analysisRun(
+            at: rootURL, allowedLanguages: allowedLanguages, respectingGitignore: respectingGitignore,
+            reusing: cache, includingFile: includingFile)
+        run.evictUnneededFragments()
+        return run.artifact
+    }
+
+    func analysisRun(
+        at rootURL: URL,
+        allowedLanguages: [CodeArtifact.SourceLanguage],
+        respectingGitignore: Bool = true,
+        reusing cache: AnalysisCache,
+        includingFile: (String) -> Bool = { _ in true }
+    ) async throws -> AnalysisRun {
         guard FileManager.default.fileExists(atPath: rootURL.path) else {
             throw ValidationError("Source directory does not exist: \(rootURL.path)")
         }
+        let fragments = cache.openProject()
+        let project = try await parseProject(
+            at: rootURL, allowedLanguages: allowedLanguages, respectingGitignore: respectingGitignore,
+            reusing: fragments, includingFile: includingFile)
+        guard let artifact = assemble(project) else {
+            throw ValidationError("No source files could be parsed in \(rootURL.path).")
+        }
+        return AnalysisRun(
+            artifact, of: project, storedIn: fragments,
+            isComplete: allowedLanguages.isEmpty && respectingGitignore && !project.leftOutFiles)
+    }
 
+    private func parseProject(
+        at rootURL: URL,
+        allowedLanguages: [CodeArtifact.SourceLanguage],
+        respectingGitignore: Bool,
+        reusing fragments: ProjectFragments?,
+        includingFile: (String) -> Bool
+    ) async throws -> ParsedProject {
         let reads = DirectoryReadCache(listingCounter: directoryEnumerationCounter)
         let gitignore = respectingGitignore
             ? GitignoreFilter(root: rootURL, excludingDirectories: excludedDirectories, reads: reads)
@@ -124,37 +156,50 @@ public struct AnalysisService: Sendable {
             throw ValidationError("Could not discover any source files in \(rootURL.path). \(hint)")
         }
 
-        let reusable = cache.reusableFragments()
-        let discoveredRoots = specs.discoveredRoots(relativeTo: rootURL)
-        let modules = ModuleMap(roots: discoveredRoots.map(\.path), filePaths: [])
-        var parsedSpecs: [ParsedSpec] = []
-        var freshEntries: [String: ParsedFileCache.Entry] = [:]
         let collection = sourceCollection(at: rootURL, over: specs, gitignore: gitignore, reads: reads)
         try Task.checkCancellation()
+        var project = ParsedProject(
+            discoveredRoots: specs.discoveredRoots(relativeTo: rootURL), diagnostics: gitignore?.diagnostics ?? [])
         for spec in specs.mergedByLanguage {
-            if let parsed = try await parseSpec(
-                spec, from: collection, fileCache: reusable, includingFile: includingFile
-            ) {
-                freshEntries.merge(parsed.fileCacheEntries) { _, new in new }
-                parsedSpecs.append(parsed.scopingTypeIDs(modules: modules))
+            guard let codeParser = parser(for: spec.language) else {
+                assertionFailure(
+                    "No parser registered for language \(spec.language); wire it into AnalysisService.parsers."
+                )
+                continue
             }
+            let collected = collectFiles(for: codeParser, in: spec, from: collection, includingFile: includingFile)
+            project.leftOutFiles = project.leftOutFiles || collected.leftOutFiles
+            let parsed = try await SourceFileBatchParser(
+                codeParser: codeParser, rootURL: rootURL,
+                concurrencyLimit: fileParsingConcurrencyLimit, maximumFileBytes: maximumSourceFileBytes,
+                sharedParses: sharedParses, fragments: fragments
+            ).parse(collected.files)
+            project.parts.append(ParsedProject.Part(
+                language: spec.language, files: parsed.files,
+                diagnostics: spec.diagnostics + collected.diagnostics + parsed.diagnostics))
         }
+        return project
+    }
 
-        // Only a name one module declares non-privately in several files collides; every spec is in.
-        let collisions = CollidingTypeIDs(files: parsedSpecs.flatMap(\.files))
-        let specArtifacts = parsedSpecs.compactMap {
-            assemble($0.disambiguating(collisions), discoveredRoots: discoveredRoots)
+    /// Enriches and merges; `nil` when no part yields anything.
+    func assemble(_ project: ParsedProject) -> CodeArtifact? {
+        let modules = ModuleMap(roots: project.discoveredRoots.map(\.path), filePaths: [])
+        let scoped = project.parts.map { part in
+            part.files.map { $0.artifact.scopingTypeIDs(modules: modules) }
         }
-
-        guard let combined = CodeArtifact(merging: specArtifacts, countingInto: mergeElementCounter) else {
-            throw ValidationError("No source files could be parsed in \(rootURL.path).")
+        // Only a name one module declares non-privately in several files collides; every part is in.
+        let collisions = CollidingTypeIDs(files: scoped.flatMap(\.self))
+        let partArtifacts = zip(project.parts, scoped).compactMap { part, files in
+            assemble(part, files: files.map(collisions.disambiguating), discoveredRoots: project.discoveredRoots)
         }
-        // Runs on the final cross-spec-merged artifact; the rest of `enriched(using:)` runs
-        // per-language-group before specs are merged, so it can't see cross-spec call receivers.
+        guard let combined = CodeArtifact(merging: partArtifacts, countingInto: mergeElementCounter) else {
+            return nil
+        }
+        // Runs on the final merged artifact; the rest of `enriched(using:)` runs
+        // per-language-group before parts are merged, so it can't see cross-part call receivers.
         var result = combined.resolvingCallSiteReceivers()
-        result.metadata.discoveredRoots = discoveredRoots
-        result.metadata.parseDiagnostics.append(contentsOf: gitignore?.diagnostics ?? [])
-        cache.save(freshEntries)
+        result.metadata.discoveredRoots = project.discoveredRoots
+        result.metadata.parseDiagnostics.append(contentsOf: project.diagnostics)
         return result
     }
 
@@ -173,47 +218,14 @@ public struct AnalysisService: Sendable {
         )
     }
 
-    private func parseSpec(
-        _ spec: SourceSpec,
-        from collection: SourceCollection,
-        fileCache: ParsedFileCache?,
-        includingFile: (String) -> Bool
-    ) async throws -> ParsedSpec? {
-        guard let codeParser = parser(for: spec.language) else {
-            assertionFailure(
-                "No parser registered for language \(spec.language); wire it into AnalysisService.parsers."
-            )
-            return nil
-        }
-        let collected = collectFiles(
-            for: codeParser, in: spec, from: collection, includingFile: includingFile
-        )
-        guard !collected.files.isEmpty else {
-            return ParsedSpec(
-                spec: spec, fallback: codeParser.configuration, files: [],
-                diagnostics: spec.diagnostics + collected.diagnostics, fileCacheEntries: [:])
-        }
-
-        let batch = SourceFileBatchParser(
-            codeParser: codeParser, rootURL: collection.rootURL,
-            concurrencyLimit: fileParsingConcurrencyLimit, maximumFileBytes: maximumSourceFileBytes,
-            sharedParses: sharedParses
-        )
-        let parsed = try await batch.parse(collected.files, reusing: fileCache)
-        return ParsedSpec(
-            spec: spec, fallback: codeParser.configuration,
-            files: parsed.files,
-            diagnostics: spec.diagnostics + collected.diagnostics + parsed.diagnostics,
-            fileCacheEntries: parsed.fileCacheEntries)
-    }
-
-    /// Enriches by each file's own `metadata.sourceLanguage`, which may differ from the spec's, in first-seen order.
+    /// Enriches by each file's own `metadata.sourceLanguage`, which may differ from the part's, in first-seen order.
     private func assemble(
-        _ parsed: ParsedSpec, discoveredRoots: [CodeArtifact.DiscoveredRoot]
+        _ part: ParsedProject.Part, files: [CodeArtifact], discoveredRoots: [CodeArtifact.DiscoveredRoot]
     ) -> CodeArtifact? {
+        guard let fallback = parser(for: part.language)?.configuration else { return nil }
         var byLanguage: [CodeArtifact.SourceLanguage: [CodeArtifact]] = [:]
         var order: [CodeArtifact.SourceLanguage] = []
-        for file in parsed.files {
+        for file in files {
             let language = file.metadata.sourceLanguage
             if byLanguage[language] == nil {
                 order.append(language)
@@ -221,12 +233,12 @@ public struct AnalysisService: Sendable {
             byLanguage[language, default: []].append(file)
         }
         let enriched = enrichPerLanguage(
-            (byLanguage: byLanguage, order: order), spec: parsed.spec, fallback: parsed.fallback,
+            (byLanguage: byLanguage, order: order), nominal: part.language, fallback: fallback,
             discoveredRoots: discoveredRoots
         )
-        guard !parsed.diagnostics.isEmpty else { return enriched }
-        var result = enriched ?? CodeArtifact(metadata: CodeArtifact.Metadata(sourceLanguage: parsed.spec.language))
-        result.metadata.parseDiagnostics.append(contentsOf: parsed.diagnostics)
+        guard !part.diagnostics.isEmpty else { return enriched }
+        var result = enriched ?? CodeArtifact(metadata: CodeArtifact.Metadata(sourceLanguage: part.language))
+        result.metadata.parseDiagnostics.append(contentsOf: part.diagnostics)
         return result
     }
 
@@ -240,7 +252,7 @@ public struct AnalysisService: Sendable {
         in spec: SourceSpec,
         from collection: SourceCollection,
         includingFile: (String) -> Bool
-    ) -> (files: [URL], diagnostics: [ParseDiagnostic]) {
+    ) -> (files: [URL], diagnostics: [ParseDiagnostic], leftOutFiles: Bool) {
         let rootURL = collection.rootURL
         let diagnostics = collection.index.unresolvedLinks(under: spec.sourceDirs).map { unresolved in
             ParseDiagnostic(
@@ -249,31 +261,35 @@ public struct AnalysisService: Sendable {
                 message: "symbolic link could not be resolved"
             )
         }
+        var leftOutFiles = false
         let files = collection.index
             .files(withExtensions: Set(codeParser.fileExtensions), under: spec.sourceDirs)
             .removingDuplicates { $0.standardizedFileURL.path }
             .filter { !spec.excludes($0) }
             .filter { url in
                 let path = url.relativePath(from: rootURL)
-                return (collection.gitignore?.includes(path) ?? true) && includingFile(path)
+                guard collection.gitignore?.includes(path) ?? true else { return false }
+                let included = includingFile(path)
+                leftOutFiles = leftOutFiles || !included
+                return included
             }
-        return (files, diagnostics)
+        return (files, diagnostics, leftOutFiles)
     }
 
     /// Runs the enrichment pipeline once per detected language, each with that language's configuration
-    /// (resolved from the registry; `fallback` covers a language the registry doesn't know). The spec's
+    /// (resolved from the registry; `fallback` covers a language the registry doesn't know). The part's
     /// nominal language is emitted first so the merged artifact's top-level `sourceLanguage` matches it.
     private func enrichPerLanguage(
         _ parsed: (byLanguage: [CodeArtifact.SourceLanguage: [CodeArtifact]], order: [CodeArtifact.SourceLanguage]),
-        spec: SourceSpec,
+        nominal: CodeArtifact.SourceLanguage,
         fallback: LanguageConfiguration,
         discoveredRoots: [CodeArtifact.DiscoveredRoot]
     ) -> CodeArtifact? {
         var order = parsed.order
         guard !order.isEmpty else { return nil }
-        if let index = order.firstIndex(of: spec.language), index != 0 {
+        if let index = order.firstIndex(of: nominal), index != 0 {
             order.remove(at: index)
-            order.insert(spec.language, at: 0)
+            order.insert(nominal, at: 0)
         }
 
         var enrichedGroups: [CodeArtifact] = []
@@ -298,27 +314,6 @@ public struct AnalysisService: Sendable {
             combined.metadata.toolVersion = AcaiConstants.standard.toolVersion
         }
         return combined
-    }
-}
-
-/// One spec's files, parsed but not yet enriched, held until collisions across every spec are known.
-private struct ParsedSpec {
-    let spec: SourceSpec
-    let fallback: LanguageConfiguration
-    var files: [CodeArtifact]
-    let diagnostics: [ParseDiagnostic]
-    let fileCacheEntries: [String: ParsedFileCache.Entry]
-
-    func scopingTypeIDs(modules: ModuleMap) -> ParsedSpec {
-        var copy = self
-        copy.files = files.map { $0.scopingTypeIDs(modules: modules) }
-        return copy
-    }
-
-    func disambiguating(_ collisions: CollidingTypeIDs) -> ParsedSpec {
-        var copy = self
-        copy.files = files.map(collisions.disambiguating)
-        return copy
     }
 }
 

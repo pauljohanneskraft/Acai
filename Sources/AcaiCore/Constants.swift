@@ -12,8 +12,15 @@ public struct AcaiConstants: Sendable {
     /// library or a generated file that escaped every exclusion, read whole into a `String`.
     public let maximumSourceFileBytes: Int
 
-    public init(maximumSourceFileBytes: Int = 2 * 1024 * 1024) {
+    /// Ceiling, in bytes, on the parsed files kept for reuse, leaving out those a named analysis holds.
+    public let maximumStoredFragmentBytes: Int
+
+    public init(
+        maximumSourceFileBytes: Int = 2 * 1024 * 1024,
+        maximumStoredFragmentBytes: Int = 1024 * 1024 * 1024
+    ) {
         self.maximumSourceFileBytes = maximumSourceFileBytes
+        self.maximumStoredFragmentBytes = maximumStoredFragmentBytes
     }
 
     /// Relocates the whole store.
@@ -43,6 +50,10 @@ public struct AcaiConstants: Sendable {
 
     public var analysisDirectory: URL {
         baseDirectory.appendingPathComponent("analysis")
+    }
+
+    public var fragmentStoreDirectory: URL {
+        baseDirectory.appendingPathComponent("cache", isDirectory: true)
     }
 
     /// Directories skipped while collecting sources regardless of language. Only the universal

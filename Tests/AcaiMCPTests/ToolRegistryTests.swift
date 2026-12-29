@@ -116,9 +116,9 @@ struct ToolRegistryTests {
             _ = try await ToolRegistry.standard.call(name: "acai_analyze", arguments: ["path": .string(dir.path)])
 
             let resolved = dir.standardizedFileURL.resolvingSymlinksInPath().path
-            let home = AnalysisStore(directory: TemporaryAcaiHome.current.analysisDirectory)
-            #expect(home.lookup(forResolvedPath: resolved) != .absent)
-            try home.removeEntry(forResolvedPath: resolved)
+            let home = FragmentStore(
+                directory: TemporaryAcaiHome.current.directory.appendingPathComponent("cache", isDirectory: true))
+            #expect(home.lookup(sourcePath: resolved) != .absent)
         }
     }
 }
