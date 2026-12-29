@@ -23,11 +23,12 @@ public struct TypeNodeMetrics {
     let name: MonospacedTextMetrics
     let member: MonospacedTextMetrics
 
+    @MainActor
     public init(dynamicTypeSize: DynamicTypeSize) {
         let sizes = TypeNodeFontSizes(dynamicTypeSize: dynamicTypeSize)
-        stereotype = MonospacedTextMetrics(fontSize: sizes.stereotype, weight: .regular)
-        name = MonospacedTextMetrics(fontSize: sizes.name, weight: .semibold)
-        member = MonospacedTextMetrics(fontSize: sizes.member, weight: .regular)
+        stereotype = MonospacedTextMetrics(fontSize: sizes.stereotype)
+        name = MonospacedTextMetrics(fontSize: sizes.name, isSemibold: true)
+        member = MonospacedTextMetrics(fontSize: sizes.member)
     }
 }
 
@@ -40,13 +41,26 @@ struct MonospacedTextMetrics {
 
     private let font: PlatformFont
     private let characterWidth: CGFloat
+    private let displayScale: CGFloat
     let lineHeight: CGFloat
 
-    init(fontSize: CGFloat, weight: PlatformFont.Weight) {
-        font = .monospacedSystemFont(ofSize: fontSize, weight: weight)
+    @MainActor
+    init(fontSize: CGFloat, isSemibold: Bool = false) {
+        #if canImport(AppKit)
+        displayScale = NSScreen.main?.backingScaleFactor ?? 1
+        #else
+        displayScale = max(UITraitCollection.current.displayScale, 1)
+        #endif
+        font = .monospacedSystemFont(ofSize: fontSize, weight: isSemibold ? .semibold : .regular)
         characterWidth = NSAttributedString(string: "0", attributes: [.font: font]).size().width
-        // Text heights round up to a pixel, which is half a point on most screens.
-        lineHeight = ((font.ascender - font.descender) * 2).rounded(.up) / 2
+
+        // SwiftUI's line height differs from the font's own by up to a point per line.
+        let line = Text(verbatim: "0")
+            .font(.system(size: fontSize, weight: isSemibold ? .semibold : .regular, design: .monospaced))
+            .environment(\.displayScale, displayScale)
+        var height: CGFloat = 0
+        ImageRenderer(content: line).render { size, _ in height = size.height }
+        lineHeight = height
     }
 
     /// Only ASCII is sure to be drawn in the monospaced font; anything else is measured.
@@ -54,6 +68,6 @@ struct MonospacedTextMetrics {
         let width = text.utf8.allSatisfy { $0 < 0x80 }
             ? CGFloat(text.utf8.count) * characterWidth
             : NSAttributedString(string: text, attributes: [.font: font]).size().width
-        return (width * 2).rounded(.up) / 2
+        return (width * displayScale).rounded(.up) / displayScale
     }
 }

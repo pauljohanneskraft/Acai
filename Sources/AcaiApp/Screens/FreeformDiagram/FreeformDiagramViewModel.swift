@@ -57,7 +57,7 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     private(set) var measurementPass = 0
     private var memoryPressureObservation: AnyCancellable?
     private var dynamicTypeSize: DynamicTypeSize = .large
-    private var typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: .large)
+    private lazy var typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: dynamicTypeSize)
 
     // MARK: - Undo / Redo
 

@@ -22,6 +22,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     @Published var edges: [GeneratedDiagramEdge] = [] { didSet { rotorPlanCache.invalidate() } }
     @Published var nodePositions: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
     @Published var nodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
+    private lazy var typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: currentDynamicTypeSize)
     /// What each box will measure, for the nodes no view has reported on.
     private var predictedNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     @Published var userNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
@@ -253,9 +254,8 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     }
 
     private func predictNodeSizes() {
-        let metrics = TypeNodeMetrics(dynamicTypeSize: currentDynamicTypeSize)
         predictedNodeSizes = Dictionary(
-            nodes.map { ($0.id, TypeNodeView(node: $0, isSelected: false).size(in: metrics)) },
+            nodes.map { ($0.id, TypeNodeView(node: $0, isSelected: false).size(in: typeNodeMetrics)) },
             uniquingKeysWith: { first, _ in first }
         )
     }
@@ -276,6 +276,7 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     func updateDynamicTypeSize(_ size: DynamicTypeSize) {
         guard size != currentDynamicTypeSize else { return }
         currentDynamicTypeSize = size
+        typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: size)
         nodeSizes = [:]
         predictNodeSizes()
         if restoredPositions?.isEmpty ?? true { performLayout() }
