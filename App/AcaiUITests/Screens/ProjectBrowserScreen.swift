@@ -81,6 +81,31 @@ final class ProjectBrowserScreen {
         row.waitForDisappearanceOrFail("the deleted codebase's sidebar row", file: file, line: line)
     }
 
+    /// The row's label, not a subscript: the identifier also reaches the never-hittable icon.
+    func freeformDiagramRow(id: String) -> XCUIElement {
+        app.staticTexts.matching(identifier: "sidebar.freeformDiagram.\(id)").firstMatch
+    }
+
+    /// Duplicates through the row's context menu, then waits for the copy, which opens by itself.
+    func duplicateFreeformDiagram(id: String, file: StaticString = #filePath, line: UInt = #line) {
+        // By identifier: iOS gives the canvas's Place button the same label, "Duplicate".
+        let duplicate = app.descendants(matching: .any)
+            .matching(identifier: "sidebar.freeformDiagram.\(id).duplicate").firstMatch
+        freeformDiagramRow(id: id).reveal(
+            "the freeform diagram's sidebar row", until: duplicate, recoveringThrough: backButton,
+            file: file, line: line
+        ) { row in
+            #if os(macOS)
+            row.rightClick()
+            #else
+            row.press(forDuration: 1.5)
+            #endif
+        }
+        duplicate.tapWhenReady("the row's Duplicate action", file: file, line: line)
+        FreeformDiagramScreen(app: app).openedIndicator
+            .waitOrFail("the duplicated diagram", file: file, line: line)
+    }
+
     #if os(macOS)
     /// Selects the row (until `selected` shows), presses ⌫, then confirms.
     func deleteCodebaseWithKeyboard(

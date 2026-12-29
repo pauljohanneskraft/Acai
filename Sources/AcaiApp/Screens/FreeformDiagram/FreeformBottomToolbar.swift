@@ -37,11 +37,11 @@ struct FreeformBottomToolbar: View {
             VStack(spacing: .spacingXS) {
                 Image(systemName: kind.systemImage)
                     .font(.title3)
-                Text(verbatim: kind.displayName)
+                Text(localized: kind.title)
                     .font(.caption2)
                     .lineLimit(1)
             }
-            .frame(width: 64)
+            .frame(minWidth: 64)
             .foregroundStyle(isPending ? Color.accentColor : Color.primary)
         }
         .buttonStyle(.plain)

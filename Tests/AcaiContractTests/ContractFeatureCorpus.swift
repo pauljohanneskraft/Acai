@@ -1,12 +1,13 @@
 import Foundation
 import AcaiCore
 import AcaiLibrary
+import AcaiTestSupport
 
 /// The feature matrix's on-disk corpus: one directory per canonical language feature, holding one
 /// idiomatic snippet per language (or a `.waiver` saying why the language cannot express it) beside
 /// the single hand-written `<feature>.expected.json` every language has to normalise to.
 ///
-/// Read by `#filePath`, like `ParserGoldenCorpus` — the snippets are `excluded` in `Package.swift` so
+/// Read by path, like `ParserGoldenCorpus` — the snippets are `excluded` in `Package.swift` so
 /// SwiftPM leaves the `.swift`/`.c`/`.cpp` ones as parser input instead of compiling them into this
 /// target.
 ///
@@ -77,13 +78,7 @@ struct ContractFeatureCorpus {
         }
     }
 
-    let directory: URL
-
-    init(testFile: StaticString = #filePath) {
-        directory = URL(fileURLWithPath: "\(testFile)")
-            .deletingLastPathComponent()
-            .appendingPathComponent("Features")
-    }
+    let directory = RepositoryPaths().testTarget("AcaiContractTests").appendingPathComponent("Features")
 
     /// Every language `AnalysisService.standard` parses. JavaScript is listed separately from
     /// TypeScript: it is a different parser with no type annotations, so it earns its own row (and its

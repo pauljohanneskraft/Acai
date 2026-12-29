@@ -34,7 +34,7 @@ extension GeneratedDiagramEditor {
         let prefix = codebasePrefix.isEmpty ? "" : "\(codebasePrefix) — "
         let shown = members.prefix(3).joined(separator: " ↔ ")
         let suffix = members.count > 3 ? "…" : ""
-        rename(id, name: "\(prefix)Cycle: \(shown)\(suffix)")
+        rename(id, name: prefix + DerivedDiagramName.cycle(through: shown + suffix).text)
         return id
     }
 }

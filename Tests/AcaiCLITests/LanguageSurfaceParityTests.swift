@@ -3,6 +3,7 @@ import Testing
 import AcaiLibrary
 @testable import AcaiCLI
 @testable import AcaiMCP
+import AcaiTestSupport
 
 @Suite("Language surface parity")
 struct LanguageSurfaceParityTests {
@@ -74,14 +75,8 @@ private struct DocumentedLanguageList {
 
     let names: [String]
 
-    init(
-        markdownAt relativePath: String, sentenceStartingWith prefix: String,
-        testFile: StaticString = #filePath
-    ) {
-        let root = URL(fileURLWithPath: "\(testFile)")
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
+    init(markdownAt relativePath: String, sentenceStartingWith prefix: String) {
+        let root = RepositoryPaths().root
         let markdown = (try? String(contentsOf: root.appending(path: relativePath), encoding: .utf8)) ?? ""
         let sentence = (markdown.components(separatedBy: prefix).dropFirst().first ?? "")
             .components(separatedBy: ". ").first ?? ""

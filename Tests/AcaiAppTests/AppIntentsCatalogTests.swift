@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import AcaiTestSupport
 
 /// `LocalizationCatalogTests`, over the two catalogs that live in the app targets rather than in this
 /// package. App Intents resolves an intent's static strings from the main bundle only, so they cannot
@@ -10,10 +11,7 @@ struct AppIntentsCatalogTests {
 
     private static let shippedLanguages: Set<String> = ["en", "de", "fr"]
 
-    private let repositoryRoot = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
+    private let repositoryRoot = RepositoryPaths().root
 
     private var moduleSources: URL { repositoryRoot.appendingPathComponent("Sources/AcaiApp") }
 

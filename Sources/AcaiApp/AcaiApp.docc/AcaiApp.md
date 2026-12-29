@@ -83,9 +83,11 @@ The class diagram is the deepest. Its inspector covers:
 ### The freeform editor
 
 Beyond generated diagrams there is a freeform canvas: drag classes, actors, use cases, lifelines,
-states, components, packages, databases and notes from a catalog and wire them up by hand. **Save as
-Freeform** converts any generated diagram into an editable one — optionally carrying a read-only note
-summarising its metrics. Named checkpoints snapshot a whole layout so you can explore and come back.
+states, components, packages, databases and notes from a catalog and wire them up by hand. On iPhone,
+the bottom bar's **Add Note** button places a note with the next tap and opens its text for typing.
+**Save as Freeform** converts any generated diagram into an editable one — optionally carrying a
+read-only note summarising its metrics. Named checkpoints snapshot a whole layout so you can explore
+and come back.
 
 ### Export
 

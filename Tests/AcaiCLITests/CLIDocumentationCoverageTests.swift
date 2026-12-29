@@ -2,6 +2,7 @@ import ArgumentParser
 import Foundation
 import Testing
 @testable import AcaiCLI
+import AcaiTestSupport
 
 /// `AcaiCLI.md` calls itself the complete flag-by-flag reference and says every table comes from the
 /// binary's own `--help`, but nothing held it to that: an option reached the page only if whoever
@@ -92,19 +93,13 @@ private struct SubcommandHelp {
 }
 
 /// The reference page as a value, split into the `###` sections that document one command each.
-/// Located by `#filePath` rather than `Bundle.module`, so it is found identically on macOS and
-/// Linux — the approach `ParserGoldenCorpus` takes to its fixtures.
 private struct CLIReferencePage {
 
     private let sections: [String: String]
     private let contents: String
 
-    init(testFile: StaticString = #filePath) {
-        let file = URL(fileURLWithPath: "\(testFile)")
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appending(path: "Sources/AcaiCLI/AcaiCLI.docc/AcaiCLI.md")
+    init() {
+        let file = RepositoryPaths().root.appending(path: "Sources/AcaiCLI/AcaiCLI.docc/AcaiCLI.md")
         let markdown = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
 
         var sections: [String: String] = [:]

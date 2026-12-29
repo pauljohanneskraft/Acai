@@ -202,6 +202,71 @@ struct FreeformDiagramCanvasTests {
         #expect(vm.nodes.isEmpty)
     }
 
+    @Test("The Note button places one selected note in one undo step, then returns the bar to Select")
+    func addingNoteSelectsItAndAsksForTextFocus() throws {
+        let vm = model(withNodesAt: [CGPoint(x: 300, y: 0)])
+        vm.selectNode(vm.nodes[0].id, extending: false)
+        vm.beginAddingNote()
+        #expect(vm.pendingPlacement == .note)
+        #expect(vm.bottomBarMode == .place)
+
+        vm.commitPlacement(at: CGPoint(x: 42, y: 24))
+        let note = try #require(vm.nodes.last)
+        #expect(note.content == .note(text: ""))
+        #expect(vm.nodePosition(note.id) == CGPoint(x: 42, y: 24))
+        #expect(vm.selectedNodeIDs == [note.id])
+        #expect(vm.noteAwaitingTextFocus == note.id)
+        #expect(vm.bottomBarMode == .select)
+        #expect(vm.pendingPlacement == nil)
+
+        vm.noteTextDidTakeFocus()
+        #expect(vm.noteAwaitingTextFocus == nil)
+
+        vm.undo()
+        #expect(vm.nodes.map(\.name) == ["N0"])
+    }
+
+    @Test("Switching to Select cancels a pending placement")
+    func selectModeCancelsPlacement() {
+        let vm = FreeformDiagramViewModel()
+        vm.beginAddingNote()
+        vm.bottomBarMode = .select
+        #expect(vm.pendingPlacement == nil)
+        #expect(vm.commitPlacement(at: .zero) == false)
+        #expect(vm.nodes.isEmpty)
+
+        vm.bottomBarMode = .place
+        vm.beginPlacement(kind: .type(.class))
+        vm.bottomBarMode = .select
+        #expect(vm.pendingPlacement == nil)
+    }
+
+    @Test("Cancelling returns the bar to Select only when the Note button started the placement")
+    func cancellingAddedNoteReturnsToSelect() {
+        let vm = FreeformDiagramViewModel()
+        vm.beginAddingNote()
+        vm.cancelPlacement()
+        #expect(vm.bottomBarMode == .select)
+
+        vm.bottomBarMode = .place
+        vm.beginPlacement(kind: .note)
+        vm.cancelPlacement()
+        #expect(vm.bottomBarMode == .place)
+    }
+
+    @Test("A note from the Place strip, even after the Note button, is neither selected nor opened")
+    func stripNoteKeepsPlaceMode() {
+        let vm = FreeformDiagramViewModel()
+        vm.beginAddingNote()
+        vm.beginPlacement(kind: .note)
+        vm.commitPlacement(at: .zero)
+
+        #expect(vm.nodes.count == 1)
+        #expect(vm.selectedNodeIDs.isEmpty)
+        #expect(vm.noteAwaitingTextFocus == nil)
+        #expect(vm.bottomBarMode == .place)
+    }
+
     @Test("Replacing the node selection clears a selected edge, but extending does not")
     func selectionReplacementClearsSelectedEdge() {
         let vm = model(withNodesAt: [.zero, CGPoint(x: 100, y: 0)])

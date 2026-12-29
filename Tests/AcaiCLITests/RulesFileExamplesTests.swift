@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import AcaiLibrary
 @testable import AcaiCLI
+import AcaiTestSupport
 
 /// Every rules file this repository ships, documents or generates has to decode strictly.
 @Suite("Rules file examples", .timeLimit(.minutes(2)))
@@ -12,10 +13,7 @@ struct RulesFileExamplesTests {
     ]
 
     private var repositoryRoot: URL {
-        URL(fileURLWithPath: "\(#filePath)")
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
+        RepositoryPaths().root
     }
 
     /// A leading top-level key is what tells a rules example from the workflow YAML beside it.

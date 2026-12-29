@@ -1,8 +1,9 @@
 import Foundation
 import AcaiCore
 import AcaiLibrary
+import AcaiTestSupport
 
-/// The fixture/golden pair store, located by `#filePath` rather than `Bundle.module` so it works
+/// The fixture/golden pair store, located by path rather than `Bundle.module` so it works
 /// identically on macOS and Linux — the approach `AcaiExamplesTests` uses for the `Examples/`
 /// goldens.
 struct ParserGoldenCorpus {
@@ -31,11 +32,7 @@ struct ParserGoldenCorpus {
         case edgeCases
     }
 
-    let directory: URL
-
-    init(testFile: StaticString = #filePath) {
-        directory = URL(fileURLWithPath: "\(testFile)").deletingLastPathComponent()
-    }
+    private let directory = RepositoryPaths().testTarget("AcaiParserGoldenTests")
 
     func artifact(of fixture: Fixture) throws -> CodeArtifact {
         fixture.parser.parse(source: try source(of: fixture), fileName: fixture.fileName)

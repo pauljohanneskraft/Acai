@@ -3,6 +3,7 @@ import Testing
 import AcaiCore
 import AcaiQuality
 @testable import AcaiApp
+import AcaiTestSupport
 
 /// The journeys' canned artifacts stand in for a real parse, so every canned journey is only as
 /// honest as these files. Nothing regenerates them automatically (`FixtureArtifactGeneratorTests`
@@ -11,9 +12,7 @@ import AcaiQuality
 @Suite("Seeded fixture contract")
 struct SeededFixtureContractTests {
     private var fixturesDirectory: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
+        RepositoryPaths().root
             .appendingPathComponent("App/AcaiUITests/Fixtures/seeded")
     }
 

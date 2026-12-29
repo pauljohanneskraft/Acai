@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import AcaiLibrary
+import AcaiTestSupport
 
 private final class CountingParser: CodeParser, @unchecked Sendable {
     let wrapped: any CodeParser
@@ -33,10 +34,8 @@ private final class CountingParser: CodeParser, @unchecked Sendable {
 @Suite("Per-file cache equivalence")
 struct PerFileCacheEquivalenceTests {
 
-    private func copyPolyglotCorpus(testFile: StaticString = #filePath) throws -> URL {
-        let corpus = URL(fileURLWithPath: "\(testFile)")
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("AcaiParserGoldenTests/Fixtures")
+    private func copyPolyglotCorpus() throws -> URL {
+        let corpus = RepositoryPaths().fixtures(for: "AcaiParserGoldenTests")
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("AcaiPerFileCacheEquivalence-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.copyItem(at: corpus, to: root)

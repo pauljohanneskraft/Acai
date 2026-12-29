@@ -3,6 +3,7 @@ import Testing
 import AcaiCore
 import AcaiDiagram
 @testable import AcaiLibrary
+import AcaiTestSupport
 
 /// Regression tests that re-derive every checked-in DOT export under `Examples/` from its
 /// sample sources and assert the output still matches byte-for-byte. Each case mirrors the
@@ -14,13 +15,8 @@ import AcaiDiagram
 /// on Linux too. The proof PNGs are validated separately (macOS-only) in `AcaiRenderTests`.
 enum ExampleExports {
 
-    static let repoRoot = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-
     static func examples(_ components: String...) -> URL {
-        components.reduce(repoRoot.appendingPathComponent("Examples")) { $0.appendingPathComponent($1) }
+        components.reduce(RepositoryPaths().examples) { $0.appendingPathComponent($1) }
     }
 
     static func golden(_ url: URL) throws -> String {

@@ -30,6 +30,7 @@ struct DiagramDuplicateTests {
             #expect(copyID != originalID)
             let original = store.generatedDiagrams[originalID]!
             let copy = store.generatedDiagrams[copyID!]!
+            #expect(copy.name == DerivedDiagramName.copy(of: original.name).text)
             #expect(copy.nodePositions == original.nodePositions)
             #expect(copy.nodeSizes == original.nodeSizes)
             #expect(copy.canvasScale == original.canvasScale)
@@ -88,6 +89,7 @@ struct DiagramDuplicateTests {
             #expect(copyID != originalID)
             let original = store.freeformDiagrams[originalID]!
             let copy = store.freeformDiagrams[copyID!]!
+            #expect(copy.name == DerivedDiagramName.copy(of: "Sketch").text)
             #expect(copy.nodes == original.nodes)
             #expect(copy.edges == original.edges)
             #expect(copy.canvasScale == original.canvasScale)

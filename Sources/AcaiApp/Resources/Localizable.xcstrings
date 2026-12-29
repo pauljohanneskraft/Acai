@@ -155,6 +155,204 @@
         }
       }
     },
+    "DerivedDiagramName.Copy %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Kopie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Copy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ copie"
+          }
+        }
+      }
+    },
+    "DerivedDiagramName.Cycle %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklus: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycle: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycle : %@"
+          }
+        }
+      }
+    },
+    "DerivedDiagramName.Selection %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Auswahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Selection"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sélection"
+          }
+        }
+      }
+    },
+    "FreeformDiagramNodeKind.CatalogGroup.ComponentDeployment" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komponenten / Verteilung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Component / Deployment"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Composants / Déploiement"
+          }
+        }
+      }
+    },
+    "FreeformDiagramNodeKind.CatalogGroup.General" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allgemein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Général"
+          }
+        }
+      }
+    },
+    "FreeformDiagramNodeKind.CatalogGroup.UseCaseDiagram" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anwendungsfalldiagramm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Case Diagram"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagramme de cas d'utilisation"
+          }
+        }
+      }
+    },
+    "ModuleCouplingChartData.Zone.Balanced" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeglichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balanced"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Équilibré"
+          }
+        }
+      }
+    },
+    "ModuleCouplingChartData.Zone.Painful" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone of Pain"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone of Pain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone of Pain"
+          }
+        }
+      }
+    },
+    "ModuleCouplingChartData.Zone.Useless" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone of Uselessness"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone of Uselessness"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone of Uselessness"
+          }
+        }
+      }
+    },
     "View.CodebaseDetailView.AtlasExportFailed" : {
       "localizations" : {
         "de" : {
@@ -1713,6 +1911,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fragment"
+          }
+        }
+      }
+    },
+    "FreeformKind.FragmentOperators" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment (loop/alt/opt)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment (loop/alt/opt)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment (loop/alt/opt)"
+          }
+        }
+      }
+    },
+    "FreeformKind.Lifeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebenslinie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifeline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne de vie"
           }
         }
       }
@@ -6475,6 +6717,28 @@
         }
       }
     },
+    "View.FreeformDiagramInspector.DeleteMessage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Message"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le message"
+          }
+        }
+      }
+    },
     "View.FreeformDiagramInspector.DeleteMethod" : {
       "localizations" : {
         "de" : {
@@ -6541,6 +6805,28 @@
         }
       }
     },
+    "View.FreeformDiagramInspector.DeleteRelationship" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beziehung löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Relationship"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la relation"
+          }
+        }
+      }
+    },
     "View.FreeformDiagramInspector.DeleteSelected" : {
       "localizations" : {
         "de" : {
@@ -6559,6 +6845,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer la sélection"
+          }
+        }
+      }
+    },
+    "View.FreeformDiagramInspector.DeleteTransition" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergang löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Transition"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la transition"
           }
         }
       }
@@ -7421,6 +7729,28 @@
         }
       }
     },
+    "View.FreeformDiagramView.FreeformDiagram" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freeform-Diagramm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freeform Diagram"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagramme Freeform"
+          }
+        }
+      }
+    },
     "View.FreeformDiagramView.MoveHigher" : {
       "localizations" : {
         "de" : {
@@ -7993,6 +8323,28 @@
         }
       }
     },
+    "View.ProjectDetailView.NewFreeformDiagram" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Freeform-Diagramm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Freeform Diagram"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau diagramme Freeform"
+          }
+        }
+      }
+    },
     "View.ProjectDetailView.ReindexMenu" : {
       "localizations" : {
         "de" : {
@@ -8033,6 +8385,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer"
+          }
+        }
+      }
+    },
+    "View.SequenceDiagramSidebar.Function" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktion"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Function"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonction"
           }
         }
       }
@@ -8301,6 +8675,28 @@
         }
       }
     },
+    "View.ActivityIndicatorView.NoOperations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine laufenden Vorgänge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No operations in progress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune opération en cours"
+          }
+        }
+      }
+    },
     "View.ActivityIndicatorView.RunningCount %lld" : {
       "localizations" : {
         "de" : {
@@ -8319,6 +8715,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
+          }
+        }
+      }
+    },
+    "View.ActivityIndicatorView.RunningOperations %lld" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld laufender Vorgang"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld laufende Vorgänge"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld operation in progress"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld operations in progress"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld opération en cours"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld opérations en cours"
+                }
+              }
+            }
           }
         }
       }
@@ -15111,6 +15565,50 @@
         }
       }
     },
+    "View.FindingRow.Show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher"
+          }
+        }
+      }
+    },
+    "View.FindingRow.Suppress" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterdrücken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer"
+          }
+        }
+      }
+    },
     "View.FindingRow.ViewDiagram" : {
       "localizations" : {
         "de" : {
@@ -15400,7 +15898,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausblendung konnte nicht gesichert werden"
+            "value" : "Unterdrückung konnte nicht gesichert werden"
           }
         },
         "en" : {
@@ -15412,7 +15910,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d'enregistrer la suppression"
+            "value" : "Impossible d'enregistrer le masquage"
           }
         }
       }
@@ -15654,7 +16152,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher aussi les résultats supprimés"
+            "value" : "Afficher aussi les résultats masqués"
           }
         }
       }
@@ -16069,6 +16567,28 @@
         }
       }
     },
+    "View.FreeformDiagramCatalog.AsynchronousMessage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht (asynchron)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message (async)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message (asynchrone)"
+          }
+        }
+      }
+    },
     "View.FreeformDiagramCatalog.MessageCatalog" : {
       "localizations" : {
         "de" : {
@@ -16135,12 +16655,34 @@
         }
       }
     },
+    "View.FreeformDiagramCatalog.Return" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
+          }
+        }
+      }
+    },
     "View.FreeformDiagramCatalog.SelectOneTwoLifelines" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle ein oder zwei Lifelines aus (⌘-Klick), um Nachrichten hinzuzufügen."
+            "value" : "Wähle eine oder zwei Lebenslinien aus (⌘-Klick), um Nachrichten hinzuzufügen."
           }
         },
         "en" : {
@@ -16175,6 +16717,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélectionnez un ou deux états (⌘-clic) pour ajouter une transition."
+          }
+        }
+      }
+    },
+    "View.FreeformDiagramCatalog.SelfMessage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selbstnachricht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Self-Message"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message réflexif"
+          }
+        }
+      }
+    },
+    "View.FreeformDiagramCatalog.SelfTransition" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selbstübergang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Self-Transition"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transition réflexive"
+          }
+        }
+      }
+    },
+    "View.FreeformDiagramCatalog.SynchronousMessage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht (synchron)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message (sync)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message (synchrone)"
+          }
+        }
+      }
+    },
+    "View.FreeformDiagramCatalog.Transition" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transition"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transition"
           }
         }
       }
@@ -16769,6 +17399,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Y"
+          }
+        }
+      }
+    },
+    "View.FreeformDiagramView.AddNote" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Note"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une note"
           }
         }
       }
@@ -18135,6 +18787,28 @@
         }
       }
     },
+    "View.HotspotChartView.Churn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Churn"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Churn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Churn"
+          }
+        }
+      }
+    },
     "View.HotspotChartView.ChurnAxis" : {
       "localizations" : {
         "de" : {
@@ -18175,6 +18849,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Churn %lld · Complexité %lld"
+          }
+        }
+      }
+    },
+    "View.HotspotChartView.Complexity" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komplexität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complexity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complexité"
           }
         }
       }
@@ -18245,6 +18941,50 @@
         }
       }
     },
+    "View.HotspotChartView.Hotspot" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotspot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotspot"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point chaud"
+          }
+        }
+      }
+    },
+    "View.HotspotChartView.HotspotValue %@ %lld %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Churn %lld, Komplexität %lld, Hotspot."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: churn %lld, complexity %lld, hotspot."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : churn %lld, complexité %lld, point chaud."
+          }
+        }
+      }
+    },
     "View.HotspotChartView.Hotspots" : {
       "localizations" : {
         "de" : {
@@ -18263,6 +19003,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Points chauds"
+          }
+        }
+      }
+    },
+    "View.HotspotChartView.MedianChurn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median des Churns"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median churn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Churn médian"
+          }
+        }
+      }
+    },
+    "View.HotspotChartView.MedianComplexity" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median der Komplexität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median complexity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complexité médiane"
           }
         }
       }
@@ -18355,6 +19139,50 @@
         }
       }
     },
+    "View.HotspotChartView.Normal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "View.HotspotChartView.NormalValue %@ %lld %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Churn %lld, Komplexität %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: churn %lld, complexity %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : churn %lld, complexité %lld."
+          }
+        }
+      }
+    },
     "View.HotspotChartView.Retry" : {
       "localizations" : {
         "de" : {
@@ -18417,6 +19245,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barre latérale"
+          }
+        }
+      }
+    },
+    "View.HotspotChartView.Status" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statut"
           }
         }
       }
@@ -18993,6 +19843,28 @@
         }
       }
     },
+    "View.MethodEditorSheet.AddMethod" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Methode hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Method"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une méthode"
+          }
+        }
+      }
+    },
     "View.MethodEditorSheet.Cancel" : {
       "localizations" : {
         "de" : {
@@ -19011,6 +19883,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "View.MethodEditorSheet.EditMethod" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Methode bearbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Method"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la méthode"
           }
         }
       }
@@ -19279,6 +20173,28 @@
         }
       }
     },
+    "View.ModuleCouplingChartView.PointValue %@ %@ %@ %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Instability %@, Abstractness %@, Abstand zur Main Sequence %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Instability %@, abstractness %@, distance from main sequence %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Instability %@, abstractness %@, distance à la main sequence %@."
+          }
+        }
+      }
+    },
     "View.ModuleCouplingChartView.Reindex" : {
       "localizations" : {
         "de" : {
@@ -19407,6 +20323,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ — instability %@, abstractness %@"
+          }
+        }
+      }
+    },
+    "View.ModuleCouplingChartView.ZoneCategory" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone"
           }
         }
       }
@@ -22585,6 +23523,28 @@
         }
       }
     },
+    "View.PropertyEditorSheet.AddProperty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Property hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Property"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une property"
+          }
+        }
+      }
+    },
     "View.PropertyEditorSheet.Cancel" : {
       "localizations" : {
         "de" : {
@@ -22603,6 +23563,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "View.PropertyEditorSheet.EditProperty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Property bearbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Property"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la property"
           }
         }
       }
@@ -24529,6 +25511,28 @@
         }
       }
     },
+    "View.SequenceConfigSheet.Function" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktion"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Function"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonction"
+          }
+        }
+      }
+    },
     "View.SequenceConfigSheet.LeaveAbstract" : {
       "localizations" : {
         "de" : {
@@ -24595,6 +25599,28 @@
         }
       }
     },
+    "View.SequenceConfigSheet.NewSequenceDiagram" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Sequenzdiagramm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Sequence Diagram"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau diagramme de séquence"
+          }
+        }
+      }
+    },
     "View.SequenceConfigSheet.Next" : {
       "localizations" : {
         "de" : {
@@ -24635,6 +25661,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun (fonctions de premier niveau)"
+          }
+        }
+      }
+    },
+    "View.SequenceConfigSheet.ResolveInterfaces" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interfaces auflösen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolve Interfaces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résoudre les interfaces"
           }
         }
       }

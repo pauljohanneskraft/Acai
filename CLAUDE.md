@@ -212,10 +212,11 @@ in the *app* bundle and silently renders the identifier.
   its `loanwordDiagramNames` list.
 - **Content is not chrome.** Type names, member signatures, file paths, coordinates, sizes, metric
   readouts and anything else the parser produced are never translated: write `Text(verbatim:)`, or a
-  `format:` initializer for a number. So are strings that leave the app — persisted diagram names,
-  the exported codebase atlas, CLI/MCP output — which is why `DiagramType` keeps an English
+  `format:` initializer for a number. So are strings that leave the app — a generated diagram's
+  automatic name, the exported codebase atlas, CLI/MCP output — which is why `DiagramType` keeps an English
   `displayName` alongside its localized `title`, and why the app's `Finding` takes its severity and
-  wording from `AcaiRender`'s shared, English `AtlasFinding`.
+  wording from `AcaiRender`'s shared, English `AtlasFinding`. The default name of a new, copied or
+  derived diagram is localized once, when it is created, and stored that way.
 - **`AcaiCore`, `AcaiGit`, `AcaiDiagram` are not localized** — they are shared with the CLI and MCP
   server. An error thrown from them is presented in a localized frame with its own text shown
   untranslated as detail.
@@ -273,9 +274,10 @@ what they exercise; keep that list to paths a journey provably can't reach.
 because each one costs its own launch on three platforms and a shard's wall clock is dominated by
 launches rather than by the behaviour under test. Adding one means proving something in a unit test and
 deleting a journey, or folding the new steps into a journey that already reaches that screen; raising
-the budget needs a reason in the commit that raises it. What earns a journey is wiring (a tap reaches
-its action), presentation (sheets, alerts, focus, navigation), platform integration (Quick Look, the
-share sheet, file pickers) and screenshots — not logic, which belongs in the lowest layer that owns it.
+the budget needs a reason in the commit that raises it. Each iOS shard's job summary lists its journeys
+by wall time, most expensive first. What earns a journey is wiring (a tap reaches its action),
+presentation (sheets, alerts, focus, navigation), platform integration (Quick Look, the share sheet, file
+pickers) and screenshots — not logic, which belongs in the lowest layer that owns it.
 Real indexing, cloning, git history and PNG rendering each stay in exactly **one** named journey; every
 other journey uses the canned fixtures and instant fakes behind `UITestFixtureResolver`.
 
@@ -309,6 +311,8 @@ copy.
   loses the panel the same way.
 - `waitUntilEnabled` before relying on a control that input enables (a typed token, a picked option):
   it updates a render pass after that input, so an instant `isEnabled` read races it.
+- `waitUntilHolds` before tapping a button that submits typed text: `typeText` can return before the last
+  characters land, and the first one already enables the button.
 - Never XCTest's own `waitForExistence`/`waitForNonExistence`: they sleep a second before their first
   look, which cost each iOS shard about five minutes. `appears(within:)` and `disappears(within:)`, which
   every helper is built on, look first; `JourneyBudgetTests` fails on the raw calls.

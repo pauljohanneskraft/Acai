@@ -24,6 +24,18 @@ final class GermanLayoutJourneyTests: UIJourneyTestCase {
         let codebase = CodebaseDetailScreen(app: app)
         codebaseRow.tap("the seeded codebase's row", until: codebase.reindexButton)
         validateScreenshot("CodebaseDetail", state: "german")
+
+        returnToSidebar(browser, showing: projectRow)
+        browser.duplicateFreeformDiagram(id: seeded.freeformDiagramID)
+        returnToSidebar(browser, showing: projectRow)
+        app.staticTexts["Seeded Freeform Diagram Kopie"].firstMatch
+            .waitOrFail("the copy's sidebar row, named in German")
+    }
+
+    /// Only compact width covers the sidebar with the screen opened from it.
+    private func returnToSidebar(_ browser: ProjectBrowserScreen, showing projectRow: XCUIElement) {
+        guard SnapshotPlatform().usesCompactLayout else { return }
+        browser.backButton.tap("the navigation back button", until: projectRow)
     }
 
     /// Proves the process really came up in German before any layout claim is made about it — a
