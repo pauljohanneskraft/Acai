@@ -18,6 +18,25 @@ class LexicalScopeVisitor: SyntaxVisitor {
         scope.exitScope()
     }
 
+    override func visit(_ node: CodeBlockItemListSyntax) -> SyntaxVisitorContinueKind {
+        scope.bindUnproven(Set(node.compactMap { item in
+            item.item.as(DeclSyntax.self)?.asProtocol(NamedDeclSyntax.self)?.name.text
+        }))
+        return .visitChildren
+    }
+
+    override func visit(_ node: AccessorDeclSyntax) -> SyntaxVisitorContinueKind {
+        scope.enterScope()
+        if let parameter = node.parameters?.name.text {
+            scope.bindUnproven([parameter])
+        }
+        return .visitChildren
+    }
+
+    override func visitPost(_ node: AccessorDeclSyntax) {
+        scope.exitScope()
+    }
+
     override func visit(_ node: IfExprSyntax) -> SyntaxVisitorContinueKind {
         scope.enterIf(node)
         return .visitChildren

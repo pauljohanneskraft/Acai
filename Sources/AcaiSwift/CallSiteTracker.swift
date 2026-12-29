@@ -107,11 +107,10 @@ final class CallSiteTracker {
         callSiteState.bindings.bind(names, to: .unproven)
     }
 
-    func enterNestedFunction(parameterClause: FunctionParameterClauseSyntax) {
-        callSiteState.bindings.enterScope()
-        for (name, origin) in parameterBindings(from: parameterClause) {
-            callSiteState.bindings.bind(name, to: origin)
-        }
+    func enterNestedFunction(_ function: FunctionDeclSyntax) {
+        enterScope()
+        bindUnproven(Set(function.genericParameterClause?.parameters.map(\.name.text) ?? []))
+        callSiteState.bindings.bind(parameterBindings(from: function.signature.parameterClause))
     }
 
     /// The parameter's element type is resolved against the scope around the closure.

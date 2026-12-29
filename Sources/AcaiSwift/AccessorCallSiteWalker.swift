@@ -17,7 +17,7 @@ final class AccessorCallSiteWalker: LexicalScopeVisitor {
     }
 
     override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
-        scope.enterNestedFunction(parameterClause: node.signature.parameterClause)
+        scope.enterNestedFunction(node)
         return .visitChildren
     }
 

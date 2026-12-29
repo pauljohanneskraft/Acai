@@ -150,7 +150,7 @@ final class DeclarationVisitor: LexicalScopeVisitor {
         let isNested = functionBodyDepth > 0
         functionBodyDepth += 1
         if isNested {
-            scope.enterNestedFunction(parameterClause: node.signature.parameterClause)
+            scope.enterNestedFunction(node)
             return .visitChildren
         }
         scope.resetCallSiteState(

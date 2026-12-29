@@ -18,7 +18,7 @@ extension CallSiteCollector {
             return scope.enclosingTypeName.map { _ in MemberChain() }
         }
         if let typePath = capitalizedChainPath(expr) {
-            return MemberChain(rootTypeName: typePath)
+            return unlessHidden(MemberChain(rootTypeName: typePath), in: scope)
         }
         if let declRef = expr.as(DeclReferenceExprSyntax.self) {
             return declRef.argumentNames == nil ? memberChain(ofName: declRef.baseName.text, in: scope) : nil
@@ -32,6 +32,7 @@ extension CallSiteCollector {
 
     /// Whether an optional chain makes the whole of `expr` optional (`store?.items`).
     func isOptionallyChained(_ expr: ExprSyntax) -> Bool {
+        if let content = parenthesizedValue(in: expr) { return isOptionallyChained(content) }
         if let wrapped = wrappedValue(in: expr) {
             switch wrapped.wrapping {
             case .transparent:
@@ -57,11 +58,16 @@ extension CallSiteCollector {
         if let awaited = expr.as(AwaitExprSyntax.self) {
             return (awaited.expression, .transparent)
         }
-        if let tuple = expr.as(TupleExprSyntax.self), tuple.elements.count == 1, let only = tuple.elements.first {
+        if let content = parenthesizedValue(in: expr) {
             // Outside the parentheses the chain is over, so `map` would be `Optional.map`.
-            return isOptionallyChained(only.expression) ? nil : (only.expression, .transparent)
+            return isOptionallyChained(content) ? nil : (content, .transparent)
         }
         return expr.as(SequenceExprSyntax.self).flatMap(coalescedValue)
+    }
+
+    private func parenthesizedValue(in expr: ExprSyntax) -> ExprSyntax? {
+        guard let tuple = expr.as(TupleExprSyntax.self), tuple.elements.count == 1 else { return nil }
+        return tuple.elements.first?.expression
     }
 
     /// The last operand of a `??` chain has the type of the result; an array literal leaves it to the one before.
@@ -80,7 +86,7 @@ extension CallSiteCollector {
         guard calleeMethodName(call).map(scope.methodReturns.ambiguous.contains) != true else { return nil }
         let callee = unwrappedCallee(call.calledExpression)
         if let typePath = capitalizedChainPath(callee) {
-            return MemberChain(rootTypeName: typePath)
+            return unlessHidden(MemberChain(rootTypeName: typePath), in: scope)
         }
         if let name = bareLowercaseIdentifier(callee) {
             guard scope.enclosingTypeName != nil, scope.bindings[name] == nil, scope.propertyTypes[name] == nil
@@ -97,13 +103,19 @@ extension CallSiteCollector {
         return name == "init" ? chain : chain?.appending(.call(name))
     }
 
+    /// `nil` when the body itself declares a type or generic parameter named like the chain's root.
+    private func unlessHidden(_ chain: MemberChain, in scope: BindingScope) -> MemberChain? {
+        guard let head = chain.rootTypeName?.prefix(while: { $0 != "." }) else { return chain }
+        return scope.bindings[String(head)] == nil ? chain : nil
+    }
+
     private func memberChain(ofName name: String, in scope: BindingScope) -> MemberChain? {
         if let origin = scope.bindings[name] {
             switch origin {
             case .concrete(let type):
-                return MemberChain(rootTypeName: type.withoutExistentialKeyword)
+                return unlessHidden(MemberChain(rootTypeName: type.withoutExistentialKeyword), in: scope)
             case .deferred(let receiver):
-                return receiver.deferredChain
+                return receiver.deferredChain.flatMap { unlessHidden($0, in: scope) }
             case .elements, .deferredElements, .unproven:
                 return nil
             }

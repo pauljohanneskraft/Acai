@@ -80,13 +80,14 @@ struct CallSiteReceiverResolver {
 
     private func isShadowed(_ name: String, in declaration: TypeDeclaration) -> Bool {
         guard let projectType = index.type(named: name) else { return false }
+        let head = name.prefix { $0 != "." }
         for scope in sequence(first: declaration, next: index.enclosingType(of:)) {
-            if scope.genericParameters.contains(where: { $0.name == name }) { return true }
+            if scope.genericParameters.contains(where: { $0.name == head }) { return true }
             for type in inheritanceLevels(from: scope).joined() {
-                if let nested = index.nestedTypes(ofID: type.id).first(where: { $0.name == name }) {
+                if let nested = index.nestedTypes(ofID: type.id).first(where: { $0.name == head }) {
                     return nested.id != projectType.id
                 }
-                if type.associatedTypes.contains(where: { $0.name == name }) { return true }
+                if type.associatedTypes.contains(where: { $0.name == head }) { return true }
             }
         }
         return false
