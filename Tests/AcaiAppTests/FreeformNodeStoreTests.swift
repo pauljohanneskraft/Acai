@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import SwiftUI
 import Testing
 import AcaiCore
 @testable import AcaiApp
@@ -194,4 +195,22 @@ struct FreeformNodeStoreTests {
 
         #expect(viewModel.nodeSize("n0").height > size.height * 1.5)
     }
+    #if canImport(AppKit)
+    @Test("A box that was never on the canvas has the size it renders at", arguments: [
+        FreeformDiagram.Node.Content.actor, .useCase, .component, .deploymentNode, .database, .artifact, .entity,
+        .method, .note(text: String(repeating: "word ", count: 40)), .note(text: "one\ntwo\nthree\nfour")
+    ], [DynamicTypeSize.large, .accessibility3])
+    func unrenderedBoxesHaveTheirRenderedSize(content: FreeformDiagram.Node.Content, typeSize: DynamicTypeSize) {
+        let node = FreeformDiagram.Node(id: "n", name: "OrderService", content: content, positionX: 0, positionY: 0)
+        let viewModel = FreeformDiagramViewModel()
+        viewModel.nodes = [node]
+        viewModel.updateDynamicTypeSize(typeSize)
+        let box = FreeformNodeView(node: node, isSelected: false).fixedSize().dynamicTypeSize(typeSize)
+        let rendered = NSHostingView(rootView: box).fittingSize
+        let size = viewModel.nodeSize("n")
+
+        #expect(abs(size.width - rendered.width) <= 2, "computed \(size), rendered \(rendered)")
+        #expect(abs(size.height - rendered.height) <= 2, "computed \(size), rendered \(rendered)")
+    }
+    #endif
 }

@@ -33,6 +33,12 @@ struct CanvasViewportTests {
         #expect(!viewport(scale: 0.5).realises(box(x: 2220, y: 100)))
     }
 
+    @Test("A box shrinks with the canvas, so it is off screen sooner to the left and above")
+    func boxSizeFollowsTheScale() {
+        #expect(!viewport(scale: 0.5).realises(box(x: -260, y: 100)))
+        #expect(!viewport(scale: 0.5).realises(box(x: 100, y: -260)))
+    }
+
     @Test("An edge that crosses the viewport is realised although both its ends are off screen")
     func crossingEdgeIsRealised() {
         let crossing = RelationshipEdge(

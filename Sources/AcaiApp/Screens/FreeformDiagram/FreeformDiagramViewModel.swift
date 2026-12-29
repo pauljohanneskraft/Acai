@@ -438,10 +438,6 @@ extension FreeformDiagramViewModel {
             return nodeStore.predictedSize(of: node) {
                 TypeNodeView(node: node, content: content, isSelected: false).size(in: typeNodeMetrics)
             }
-        case .note(let text):
-            let lines = max(text.components(separatedBy: .newlines).count, 2)
-            let width = max(140, CGFloat(max(node.name.count, text.count / max(lines, 1))) * 7.5 + 32)
-            return CGSize(width: min(width, 300), height: CGFloat(lines) * 18 + 48)
         case .package, .boundary, .subsystem:
             let width = max(200, CGFloat(node.name.count) * 8.5 + 60)
             return CGSize(width: width, height: 150)
@@ -456,15 +452,20 @@ extension FreeformDiagramViewModel {
             return StateLayoutModel.estimatedSize(
                 for: .init(id: node.id, name: node.name, kind: kind)
             )
-        case .method:
-            // Match the generated call-graph node sizing (monospaced label box).
-            let width = max(120, CGFloat(node.name.count) * 7 + 32)
-            return CGSize(width: min(width, 320), height: 52)
-        default:
-            // Simple labeled elements (actor, use case, component, etc.)
+        case .fragment:
             let width = max(100, CGFloat(node.name.count) * 8.5 + 40)
             return CGSize(width: width, height: 60)
+        case .actor, .useCase, .component, .deploymentNode, .database, .artifact, .entity, .note, .method:
+            return nodeStore.predictedSize(of: node) { renderedSize(of: node) }
         }
+    }
+
+    /// The size the canvas would measure, for a box that isn't on it.
+    private func renderedSize(of node: FreeformDiagram.Node) -> CGSize {
+        let box = FreeformNodeView(node: node, isSelected: false).fixedSize().dynamicTypeSize(dynamicTypeSize)
+        var rendered = CGSize.zero
+        ImageRenderer(content: box).render { size, _ in rendered = size }
+        return rendered
     }
 
     func nodeRect(_ nodeID: String) -> CGRect {
