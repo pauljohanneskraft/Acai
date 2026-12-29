@@ -121,6 +121,9 @@ struct FragmentStoreTests {
         #expect(fixture.fragmentFiles.count == 4, "A.fx is the same file in both trees")
 
         try FileManager.default.removeItem(at: gone)
+        try await analyze(fixture.root, in: fixture)
+        #expect(isKnown(gone, in: fixture), "an analysis that stores nothing doesn't pay for a clean-up")
+
         try fixture.write("content-B-edited", to: "B.fx", modifiedSecondsAgo: 60)
         let artifact = try await analyze(fixture.root, in: fixture)
 
@@ -220,6 +223,22 @@ struct FragmentStoreTests {
         let digest = ContentDigest(of: "Sources/Foo.swift")
         #expect(ContentDigest(hex: digest.hex) == digest)
         #expect(digest.hex == "1623d763e77daa163d3a5e19fa49bec4")
+    }
+
+    /// Whether a timestamp is old enough to trust changes with the clock alone, so it can't count as a change.
+    @Test func aRecordThatMerelyAgedIsUnchanged() throws {
+        let fixture = try FragmentStoreFixture(modifiedSecondsAgo: 0)
+        defer { fixture.remove() }
+        let file = fixture.root.appendingPathComponent("A.fx")
+        let fresh = try #require(SourceFileFingerprint(file: file))
+        let aged = try #require(SourceFileFingerprint(file: file, now: Date().addingTimeInterval(60)))
+        let digest = ContentDigest(of: "A")
+
+        #expect(!fresh.isSettled && aged.isSettled)
+        #expect(ProjectIndex.File(fresh, fragment: digest) == ProjectIndex.File(aged, fragment: digest))
+        #expect(ProjectIndex.File(aged, fragment: digest) != ProjectIndex.File(aged, fragment: ContentDigest(of: "B")))
+        #expect(!ProjectIndex.File(fresh, fragment: digest).matches(aged))
+        #expect(ProjectIndex.File(aged, fragment: digest).matches(aged))
     }
 
     @Test func theRunningBuildIsIdentified() {

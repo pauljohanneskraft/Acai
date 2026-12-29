@@ -26,6 +26,8 @@ actor AnalysisSnapshotCache {
     /// Counts in-memory misses, so this is the observable proof a snapshot is being reused.
     private(set) var analysisCount = 0
 
+    var snapshotCount: Int { entries.count }
+
     init(service: AnalysisService = .standard, store: FragmentStore = .standard) {
         self.service = service
         self.store = store

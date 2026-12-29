@@ -238,10 +238,11 @@ struct AnalysisSnapshotCacheTests {
 
             try "class Extra {}".write(
                 to: dir.appendingPathComponent("Extra.swift"), atomically: true, encoding: .utf8)
-            for languages in [[], ["swift"]] {
-                let artifact = try await cache.artifact(path: dir.path, languageNames: languages)
-                #expect(artifact.flattened().count == 3)
-            }
+            let edited = try await cache.artifact(path: dir.path)
+            #expect(edited.flattened().count == 3)
+            #expect(await cache.snapshotCount == 1, "no outdated snapshot is kept in memory")
+            let filtered = try await cache.artifact(path: dir.path, languageNames: ["swift"])
+            #expect(filtered.flattened().count == 3)
         }
     }
 }
