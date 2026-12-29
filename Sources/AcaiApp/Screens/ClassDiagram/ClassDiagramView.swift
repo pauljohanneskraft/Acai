@@ -459,7 +459,8 @@ extension ClassDiagramView {
     /// landing on a stale fit; fit once both are in, and only count it done when it actually applied.
     private func centerOnceMeasured() {
         let hasBeenFitted = hostHasBeenFitted?.wrappedValue ?? hasCenteredAfterMeasurement
-        guard !hasBeenFitted, viewModel.hasPerformedMeasuredLayout, centerDiagram() else { return }
+        let viewport = CanvasViewport(size: canvasViewportSize, scale: canvasScale, offset: canvasOffset)
+        guard !hasBeenFitted, viewModel.isReadyForInitialFit(in: viewport), centerDiagram() else { return }
         hasCenteredAfterMeasurement = true
         hostHasBeenFitted?.wrappedValue = true
     }

@@ -101,14 +101,6 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
         measuredNodeSizes = [:]
     }
 
-    func updateDynamicTypeSize(_ size: DynamicTypeSize) {
-        guard size != dynamicTypeSize else { return }
-        dynamicTypeSize = size
-        typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: size)
-        nodeStore.forgetPredictedSizes()
-        purgeMeasuredSizes()
-    }
-
     func updateMeasuredSizes(_ measured: [String: CGSize]) {
         let changed = measured.filter { id, size in
             guard let known = measuredNodeSizes[id] ?? node(id).map(nodeSize(of:)) else { return true }
@@ -426,6 +418,14 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
 }
 
 extension FreeformDiagramViewModel {
+    func updateDynamicTypeSize(_ size: DynamicTypeSize) {
+        guard size != dynamicTypeSize else { return }
+        dynamicTypeSize = size
+        typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: size)
+        nodeStore.forgetPredictedSizes()
+        purgeMeasuredSizes()
+    }
+
     func nodeSize(of node: FreeformDiagram.Node) -> CGSize {
         if let w = node.width, let h = node.height {
             return CGSize(width: w, height: h)

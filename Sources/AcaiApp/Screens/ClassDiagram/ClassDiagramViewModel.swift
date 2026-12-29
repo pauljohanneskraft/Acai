@@ -253,6 +253,11 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         }
     }
 
+    /// Nodes far from the viewport aren't rendered, so with none near it no measurement would ever arrive.
+    func isReadyForInitialFit(in viewport: CanvasViewport) -> Bool {
+        hasPerformedMeasuredLayout || !nodes.contains { nodeRect(for: $0.id).map(viewport.realises) == true }
+    }
+
     private func predictNodeSizes() {
         predictedNodeSizes = Dictionary(
             nodes.map { ($0.id, TypeNodeView(node: $0, isSelected: false).size(in: typeNodeMetrics)) },

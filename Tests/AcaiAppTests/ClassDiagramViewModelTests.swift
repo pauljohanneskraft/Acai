@@ -196,6 +196,18 @@ struct ClassDiagramViewModelTests {
         #expect(vm.nodePosition("B") == dragged)
     }
 
+    @Test func initialFitWaitsForMeasurementsOnlyWhileANodeIsNearTheViewport() {
+        let vm = viewModel(types: [type("A", .public)])
+        vm.moveNode("A", to: CGPoint(x: 400, y: 300))
+        let size = CGSize(width: 800, height: 600)
+
+        #expect(!vm.isReadyForInitialFit(in: CanvasViewport(size: size, scale: 1, offset: .zero)))
+        #expect(vm.isReadyForInitialFit(in: CanvasViewport(size: size, scale: 1, offset: CGPoint(x: 9_000, y: 0))))
+
+        vm.updateMeasuredSizes(["A": vm.effectiveSize(for: "A")])
+        #expect(vm.isReadyForInitialFit(in: CanvasViewport(size: size, scale: 1, offset: .zero)))
+    }
+
     /// `groupingBoxes` reserves space above each box for `GroupingBoxView`'s title tab — that space
     /// has to grow with `currentDynamicTypeSize`, or a larger tab draws over the top row of its own
     /// nodes (#203's group-label overlap).

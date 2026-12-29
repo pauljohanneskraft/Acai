@@ -12,8 +12,11 @@ struct DiagramEdgeLayer: View {
 
     var body: some View {
         RelationshipEdgeCanvas(
-            edges: edges.filter(viewport.realises), scale: viewport.scale, offset: viewport.offset
+            edges: edges.filter(viewport.realises), scale: viewport.scale,
+            offset: CGPoint(x: viewport.offset.x + viewport.margin, y: viewport.offset.y + viewport.margin)
         )
+        // A `Canvas` clips to its bounds, but the nodes also show under bars, outside the viewport.
+        .padding(-viewport.margin)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         // The canvas around this layer scales and offsets it; undoing that keeps the drawing viewport-sized.
