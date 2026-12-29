@@ -56,6 +56,8 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     /// Counts the purges of `measuredNodeSizes`; the view measures every node again for each one.
     private(set) var measurementPass = 0
     private var memoryPressureObservation: AnyCancellable?
+    private var dynamicTypeSize: DynamicTypeSize = .large
+    private lazy var typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: dynamicTypeSize)
 
     // MARK: - Undo / Redo
 
@@ -100,9 +102,14 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     }
 
     func updateMeasuredSizes(_ measured: [String: CGSize]) {
+        let changed = measured.filter { id, size in
+            guard let known = measuredNodeSizes[id] ?? node(id).map(nodeSize(of:)) else { return true }
+            return abs(known.width - size.width) > 2 || abs(known.height - size.height) > 2
+        }
+        guard !changed.isEmpty else { return }
         // The edges on screen were drawn from fallback sizes since the purge.
         if measurementPass > 0, measuredNodeSizes.isEmpty { objectWillChange.send() }
-        measuredNodeSizes.merge(measured) { $1 }
+        measuredNodeSizes.merge(changed) { $1 }
     }
 
     private func loadFromStore() {
@@ -414,6 +421,14 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
 }
 
 extension FreeformDiagramViewModel {
+    func updateDynamicTypeSize(_ size: DynamicTypeSize) {
+        guard size != dynamicTypeSize else { return }
+        dynamicTypeSize = size
+        typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: size)
+        nodeStore.forgetPredictedSizes()
+        purgeMeasuredSizes()
+    }
+
     func nodeSize(of node: FreeformDiagram.Node) -> CGSize {
         if let w = node.width, let h = node.height {
             return CGSize(width: w, height: h)
@@ -423,24 +438,9 @@ extension FreeformDiagramViewModel {
         }
         switch node.content {
         case .type(let content):
-            let lineHeight: CGFloat = 18
-            let hasStereotype = content.stereotype != nil ||
-                FreeformDiagram.Node.Content.type(content).stereotype != nil
-            let headerHeight: CGFloat = hasStereotype ? 48 : 32
-            let propHeight = CGFloat(max(content.properties.count, 1)) * lineHeight
-            let methodHeight = CGFloat(max(content.methods.count, 1)) * lineHeight
-            let caseHeight = content.enumCases.isEmpty ? 0 : CGFloat(content.enumCases.count) * lineHeight
-            let padding: CGFloat = 16
-            let height = headerHeight + propHeight + methodHeight + caseHeight + 3 + padding
-            let allNames = [node.name] + content.properties.map(\.name)
-                + content.methods.map(\.name)
-            let maxChars = allNames.map(\.count).max() ?? 10
-            let width = max(180, CGFloat(maxChars) * 7.5 + 28)
-            return CGSize(width: min(width, 400), height: height)
-        case .note(let text):
-            let lines = max(text.components(separatedBy: .newlines).count, 2)
-            let width = max(140, CGFloat(max(node.name.count, text.count / max(lines, 1))) * 7.5 + 32)
-            return CGSize(width: min(width, 300), height: CGFloat(lines) * 18 + 48)
+            return nodeStore.predictedSize(of: node) {
+                TypeNodeView(node: node, content: content, isSelected: false).size(in: typeNodeMetrics)
+            }
         case .package, .boundary, .subsystem:
             let width = max(200, CGFloat(node.name.count) * 8.5 + 60)
             return CGSize(width: width, height: 150)
@@ -455,15 +455,20 @@ extension FreeformDiagramViewModel {
             return StateLayoutModel.estimatedSize(
                 for: .init(id: node.id, name: node.name, kind: kind)
             )
-        case .method:
-            // Match the generated call-graph node sizing (monospaced label box).
-            let width = max(120, CGFloat(node.name.count) * 7 + 32)
-            return CGSize(width: min(width, 320), height: 52)
-        default:
-            // Simple labeled elements (actor, use case, component, etc.)
+        case .fragment:
             let width = max(100, CGFloat(node.name.count) * 8.5 + 40)
             return CGSize(width: width, height: 60)
+        case .actor, .useCase, .component, .deploymentNode, .database, .artifact, .entity, .note, .method:
+            return nodeStore.predictedSize(of: node) { renderedSize(of: node) }
         }
+    }
+
+    /// The size the canvas would measure, for a box that isn't on it.
+    private func renderedSize(of node: FreeformDiagram.Node) -> CGSize {
+        let box = FreeformNodeView(node: node, isSelected: false).fixedSize().dynamicTypeSize(dynamicTypeSize)
+        var rendered = CGSize.zero
+        ImageRenderer(content: box).render { size, _ in rendered = size }
+        return rendered
     }
 
     func nodeRect(_ nodeID: String) -> CGRect {

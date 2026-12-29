@@ -8,10 +8,14 @@ struct DiagramRotorPlan {
         let label: String
         let delta: DeltaStatus?
         let frame: CGRect
+        /// Set on a connection drawn by `DiagramEdgeLayer`; other connections bring their own view and element.
+        var identifier: String?
     }
 
     let elements: [Element]
     let connections: [Element]
+    /// The connections `DiagramEdgeLayer` exposes to VoiceOver.
+    let drawnConnections: [Element]
     /// A node's entry names its change; a connection's label already does.
     let changed: [Element]
     private let priorities: [String: Double]
@@ -21,6 +25,7 @@ struct DiagramRotorPlan {
     init(elements: [Element], connections: [Element] = [], groupingBoxes: [Element] = []) {
         self.elements = elements.inReadingOrder
         self.connections = connections.inReadingOrder
+        self.drawnConnections = self.connections.filter { $0.identifier != nil }
         self.changed = self.elements.filter { $0.delta.isChange }.map { element in
             Element(
                 id: element.id,
@@ -51,17 +56,21 @@ struct DiagramRotorPlan {
 
 extension DiagramRotorPlan.Element {
     /// The 44pt square a connection's accessibility element occupies at `midpoint`.
-    init(connection id: String, label: String, delta: DeltaStatus?, midpoint: CGPoint) {
+    init(connection id: String, label: String, delta: DeltaStatus?, midpoint: CGPoint, identifier: String? = nil) {
         self.init(
             id: id, label: label, delta: delta,
-            frame: CGRect(x: midpoint.x - 22, y: midpoint.y - 22, width: 44, height: 44)
+            frame: CGRect(x: midpoint.x - 22, y: midpoint.y - 22, width: 44, height: 44), identifier: identifier
         )
     }
 
-    init(connection id: String, label: String, delta: DeltaStatus?, from source: CGRect, to target: CGRect) {
+    init(
+        connection id: String, label: String, delta: DeltaStatus?, from source: CGRect, to target: CGRect,
+        identifier: String? = nil
+    ) {
         self.init(
             connection: id, label: label, delta: delta,
-            midpoint: CGPoint(x: (source.midX + target.midX) / 2, y: (source.midY + target.midY) / 2)
+            midpoint: CGPoint(x: (source.midX + target.midX) / 2, y: (source.midY + target.midY) / 2),
+            identifier: identifier
         )
     }
 }

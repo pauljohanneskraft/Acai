@@ -19,6 +19,7 @@ struct FreeformDiagramView: View {
     // Not `private`: `FreeformDiagramView+Canvas.swift`'s `canvasContextMenu` sets this too.
     @State var showDeleteConfirmation = false
     @State var cursorLocation: CGPoint = .zero
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var canvasViewportSize = CGSize(width: 900, height: 600)
     @State private var showCheckpoints = false
     @State var isEditingText = false
@@ -41,6 +42,8 @@ struct FreeformDiagramView: View {
             .ignoresSafeArea()
             #endif
             .onGeometryChange(for: CGSize.self) { $0.size } action: { canvasViewportSize = $0 }
+            .onAppear { viewModel.updateDynamicTypeSize(dynamicTypeSize) }
+            .onChange(of: dynamicTypeSize) { _, newValue in viewModel.updateDynamicTypeSize(newValue) }
             .inspector(isPresented: $showSidebar) {
                 sidebarContent
                     .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
@@ -229,12 +232,12 @@ struct FreeformDiagramView: View {
             activeDragCanvasLocation: activeDragCanvasLocation,
             autoPanController: canvasAutoPanController,
             onBackgroundTap: handleBackgroundTap
-        ) {
+        ) { viewport in
             ZStack {
-                containerNodeLayer(rotors: rotors)
+                containerNodeLayer(in: viewport, rotors: rotors)
                 sequenceLayer(sequenceLayout, rotors: rotors)
-                regularNodeLayer(rotors: rotors)
-                edgeLayer(rotors: rotors)
+                regularNodeLayer(in: viewport, rotors: rotors)
+                edgeLayer(in: viewport, rotors: rotors)
                 resizeHandleLayer
             }
             // While a catalog placement is pending, nodes stop intercepting taps so *any* tap on the

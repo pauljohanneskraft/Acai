@@ -17,7 +17,7 @@ struct PannableCanvas<Model: CanvasInteraction, Content: View>: View {
     /// point-and-place insertion, where a tap should commit a pending placement instead of clearing
     /// the selection while one is in progress. `nil` (every other diagram type) keeps today's default.
     var onBackgroundTap: (() -> Void)?
-    @ViewBuilder var content: () -> Content
+    @ViewBuilder var content: (CanvasViewport) -> Content
 
     var body: some View {
         InfiniteCanvas(

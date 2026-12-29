@@ -50,11 +50,7 @@ public struct TypeNodeView: View {
     @Environment(\.diagramPalette) private var palette
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var stereotypeFontSize: CGFloat { 10 * dynamicTypeSize.scaleFactor }
-    private var nameFontSize: CGFloat { 13 * dynamicTypeSize.scaleFactor }
-    /// The 11pt size shared by the empty-section placeholder and every enum-case row — kept as one
-    /// value so an empty section still reserves exactly the height a populated one would use.
-    private var memberLineFontSize: CGFloat { 11 * dynamicTypeSize.scaleFactor }
+    private var fontSizes: TypeNodeFontSizes { TypeNodeFontSizes(dynamicTypeSize: dynamicTypeSize) }
 
     /// Primitive designated initializer. Both the generated-diagram and freeform-diagram
     /// convenience initializers (the latter lives in `AcaiApp`) delegate here, so it must
@@ -121,11 +117,11 @@ public struct TypeNodeView: View {
         VStack(spacing: 2) {
             if let stereotype {
                 Text("<<\(stereotype)>>")
-                    .font(.system(size: stereotypeFontSize, design: .monospaced))
+                    .font(.system(size: fontSizes.stereotype, design: .monospaced))
                     .foregroundColor(palette.accent(for: kind))
             }
             Text(displayName)
-                .font(.system(size: nameFontSize, weight: .semibold, design: .monospaced))
+                .font(.system(size: fontSizes.name, weight: .semibold, design: .monospaced))
                 .foregroundColor(palette.canvasInk.primaryInk)
                 .if(isInterface) { $0.italic() }
         }
@@ -153,7 +149,7 @@ public struct TypeNodeView: View {
         VStack(alignment: .leading, spacing: 1) {
             if properties.isEmpty {
                 Text(" ")
-                    .font(.system(size: memberLineFontSize, design: .monospaced))
+                    .font(.system(size: fontSizes.member, design: .monospaced))
                     .foregroundColor(.clear)
             } else {
                 ForEach(properties) { member in
@@ -171,7 +167,7 @@ public struct TypeNodeView: View {
         VStack(alignment: .leading, spacing: 1) {
             if methods.isEmpty {
                 Text(" ")
-                    .font(.system(size: memberLineFontSize, design: .monospaced))
+                    .font(.system(size: fontSizes.member, design: .monospaced))
                     .foregroundColor(.clear)
             } else {
                 ForEach(methods) { member in
@@ -189,7 +185,7 @@ public struct TypeNodeView: View {
         VStack(alignment: .leading, spacing: 1) {
             ForEach(enumCases) { ec in
                 Text(ec.text)
-                    .font(.system(size: memberLineFontSize, design: .monospaced))
+                    .font(.system(size: fontSizes.member, design: .monospaced))
                     .foregroundColor(palette.canvasInk.secondaryInk)
             }
         }
@@ -209,6 +205,31 @@ public struct TypeNodeView: View {
         Rectangle()
             .fill(palette.border(for: kind).opacity(0.5))
             .frame(height: 1)
+    }
+}
+
+// MARK: - Size Without Rendering
+
+extension TypeNodeView {
+    /// The size `body` takes when it is free to choose, so a layout can place a box that isn't on screen.
+    public func size(in metrics: TypeNodeMetrics) -> CGSize {
+        let headerWidth = max(
+            metrics.name.width(of: displayName),
+            stereotype.map { metrics.stereotype.width(of: "<<\($0)>>") } ?? 0
+        )
+        let members = properties.map(\.text) + methods.map(\.text) + enumCases.map(\.text)
+        let memberWidth = members.map(metrics.member.width(of:)).max() ?? 0
+        let headerHeight = metrics.name.lineHeight
+            + (stereotype == nil ? 0 : metrics.stereotype.lineHeight + 2) + 12
+        let sectionRows = [max(properties.count, 1), max(methods.count, 1)]
+            + (enumCases.isEmpty ? [] : [enumCases.count])
+        let sectionHeights = sectionRows.map { rows in
+            1 + CGFloat(rows) * metrics.member.lineHeight + CGFloat(rows - 1) + 8
+        }
+        return CGSize(
+            width: max(headerWidth, memberWidth) + 20,
+            height: headerHeight + sectionHeights.reduce(0, +)
+        )
     }
 }
 

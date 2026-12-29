@@ -22,6 +22,9 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
     @Published var edges: [GeneratedDiagramEdge] = [] { didSet { rotorPlanCache.invalidate() } }
     @Published var nodePositions: [String: CGPoint] = [:] { didSet { rotorPlanCache.invalidate() } }
     @Published var nodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
+    private lazy var typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: currentDynamicTypeSize)
+    /// What each box will measure, for the nodes no view has reported on.
+    private var predictedNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     @Published var userNodeSizes: [String: CGSize] = [:] { didSet { rotorPlanCache.invalidate() } }
     let rotorPlanCache = DiagramRotorPlanCache()
     /// Counts the purges of `nodeSizes`; the view measures every node again for each one.
@@ -127,9 +130,8 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         edges = model.edges
         emptyReason = resolvedEmptyReason(in: renderArtifact)
 
-        for node in nodes {
-            nodeSizes[node.id] = DiagramLayoutModel.estimateSize(for: node)
-        }
+        nodeSizes = [:]
+        predictNodeSizes()
 
         applyOrPerformLayout()
     }
@@ -189,7 +191,6 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         history.clear()
         let measured = nodeSizes
         buildDiagram()
-        // Keep measured sizes: buildDiagram's estimates are wider and would spread the layout.
         for node in nodes {
             if let size = measured[node.id] { nodeSizes[node.id] = size }
         }
@@ -233,24 +234,35 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         userNodeSizes[id] = CGSize(width: max(80, width), height: max(50, height))
     }
 
-    /// The effective size for a node: user-overridden > measured > estimated.
+    /// The effective size for a node: user-overridden > measured > predicted.
     func effectiveSize(for id: String) -> CGSize {
-        userNodeSizes[id] ?? nodeSizes[id] ?? CGSize(width: 200, height: 100)
+        userNodeSizes[id] ?? nodeSizes[id] ?? predictedNodeSizes[id] ?? CGSize(width: 200, height: 100)
     }
 
     /// Called when actual rendered sizes are reported via preference keys.
     func updateMeasuredSizes(_ measured: [String: CGSize]) {
         let changed = measured.filter { id, size in
-            guard let existing = nodeSizes[id] else { return true }
+            guard let existing = nodeSizes[id] ?? predictedNodeSizes[id] else { return true }
             return abs(existing.width - size.width) > 2 || abs(existing.height - size.height) > 2
         }
-        guard !changed.isEmpty else { return }
-        nodeSizes.merge(changed) { $1 }
-        guard !hasPerformedMeasuredLayout else { return }
+        if !changed.isEmpty { nodeSizes.merge(changed) { $1 } }
+        guard !hasPerformedMeasuredLayout, !measured.isEmpty else { return }
         hasPerformedMeasuredLayout = true
-        if !isRefillingAfterPurge, restoredPositions?.isEmpty ?? true {
+        if !changed.isEmpty, !isRefillingAfterPurge, restoredPositions?.isEmpty ?? true {
             performLayout()
         }
+    }
+
+    /// Nodes far from the viewport aren't rendered, so with none near it no measurement would ever arrive.
+    func isReadyForInitialFit(in viewport: CanvasViewport) -> Bool {
+        hasPerformedMeasuredLayout || !nodes.contains { nodeRect(for: $0.id).map(viewport.realises) == true }
+    }
+
+    private func predictNodeSizes() {
+        predictedNodeSizes = Dictionary(
+            nodes.map { ($0.id, TypeNodeView(node: $0, isSelected: false).size(in: typeNodeMetrics)) },
+            uniquingKeysWith: { first, _ in first }
+        )
     }
 
     private func awaitMeasuredLayout() {
@@ -265,14 +277,14 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
         didSet { rotorPlanCache.invalidate() }
     }
 
-    /// The system text size changed while this diagram was open (or the view is reporting it for the
-    /// first time). Node boxes will re-measure at their new (larger or smaller) rendered size, but
-    /// `updateMeasuredSizes` only re-runs layout once per invalidation — without resetting that latch,
-    /// positions computed for the old size category would be left in place under boxes that no longer
-    /// fit them, overlapping their neighbours.
+    /// Lays out from predicted sizes at once: a box off screen never reports the size it grew to.
     func updateDynamicTypeSize(_ size: DynamicTypeSize) {
         guard size != currentDynamicTypeSize else { return }
         currentDynamicTypeSize = size
+        typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: size)
+        nodeSizes = [:]
+        predictNodeSizes()
+        if restoredPositions?.isEmpty ?? true { performLayout() }
         awaitMeasuredLayout()
     }
 
@@ -293,15 +305,6 @@ final class ClassDiagramViewModel: ObservableObject, DiagramHistoryHosting, Canv
 
     var nodeNamesByID: [String: String] {
         Dictionary(nodes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-    }
-
-    func edgeAccessibility(for edge: GeneratedDiagramEdge, nodeNames: [String: String]) -> EdgeAccessibility {
-        DiagramElementDescription(
-            classEdge: edge,
-            sourceName: nodeNames[edge.sourceID] ?? edge.sourceID,
-            targetName: nodeNames[edge.targetID] ?? edge.targetID,
-            delta: deltaStatus(for: edge)
-        ).edgeAccessibility(identifier: edge.accessibilityIdentifier)
     }
 
     /// The delta fill for a type node (added green / removed red / changed amber), or `nil` when

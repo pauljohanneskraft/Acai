@@ -152,7 +152,7 @@ struct PackageDiagramView: View {
             activeDragCanvasLocation: activeDragCanvasLocation,
             autoPanController: canvasAutoPanController,
             onViewportSizeChange: { canvasViewportSize = $0 },
-            content: {
+            content: { viewport in
                 ZStack(alignment: .topLeading) {
                     ForEach(layout.projectBoxes) { box in
                         GroupingBoxView(label: box.label)
@@ -160,8 +160,10 @@ struct PackageDiagramView: View {
                             .groupingBoxReadingOrder(id: box.rotorID, in: rotors)
                             .position(x: box.rect.midX, y: box.rect.midY)
                     }
-                    packageEdges(layout, rotors: rotors)
-                    ForEach(layout.nodes) { node in
+                    packageEdges(layout, in: viewport, rotors: rotors)
+                    DiagramNodeLayer(
+                        nodes: layout.nodes, viewport: viewport, draggedIDs: dragStartPositions.keys, rect: \.rect
+                    ) { node in
                         moduleNode(node, rotors: rotors)
                     }
                 }
@@ -191,39 +193,22 @@ struct PackageDiagramView: View {
         }
     }
 
-    private func packageEdges(_ layout: PackageLayoutModel, rotors: DiagramRotorPlan) -> some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(layout.edges) { edge in
-                if let sourceRect = layout.frame(for: edge.from),
-                   let targetRect = layout.frame(for: edge.to) {
-                    RelationshipEdgeView(
-                        kind: .dependency,
-                        sourceRect: sourceRect,
-                        targetRect: targetRect,
-                        lineWidthScale: Self.lineWidthScale(forWeight: edge.weight),
-                        strokeColor: viewModel.edgeDeltaColor(from: edge.from, to: edge.to),
-                        accessibilityDescription: rotors.edgeAccessibility(
-                            of: edge.accessibilityID, identifier: edge.accessibilityID, namespace: rotorNamespace
-                        ) ?? viewModel.edgeDescription(edge, names: layout.nodeNames)
-                            .edgeAccessibility(identifier: edge.accessibilityID)
-                            .rotorMember(id: edge.accessibilityID, in: rotors, namespace: rotorNamespace)
-                    )
-                }
-            }
-        }
+    private func packageEdges(
+        _ layout: PackageLayoutModel, in viewport: CanvasViewport, rotors: DiagramRotorPlan
+    ) -> some View {
+        DiagramEdgeLayer(
+            edges: layout.edges.compactMap { edge in
+                layout.relationshipEdge(
+                    for: edge, strokeColor: viewModel.edgeDeltaColor(from: edge.from, to: edge.to))
+            },
+            viewport: viewport, rotors: rotors, rotorNamespace: rotorNamespace
+        )
     }
 
     private func showDetails(for id: String) {
         viewModel.selectNode(id, extending: false)
         sidebarTab = .inspector
         showSidebar = true
-    }
-
-    @ViewBuilder
-    private func deltaBorder(_ color: Color?) -> some View {
-        if let color {
-            RoundedRectangle(cornerRadius: 8).stroke(color, lineWidth: 3)
-        }
     }
 
     private func moduleNode(_ node: PackageLayoutModel.NodeFrame, rotors: DiagramRotorPlan) -> some View {
@@ -236,7 +221,7 @@ struct PackageDiagramView: View {
             fillColor: Color(hex: node.node.zoneColorHex)
         )
         .frame(width: node.rect.width, height: node.rect.height)
-        .overlay(deltaBorder(viewModel.nodeDeltaColor(id: node.id)))
+        .deltaBorder(viewModel.nodeDeltaColor(id: node.id))
         .deltaBadge(viewModel.nodeDeltaStatus(id: node.id))
         .diagramNodeAccessibility(
             DiagramElementDescription(packageNode: node.node, delta: viewModel.nodeDeltaStatus(id: node.id)),
@@ -257,10 +242,6 @@ struct PackageDiagramView: View {
             activeDragCanvasLocation: $activeDragCanvasLocation,
             onCommit: savePositions
         )
-    }
-
-    private static func lineWidthScale(forWeight weight: Int) -> CGFloat {
-        min(1 + CGFloat(weight - 1) * 0.35, 3)
     }
 
     // MARK: - Toolbar

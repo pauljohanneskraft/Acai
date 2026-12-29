@@ -37,7 +37,7 @@ struct InfiniteCanvas<Content: View>: View {
     @Environment(\.diagramPalette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    let content: () -> Content
+    let content: (CanvasViewport) -> Content
 
     init(
         scale: Binding<CGFloat>,
@@ -48,7 +48,7 @@ struct InfiniteCanvas<Content: View>: View {
         onAutoPanDelta: ((CGSize) -> Void)? = nil,
         autoPanController: EdgeAutoPanController = EdgeAutoPanController(),
         onViewportSizeChange: ((CGSize) -> Void)? = nil,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder content: @escaping (CanvasViewport) -> Content
     ) {
         self._scale = scale
         self._offset = offset
@@ -68,7 +68,7 @@ struct InfiniteCanvas<Content: View>: View {
             ZStack {
                 CanvasGridBackground(scale: scale, offset: offset)
 
-                content()
+                content(CanvasViewport(size: geometry.size, scale: scale, offset: offset))
                     .scaleEffect(scale, anchor: .topLeading)
                     .offset(x: offset.x, y: offset.y)
 

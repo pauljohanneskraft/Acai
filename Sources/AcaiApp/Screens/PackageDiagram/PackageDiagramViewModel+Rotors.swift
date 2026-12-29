@@ -21,7 +21,8 @@ extension PackageDiagramViewModel {
                 }
                 return DiagramRotorPlan.Element(
                     connection: edge.accessibilityID, label: edgeDescription(edge, names: names).summary,
-                    delta: edgeDeltaStatus(from: edge.from, to: edge.to), from: source, to: target
+                    delta: edgeDeltaStatus(from: edge.from, to: edge.to), from: source, to: target,
+                    identifier: edge.accessibilityID
                 )
             },
             groupingBoxes: layout.projectBoxes.map { box in
@@ -30,7 +31,7 @@ extension PackageDiagramViewModel {
         )
     }
 
-    func edgeDescription(
+    private func edgeDescription(
         _ edge: PackageLayoutModel.EdgeLayout, names: [String: String]
     ) -> DiagramElementDescription {
         DiagramElementDescription(

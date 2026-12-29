@@ -132,10 +132,6 @@ extension DiagramElementDescription {
             ],
             delta: delta)
     }
-
-    func edgeAccessibility(identifier: String? = nil) -> EdgeAccessibility {
-        EdgeAccessibility(label: summary, identifier: identifier)
-    }
 }
 
 /// Every node's call counts, tallied in one pass so a render doesn't rescan the edges per node.

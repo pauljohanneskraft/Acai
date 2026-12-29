@@ -213,10 +213,12 @@ private struct CallGraphCanvasView: View {
             activeDragCanvasLocation: activeDragCanvasLocation,
             autoPanController: canvasAutoPanController,
             onViewportSizeChange: { canvasViewportSize = $0 },
-            content: {
+            content: { viewport in
                 ZStack(alignment: .topLeading) {
-                    callEdges(layout, rotors: rotors)
-                    ForEach(layout.nodes) { node in
+                    callEdges(layout, in: viewport, rotors: rotors)
+                    DiagramNodeLayer(
+                        nodes: layout.nodes, viewport: viewport, draggedIDs: dragStartPositions.keys, rect: \.rect
+                    ) { node in
                         methodNode(node, rotors: rotors)
                     }
                 }
@@ -350,26 +352,16 @@ private struct CallGraphCanvasView: View {
 // MARK: - Canvas Elements
 
 extension CallGraphCanvasView {
-    private func callEdges(_ layout: CallGraphLayoutModel, rotors: DiagramRotorPlan) -> some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(layout.edges) { edge in
-                if let sourceRect = layout.frame(for: edge.from),
-                   let targetRect = layout.frame(for: edge.to) {
-                    RelationshipEdgeView(
-                        kind: .dependency,
-                        sourceRect: sourceRect,
-                        targetRect: targetRect,
-                        lineWidthScale: Self.lineWidthScale(forWeight: edge.weight),
-                        strokeColor: viewModel.edgeDeltaColor(from: edge.from, to: edge.to),
-                        accessibilityDescription: rotors.edgeAccessibility(
-                            of: edge.accessibilityID, identifier: edge.accessibilityID, namespace: rotorNamespace
-                        ) ?? viewModel.edgeDescription(edge, labels: layout.nodeLabels)
-                            .edgeAccessibility(identifier: edge.accessibilityID)
-                            .rotorMember(id: edge.accessibilityID, in: rotors, namespace: rotorNamespace)
-                    )
-                }
-            }
-        }
+    private func callEdges(
+        _ layout: CallGraphLayoutModel, in viewport: CanvasViewport, rotors: DiagramRotorPlan
+    ) -> some View {
+        DiagramEdgeLayer(
+            edges: layout.edges.compactMap { edge in
+                layout.relationshipEdge(
+                    for: edge, strokeColor: viewModel.edgeDeltaColor(from: edge.from, to: edge.to))
+            },
+            viewport: viewport, rotors: rotors, rotorNamespace: rotorNamespace
+        )
     }
 
     private func showDetails(for id: String) {
@@ -378,20 +370,13 @@ extension CallGraphCanvasView {
         showSidebar = true
     }
 
-    @ViewBuilder
-    private func deltaBorder(_ color: Color?) -> some View {
-        if let color {
-            RoundedRectangle(cornerRadius: 8).stroke(color, lineWidth: 3)
-        }
-    }
-
     private func methodNode(_ node: CallGraphLayoutModel.NodeFrame, rotors: DiagramRotorPlan) -> some View {
         CallGraphNodeView(
             node: node.node,
             isSelected: viewModel.selectedNodeIDs.contains(node.id)
         )
         .frame(width: node.rect.width, height: node.rect.height)
-        .overlay(deltaBorder(viewModel.nodeDeltaColor(id: node.id)))
+        .deltaBorder(viewModel.nodeDeltaColor(id: node.id))
         .deltaBadge(viewModel.nodeDeltaStatus(id: node.id))
         .diagramNodeAccessibility(
             DiagramElementDescription(
@@ -413,9 +398,5 @@ extension CallGraphCanvasView {
             activeDragCanvasLocation: $activeDragCanvasLocation,
             onCommit: savePositions
         )
-    }
-
-    private static func lineWidthScale(forWeight weight: Int) -> CGFloat {
-        min(1 + CGFloat(weight - 1) * 0.35, 3)
     }
 }
