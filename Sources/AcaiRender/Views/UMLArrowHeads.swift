@@ -75,10 +75,6 @@ extension Relationship.Kind {
         }
     }
 
-    var hasSourceDecoration: Bool {
-        self == .composition || self == .aggregation
-    }
-
     var isSourceDecorationFilled: Bool {
         self == .composition
     }

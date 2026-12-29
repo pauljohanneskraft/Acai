@@ -12,9 +12,7 @@ struct CanvasCentering {
     /// `current` while `rect` is already fully on screen, so a jump between visible elements doesn't pan.
     func offset(revealing rect: CGRect, from current: CGPoint) -> CGPoint {
         guard viewport.width > 0, viewport.height > 0, scale > 0 else { return current }
-        let visible = CGRect(
-            x: -current.x / scale, y: -current.y / scale, width: viewport.width / scale, height: viewport.height / scale
-        )
+        let visible = CanvasViewport(size: viewport, scale: scale, offset: current).visibleRect
         return visible.contains(rect) ? current : offset(centring: rect)
     }
 }

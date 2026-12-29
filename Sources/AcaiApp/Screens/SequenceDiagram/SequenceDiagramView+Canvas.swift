@@ -18,7 +18,7 @@ extension SequenceDiagramView {
             activeDragCanvasLocation: activeDragCanvasLocation,
             autoPanController: canvasAutoPanController,
             onViewportSizeChange: { canvasViewportSize = $0 },
-            content: {
+            content: { viewport in
                 // A plain Sendable dictionary, not a closure capturing `viewModel` directly —
                 // `SequenceEnsembleView.messageColor` is `@Sendable`, and `viewModel` (a `@MainActor`
                 // class) isn't, so this mirrors `ClassDiagramViewModel.exportPNGData`'s precomputed-
@@ -28,7 +28,10 @@ extension SequenceDiagramView {
                 })
                 ZStack(alignment: .topLeading) {
                     SequenceEnsembleView(layout: layout, messageColor: { messageColors[$0.id] })
-                    ForEach(layout.participants) { participant in
+                    DiagramNodeLayer(
+                        nodes: layout.participants, viewport: viewport, draggedIDs: dragStartPositions.keys,
+                        rect: \.headerRect
+                    ) { participant in
                         participantHeader(participant, rotors: rotors)
                     }
                     ForEach(layout.messages) { message in

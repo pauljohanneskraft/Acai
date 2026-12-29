@@ -56,6 +56,8 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
     /// Counts the purges of `measuredNodeSizes`; the view measures every node again for each one.
     private(set) var measurementPass = 0
     private var memoryPressureObservation: AnyCancellable?
+    private var dynamicTypeSize: DynamicTypeSize = .large
+    private var typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: .large)
 
     // MARK: - Undo / Redo
 
@@ -99,10 +101,23 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
         measuredNodeSizes = [:]
     }
 
+    func updateDynamicTypeSize(_ size: DynamicTypeSize) {
+        guard size != dynamicTypeSize else { return }
+        dynamicTypeSize = size
+        typeNodeMetrics = TypeNodeMetrics(dynamicTypeSize: size)
+        nodeStore.forgetPredictedSizes()
+        purgeMeasuredSizes()
+    }
+
     func updateMeasuredSizes(_ measured: [String: CGSize]) {
+        let changed = measured.filter { id, size in
+            guard let known = measuredNodeSizes[id] ?? node(id).map(nodeSize(of:)) else { return true }
+            return abs(known.width - size.width) > 2 || abs(known.height - size.height) > 2
+        }
+        guard !changed.isEmpty else { return }
         // The edges on screen were drawn from fallback sizes since the purge.
         if measurementPass > 0, measuredNodeSizes.isEmpty { objectWillChange.send() }
-        measuredNodeSizes.merge(measured) { $1 }
+        measuredNodeSizes.merge(changed) { $1 }
     }
 
     private func loadFromStore() {
@@ -420,20 +435,9 @@ extension FreeformDiagramViewModel {
         }
         switch node.content {
         case .type(let content):
-            let lineHeight: CGFloat = 18
-            let hasStereotype = content.stereotype != nil ||
-                FreeformDiagram.Node.Content.type(content).stereotype != nil
-            let headerHeight: CGFloat = hasStereotype ? 48 : 32
-            let propHeight = CGFloat(max(content.properties.count, 1)) * lineHeight
-            let methodHeight = CGFloat(max(content.methods.count, 1)) * lineHeight
-            let caseHeight = content.enumCases.isEmpty ? 0 : CGFloat(content.enumCases.count) * lineHeight
-            let padding: CGFloat = 16
-            let height = headerHeight + propHeight + methodHeight + caseHeight + 3 + padding
-            let allNames = [node.name] + content.properties.map(\.name)
-                + content.methods.map(\.name)
-            let maxChars = allNames.map(\.count).max() ?? 10
-            let width = max(180, CGFloat(maxChars) * 7.5 + 28)
-            return CGSize(width: min(width, 400), height: height)
+            return nodeStore.predictedSize(of: node) {
+                TypeNodeView(node: node, content: content, isSelected: false).size(in: typeNodeMetrics)
+            }
         case .note(let text):
             let lines = max(text.components(separatedBy: .newlines).count, 2)
             let width = max(140, CGFloat(max(node.name.count, text.count / max(lines, 1))) * 7.5 + 32)
