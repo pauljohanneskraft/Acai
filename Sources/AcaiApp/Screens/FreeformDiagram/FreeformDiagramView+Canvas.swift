@@ -83,13 +83,7 @@ extension FreeformDiagramView {
 
     private func relationshipEdge(for edge: FreeformDiagram.Edge) -> RelationshipEdge {
         RelationshipEdge(
-            kind: edge.kind,
-            sourceRect: viewModel.nodeRect(edge.sourceNodeID),
-            targetRect: viewModel.nodeRect(edge.targetNodeID),
-            // Transitions draw their UML `event [guard] / action` label; ordinary
-            // relationship edges show their free-form label, when set.
-            label: edge.transition?.label ?? edge.label
-        )
+            edge, from: viewModel.nodeRect(edge.sourceNodeID), to: viewModel.nodeRect(edge.targetNodeID))
     }
 
     private func showDetails(forNode id: String) {

@@ -79,10 +79,7 @@ struct FreeformDiagramSnapshotView: View {
 
             ForEach(edges) { edge in
                 if let sourceRect = rect(for: edge.sourceNodeID), let targetRect = rect(for: edge.targetNodeID) {
-                    RelationshipEdgeView(
-                        kind: edge.kind, sourceRect: sourceRect, targetRect: targetRect,
-                        label: edge.transition?.label ?? edge.label
-                    )
+                    RelationshipEdgeView(RelationshipEdge(edge, from: sourceRect, to: targetRect))
                 }
             }
         }
