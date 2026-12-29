@@ -12,6 +12,11 @@ final class AccessorCallSiteWalker: LexicalScopeVisitor {
             deferredFieldReads: scope.callSiteState.pendingDeferredFieldReads)
     }
 
+    /// A type declared in the body has its own `self` and members, so its calls aren't the accessor's.
+    override func visit(_ node: MemberBlockSyntax) -> SyntaxVisitorContinueKind {
+        .skipChildren
+    }
+
     override func visitPost(_ node: VariableDeclSyntax) {
         scope.endLocalBindings(node.bindings)
     }

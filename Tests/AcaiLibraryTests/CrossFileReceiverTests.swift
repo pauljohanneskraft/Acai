@@ -54,6 +54,8 @@ struct CrossFileReceiverTests {
         func load() -> [Item] { items }
         func mixed() -> [Item] { items }
         func mixed(_ count: Int) -> [Other] { [] }
+        func reload() -> [Item] { items }
+        func reload(_ count: Int) {}
         func names() -> [String] { [] }
         func pair() -> (Item, Other) { (parts.first, Other()) }
         func boxed() -> Box<Other> { fatalError() }
@@ -130,6 +132,7 @@ struct CrossFileReceiverTests {
 
     @Test(arguments: [
         "store.mixed(1).forEach { $0.describe() }",
+        "store.reload().forEach { $0.describe() }",
         "store.names().forEach { $0.describe() }",
         "store.missing().forEach { $0.describe() }",
         "store.boxed().contents.forEach { $0.describe() }",
@@ -143,6 +146,7 @@ struct CrossFileReceiverTests {
         "ownFound().map { $0.describe() }",
         "(spare?.items).map { $0.describe() }",
         "let items = spare?.items; items.map { $0.describe() }",
+        "let items = try? store.load(); items.map { $0.describe() }",
         "store.items.map { $0.isReady }.forEach { $0.describe() }",
         "let (first: _, items: one, rest: _) = store.parts; one.describe()",
         "let items = store.items; items.describe()"
@@ -170,7 +174,8 @@ struct CrossFileReceiverTests {
         "struct Store { var items: [Other] = [] }; Store().items.forEach { $0.describe() }",
         "typealias Store = Box; Store.shared.items.forEach { $0.describe() }",
         "enum Store { static let shared = Box() }; let box = Store.shared; box.items.forEach { $0.describe() }",
-        "func ownLoad() -> [Other] { [] }; ownLoad().forEach { $0.describe() }"
+        "func ownLoad() -> [Other] { [] }; ownLoad().forEach { $0.describe() }",
+        "struct Local { let store: External; func call() { self.store.items.forEach { $0.describe() } } }"
     ], [false, true])
     func nameTheBodyDeclaresIsNoProjectType(body: String, isAccessor: Bool) {
         #expect(callees(ofBody: body, isAccessor: isAccessor).isEmpty)
@@ -180,6 +185,11 @@ struct CrossFileReceiverTests {
     func accessorParameterHidesTheProperty(accessor: String) {
         let worker = "struct Worker { var run: [Other] { \(accessor) { ownItems.forEach { $0.describe() } } } }"
         #expect(callees(ofRunIn: worker).isEmpty)
+    }
+
+    @Test func accessorParameterEndsWithItsAccessor() {
+        let worker = "struct Worker { var run: [Other] { set(ownItems) {} get { ownItems.forEach { $0.describe() } } } }"
+        #expect(callees(ofRunIn: worker) == ["Item.describe()"])
     }
 
     @Test(.timeLimit(.minutes(1)))
