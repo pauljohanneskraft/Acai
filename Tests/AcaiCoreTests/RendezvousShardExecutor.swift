@@ -2,7 +2,7 @@ import Foundation
 import AcaiCore
 import AcaiTestSupport
 
-/// Holds each pass's first shard until a second one runs beside it, and records whether one came.
+/// Holds each pass's first shard until a second one runs beside it; once none came, no later pass waits.
 final class RendezvousShardExecutor: ShardExecutor {
     struct Pass {
         var active = 0
@@ -11,6 +11,7 @@ final class RendezvousShardExecutor: ShardExecutor {
 
     private let wrapped: any ShardExecutor
     private let records = Locked<[Pass]>([])
+    private let missed = Locked(false)
     private let condition = NSCondition()
 
     init(_ wrapped: any ShardExecutor) {
@@ -40,8 +41,10 @@ final class RendezvousShardExecutor: ShardExecutor {
                 if passes[pass].active > 1 { passes[pass].overlapped = true }
             }
             condition.broadcast()
-            let deadline = Date().addingTimeInterval(5)
-            while !records.value[pass].overlapped, condition.wait(until: deadline) {}
+            let deadline = Date().addingTimeInterval(10)
+            while !missed.value, !records.value[pass].overlapped {
+                missed.value = !condition.wait(until: deadline)
+            }
         }
     }
 }

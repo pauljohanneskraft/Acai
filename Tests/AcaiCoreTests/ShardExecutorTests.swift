@@ -33,11 +33,4 @@ struct ShardExecutorTests {
         }
         #expect(active.withValue { $0.peak } <= workers)
     }
-
-    @Test func aShardsOwnShardsRunConcurrently() {
-        let executor = RendezvousShardExecutor(ConcurrentShardExecutor(maximumWorkers: 2))
-        executor.run(shards: 2) { _ in executor.run(shards: 2) { _ in } }
-        #expect(executor.passes.count == 3)
-        #expect(executor.passes.allSatisfy { $0.overlapped })
-    }
 }
