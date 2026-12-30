@@ -1,28 +1,27 @@
 import Foundation
 import AcaiCore
 import AcaiDiagram
-import AcaiRender
 
 /// A fully user-defined diagram with manually placed nodes and edges.
-struct FreeformDiagram: Identifiable, Codable, Hashable, Sendable {
-    var id: UUID = UUID()
-    var name: String
-    var nodes: [Node] = []
-    var edges: [Edge] = []
-    var canvasScale: Double = 1.0
-    var canvasOffsetX: Double = 0
-    var canvasOffsetY: Double = 0
+public struct FreeformDiagram: Identifiable, Codable, Hashable, Sendable {
+    public var id: UUID = UUID()
+    public var name: String
+    public var nodes: [Node] = []
+    public var edges: [Edge] = []
+    public var canvasScale: Double = 1.0
+    public var canvasOffsetX: Double = 0
+    public var canvasOffsetY: Double = 0
     // periphery:ignore
-    var createdDate: Date = Date()
+    public var createdDate: Date = Date()
     // periphery:ignore
-    var lastModified: Date = Date()
-    var checkpoints: [Checkpoint] = []
+    public var lastModified: Date = Date()
+    public var checkpoints: [Checkpoint] = []
 
     /// The fixed icon for every freeform diagram. Freeform diagrams have no type, so the icon
     /// is a constant (mirroring how each generated `DiagramType` has its own fixed icon).
-    static let systemImage = "scribble.variable"
+    public static let systemImage = "scribble.variable"
 
-    init(
+    public init(
         id: UUID = UUID(), name: String, nodes: [Node] = [], edges: [Edge] = [],
         canvasScale: Double = 1.0, canvasOffsetX: Double = 0, canvasOffsetY: Double = 0,
         createdDate: Date = Date(), lastModified: Date = Date(), checkpoints: [Checkpoint] = []
@@ -46,7 +45,7 @@ struct FreeformDiagram: Identifiable, Codable, Hashable, Sendable {
 
     /// Diagrams saved before checkpoints existed have no `checkpoints` key on disk — default to
     /// an empty list rather than failing to decode the whole diagram.
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
@@ -62,22 +61,36 @@ struct FreeformDiagram: Identifiable, Codable, Hashable, Sendable {
 }
 
 extension FreeformDiagram {
-    struct Node: Identifiable, Codable, Hashable, Sendable {
+    public struct Node: Identifiable, Codable, Hashable, Sendable {
         /// String id (from a UUID) so class/sequence/freeform views share one `CanvasInteraction`
         /// protocol on node identity.
-        var id: String = UUID().uuidString
-        var name: String
-        var content: Content
+        public var id: String = UUID().uuidString
+        public var name: String
+        public var content: Content
         /// Top-left corner position, in canvas points.
-        var positionX: Double = 0
-        var positionY: Double = 0
+        public var positionX: Double = 0
+        public var positionY: Double = 0
         /// User-defined size (used by resizable container nodes: package, boundary, subsystem).
-        var width: Double?
-        var height: Double?
+        public var width: Double?
+        public var height: Double?
         /// Draw order within its z-layer. Higher values render on top.
-        var drawOrder: Int = 0
+        public var drawOrder: Int = 0
 
-        var isResizable: Bool { content.canvasBehavior.isResizable }
+        public init(
+            id: String = UUID().uuidString, name: String, content: Content, positionX: Double = 0,
+            positionY: Double = 0, width: Double? = nil, height: Double? = nil, drawOrder: Int = 0
+        ) {
+            self.id = id
+            self.name = name
+            self.content = content
+            self.positionX = positionX
+            self.positionY = positionY
+            self.width = width
+            self.height = height
+            self.drawOrder = drawOrder
+        }
+
+        public var isResizable: Bool { content.canvasBehavior.isResizable }
     }
 }
 
@@ -85,33 +98,54 @@ extension FreeformDiagram {
     /// A connection between two `Node`s on a freeform canvas. By default a relationship line of
     /// `kind`; carries optional `messageOrder`/`messageKind` (sequence message) or `transition`
     /// (state machine) when it represents one of those instead.
-    struct Edge: Identifiable, Codable, Hashable, Sendable {
-        var id: String = UUID().uuidString
-        var sourceNodeID: String
-        var targetNodeID: String
+    public struct Edge: Identifiable, Codable, Hashable, Sendable {
+        public var id: String = UUID().uuidString
+        public var sourceNodeID: String
+        public var targetNodeID: String
         /// The relationship kind drawn for an ordinary edge (ignored for sequence messages).
-        var kind: Relationship.Kind
-        var label: String?
+        public var kind: Relationship.Kind
+        public var label: String?
         /// Top-to-bottom order when this edge is a sequence-diagram message. `nil` renders it as
         /// an ordinary relationship line instead of a time-ordered message arrow.
-        var messageOrder: Int?
+        public var messageOrder: Int?
         /// The message kind (sync/async/return/…) when `messageOrder` is set.
-        var messageKind: SequenceDiagram.Message.Kind?
+        public var messageKind: SequenceDiagram.Message.Kind?
         /// Set when this edge is a state-machine transition between two state nodes; carries
         /// the UML `event [guard] / action` parts. `nil` for ordinary relationship edges.
-        var transition: Transition?
+        public var transition: Transition?
+
+        public init(
+            id: String = UUID().uuidString, sourceNodeID: String, targetNodeID: String, kind: Relationship.Kind,
+            label: String? = nil, messageOrder: Int? = nil, messageKind: SequenceDiagram.Message.Kind? = nil,
+            transition: Transition? = nil
+        ) {
+            self.id = id
+            self.sourceNodeID = sourceNodeID
+            self.targetNodeID = targetNodeID
+            self.kind = kind
+            self.label = label
+            self.messageOrder = messageOrder
+            self.messageKind = messageKind
+            self.transition = transition
+        }
     }
 }
 
 extension FreeformDiagram.Edge {
-    struct Transition: Codable, Hashable, Sendable {
-        var event: String?
-        var guardCondition: String?
-        var action: String?
+    public struct Transition: Codable, Hashable, Sendable {
+        public var event: String?
+        public var guardCondition: String?
+        public var action: String?
+
+        public init(event: String? = nil, guardCondition: String? = nil, action: String? = nil) {
+            self.event = event
+            self.guardCondition = guardCondition
+            self.action = action
+        }
 
         /// Formats as `event [guard] / action` per UML notation (mirrors
         /// `StateDiagram.Transition.label`).
-        var label: String? {
+        public var label: String? {
             var parts: [String] = []
             if let event, !event.isEmpty { parts.append(event) }
             if let guardCondition, !guardCondition.isEmpty { parts.append("[\(guardCondition)]") }
@@ -122,7 +156,7 @@ extension FreeformDiagram.Edge {
 }
 
 extension FreeformDiagram.Node {
-    enum Content: Codable, Hashable, Sendable {
+    public enum Content: Codable, Hashable, Sendable {
         /// A code type (class, struct, enum, protocol, …) with full UML class-box data.
         case type(TypeContent)
         /// An actor — typically rendered as a stick figure.
@@ -159,7 +193,7 @@ extension FreeformDiagram.Node {
         /// A call-graph method (or free function). The `Type.method` label is `node.name`.
         case method
 
-        var kind: FreeformDiagramNodeKind {
+        public var kind: FreeformDiagramNodeKind {
             switch self {
             case .type(let c):
                 .type(c.typeKind)
@@ -197,7 +231,7 @@ extension FreeformDiagram.Node {
         }
 
         /// The UML stereotype label (shown in «…» notation), or `nil`.
-        var stereotype: String? {
+        public var stereotype: String? {
             switch self {
             case .type(let c):
                 c.stereotype ?? Self.defaultTypeStereotype(c.typeKind)
@@ -243,7 +277,7 @@ extension FreeformDiagram.Node {
         /// fragment renders through the sequence layer instead). One exhaustive switch — no
         /// `default` — so a newly added case must state both facts before this compiles, rather
         /// than silently inheriting "not resizable, not a free node" from a catch-all.
-        var canvasBehavior: CanvasBehavior {
+        public var canvasBehavior: CanvasBehavior {
             switch self {
             case .package, .boundary, .subsystem:
                 CanvasBehavior(isResizable: true, rendersAsFreeNode: true)
@@ -258,50 +292,85 @@ extension FreeformDiagram.Node {
 }
 
 extension FreeformDiagram.Node.Content {
-    struct CanvasBehavior: Equatable {
-        let isResizable: Bool
-        let rendersAsFreeNode: Bool
+    public struct CanvasBehavior: Equatable {
+        public let isResizable: Bool
+        public let rendersAsFreeNode: Bool
     }
 }
 
 extension FreeformDiagram.Node {
     /// Payload of a `.fragment` node: the combined-fragment operator plus its operands (guard +
     /// covered message-order span). Mirrors `SequenceDiagram.Fragment` without the identity.
-    struct FragmentContent: Codable, Hashable, Sendable {
-        var kind: SequenceDiagram.Fragment.Kind = .loop
-        var operands: [SequenceDiagram.Fragment.Operand] = [.init(firstOrder: 1, lastOrder: 1)]
+    public struct FragmentContent: Codable, Hashable, Sendable {
+        public var kind: SequenceDiagram.Fragment.Kind = .loop
+        public var operands: [SequenceDiagram.Fragment.Operand] = [.init(firstOrder: 1, lastOrder: 1)]
+
+        public init(
+            kind: SequenceDiagram.Fragment.Kind = .loop,
+            operands: [SequenceDiagram.Fragment.Operand] = [.init(firstOrder: 1, lastOrder: 1)]
+        ) {
+            self.kind = kind
+            self.operands = operands
+        }
     }
 }
 
 extension FreeformDiagram.Node {
-    struct TypeContent: Codable, Hashable, Sendable {
-        var typeKind: TypeKind
-        var stereotype: String?
-        var properties: [Member] = []
-        var methods: [Member] = []
-        var enumCases: [EnumCase] = []
-        var genericParameters: [String] = []
+    public struct TypeContent: Codable, Hashable, Sendable {
+        public var typeKind: TypeKind
+        public var stereotype: String?
+        public var properties: [Member] = []
+        public var methods: [Member] = []
+        public var enumCases: [EnumCase] = []
+        public var genericParameters: [String] = []
+
+        public init(
+            typeKind: TypeKind, stereotype: String? = nil, properties: [Member] = [], methods: [Member] = [],
+            enumCases: [EnumCase] = [], genericParameters: [String] = []
+        ) {
+            self.typeKind = typeKind
+            self.stereotype = stereotype
+            self.properties = properties
+            self.methods = methods
+            self.enumCases = enumCases
+            self.genericParameters = genericParameters
+        }
     }
 }
 
 extension FreeformDiagram.Node {
-    struct Member: Identifiable, Codable, Hashable, Sendable {
-        var id: UUID = UUID()
-        var name: String
-        var type: String = ""
-        var accessLevel: AccessLevel = .internal
-        var isStatic: Bool = false
-        var isAbstract: Bool = false
+    public struct Member: Identifiable, Codable, Hashable, Sendable {
+        public var id: UUID = UUID()
+        public var name: String
+        public var type: String = ""
+        public var accessLevel: AccessLevel = .internal
+        public var isStatic: Bool = false
+        public var isAbstract: Bool = false
         /// Legacy free-text parameter list, e.g. `"param: Type, other: Type"`. Superseded by
         /// `structuredParameters`; kept only so members saved before structured editing existed
         /// still render via `displayString`.
-        var parameters: String = ""
+        public var parameters: String = ""
         /// A method's parameter list. Empty for a property, and for a method never re-edited
         /// since before structured editing existed (see `parameters`).
-        var structuredParameters: [Parameter] = []
+        public var structuredParameters: [Parameter] = []
+
+        public init(
+            id: UUID = UUID(), name: String, type: String = "", accessLevel: AccessLevel = .internal,
+            isStatic: Bool = false, isAbstract: Bool = false, parameters: String = "",
+            structuredParameters: [Parameter] = []
+        ) {
+            self.id = id
+            self.name = name
+            self.type = type
+            self.accessLevel = accessLevel
+            self.isStatic = isStatic
+            self.isAbstract = isAbstract
+            self.parameters = parameters
+            self.structuredParameters = structuredParameters
+        }
 
         /// A single-line display string, e.g. `"name: String"` or `"doWork(input: Int): String"`.
-        var displayString: String {
+        public var displayString: String {
             var result = name
             let paramList = structuredParameters.isEmpty
                 ? parameters
@@ -316,18 +385,6 @@ extension FreeformDiagram.Node {
             }
             return result
         }
-
-        /// The row this member draws as everywhere else in the app — an access-level icon plus
-        /// the same UML-symbol-prefixed text a generated diagram's member rows use.
-        var displayItem: MemberDisplayItem {
-            MemberDisplayItem(
-                id: id.uuidString,
-                text: "\(accessLevel.umlSymbol) \(displayString)",
-                isStatic: isStatic,
-                isAbstract: isAbstract,
-                accessLevel: accessLevel
-            )
-        }
     }
 }
 
@@ -338,7 +395,7 @@ extension FreeformDiagram.Node.Member {
 
     /// Members saved before structured parameter editing existed have no `structuredParameters`
     /// key on disk — default to an empty list rather than failing to decode the whole diagram.
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
@@ -353,16 +410,27 @@ extension FreeformDiagram.Node.Member {
 }
 
 extension FreeformDiagram.Node {
-    struct Parameter: Codable, Hashable, Sendable {
-        var name: String
-        var type: String
+    public struct Parameter: Codable, Hashable, Sendable {
+        public var name: String
+        public var type: String
+
+        public init(name: String, type: String) {
+            self.name = name
+            self.type = type
+        }
     }
 }
 
 extension FreeformDiagram.Node {
-    struct EnumCase: Identifiable, Codable, Hashable, Sendable {
-        var id: UUID = UUID()
-        var name: String
-        var associatedValues: String = ""
+    public struct EnumCase: Identifiable, Codable, Hashable, Sendable {
+        public var id: UUID = UUID()
+        public var name: String
+        public var associatedValues: String = ""
+
+        public init(id: UUID = UUID(), name: String, associatedValues: String = "") {
+            self.id = id
+            self.name = name
+            self.associatedValues = associatedValues
+        }
     }
 }

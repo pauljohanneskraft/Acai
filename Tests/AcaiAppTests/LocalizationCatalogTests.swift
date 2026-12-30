@@ -3,31 +3,40 @@ import Testing
 @testable import AcaiApp
 import AcaiTestSupport
 
-/// The app ships in English, German and French, and only Xcode compiles `Localizable.xcstrings` —
+/// The app ships in English, German and French, and only Xcode compiles a `Localizable.xcstrings` —
 /// so a missing identifier or a missing translation is invisible under `swift build` and surfaces
-/// as raw text in a shipped build. These checks read the source and the catalog directly, which is
-/// why they hold regardless of whether the catalog was compiled.
+/// as raw text in a shipped build. These checks read the sources and both catalogs directly, which
+/// is why they hold regardless of whether a catalog was compiled.
 @Suite("Localization catalog", .timeLimit(.minutes(1)))
 struct LocalizationCatalogTests {
 
     private static let shippedLanguages = ["en", "de", "fr"]
 
-    private static let sourceRoot = RepositoryPaths().root.appendingPathComponent("Sources/AcaiApp")
+    /// A module with a String Catalog of its own, and the helper whose identifiers it resolves.
+    private struct Module {
+        let helper: String
+        let sourceRoot: URL
+    }
 
-    /// Every Swift file of the module, parsed once for the whole suite and keyed by file name.
+    private static let modules = [("app", "AcaiApp"), ("appModel", "AcaiAppModel")].map { helper, directory in
+        Module(helper: helper, sourceRoot: RepositoryPaths().root.appendingPathComponent("Sources/\(directory)"))
+    }
+
+    /// Every Swift file of the modules, parsed once for the whole suite and keyed by file name.
     private static let scans: [String: [LocalizationSourceScan]] = {
-        guard let walker = FileManager.default.enumerator(at: sourceRoot, includingPropertiesForKeys: nil) else {
-            return [:]
+        let files = modules.flatMap { module in
+            let walker = FileManager.default.enumerator(at: module.sourceRoot, includingPropertiesForKeys: nil)
+            return walker?.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
         }
-        let files = walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
         return files.reduce(into: [:]) { scans, file in
             guard let source = try? String(contentsOf: file, encoding: .utf8) else { return }
             scans[file.lastPathComponent, default: []].append(LocalizationSourceScan(source: source))
         }
     }()
 
-    /// One `.app("Identifier \(x)")` call site, with the source text of each interpolation.
+    /// One `.app("Identifier \(x)")` or `.appModel(…)` call site, with the source text of each interpolation.
     private struct Usage {
+        let helper: String
         let identifier: String
         let arguments: [String]
         let file: String
@@ -37,10 +46,11 @@ struct LocalizationCatalogTests {
 
     // MARK: - Tests
 
-    @Test("Every identifier used in the app exists in the catalog")
+    @Test("Every identifier exists in the catalog its helper reads")
     func everyIdentifierIsInTheCatalog() throws {
-        let strings = try catalogStrings()
+        let catalogs = try catalogsByHelper()
         for usage in usages() {
+            let strings = try #require(catalogs[usage.helper])
             let matches = strings.keys.filter {
                 $0 == usage.identifier || $0.hasPrefix(usage.identifier + " %")
             }
@@ -161,11 +171,13 @@ struct LocalizationCatalogTests {
 
     @Test("No catalog entry is orphaned")
     func noOrphanedEntries() throws {
-        let strings = try catalogStrings()
-        let used = Set(usages().map(\.identifier))
-        for key in strings.keys {
-            let identifier = key.prefix { $0 != " " }
-            #expect(used.contains(String(identifier)), "'\(key)' is in the catalog but nothing uses it")
+        let usages = usages()
+        for (helper, strings) in try catalogsByHelper() {
+            let used = Set(usages.filter { $0.helper == helper }.map(\.identifier))
+            for key in strings.keys {
+                let identifier = key.prefix { $0 != " " }
+                #expect(used.contains(String(identifier)), "'\(key)' is in the .\(helper) catalog but nothing uses it")
+            }
         }
     }
 
@@ -245,11 +257,22 @@ extension LocalizationCatalogTests {
 
     // MARK: - Catalog
 
+    private func catalogsByHelper() throws -> [String: [String: [String: Any]]] {
+        try Self.modules.reduce(into: [:]) { catalogs, module in
+            let url = module.sourceRoot.appendingPathComponent("Resources/Localizable.xcstrings")
+            let object = try JSONSerialization.jsonObject(with: try Data(contentsOf: url))
+            let catalog = try #require(object as? [String: Any])
+            catalogs[module.helper] = try #require(catalog["strings"] as? [String: [String: Any]])
+        }
+    }
+
+    /// Both catalogs as one, for the rules that hold across them; no identifier may be in both.
     private func catalogStrings() throws -> [String: [String: Any]] {
-        let url = Self.sourceRoot.appendingPathComponent("Resources/Localizable.xcstrings")
-        let object = try JSONSerialization.jsonObject(with: try Data(contentsOf: url))
-        let catalog = try #require(object as? [String: Any])
-        return try #require(catalog["strings"] as? [String: [String: Any]])
+        try catalogsByHelper().values.reduce(into: [:]) { merged, strings in
+            let shared = Set(merged.keys).intersection(strings.keys)
+            try #require(shared.isEmpty, "\(shared.sorted().joined(separator: ", ")) are in both catalogs")
+            merged.merge(strings) { first, _ in first }
+        }
     }
 
     private func languages(in entry: [String: Any]) -> Set<String> {
@@ -296,7 +319,9 @@ extension LocalizationCatalogTests {
 
     private func usages() -> [Usage] {
         Self.scans.flatMap { file, scans in
-            scans.flatMap(\.appCalls).map { Usage(identifier: $0.identifier, arguments: $0.arguments, file: file) }
+            scans.flatMap(\.appCalls).map {
+                Usage(helper: $0.helper, identifier: $0.identifier, arguments: $0.arguments, file: file)
+            }
         }
     }
 

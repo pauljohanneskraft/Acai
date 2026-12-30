@@ -1,6 +1,6 @@
 import Foundation
 
-enum DiagramType: String, CaseIterable, Identifiable, Sendable {
+public enum DiagramType: String, CaseIterable, Identifiable, Sendable {
     case classDiagram = "class"
     case sequenceDiagram = "sequence"
     case stateDiagram = "state"
@@ -9,30 +9,10 @@ enum DiagramType: String, CaseIterable, Identifiable, Sendable {
     case moduleCoupling = "moduleCoupling"
     case hotspot = "hotspot"
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    /// The interface's name for the kind. `displayName` stays English: it seeds persisted diagram
-    /// names and exported atlas text, which must not change with the reader's language.
-    var title: LocalizedStringResource {
-        switch self {
-        case .classDiagram:
-            .app("DiagramType.ClassDiagram")
-        case .sequenceDiagram:
-            .app("DiagramType.SequenceDiagram")
-        case .stateDiagram:
-            .app("DiagramType.StateDiagram")
-        case .packageDiagram:
-            .app("DiagramType.PackageDiagram")
-        case .callGraph:
-            .app("DiagramType.CallGraph")
-        case .moduleCoupling:
-            .app("DiagramType.ModuleCoupling")
-        case .hotspot:
-            .app("DiagramType.Hotspots")
-        }
-    }
-
-    var displayName: String {
+    /// English, because it seeds persisted diagram names and exported atlas text; the interface shows `title`.
+    public var displayName: String {
         switch self {
         case .classDiagram:
             "Class Diagram"
@@ -53,9 +33,9 @@ enum DiagramType: String, CaseIterable, Identifiable, Sendable {
 
     /// Whether the diagram selects a changed file's types picked in the compare panel
     /// (`EnvironmentValues.compareChangedFileSelection`).
-    var selectsChangedFileTypes: Bool { self == .classDiagram }
+    public var selectsChangedFileTypes: Bool { self == .classDiagram }
 
-    var systemImage: String {
+    public var systemImage: String {
         switch self {
         case .classDiagram:
             "rectangle.3.group"

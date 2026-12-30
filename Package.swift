@@ -10,6 +10,15 @@ var cliOptionalDependencies: [Target.Dependency] = []
 // Same, for AcaiMCP: the `acai_image` tool links `AcaiRender` on macOS; empty on Linux.
 var mcpOptionalDependencies: [Target.Dependency] = []
 
+// Decided here because `resources:` take no platform condition, and only Apple platforms read the catalog.
+#if os(macOS) || os(iOS)
+let appModelResources: [Resource] = [.process("Resources/Localizable.xcstrings")]
+let appModelExcludes: [String] = []
+#else
+let appModelResources: [Resource] = []
+let appModelExcludes = ["Resources"]
+#endif
+
 #if canImport(SwiftUI)
 // MARK: SwiftUI rendering library, shared by the app and the CLI image command.
 optionalProducts.append(
@@ -371,7 +380,9 @@ let package = Package(
         // AppKit, UIKit or AcaiGit dependency, so they build and are tested on Linux too.
         .target(
             name: "AcaiAppModel",
-            dependencies: ["AcaiCore", "AcaiDiagram", "AcaiDiff", "AcaiQuality"]
+            dependencies: ["AcaiCore", "AcaiDiagram", "AcaiDiff", "AcaiQuality"],
+            exclude: appModelExcludes,
+            resources: appModelResources
         ),
 
         // MARK: Tests
@@ -437,7 +448,7 @@ let package = Package(
         .testTarget(
             name: "AcaiAppModelTests",
             dependencies: [
-                "AcaiAppModel", "AcaiCore", "AcaiDiagram", "AcaiTestSupport",
+                "AcaiAppModel", "AcaiCore", "AcaiDiagram", "AcaiQuality", "AcaiTestSupport",
                 .product(name: "Yams", package: "Yams"),
             ]
         ),

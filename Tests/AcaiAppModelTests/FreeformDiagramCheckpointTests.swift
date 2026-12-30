@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AcaiApp
+import AcaiAppModel
 
 /// `FreeformDiagram.Checkpoint`: save/restore/delete of a named full node/edge snapshot.
 @Suite("FreeformDiagram Checkpoints")

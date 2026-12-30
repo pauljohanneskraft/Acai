@@ -2,7 +2,7 @@ import Foundation
 import AcaiCore
 import AcaiDiagram
 
-enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable {
+public enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable {
 
     case type(TypeKind)
 
@@ -206,19 +206,19 @@ enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable {
 
     // MARK: - Identifiable
 
-    var id: String { metadata.id }
+    public var id: String { metadata.id }
 
     // MARK: - Display Helpers
 
     /// English, because it seeds the stored names of new nodes; the interface shows `title`.
-    var displayName: String { metadata.displayName }
+    public var displayName: String { metadata.displayName }
 
-    var systemImage: String { metadata.systemImage }
+    public var systemImage: String { metadata.systemImage }
 
     /// A default name for a freshly inserted node of this kind, e.g. `"NewClass"` for `.type(.class)`
     /// or `"NewNote"` for `.note` — shared by every insertion path (drag-drop, context menu,
     /// point-and-place) so they all name a new node identically.
-    var defaultNodeName: String {
+    public var defaultNodeName: String {
         "New" + displayName
             .replacingOccurrences(of: " / ", with: "")
             .replacingOccurrences(of: " ", with: "")
@@ -226,7 +226,7 @@ enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable {
 
     // MARK: - Catalog Grouping
 
-    enum CatalogGroup: String, CaseIterable {
+    public enum CatalogGroup: String, CaseIterable, Sendable {
         case classDiagram = "Class Diagram"
         case sequenceDiagram = "Sequence Diagram"
         case stateDiagram = "State Diagram"
@@ -234,32 +234,13 @@ enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable {
         case useCaseDiagram = "Use Case Diagram"
         case componentDeployment = "Component / Deployment"
         case general = "General"
-
-        var title: LocalizedStringResource {
-            switch self {
-            case .classDiagram:
-                DiagramType.classDiagram.title
-            case .sequenceDiagram:
-                DiagramType.sequenceDiagram.title
-            case .stateDiagram:
-                DiagramType.stateDiagram.title
-            case .callGraph:
-                DiagramType.callGraph.title
-            case .useCaseDiagram:
-                .app("FreeformDiagramNodeKind.CatalogGroup.UseCaseDiagram")
-            case .componentDeployment:
-                .app("FreeformDiagramNodeKind.CatalogGroup.ComponentDeployment")
-            case .general:
-                .app("FreeformDiagramNodeKind.CatalogGroup.General")
-            }
-        }
     }
 
-    var catalogGroup: CatalogGroup { metadata.catalogGroup }
+    public var catalogGroup: CatalogGroup { metadata.catalogGroup }
 
     /// Every element kind available in the catalog, in display order. State kinds are
     /// limited to the flavours generated diagrams produce (no fork/join/composite yet).
-    static let allCases: [FreeformDiagramNodeKind] = {
+    public static let allCases: [FreeformDiagramNodeKind] = {
         var items: [FreeformDiagramNodeKind] = TypeKind.allCases.map { .type($0) }
         items += [
             .lifeline, .fragment,
@@ -272,7 +253,7 @@ enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable {
         return items
     }()
 
-    static func cases(in group: CatalogGroup) -> [FreeformDiagramNodeKind] {
+    public static func cases(in group: CatalogGroup) -> [FreeformDiagramNodeKind] {
         allCases.filter { $0.catalogGroup == group }
     }
 }
@@ -283,7 +264,7 @@ extension FreeformDiagram.Node.Content {
     /// `FreeformDiagramNodeKind.defaultContent()` — so the kind enum does not depend on `Content`,
     /// breaking the `Content ↔ FreeformDiagramNodeKind` reference cycle (`Content.kind` is the other
     /// direction).
-    static func makeDefault(for kind: FreeformDiagramNodeKind) -> FreeformDiagram.Node.Content {
+    public static func makeDefault(for kind: FreeformDiagramNodeKind) -> FreeformDiagram.Node.Content {
         switch kind {
         case .type(let tk):
             .type(.init(typeKind: tk))

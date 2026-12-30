@@ -198,6 +198,9 @@ in the *app* bundle and silently renders the identifier.
   source of truth for `en`, `de` and `fr`, and every identifier carries all three — an identifier
   with a missing language reaches users as raw text, which is what `LocalizationCatalogTests` fails
   on.
+- **A model in `AcaiAppModel` uses `.appModel(_:)`** and that module's own `Resources/Localizable.xcstrings`,
+  under the same rules. Its localized titles live in `#if canImport(Darwin)` extension files, because
+  Linux builds the models without the text. `LocalizationCatalogTests` checks both catalogs together.
 - **Interpolate after the identifier**, in argument order: `.app("View.Foo.Found \(count)")` looks up
   `View.Foo.Found %lld`, whose value places the `%lld` wherever that language needs it.
 - **Plurals are catalog `variations`**, never `count == 1 ? … : …` and never `"item(s)"`. German is

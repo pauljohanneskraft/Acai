@@ -5,15 +5,15 @@ import Foundation
 ///
 /// Distinct from `Codebase.managedCheckout`, which records how the codebase's *folder* came to
 /// exist (an in-app clone) rather than which *repository* it's linked to — the two can coexist.
-struct CodebaseRepositoryReference: Codable, Hashable {
+public struct CodebaseRepositoryReference: Codable, Hashable, Sendable {
     /// Credentials already stripped — persisted state must never retain a credential-bearing URL.
-    var remoteURL: URL
+    public var remoteURL: URL
     /// A branch, tag, or commit SHA.
-    var ref: String
+    public var ref: String
     /// `nil` means the codebase is the repository's whole tree.
-    var subpath: String?
+    public var subpath: String?
 
-    init(remoteURL: URL, ref: String, subpath: String? = nil) {
+    public init(remoteURL: URL, ref: String, subpath: String? = nil) {
         self.remoteURL = remoteURL
         self.ref = ref
         self.subpath = subpath

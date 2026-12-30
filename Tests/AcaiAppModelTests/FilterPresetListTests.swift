@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import AcaiQuality
-@testable import AcaiApp
+import AcaiAppModel
 
 /// `FilterPresetList`'s own add/rename/remove — the pure mutations `DiagramFilterSection` calls
 /// before persisting via `FilterPresetStore`, kept separate so they're verifiable without SwiftUI.

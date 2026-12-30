@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AcaiApp
+import AcaiAppModel
 
 @Suite("Codebase repository reference persistence")
 struct CodebaseRepositoryReferenceTests {

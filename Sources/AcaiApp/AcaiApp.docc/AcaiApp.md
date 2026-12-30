@@ -226,9 +226,10 @@ Settings › Acai (iOS).
 
 Every interface string is an identifier (`View.<Type>.<ShortTitle>`) resolved through
 `LocalizedStringResource.app(_:)` against `Resources/Localizable.xcstrings`, which holds all three
-languages. Adding a string means adding it there in all three at the same time: `LocalizationCatalogTests`
-fails on an identifier that is missing, unused, or untranslated, so translations cannot fall behind
-the app. Content the parser produced — type names, signatures, paths, metric readouts — and anything
+languages. The titles of the models in [AcaiAppModel](/documentation/acaiappmodel/) resolve through
+`.appModel(_:)` against that module's own catalog. Adding a string means adding it in all three languages
+at the same time: `LocalizationCatalogTests` checks both catalogs and fails on an identifier that is
+missing, unused, or untranslated, so translations cannot fall behind the app. Content the parser produced — type names, signatures, paths, metric readouts — and anything
 written into an export or a persisted name stays English in every language.
 
 `GermanLayoutJourneyTests` walks the densest screens with the app launched in German, the longest of

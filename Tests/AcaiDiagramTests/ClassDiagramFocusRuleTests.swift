@@ -1,6 +1,6 @@
 import Testing
 import AcaiCore
-import AcaiRender
+import AcaiDiagram
 
 /// The rule behind the sidebar's Focus toggle: what enabling and disabling focus does to the
 /// configuration the diagram is rendered from.

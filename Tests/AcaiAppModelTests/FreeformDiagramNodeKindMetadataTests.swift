@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import AcaiCore
 import AcaiDiagram
-@testable import AcaiApp
+import AcaiAppModel
 
 /// Guards the consolidation from issue #123: `FreeformDiagramNodeKind`'s catalogue facts
 /// (id/displayName/systemImage/catalogGroup) come from one exhaustive switch, and

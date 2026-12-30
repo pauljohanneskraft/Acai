@@ -1,9 +1,8 @@
 import Foundation
 import Testing
 import AcaiDiagram
-import AcaiRender
 import AcaiQuality
-@testable import AcaiApp
+import AcaiAppModel
 
 /// Round-trip coverage for the `GeneratedDiagram` persistence format: `content` is encoded
 /// directly (synthesized Codable), one case per diagram kind with its own configuration.

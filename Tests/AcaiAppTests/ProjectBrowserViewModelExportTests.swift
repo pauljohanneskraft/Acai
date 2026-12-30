@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 import AcaiRender
 @testable import AcaiApp
 @testable import AcaiCore
+import AcaiDiagram
 
 @Suite("ProjectBrowserViewModel DOT export & save-as-freeform", .timeLimit(.minutes(1)))
 @MainActor

@@ -7,7 +7,7 @@ extension CodebaseDetailView {
 
     @ViewBuilder
     func managedCheckoutActions(codebase: Codebase, repository: CodebaseRepositoryReference) -> some View {
-        let refKind = codebase.managedCheckout?.refKind ?? .branch
+        let refKind = codebase.managedCheckout?.refKind.gitRefKind ?? .branch
         let current = GitCheckout.Ref(name: repository.ref, kind: refKind)
         if isShallowClone {
             latestSnapshotBadge(remoteURL: repository.remoteURL)

@@ -1,6 +1,5 @@
 import Foundation
 import AcaiCore
-import AcaiDiagram
 import AcaiQuality
 
 /// Rendering configuration for a generated class diagram. Shared by the macOS app (persisted
