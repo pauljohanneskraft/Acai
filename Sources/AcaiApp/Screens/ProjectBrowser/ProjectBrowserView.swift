@@ -104,6 +104,9 @@ public struct ProjectBrowserView: View {
             detailContent
                 #if os(macOS)
                 .containerBackground(.windowBackground, for: .window)
+                #else
+                // A large title on any page keeps iOS 27's bar at that height, over a diagram's controls.
+                .navigationBarTitleDisplayMode(.inline)
                 #endif
         }
         #if os(macOS)

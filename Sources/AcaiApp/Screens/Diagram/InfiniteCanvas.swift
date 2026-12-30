@@ -73,6 +73,11 @@ struct InfiniteCanvas<Content: View>: View {
                     .offset(x: offset.x, y: offset.y)
 
                 selectionRectOverlay
+
+                // Without a second element, SwiftUI stretches a lone node's accessibility frame over the whole canvas.
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement(children: .contain)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())

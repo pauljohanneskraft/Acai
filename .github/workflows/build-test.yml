@@ -175,7 +175,7 @@ jobs:
   build-test-macos:
     name: Unit Test macOS
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -193,7 +193,8 @@ jobs:
 
       # No separate `swift build`: coverage instrumentation makes `swift test` rebuild everything anyway.
       - name: Run tests
-        run: swift test --parallel --enable-code-coverage
+        # Exporting coverage needs 12 GB of memory with Xcode 27's default build system.
+        run: swift test --build-system native --parallel --enable-code-coverage
 
       # Reuses the `acai` binary `swift test` just built, so the budget costs one render, not a build.
       - name: Render memory budget
