@@ -154,8 +154,8 @@ dark-appearance value. Haptics for a small, consistent set of events. One loadin
 app-wide.
 
 **Localization.** The app ships in English, German and French. No hardcoded user-facing strings — every
-one goes into `Sources/AcaiApp/Resources/Localizable.xcstrings` as it is written, in all three
-languages, and reaches the interface as `.app("Identifier")`, never as a bare literal. No manual
+one goes into its module's `Localizable.xcstrings` as it is written, in all three languages, and reaches the
+interface as `.app("Identifier")` (`.appModel(…)` in `AcaiAppModel`), never as a bare literal. No manual
 pluralization, and no hand-built date, number or byte-size formatting. Layouts tolerate strings longer
 than the English source, and use leading/trailing rather than left/right throughout. The rules are in
 [Writing a user-facing string](#Writing-a-user-facing-string).
@@ -178,7 +178,7 @@ button has a tooltip.
 
 ## Writing a user-facing string
 
-Every string the interface shows is an identifier resolved against `AcaiApp`'s String Catalog:
+Every string the interface shows is an identifier resolved against a String Catalog, `AcaiApp`'s for a screen:
 
 ```swift
 Text(.app("View.ClassDiagramSidebar.ShowProperties"))

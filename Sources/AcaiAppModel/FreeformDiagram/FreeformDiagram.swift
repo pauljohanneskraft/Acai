@@ -116,8 +116,7 @@ extension FreeformDiagram {
 
         public init(
             id: String = UUID().uuidString, sourceNodeID: String, targetNodeID: String, kind: Relationship.Kind,
-            label: String? = nil, messageOrder: Int? = nil, messageKind: SequenceDiagram.Message.Kind? = nil,
-            transition: Transition? = nil
+            label: String? = nil, messageOrder: Int? = nil, messageKind: SequenceDiagram.Message.Kind? = nil
         ) {
             self.id = id
             self.sourceNodeID = sourceNodeID
@@ -126,7 +125,6 @@ extension FreeformDiagram {
             self.label = label
             self.messageOrder = messageOrder
             self.messageKind = messageKind
-            self.transition = transition
         }
     }
 }
@@ -427,10 +425,8 @@ extension FreeformDiagram.Node {
         public var name: String
         public var associatedValues: String = ""
 
-        public init(id: UUID = UUID(), name: String, associatedValues: String = "") {
-            self.id = id
+        public init(name: String) {
             self.name = name
-            self.associatedValues = associatedValues
         }
     }
 }

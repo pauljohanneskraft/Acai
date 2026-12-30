@@ -260,8 +260,9 @@ afterwards.
 ## Structure
 
 Screens live under `Screens/`, one directory per feature area, each pairing a SwiftUI view with an
-observable view model. Domain and persistence types live under `Models/` and `Persistence/`;
+observable view model. The persisted projects, codebases and diagrams are defined in
+[AcaiAppModel](/documentation/acaiappmodel/), which also builds on Linux; what needs Apple frameworks,
+git or the sandbox lives here under `Models/` and `Persistence/`;
 `Remote/` holds the host-neutral remote model, cloning and worktree synchronisation; `GitHub/` holds
 only what GitHub adds on top — the device-auth flow, repository browsing and change requests. Projects, diagrams and
-artifacts persist as per-file JSON, and export/import moves projects, layouts and rules between
-machines — indexed artifacts and clones are deliberately left out, since both are regenerable.
+artifacts persist as per-file JSON.

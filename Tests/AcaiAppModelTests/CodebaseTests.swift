@@ -4,6 +4,9 @@ import AcaiAppModel
 
 @Suite("Codebase")
 struct CodebaseTests {
+    private let bookmark = SecurityScopedBookmark(data: Data([1, 2]))
+    private let repository = CodebaseRepositoryReference(remoteURL: URL(fileURLWithPath: "/remote.git"), ref: "v1")
+
     @Test func legacyCodebaseWithoutTheFieldDecodesAsNeverOffered() throws {
         let legacyJSON = Data("""
         {
@@ -31,18 +34,19 @@ struct CodebaseTests {
     }
 
     @Test func aProjectRoundTripsWithEveryCodebaseField() throws {
-        let codebase = Codebase(
-            name: "MyLibrary", directoryPath: "/Users/me/Code/MyLibrary",
-            securityScopedBookmark: SecurityScopedBookmark(data: Data([1, 2])),
-            managedCheckout: ManagedCheckout(refKind: .tag, lastSyncedCommitSHA: "abc"),
-            hasArtifact: true, lastIndexed: Date(timeIntervalSinceReferenceDate: 10),
-            indexedFingerprint: .git(headCommitSHA: "abc", isDirty: true),
-            hasParseErrors: true, parseDiagnosticCount: 3,
-            qualityCheck: QualityCheckConfiguration(rulesPath: "/rules.yml"),
-            fileFilter: FileFilter(rules: [.init(pattern: "*.swift", syntax: .glob, action: .allow)]),
-            repository: CodebaseRepositoryReference(remoteURL: URL(fileURLWithPath: "/remote.git"), ref: "v1"),
-            guidedRoute: .offered, analysedRevision: "HEAD~1"
-        )
+        var codebase = Codebase(name: "MyLibrary", directoryPath: "/Users/me/Code/MyLibrary")
+        codebase.securityScopedBookmark = bookmark
+        codebase.managedCheckout = ManagedCheckout(refKind: .tag, lastSyncedCommitSHA: "abc")
+        codebase.hasArtifact = true
+        codebase.lastIndexed = Date(timeIntervalSinceReferenceDate: 10)
+        codebase.indexedFingerprint = .git(headCommitSHA: "abc", isDirty: true)
+        codebase.hasParseErrors = true
+        codebase.parseDiagnosticCount = 3
+        codebase.qualityCheck = QualityCheckConfiguration(rulesPath: "/rules.yml")
+        codebase.fileFilter = FileFilter(rules: [.init(pattern: "*.swift", syntax: .glob, action: .allow)])
+        codebase.repository = repository
+        codebase.guidedRoute = .offered
+        codebase.analysedRevision = "HEAD~1"
         let project = Project(
             title: "P", subtitle: "S", codebases: [codebase],
             generatedDiagramIDs: [UUID()], freeformDiagramIDs: [UUID()]
@@ -51,6 +55,41 @@ struct CodebaseTests {
         let decoded = try JSONDecoder().decode(Project.self, from: JSONEncoder().encode(project))
 
         #expect(decoded == project)
+    }
+
+    @Test func theInitializersKeepEveryValue() {
+        let date = Date(timeIntervalSinceReferenceDate: 10)
+        let checkout = ManagedCheckout(refKind: .tag, lastSyncedCommitSHA: "abc", lastSyncedAt: date)
+        #expect(checkout.refKind == .tag)
+        #expect(checkout.lastSyncedCommitSHA == "abc")
+        #expect(checkout.lastSyncedAt == date)
+
+        var expected = Codebase(name: "a", directoryPath: "/a")
+        expected.securityScopedBookmark = bookmark
+        expected.managedCheckout = checkout
+        expected.hasArtifact = true
+        expected.lastIndexed = date
+        expected.repository = repository
+        expected.analysedRevision = "v1"
+        let codebase = Codebase(
+            id: expected.id, name: "a", directoryPath: "/a", securityScopedBookmark: bookmark,
+            managedCheckout: checkout, hasArtifact: true, lastIndexed: date, repository: repository,
+            analysedRevision: "v1"
+        )
+        #expect(codebase == expected)
+
+        let ids = [UUID(), UUID(), UUID()]
+        let project = Project(
+            id: ids[0], title: "P", subtitle: "S", codebases: [codebase],
+            generatedDiagramIDs: [ids[1]], freeformDiagramIDs: [ids[2]]
+        )
+        #expect(project.id == ids[0])
+        #expect(project.codebases == [codebase])
+        #expect(project.generatedDiagramIDs == [ids[1]])
+        #expect(project.freeformDiagramIDs == [ids[2]])
+
+        let check = QualityCheckConfiguration(rulesPath: "/rules.yml", securityScopedBookmark: bookmark)
+        #expect(check.securityScopedBookmark == bookmark)
     }
 
     @Test("A stored checkout names its ref kind in words", arguments: [

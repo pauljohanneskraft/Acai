@@ -35,10 +35,8 @@ public struct Codebase: Identifiable, Codable, Hashable, Sendable {
     public init(
         id: UUID = UUID(), name: String, directoryPath: String,
         securityScopedBookmark: SecurityScopedBookmark? = nil, managedCheckout: ManagedCheckout? = nil,
-        hasArtifact: Bool = false, lastIndexed: Date? = nil, indexedFingerprint: CodeStateFingerprint? = nil,
-        hasParseErrors: Bool = false, parseDiagnosticCount: Int = 0, qualityCheck: QualityCheckConfiguration? = nil,
-        fileFilter: FileFilter? = nil, repository: CodebaseRepositoryReference? = nil,
-        guidedRoute: GuidedRouteOffer? = nil, analysedRevision: String? = nil
+        hasArtifact: Bool = false, lastIndexed: Date? = nil, repository: CodebaseRepositoryReference? = nil,
+        analysedRevision: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -47,13 +45,7 @@ public struct Codebase: Identifiable, Codable, Hashable, Sendable {
         self.managedCheckout = managedCheckout
         self.hasArtifact = hasArtifact
         self.lastIndexed = lastIndexed
-        self.indexedFingerprint = indexedFingerprint
-        self.hasParseErrors = hasParseErrors
-        self.parseDiagnosticCount = parseDiagnosticCount
-        self.qualityCheck = qualityCheck
-        self.fileFilter = fileFilter
         self.repository = repository
-        self.guidedRoute = guidedRoute
         self.analysedRevision = analysedRevision
     }
 
