@@ -6,14 +6,18 @@ import AcaiAppModel
 
 @Suite("FreeformDiagram values")
 struct FreeformDiagramValueTests {
-    private let member = FreeformDiagram.Node.Member(
-        id: UUID(), name: "run", type: "Int", accessLevel: .private, isStatic: true, isAbstract: true,
-        parameters: "old: Int", structuredParameters: [.init(name: "input", type: "Int")]
-    )
+    private let memberID = UUID()
+
+    private var member: FreeformDiagram.Node.Member {
+        .init(
+            id: memberID, name: "run", type: "Int", accessLevel: .private, isStatic: true, isAbstract: true,
+            parameters: "old: Int", structuredParameters: [.init(name: "input", type: "Int")]
+        )
+    }
 
     @Test func aMemberKeepsEveryValue() {
         var expected = FreeformDiagram.Node.Member(name: "run")
-        expected.id = member.id
+        expected.id = memberID
         expected.type = "Int"
         expected.accessLevel = .private
         expected.isStatic = true

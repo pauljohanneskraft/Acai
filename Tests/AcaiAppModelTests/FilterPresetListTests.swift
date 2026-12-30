@@ -58,4 +58,11 @@ struct FilterPresetListTests {
 
         #expect(list.presets.map(\.name) == ["Kept"])
     }
+
+    @Test func aPresetKeepsItsFileFilter() {
+        let filter = FileFilter(rules: [.init(pattern: "*.swift", syntax: .glob, action: .allow)])
+        var list = FilterPresetList()
+        list.addPreset(name: "Swift only", selector: nil, fileFilter: filter)
+        #expect(list.presets.first?.fileFilter == filter)
+    }
 }
