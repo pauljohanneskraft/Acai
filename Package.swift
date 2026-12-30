@@ -10,15 +10,6 @@ var cliOptionalDependencies: [Target.Dependency] = []
 // Same, for AcaiMCP: the `acai_image` tool links `AcaiRender` on macOS; empty on Linux.
 var mcpOptionalDependencies: [Target.Dependency] = []
 
-// Decided here because `resources:` take no platform condition, and only Apple platforms read the catalog.
-#if os(macOS) || os(iOS)
-let appModelResources: [Resource] = [.process("Resources/Localizable.xcstrings")]
-let appModelExcludes: [String] = []
-#else
-let appModelResources: [Resource] = []
-let appModelExcludes = ["Resources"]
-#endif
-
 #if canImport(SwiftUI)
 // MARK: SwiftUI rendering library, shared by the app and the CLI image command.
 optionalProducts.append(
@@ -145,6 +136,24 @@ optionalTargets.append(
         // `ViewSnapshot.swift`); declared so SwiftPM doesn't warn about unhandled non-Swift files.
         resources: [.copy("__Snapshots__")]
     )
+)
+#endif
+
+// MARK: The app's UI-free models — persisted shapes, state and rules the app's views render, with no
+// SwiftUI, AppKit, UIKit or AcaiGit dependency, so they build and are tested on Linux too.
+let appModelDependencies: [Target.Dependency] = ["AcaiCore", "AcaiDiagram", "AcaiDiff", "AcaiQuality"]
+// Two declarations because `resources:` take no platform condition, and only Apple platforms read the catalog.
+#if os(macOS) || os(iOS)
+optionalTargets.append(
+    .target(
+        name: "AcaiAppModel",
+        dependencies: appModelDependencies,
+        resources: [.process("Resources/Localizable.xcstrings")]
+    )
+)
+#else
+optionalTargets.append(
+    .target(name: "AcaiAppModel", dependencies: appModelDependencies, exclude: ["Resources"])
 )
 #endif
 
@@ -374,15 +383,6 @@ let package = Package(
                 .product(name: "MCP", package: "swift-sdk"),
                 .product(name: "Yams", package: "Yams"),
             ] + mcpOptionalDependencies
-        ),
-
-        // MARK: The app's UI-free models — state and rules the app's views render, with no SwiftUI,
-        // AppKit, UIKit or AcaiGit dependency, so they build and are tested on Linux too.
-        .target(
-            name: "AcaiAppModel",
-            dependencies: ["AcaiCore", "AcaiDiagram", "AcaiDiff", "AcaiQuality"],
-            exclude: appModelExcludes,
-            resources: appModelResources
         ),
 
         // MARK: Tests
