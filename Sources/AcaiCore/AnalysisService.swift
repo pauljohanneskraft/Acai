@@ -88,7 +88,12 @@ public struct AnalysisService: Sendable {
 
     /// Changes only with files an analysis by this service could read.
     public func sourceTreeFingerprint(of directory: URL) -> CodeStateFingerprint {
-        SourceTreeFingerprint(directory: directory, excludingDirectories: excludedDirectories).compute()
+        let reads = DirectoryReadCache()
+        let specs = projectDiscovery.discoverSourceSpecs(in: directory, requestedLanguages: [], reading: reads)
+        return SourceTreeFingerprint(
+            directory: directory, excludingDirectories: excludedDirectories,
+            sourceDirectories: specs.flatMap(\.sourceDirs)
+        ).compute(reading: reads)
     }
 
     // MARK: - Project Analysis

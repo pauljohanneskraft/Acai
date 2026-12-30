@@ -366,7 +366,7 @@ Returns `{ path, formatVersion, diagramCount, findingCount, byteCount, unrendere
 One analysis per project path and language filter, shared by every tool in the process. This is what makes a multi-tool audit affordable.
 
 - **Keyed on the resolved path and the `languages` filter.** Symlinks resolved, path standardised. The filter's order and spelling make no difference.
-- **Invalidated by a source-tree signature** — latest modification time, file count, and a content digest — not by a timer. Renames, moves and content swaps that preserve mtime are all caught. What an analysis never reads is skipped: hidden directories, every language's build and dependency directories (`node_modules`, `Pods`, `target`, …) and whatever `.gitignore` excludes.
+- **Invalidated by a source-tree signature** — latest modification time, file count, and a content digest — not by a timer. Renames, moves and content swaps that preserve mtime are all caught. What an analysis never reads is skipped: hidden directories, every language's build and dependency directories (`node_modules`, `Pods`, `target`, …) unless a manifest names one as a source directory, and whatever `.gitignore` excludes.
 - **`refresh: true`** forces a re-parse. Rarely needed, since the signature detects edits on its own. It reads none of the stored files below either, but stores what it parses.
 - **Lifetime is the process.** An entry goes when its tree changes. Cross-session baselines have to go through `acai analyze --output` on the CLI.
 - **Concurrent calls serialise safely.** Two simultaneous calls on an uncached project queue rather than parsing twice.

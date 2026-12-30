@@ -81,18 +81,39 @@ struct SourceTreeFingerprintTests {
         #expect((fingerprint(of: dir) == before) == isExcluded)
     }
 
-    @Test("A gitignored file doesn't affect the fingerprint, an included sibling does")
-    func followsGitignore() throws {
+    @Test("A source directory is covered inside an excluded one", arguments: ["vendored/Core", "vendored/Core/a.txt"])
+    func coversSourceDirectoriesInExcludedOnes(source: String) throws {
         let dir = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }
-        try write("generated/\n", to: ".gitignore", in: dir)
+        try write("hello", to: "vendored/Core/a.txt", in: dir)
+        try write("library", to: "vendored/lib.txt", in: dir)
+        func fingerprint() -> CodeStateFingerprint {
+            SourceTreeFingerprint(
+                directory: dir, excludingDirectories: ["vendored"],
+                sourceDirectories: [dir.appendingPathComponent(source)]
+            ).compute()
+        }
+        let before = fingerprint()
+
+        try write("another library", to: "vendored/lib.txt", in: dir)
+        #expect(fingerprint() == before)
+
+        try write("goodbye!!!", to: "vendored/Core/a.txt", in: dir)
+        #expect(fingerprint() != before)
+    }
+
+    @Test("A gitignored file doesn't affect the fingerprint, an included sibling does", arguments: ["", "nested/"])
+    func followsGitignore(prefix: String) throws {
+        let dir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try write("generated/\n", to: "\(prefix).gitignore", in: dir)
         try write("hello", to: "a.txt", in: dir)
         let before = fingerprint(of: dir)
 
-        try write("output", to: "generated/out.txt", in: dir)
+        try write("output", to: "\(prefix)generated/out.txt", in: dir)
         #expect(fingerprint(of: dir) == before)
 
-        try write("source", to: "written/in.txt", in: dir)
+        try write("source", to: "\(prefix)written/in.txt", in: dir)
         #expect(fingerprint(of: dir) != before)
     }
 

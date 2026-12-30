@@ -135,6 +135,27 @@ struct AnalysisSnapshotCacheTests {
         }
     }
 
+    @Test(arguments: ["out/Core", "target"])
+    func anEditInATargetNamedLikeBuildOutputIsNoticed(targetPath: String) async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            let target = dir.appendingPathComponent(targetPath, isDirectory: true)
+            try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+            let manifest = """
+                import PackageDescription
+                let package = Package(name: "P", targets: [.target(name: "Core", path: "\(targetPath)")])
+                """
+            try manifest.write(to: dir.appendingPathComponent("Package.swift"), atomically: true, encoding: .utf8)
+            try "class First {}".write(
+                to: target.appendingPathComponent("First.swift"), atomically: true, encoding: .utf8)
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            _ = try await cache.artifact(path: dir.path)
+
+            try "class Second {}".write(
+                to: target.appendingPathComponent("Second.swift"), atomically: true, encoding: .utf8)
+            #expect(try await cache.artifact(path: dir.path).types.contains { $0.name == "Second" })
+        }
+    }
+
     private func rejection(of path: String, languages: [String] = []) async -> String {
         let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
         let error = await #expect(throws: MCPError.self) {
@@ -201,12 +222,14 @@ struct AnalysisSnapshotCacheTests {
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let file = try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        // Whole seconds survive being written back on every filesystem.
+        let modified = Date(timeIntervalSince1970: 1_700_000_000)
+        try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: file.path)
         let before = AnalysisService.standard.sourceTreeFingerprint(of: dir)
 
-        let mtime = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate]
         let renamed = dir.appendingPathComponent("Renamed.swift")
         try FileManager.default.moveItem(at: file, to: renamed)
-        try FileManager.default.setAttributes([.modificationDate: mtime as Any], ofItemAtPath: renamed.path)
+        try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: renamed.path)
 
         let after = AnalysisService.standard.sourceTreeFingerprint(of: dir)
         #expect(after != before)
