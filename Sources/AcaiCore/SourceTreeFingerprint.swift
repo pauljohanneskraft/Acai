@@ -6,12 +6,10 @@ import Foundation
 /// content swap alone, which preserve mtime and count. ``directory`` may itself be a single file (a
 /// stored `.json` baseline), fingerprinted as one entry.
 ///
-/// Covers the files an analysis may read: `excludedDirectories` and what `.gitignore` leaves out are skipped,
-/// except that each of `sourceDirectories` is read whatever it is called.
+/// Skips `excludedDirectories`, except for `sourceDirectories`, and whatever `.gitignore` leaves out.
 public struct SourceTreeFingerprint: Sendable {
     public let directory: URL
     public let excludedDirectories: Set<String>
-
     public let sourceDirectories: [URL]
 
     public init(directory: URL, excludingDirectories excludedDirectories: Set<String>, sourceDirectories: [URL] = []) {
