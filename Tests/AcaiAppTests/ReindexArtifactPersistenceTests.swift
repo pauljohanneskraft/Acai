@@ -48,7 +48,7 @@ struct ReindexArtifactPersistenceTests {
         let analysisStore = AnalysisStore(directory: baseDir.appendingPathComponent("analysis-store"))
         try analysisStore.write(
             CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "cobol"))),
-            sourcePath: sourceDir.path.resolvedAsAnalysisSourcePath,
+            sourcePath: sourceDir.standardizedFileURL.resolvingSymlinksInPath().path,
             fingerprint: .git(headCommitSHA: "abc", isDirty: false))
         let store = ProjectStore(baseDir: baseDir, analysisStore: analysisStore)
         var codebase = Codebase(name: "C", directoryPath: sourceDir.path)
