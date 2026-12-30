@@ -22,24 +22,27 @@ public struct SourceTreeFingerprint: Sendable {
             return .fileSystem(latestModification: file.modified, fileCount: 1, contentDigest: file.stableHash)
         }
 
-        let reads = DirectoryReadCache()
-        let gitignore = GitignoreFilter(root: directory, excludingDirectories: excludedDirectories, reads: reads)
+        var candidates: [(relativePath: String, location: URL)] = []
+        var ignoringDirectories: [URL] = []
+        DirectoryTreeWalk(excludedDirectories: excludedDirectories).walkListed(from: directory) { parent, files in
+            let parentPath = parent.relativePath(from: directory)
+            for file in files {
+                if file.name == GitignoreFilter.fileName { ignoringDirectories.append(parent) }
+                guard !file.name.hasPrefix(".") else { continue }
+                candidates.append((parentPath.isEmpty ? file.name : "\(parentPath)/\(file.name)", file.resolved))
+            }
+        }
+        let gitignore = GitignoreFilter(root: directory, readingRulesIn: ignoringDirectories)
+
         var latest = Date.distantPast
         var count = 0
         var digest: UInt64 = 0
-        var walk = DirectoryTreeWalk(excludedDirectories: excludedDirectories)
-        walk.reads = reads
-        walk.walkListed(from: directory) { parent, files in
-            let parentPath = parent.relativePath(from: directory)
-            for listed in files where !listed.name.hasPrefix(".") {
-                let relativePath = parentPath.isEmpty ? listed.name : "\(parentPath)/\(listed.name)"
-                guard gitignore.includes(relativePath),
-                      let file = FileFingerprint(of: listed.resolved, relativePath: relativePath, keys: keys)
-                else { continue }
-                count += 1
-                latest = max(latest, file.modified)
-                digest &+= file.stableHash
-            }
+        for candidate in candidates where gitignore.includes(candidate.relativePath) {
+            guard let file = FileFingerprint(of: candidate.location, relativePath: candidate.relativePath, keys: keys)
+            else { continue }
+            count += 1
+            latest = max(latest, file.modified)
+            digest &+= file.stableHash
         }
         return .fileSystem(latestModification: latest, fileCount: count, contentDigest: digest)
     }
