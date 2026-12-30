@@ -3,10 +3,10 @@ import Foundation
 /// Runs the independent shards of one pass.
 public protocol ShardExecutor: Sendable {
     /// Calls `work` once for each shard below `count`, in any order, and returns once all of them have run.
-    func run(shards count: Int, _ work: @Sendable (Int) -> Void)
+    func run(shards count: Int, _ work: @escaping @Sendable (Int) -> Void)
 }
 
-/// Runs shards on up to `maximumWorkers` threads, the caller's included.
+/// Runs shards on up to `maximumWorkers` threads, the caller's included, so a shard may itself run shards.
 public struct ConcurrentShardExecutor: ShardExecutor {
     public static let standard = ConcurrentShardExecutor(
         maximumWorkers: ProcessInfo.processInfo.activeProcessorCount)
@@ -17,25 +17,23 @@ public struct ConcurrentShardExecutor: ShardExecutor {
         self.maximumWorkers = maximumWorkers
     }
 
-    public func run(shards count: Int, _ work: @Sendable (Int) -> Void) {
-        let workers = min(maximumWorkers, count)
-        guard workers > 1 else {
-            for shard in 0..<count { work(shard) }
-            return
+    /// `concurrentPerform` would run a nested call's shards one after another.
+    public func run(shards count: Int, _ work: @escaping @Sendable (Int) -> Void) {
+        let queue = ShardQueue(count: count, work: work)
+        for _ in 1..<max(1, min(maximumWorkers, count)) {
+            DispatchQueue.global().async { queue.drain() }
         }
-        let queue = ShardQueue(count: count)
-        DispatchQueue.concurrentPerform(iterations: workers) { _ in
-            while let shard = queue.next() { work(shard) }
-        }
+        queue.drain()
+        queue.waitUntilFinished()
     }
 }
 
 extension ShardExecutor {
     /// `transform` of every element, in the elements' order whichever shard finishes first.
     func map<Element: Sendable, Output: Sendable>(
-        _ elements: [Element], _ transform: @Sendable (Element) -> Output
+        _ elements: [Element], _ transform: @escaping @Sendable (Element) -> Output
     ) -> [Output] {
-        let size = max(1, elements.count / Self.shardsPerPass)
+        let size = max(1, elements.count / shardsPerPass)
         let starts = Array(stride(from: 0, to: elements.count, by: size))
         let outputs = ShardOutputs<Output>()
         run(shards: starts.count) { shard in
@@ -46,19 +44,35 @@ extension ShardExecutor {
     }
 
     /// Enough to keep every core busy when a few shards cost far more than the rest.
-    private static var shardsPerPass: Int { 128 }
+    private var shardsPerPass: Int { 128 }
 }
 
 private final class ShardQueue: @unchecked Sendable {
-    private let lock = NSLock()
-    private var remaining: Range<Int>
+    private let condition = NSCondition()
+    private let work: @Sendable (Int) -> Void
+    private var waiting: Range<Int>
+    private var unfinished: Int
 
-    init(count: Int) {
-        remaining = 0..<count
+    init(count: Int, work: @escaping @Sendable (Int) -> Void) {
+        self.work = work
+        waiting = 0..<count
+        unfinished = count
     }
 
-    func next() -> Int? {
-        lock.withLock { remaining.popFirst() }
+    func drain() {
+        while let shard = condition.withLock({ waiting.popFirst() }) {
+            work(shard)
+            condition.withLock {
+                unfinished -= 1
+                if unfinished == 0 { condition.broadcast() }
+            }
+        }
+    }
+
+    func waitUntilFinished() {
+        condition.withLock {
+            while unfinished > 0 { condition.wait() }
+        }
     }
 }
 

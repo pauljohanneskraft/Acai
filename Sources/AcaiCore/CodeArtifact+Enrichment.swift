@@ -25,14 +25,14 @@ extension CodeArtifact {
         let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads(on: executor)
         var index = ArtifactIndex(types: merged.types, counting: counter)
         let enriched = merged
-            .resolvingRelationshipNames(in: &index)
+            .resolvingRelationshipNames(in: &index, on: executor)
             .reclassifyingRelationshipKinds(in: index)
             .inferringStructuralEdges(using: resolver, in: index, on: executor)
             // Inference synthesises edges from member and supertype names, so those endpoints need
             // the same resolution — and the same ambiguity reporting — the parsed edges got above.
             // Resolving an already-canonical endpoint is a no-op, so this only adds the diagnostics a
             // single pass would otherwise leave to the next one.
-            .resolvingRelationshipNames(in: &index)
+            .resolvingRelationshipNames(in: &index, on: executor)
             .deduplicatingRelationships()
         return (enriched, index)
     }
@@ -50,31 +50,21 @@ extension CodeArtifact {
     /// qualified names, not just tree-sitter extractors that opt in.
     public func resolvingRelationshipNames() -> CodeArtifact {
         var index = ArtifactIndex(types: types)
-        return resolvingRelationshipNames(in: &index)
+        return resolvingRelationshipNames(in: &index, on: ConcurrentShardExecutor.standard)
     }
 
-    private func resolvingRelationshipNames(in index: inout ArtifactIndex) -> CodeArtifact {
+    private func resolvingRelationshipNames(
+        in index: inout ArtifactIndex, on executor: any ShardExecutor
+    ) -> CodeArtifact {
         var copy = self
         var reporter = AmbiguityReporter(recorded: metadata.parseDiagnostics)
 
-        copy.relationships = relationships.map { rel in
-            var resolved = rel
-            // `source` is already the referencing type's own id, so its module locates both endpoints.
-            let owner = index.type(id: rel.source)
-            let module = owner?.idScope.module
-            let source = index.identity.resolve(rel.source, referencingModule: module)
-            let target = index.identity.resolve(rel.target, referencingModule: module)
-            resolved.source = source.canonicalName
-            resolved.target = target.canonicalName
-            // Only ambiguous names (shared by several declared types, left unresolved) are flagged;
-            // genuinely external references (`.external`) are the normal case.
-            let location = rel.referenceLocation(declaredAt: owner?.location)
-            for endpoint in [source, target] {
-                if case .ambiguous(let name) = endpoint {
-                    reporter.recordEdge(name, from: resolved.source, at: location)
-                }
+        let resolutions = executor.map(relationships) { [index] in $0.resolvingEndpoints(in: index) }
+        copy.relationships = resolutions.map(\.edge)
+        for resolution in resolutions {
+            for name in resolution.ambiguousNames {
+                reporter.recordEdge(name, from: resolution.edge.source, at: resolution.location)
             }
-            return resolved
         }
         index.resolveInheritedTypeNames(reporting: &reporter)
         copy.types = index.applyingInheritedTypes(to: types)
@@ -175,6 +165,27 @@ extension CodeArtifact {
 }
 
 private extension Relationship {
+    struct EndpointResolution: Sendable {
+        let edge: Relationship
+        /// Shared by several declared types and left as written; an external name is not one of them.
+        let ambiguousNames: [String]
+        let location: SourceLocation?
+    }
+
+    func resolvingEndpoints(in index: ArtifactIndex) -> EndpointResolution {
+        // `source` is already the referencing type's own id, so its module locates both endpoints.
+        let owner = index.type(id: source)
+        let module = owner?.idScope.module
+        let endpoints = [source, target].map { index.identity.resolve($0, referencingModule: module) }
+        var resolved = self
+        resolved.source = endpoints[0].canonicalName
+        resolved.target = endpoints[1].canonicalName
+        return EndpointResolution(
+            edge: resolved,
+            ambiguousNames: endpoints.compactMap { if case .ambiguous(let name) = $0 { name } else { nil } },
+            location: referenceLocation(declaredAt: owner?.location))
+    }
+
     func referenceLocation(declaredAt declaration: SourceLocation?) -> SourceLocation? {
         guard let origin else { return declaration }
         if let originLine { return SourceLocation(filePath: origin, line: originLine, column: 0) }
