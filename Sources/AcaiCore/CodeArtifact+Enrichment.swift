@@ -7,25 +7,27 @@ extension CodeArtifact {
     /// so a polyglot artifact applies each language's own rules rather than one dominant config. Injected
     /// rather than hard-coded to stay language-agnostic; required, with no empty default. Idempotent.
     public func enriched(using resolver: LanguageConfigurationResolver) -> CodeArtifact {
-        enriched(using: resolver, counting: nil)
+        enriched(using: resolver, counting: nil, on: ConcurrentShardExecutor.standard)
     }
 
     func enriched(
-        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
+        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?,
+        on executor: any ShardExecutor
     ) -> CodeArtifact {
-        enrichedAndIndexed(using: resolver, counting: counter).artifact
+        enrichedAndIndexed(using: resolver, counting: counter, on: executor).artifact
     }
 
     /// The enriched artifact with the one index its passes shared, which still describes its types.
     func enrichedAndIndexed(
-        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
+        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?,
+        on executor: any ShardExecutor = ConcurrentShardExecutor.standard
     ) -> (artifact: CodeArtifact, index: ArtifactIndex) {
-        let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads()
+        let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads(on: executor)
         var index = ArtifactIndex(types: merged.types, counting: counter)
         let enriched = merged
             .resolvingRelationshipNames(in: &index)
             .reclassifyingRelationshipKinds(in: index)
-            .inferringStructuralEdges(using: resolver, in: index)
+            .inferringStructuralEdges(using: resolver, in: index, on: executor)
             // Inference synthesises edges from member and supertype names, so those endpoints need
             // the same resolution — and the same ambiguity reporting — the parsed edges got above.
             // Resolving an already-canonical endpoint is a no-op, so this only adds the diagnostics a
@@ -112,23 +114,23 @@ extension CodeArtifact {
     /// `resolver` classifies primitive/collection type names *per type* from its own language, so a
     /// polyglot artifact doesn't misclassify one language's collections under another's rules.
     public func inferringStructuralEdges(using resolver: LanguageConfigurationResolver) -> CodeArtifact {
-        inferringStructuralEdges(using: resolver, in: ArtifactIndex(types: types))
+        inferringStructuralEdges(
+            using: resolver, in: ArtifactIndex(types: types), on: ConcurrentShardExecutor.standard)
     }
 
     private func inferringStructuralEdges(
-        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex
+        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex, on executor: any ShardExecutor
     ) -> CodeArtifact {
         let modules = ModuleMap(artifact: self)
-        var edges: [Relationship] = []
-        for type in index.types {
+        let edges = executor.map(index.types) { type in
             let inference = StructuralEdgeInference(
                 configuration: resolver.configuration(for: type),
                 resolveId: { index.canonicalName(for: $0, writtenAt: $1, in: type, modules: modules) })
-            edges.append(contentsOf: inference.edges(for: type))
+            return inference.edges(for: type)
         }
 
         var copy = self
-        copy.relationships = relationships + edges
+        copy.relationships = relationships + edges.joined()
         return copy
     }
 
@@ -150,35 +152,16 @@ extension CodeArtifact {
     /// every file project-wide, so `AnalysisService.analyzeProject` calls it once after all specs are
     /// merged. Idempotent.
     public func resolvingCallSiteReceivers() -> CodeArtifact {
+        resolvingCallSiteReceivers(on: ConcurrentShardExecutor.standard)
+    }
+
+    func resolvingCallSiteReceivers(on executor: any ShardExecutor) -> CodeArtifact {
         let resolver = CallSiteReceiverResolver(index: ArtifactIndex(types: types))
-
-        func resolvingCallSites(of member: Member, owningTypeID: String?) -> [CallSite] {
-            member.callSites.map { site in
-                var copy = site
-                copy.receiver = resolver.resolved(site.receiver, in: member, owningTypeID: owningTypeID)
-                return copy
-            }
-        }
-        func resolvingMembers(_ members: [Member], owningTypeID: String?) -> [Member] {
-            members.map { member in
-                var copy = member
-                copy.callSites = resolvingCallSites(of: member, owningTypeID: owningTypeID)
-                return copy
-            }
-        }
-        func resolvingTypes(_ types: [TypeDeclaration]) -> [TypeDeclaration] {
-            types.map { type in
-                var copy = type
-                copy.members = resolvingMembers(type.members, owningTypeID: type.id)
-                copy.nestedTypes = resolvingTypes(type.nestedTypes)
-                return copy
-            }
-        }
-
         var copy = self
-        copy.types = resolvingTypes(types)
-        // Freestanding functions have no enclosing type, so `.ownProperty` never applies here.
-        copy.freestandingFunctions = resolvingMembers(freestandingFunctions, owningTypeID: nil)
+        copy.types = executor.map(types, resolver.resolvingReceivers)
+        copy.freestandingFunctions = executor.map(freestandingFunctions) {
+            resolver.resolvingReceivers(of: $0, owningTypeID: nil)
+        }
         return copy
     }
 

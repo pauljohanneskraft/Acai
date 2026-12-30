@@ -40,6 +40,9 @@ public struct AnalysisService: Sendable {
 
     public let mergeElementCounter: MergeElementCounter?
 
+    /// Runs the shards of every pass over the parsed files.
+    public let shardExecutor: any ShardExecutor
+
     public var registry: LanguageRegistry { LanguageRegistry(parsers: parsers) }
 
     /// Every registered language's build-output/dependency directories plus the universal VCS one —
@@ -60,7 +63,8 @@ public struct AnalysisService: Sendable {
         fileParsingConcurrencyLimit: Int? = nil,
         maximumSourceFileBytes: Int = AcaiConstants.standard.maximumSourceFileBytes,
         directoryEnumerationCounter: OperationCounter? = nil,
-        mergeElementCounter: MergeElementCounter? = nil
+        mergeElementCounter: MergeElementCounter? = nil,
+        shardExecutor: any ShardExecutor = ConcurrentShardExecutor.standard
     ) {
         self.parsers = parsers
         self.typeFlattenCounter = typeFlattenCounter
@@ -73,6 +77,7 @@ public struct AnalysisService: Sendable {
         self.maximumSourceFileBytes = maximumSourceFileBytes
         self.directoryEnumerationCounter = directoryEnumerationCounter
         self.mergeElementCounter = mergeElementCounter
+        self.shardExecutor = shardExecutor
     }
 
     // MARK: - Parser Registry
@@ -185,19 +190,21 @@ public struct AnalysisService: Sendable {
     func assemble(_ project: ParsedProject) -> CodeArtifact? {
         let modules = ModuleMap(roots: project.discoveredRoots.map(\.path), filePaths: [])
         let scoped = project.parts.map { part in
-            part.files.map { $0.artifact.scopingTypeIDs(modules: modules) }
+            shardExecutor.map(part.files) { $0.artifact.scopingTypeIDs(modules: modules) }
         }
         // Only a name one module declares non-privately in several files collides; every part is in.
         let collisions = CollidingTypeIDs(files: scoped.flatMap(\.self))
-        let partArtifacts = zip(project.parts, scoped).compactMap { part, files in
-            assemble(part, files: files.map(collisions.disambiguating), discoveredRoots: project.discoveredRoots)
-        }
+        let partArtifacts = shardExecutor.map(Array(zip(project.parts, scoped))) { part, files in
+            assemble(
+                part, files: shardExecutor.map(files, collisions.disambiguating),
+                discoveredRoots: project.discoveredRoots)
+        }.compactMap(\.self)
         guard let combined = CodeArtifact(merging: partArtifacts, countingInto: mergeElementCounter) else {
             return nil
         }
         // Runs on the final merged artifact; the rest of `enriched(using:)` runs
         // per-language-group before parts are merged, so it can't see cross-part call receivers.
-        var result = combined.resolvingCallSiteReceivers()
+        var result = combined.resolvingCallSiteReceivers(on: shardExecutor)
         result.metadata.discoveredRoots = project.discoveredRoots
         result.metadata.parseDiagnostics.append(contentsOf: project.diagnostics)
         return result
@@ -292,20 +299,19 @@ public struct AnalysisService: Sendable {
             order.insert(nominal, at: 0)
         }
 
-        var enrichedGroups: [CodeArtifact] = []
-        enrichedGroups.reserveCapacity(order.count)
-        for language in order {
+        let enrichedGroups = shardExecutor.map(order) { language -> CodeArtifact? in
             guard let files = parsed.byLanguage[language],
                   var group = CodeArtifact(merging: files, countingInto: mergeElementCounter)
-            else { continue }
+            else { return nil }
             let configuration = registry.configuration(for: language) ?? fallback
             // Enrichment names each file's module as id scoping did only when it knows the roots.
             group.metadata.discoveredRoots = discoveredRoots
             // Stamp each type with its language before enrichment so provenance survives into the
             // merged artifact for later per-type classification.
-            enrichedGroups.append(group.stampingSourceLanguage(language)
-                .enriched(using: LanguageConfigurationResolver(single: configuration), counting: typeFlattenCounter))
-        }
+            return group.stampingSourceLanguage(language).enriched(
+                using: LanguageConfigurationResolver(single: configuration), counting: typeFlattenCounter,
+                on: shardExecutor)
+        }.compactMap(\.self)
 
         guard var combined = CodeArtifact(merging: enrichedGroups, countingInto: mergeElementCounter) else {
             return nil

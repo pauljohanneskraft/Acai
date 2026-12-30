@@ -2,8 +2,24 @@
 struct CallSiteReceiverResolver {
     let index: ArtifactIndex
 
-    /// `owningTypeID` is the type declaring `caller`, `nil` for a freestanding function.
-    func resolved(_ receiver: CallReceiver, in caller: Member, owningTypeID: String?) -> CallReceiver {
+    func resolvingReceivers(of type: TypeDeclaration) -> TypeDeclaration {
+        var copy = type
+        copy.members = type.members.map { resolvingReceivers(of: $0, owningTypeID: type.id) }
+        copy.nestedTypes = type.nestedTypes.map(resolvingReceivers)
+        return copy
+    }
+
+    /// `owningTypeID` is the type declaring `member`, `nil` for a freestanding function.
+    func resolvingReceivers(of member: Member, owningTypeID: String?) -> Member {
+        var copy = member
+        for offset in copy.callSites.indices {
+            copy.callSites[offset].receiver = resolved(
+                member.callSites[offset].receiver, in: member, owningTypeID: owningTypeID)
+        }
+        return copy
+    }
+
+    private func resolved(_ receiver: CallReceiver, in caller: Member, owningTypeID: String?) -> CallReceiver {
         if case .unresolvedTypeName(let name) = receiver {
             // `name` may be a dotted path, while `.type` takes the simple name.
             return index.type(named: name).map { .type($0.name) } ?? receiver

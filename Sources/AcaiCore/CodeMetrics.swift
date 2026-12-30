@@ -130,13 +130,17 @@ extension CodeArtifact {
 
     /// `index` must describe this artifact's `types`.
     public func computeMetrics(modules: ModuleMap, index: ArtifactIndex) -> CodeMetrics {
+        computeMetrics(modules: modules, index: index, on: ConcurrentShardExecutor.standard)
+    }
+
+    func computeMetrics(modules: ModuleMap, index: ArtifactIndex, on executor: any ShardExecutor) -> CodeMetrics {
         let flat = index.types
         let identity = index.identity
         let spans = declarationSpans
         return CodeMetrics(
             counts: computeCounts(flat: flat, spans: spans),
             modules: computeModuleCoupling(flat: flat, identity: identity, spans: spans, modules: modules),
-            types: computeTypeMetrics(flat: flat, identity: identity, modules: modules)
+            types: computeTypeMetrics(flat: flat, identity: identity, modules: modules, on: executor)
         )
     }
 
@@ -184,13 +188,13 @@ extension CodeArtifact {
     }
 
     private func computeTypeMetrics(
-        flat: [TypeDeclaration], identity: TypeIdentityResolver, modules: ModuleMap
+        flat: [TypeDeclaration], identity: TypeIdentityResolver, modules: ModuleMap, on executor: any ShardExecutor
     ) -> [CodeMetrics.TypeMetric] {
         let shape = InheritanceShape(types: flat, relationships: relationships)
         let (fanIn, fanOut) = fanMetrics(flat: flat, identity: identity)
         // Measured over the original (un-flattened) tree since flattening clears `nestedTypes`.
         let nesting = nestingDepths(types)
-        return flat.map { type in
+        return executor.map(flat) { type in
             CodeMetrics.TypeMetric(
                 id: type.id,
                 name: type.qualifiedName,
