@@ -60,4 +60,15 @@ struct TypeIdentityModuleScopingTests {
         #expect(diagnostics.first?.message.contains("'Node'") == true)
         #expect(diagnostics.first?.location.filePath == "Sources/App/AppUser.swift")
     }
+
+    @Test func aParsedEdgeBindsToTheNamesakeInItsSourcesModule() {
+        var unresolved = moduleScopedNodeFixture()
+        unresolved.relationships = ["Lexer", "Canvas", "AppUser"].map {
+            Relationship(kind: .inheritance, source: $0, target: "Node")
+        }
+
+        let resolved = unresolved.resolvingRelationshipNames()
+
+        #expect(resolved.relationships.map(\.target) == ["Parser.Node", "Renderer.Node", "Node"])
+    }
 }
