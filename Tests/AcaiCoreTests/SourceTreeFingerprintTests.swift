@@ -87,10 +87,12 @@ struct SourceTreeFingerprintTests {
         defer { try? FileManager.default.removeItem(at: dir) }
         try write("hello", to: "vendored/Core/a.txt", in: dir)
         try write("library", to: "vendored/lib.txt", in: dir)
+        let spec = SourceSpec(
+            language: .init(rawValue: "fixture"), sourceDirs: [dir.appendingPathComponent(source)], root: dir)
         func fingerprint() -> CodeStateFingerprint {
             SourceTreeFingerprint(
                 directory: dir, excludingDirectories: ["vendored"],
-                sourceDirectories: [dir.appendingPathComponent(source)]
+                sourceSpecs: [spec]
             ).compute()
         }
         let before = fingerprint()
@@ -100,6 +102,32 @@ struct SourceTreeFingerprintTests {
 
         try write("goodbye!!!", to: "vendored/Core/a.txt", in: dir)
         #expect(fingerprint() != before)
+    }
+
+    @Test("Every part of the discovered layout counts, without a file changing")
+    func layoutChangesTheFingerprint() throws {
+        let dir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try write("hello", to: "A/a.txt", in: dir)
+        let folder = dir.appendingPathComponent("A")
+        let guess = ParseDiagnostic(
+            location: SourceLocation(filePath: "", line: 0, column: 0), kind: .incompleteDiscovery, message: "guessed")
+        let changes: [(inout SourceSpec) -> Void] = [
+            { _ in },
+            { $0.language = .init(rawValue: "other") },
+            { $0.detector = "Other" },
+            { $0.root = folder },
+            { $0.sourceDirs = [folder] },
+            { $0.excludedPaths = [folder] },
+            { $0.diagnostics = [guess] }
+        ]
+        let fingerprints = changes.map { change in
+            var spec = SourceSpec(language: .init(rawValue: "fixture"), sourceDirs: [dir], root: dir)
+            change(&spec)
+            return SourceTreeFingerprint(directory: dir, excludingDirectories: [], sourceSpecs: [spec]).compute()
+        }
+
+        #expect(Set(fingerprints).count == changes.count)
     }
 
     @Test("A gitignored file doesn't affect the fingerprint, an included sibling does", arguments: ["", "nested/"])

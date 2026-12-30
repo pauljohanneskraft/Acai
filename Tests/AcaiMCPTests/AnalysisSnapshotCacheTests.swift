@@ -156,6 +156,30 @@ struct AnalysisSnapshotCacheTests {
         }
     }
 
+    @Test func aGitignoredXcodeProjectThatAddsSourcesIsNoticed() async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            func write(_ contents: String, to path: String) throws {
+                let file = dir.appendingPathComponent(path)
+                try FileManager.default.createDirectory(
+                    at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try contents.write(to: file, atomically: true, encoding: .utf8)
+            }
+            let manifest = """
+                import PackageDescription
+                let package = Package(name: "P", targets: [.target(name: "Core")])
+                """
+            try write(manifest, to: "Package.swift")
+            try write("class Core {}", to: "Sources/Core/Core.swift")
+            try write("class Screen {}", to: "App/Screen.swift")
+            try write("*.xcodeproj\n", to: ".gitignore")
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            #expect(try await cache.artifact(path: dir.path).types.map(\.name) == ["Core"])
+
+            try write("generated", to: "App/App.xcodeproj/project.pbxproj")
+            #expect(try await cache.artifact(path: dir.path).types.contains { $0.name == "Screen" })
+        }
+    }
+
     private func rejection(of path: String, languages: [String] = []) async -> String {
         let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
         let error = await #expect(throws: MCPError.self) {

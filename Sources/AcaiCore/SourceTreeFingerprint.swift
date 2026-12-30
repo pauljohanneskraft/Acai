@@ -6,16 +6,16 @@ import Foundation
 /// content swap alone, which preserve mtime and count. ``directory`` may itself be a single file (a
 /// stored `.json` baseline), fingerprinted as one entry.
 ///
-/// Skips `excludedDirectories`, except for `sourceDirectories`, and whatever `.gitignore` leaves out.
+/// Skips `excludedDirectories`, except for the specs' source directories, and whatever `.gitignore` leaves out.
 public struct SourceTreeFingerprint: Sendable {
     public let directory: URL
     public let excludedDirectories: Set<String>
-    public let sourceDirectories: [URL]
+    public let sourceSpecs: [SourceSpec]
 
-    public init(directory: URL, excludingDirectories excludedDirectories: Set<String>, sourceDirectories: [URL] = []) {
+    public init(directory: URL, excludingDirectories excludedDirectories: Set<String>, sourceSpecs: [SourceSpec] = []) {
         self.directory = directory
         self.excludedDirectories = excludedDirectories
-        self.sourceDirectories = sourceDirectories
+        self.sourceSpecs = sourceSpecs
     }
 
     public func compute() -> CodeStateFingerprint {
@@ -31,11 +31,11 @@ public struct SourceTreeFingerprint: Sendable {
         var tree = TreeListing(root: directory, excludedDirectories: excludedDirectories, reads: reads)
         tree.add(directory)
         let gitignore = GitignoreFilter(root: directory, readingRulesIn: tree.ignoringDirectories)
-        for source in sourceDirectories.sorted(by: { $0.path < $1.path }) { tree.add(source) }
+        for source in sourceSpecs.flatMap(\.sourceDirs).sorted(by: { $0.path < $1.path }) { tree.add(source) }
 
         var latest = Date.distantPast
         var count = 0
-        var digest: UInt64 = 0
+        var digest = sourceSpecs.reduce(into: UInt64(0)) { $0 &+= $1.layout(relativeTo: directory).stableHash }
         for (relativePath, location) in tree.files where gitignore.includes(relativePath) {
             guard let file = FileFingerprint(of: location, relativePath: relativePath, keys: keys)
             else { continue }
@@ -97,10 +97,25 @@ private struct FileFingerprint {
         self.size = values.fileSize ?? 0
     }
 
-    /// FNV-1a hash, seed-free so it's deterministic across the process's lifetime.
     var stableHash: UInt64 {
+        "\(relativePath)|\(modified.timeIntervalSinceReferenceDate.bitPattern)|\(size)".stableHash
+    }
+}
+
+extension SourceSpec {
+    /// Counted beside the files, because a gitignored manifest still decides what is analyzed.
+    fileprivate func layout(relativeTo base: URL) -> String {
+        let excluded = excludedPaths.map { $0.relativePath(from: base) }
+        return "\(language.rawValue)|\(detector)|\(root.relativePath(from: base))|"
+            + "\(sourceDirPaths(relativeTo: base))|\(excluded)|\(diagnostics.map(\.message))"
+    }
+}
+
+extension String {
+    /// FNV-1a hash, seed-free so it's deterministic across the process's lifetime.
+    fileprivate var stableHash: UInt64 {
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-        for byte in "\(relativePath)|\(modified.timeIntervalSinceReferenceDate.bitPattern)|\(size)".utf8 {
+        for byte in utf8 {
             hash = (hash ^ UInt64(byte)) &* 0x0000_0100_0000_01b3
         }
         return hash
