@@ -12,16 +12,24 @@ public struct ConcurrentShardExecutor: ShardExecutor {
         maximumWorkers: ProcessInfo.processInfo.activeProcessorCount)
 
     private let maximumWorkers: Int
+    private let startHelper: @Sendable (@escaping @Sendable () -> Void) -> Void
 
-    public init(maximumWorkers: Int) {
+    /// `startHelper` runs its argument on another thread. A helper that starts late only costs speed.
+    public init(
+        maximumWorkers: Int,
+        startHelper: @escaping @Sendable (@escaping @Sendable () -> Void) -> Void = {
+            DispatchQueue.global().async(execute: $0)
+        }
+    ) {
         self.maximumWorkers = maximumWorkers
+        self.startHelper = startHelper
     }
 
     /// `concurrentPerform` would run a nested call's shards one after another.
     public func run(shards count: Int, _ work: @escaping @Sendable (Int) -> Void) {
         let queue = ShardQueue(count: count, work: work)
         for _ in 1..<max(1, min(maximumWorkers, count)) {
-            DispatchQueue.global().async { queue.drain() }
+            startHelper { queue.drain() }
         }
         queue.drain()
         queue.waitUntilFinished()

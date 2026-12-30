@@ -28,7 +28,9 @@ private struct ShardFixtureParser: CodeParser {
 
 @Suite("Sharded passes", .timeLimit(.minutes(1)))
 struct ShardedPassTests {
-    private let executor = RendezvousShardExecutor(ConcurrentShardExecutor(maximumWorkers: 4))
+    /// Helpers get threads of their own, because other tests can occupy every thread of the global queue.
+    private let executor = RendezvousShardExecutor(
+        ConcurrentShardExecutor(maximumWorkers: 4, startHelper: { Thread.detachNewThread($0) }))
 
     @Test func everyPassOverTheParsedFilesRunsItsShardsConcurrently() async throws {
         let root = FileManager.default.temporaryDirectory
