@@ -43,30 +43,10 @@ public struct GeneratedDiagram: Identifiable, Codable, Hashable, Sendable {
     public var createdDate: Date = Date()
     public var lastModified: Date = Date()
 
-    public init(
-        id: UUID = UUID(), name: String, isNameUserDefined: Bool = false, content: Content, codebaseID: UUID,
-        comparisonGitRef: String? = nil, comparisonBaseRef: String? = nil,
-        packageDiagramFilter: AcaiQuality.Selector? = nil, callGraphFilter: AcaiQuality.Selector? = nil,
-        nodePositions: [String: NodePosition] = [:], nodeSizes: [String: NodeSize] = [:], canvasScale: Double = 1.0,
-        canvasOffsetX: Double = 0, canvasOffsetY: Double = 0, createdDate: Date = Date(),
-        lastModified: Date = Date()
-    ) {
-        self.id = id
+    public init(name: String, content: Content, codebaseID: UUID) {
         self.name = name
-        self.isNameUserDefined = isNameUserDefined
         self.content = content
         self.codebaseID = codebaseID
-        self.comparisonGitRef = comparisonGitRef
-        self.comparisonBaseRef = comparisonBaseRef
-        self.packageDiagramFilter = packageDiagramFilter
-        self.callGraphFilter = callGraphFilter
-        self.nodePositions = nodePositions
-        self.nodeSizes = nodeSizes
-        self.canvasScale = canvasScale
-        self.canvasOffsetX = canvasOffsetX
-        self.canvasOffsetY = canvasOffsetY
-        self.createdDate = createdDate
-        self.lastModified = lastModified
     }
 }
 

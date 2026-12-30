@@ -10,10 +10,8 @@ extension FreeformDiagram {
         public var nodes: [Node]
         public var edges: [Edge]
 
-        public init(id: UUID = UUID(), name: String, createdDate: Date = Date(), nodes: [Node], edges: [Edge]) {
-            self.id = id
+        public init(name: String, nodes: [Node], edges: [Edge]) {
             self.name = name
-            self.createdDate = createdDate
             self.nodes = nodes
             self.edges = edges
         }

@@ -7,10 +7,7 @@ public struct FilterPreset: Codable, Hashable, Sendable, Identifiable {
     public var selector: AcaiQuality.Selector?
     public var fileFilter: FileFilter?
 
-    public init(
-        id: UUID = UUID(), name: String, selector: AcaiQuality.Selector? = nil, fileFilter: FileFilter? = nil
-    ) {
-        self.id = id
+    public init(name: String, selector: AcaiQuality.Selector? = nil, fileFilter: FileFilter? = nil) {
         self.name = name
         self.selector = selector
         self.fileFilter = fileFilter
