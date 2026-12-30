@@ -67,13 +67,19 @@ struct ArtifactSource: ParsableArguments {
         let description = "Stored analysis '\(value)'"
 
         if exists, !isDirectory.boolValue {
-            return try decodedArtifact(at: directURL, namedOnCommandLine: value, describedAs: description)
+            return try ArtifactFile(url: directURL, argument: value, description: description).decoded()
         }
 
         let store = FragmentStore.standard
         switch store.lookup(value, inDirectory: exists ? directURL : nil) {
         case .found(let analysis):
-            if let artifact = await AnalysisService.standard.artifact(from: analysis, in: store) { return artifact }
+            do {
+                if let artifact = try await AnalysisService.standard.artifact(from: analysis, in: store) {
+                    return artifact
+                }
+            } catch let error as UnregisteredLanguageError {
+                throw error.commandLineError(describing: description)
+            }
         case .unreadable(let schemaVersion?):
             try StoredSchemaVersion(schemaVersion: schemaVersion).validate(describedAs: description)
         case .unreadable(nil):
@@ -98,10 +104,14 @@ struct ArtifactSource: ParsableArguments {
             + "Re-run `acai store` to regenerate it."
         )
     }
+}
 
-    private static func decodedArtifact(
-        at url: URL, namedOnCommandLine value: String, describedAs description: String
-    ) throws -> CodeArtifact {
+private struct ArtifactFile {
+    let url: URL
+    let argument: String
+    let description: String
+
+    func decoded() throws -> CodeArtifact {
         let data = try Data(contentsOf: url)
         let header = try? JSONDecoder().decode(StoredSchemaVersion.self, from: data)
         try header?.validate(describedAs: description)
@@ -110,13 +120,13 @@ struct ArtifactSource: ParsableArguments {
             try AnalysisService.standard.registry.validateLanguages(of: artifact)
             return artifact
         } catch let error as UnregisteredLanguageError {
-            throw ValidationError("\(description) can't be used. \(error.localizedDescription)")
+            throw error.commandLineError(describing: description)
         } catch is DecodingError {
             if let header, header.schemaVersion != CodeArtifact.currentSchemaVersion {
                 throw header.mismatch(describedAs: description)
             }
             throw ValidationError(
-                "'\(value)' is not an Açaí analysis. Pass a .json file written by "
+                "'\(argument)' is not an Açaí analysis. Pass a .json file written by "
                 + "`acai analyze --output <file>.json`, or the name of a stored analysis."
             )
         }

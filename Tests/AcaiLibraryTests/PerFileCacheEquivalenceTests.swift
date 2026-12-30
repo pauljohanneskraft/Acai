@@ -99,7 +99,7 @@ struct PerFileCacheEquivalenceTests {
             Issue.record("the analysis was stored")
             return
         }
-        let assembled = try #require(await AnalysisService.standard.artifact(from: stored, in: store))
+        let assembled = try #require(try await AnalysisService.standard.artifact(from: stored, in: store))
         #expect(try canonicalJSON(assembled) == canonicalJSON(cold))
         #expect(assembled.metadata.parseDiagnostics.contains { $0.kind == .lossyDecoding })
     }

@@ -59,8 +59,7 @@ extension CodeArtifact {
     /// styled/enriched/filtered per-language rather than by one dominant config. Falls back to the
     /// artifact's top-level config for an unstamped type.
     ///
-    /// - Precondition: The artifact's language is built in. Check a decoded artifact with the
-    ///   registry's `validateLanguages(of:)` first.
+    /// - Precondition: The artifact's language is built in; `validateLanguages(of:)` checks a decoded one.
     public var standardLanguageResolver: LanguageConfigurationResolver {
         let registry = AnalysisService.standard.registry
         guard let configuration = registry.configuration(for: metadata.sourceLanguage) else {
