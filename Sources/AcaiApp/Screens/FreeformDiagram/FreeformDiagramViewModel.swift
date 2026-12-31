@@ -1,6 +1,7 @@
 import Combine
 import SwiftUI
 import AcaiCore
+import AcaiDiagram
 import AcaiRender
 #if os(macOS)
 import AppKit
