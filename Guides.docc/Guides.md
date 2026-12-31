@@ -98,8 +98,9 @@ just its API.
 Internal building blocks. You would not normally depend on these directly, but they are documented
 so nothing in the package is a blank spot.
 
-- **[AcaiAppModel](/documentation/acaiappmodel/)** — the app's UI-free models: the state and rules
-  its screens render, with no SwiftUI or git dependency, so they build and are tested on Linux too.
+- **[AcaiAppModel](/documentation/acaiappmodel/)** — the app's UI-free models: the
+  persisted projects, codebases and diagrams, and the state and rules its screens render, with no
+  SwiftUI or git dependency, so they build and are tested on Linux too.
 - **[AcaiGit](/documentation/acaigit/)** — a libgit2 wrapper (clone, fetch, checkout, worktrees, diff,
   churn) behind the app's repository cloning and revision comparison, and behind the churn half of
   `acai hotspots` / `acai_hotspots`. Built only on Apple platforms, and not a package product.

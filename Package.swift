@@ -139,6 +139,24 @@ optionalTargets.append(
 )
 #endif
 
+// MARK: The app's UI-free models — persisted shapes, state and rules the app's views render, with no
+// SwiftUI, AppKit, UIKit or AcaiGit dependency, so they build and are tested on Linux too.
+let appModelDependencies: [Target.Dependency] = ["AcaiCore", "AcaiDiagram", "AcaiDiff", "AcaiQuality"]
+// Two declarations because `resources:` take no platform condition, and only Apple platforms read the catalog.
+#if os(macOS) || os(iOS)
+optionalTargets.append(
+    .target(
+        name: "AcaiAppModel",
+        dependencies: appModelDependencies,
+        resources: [.process("Resources/Localizable.xcstrings")]
+    )
+)
+#else
+optionalTargets.append(
+    .target(name: "AcaiAppModel", dependencies: appModelDependencies, exclude: ["Resources"])
+)
+#endif
+
 // Hoisted out of the `Package(...)` literal below: concatenating there leaves that one expression
 // too large for the manifest to type-check in reasonable time.
 let mcpTestDependencies: [Target.Dependency] =
@@ -367,13 +385,6 @@ let package = Package(
             ] + mcpOptionalDependencies
         ),
 
-        // MARK: The app's UI-free models — state and rules the app's views render, with no SwiftUI,
-        // AppKit, UIKit or AcaiGit dependency, so they build and are tested on Linux too.
-        .target(
-            name: "AcaiAppModel",
-            dependencies: ["AcaiCore", "AcaiDiagram", "AcaiDiff", "AcaiQuality"]
-        ),
-
         // MARK: Tests
         // Async waiting primitives and filesystem/git fixtures shared by the test targets. No
         // swift-testing/XCTest dependency, so it stays usable from both.
@@ -437,7 +448,7 @@ let package = Package(
         .testTarget(
             name: "AcaiAppModelTests",
             dependencies: [
-                "AcaiAppModel", "AcaiCore", "AcaiDiagram", "AcaiTestSupport",
+                "AcaiAppModel", "AcaiCore", "AcaiDiagram", "AcaiQuality", "AcaiTestSupport",
                 .product(name: "Yams", package: "Yams"),
             ]
         ),

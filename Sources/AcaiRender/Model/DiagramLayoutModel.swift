@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import AcaiCore
+import AcaiDiagram
 import AcaiQuality
 
 /// Pure, view-independent core of a generated class diagram: turns a `CodeArtifact` into laid-out

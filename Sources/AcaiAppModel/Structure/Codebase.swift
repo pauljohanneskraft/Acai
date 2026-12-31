@@ -1,39 +1,56 @@
 import Foundation
 import AcaiCore
 
-struct Codebase: Identifiable, Codable, Hashable {
-    var id: UUID = UUID()
-    var name: String
-    var directoryPath: String
+public struct Codebase: Identifiable, Codable, Hashable, Sendable {
+    public var id: UUID = UUID()
+    public var name: String
+    public var directoryPath: String
     /// What re-establishes access to `directoryPath` after relaunch under the sandbox. `nil` for an
     /// app-managed directory (see `managedCheckout`) and for codebases added before this field
     /// existed — those fall back to the plain path, which the sandbox may refuse.
-    var securityScopedBookmark: SecurityScopedBookmark?
+    public var securityScopedBookmark: SecurityScopedBookmark?
     /// Set when the app cloned this codebase's folder itself. `directoryPath` is then an
     /// app-managed worktree, `securityScopedBookmark` stays `nil`, and `repository` names the remote.
-    var managedCheckout: ManagedCheckout?
-    var hasArtifact: Bool = false
-    var lastIndexed: Date?
+    public var managedCheckout: ManagedCheckout?
+    public var hasArtifact: Bool = false
+    public var lastIndexed: Date?
     /// `nil` for a codebase indexed before this field existed, or one whose fingerprint couldn't be
     /// computed.
-    var indexedFingerprint: CodeStateFingerprint?
-    var hasParseErrors: Bool = false
-    var parseDiagnosticCount: Int = 0
-    var qualityCheck: QualityCheckConfiguration?
+    public var indexedFingerprint: CodeStateFingerprint?
+    public var hasParseErrors: Bool = false
+    public var parseDiagnosticCount: Int = 0
+    public var qualityCheck: QualityCheckConfiguration?
     /// Applied at indexing time; `nil` means unfiltered.
-    var fileFilter: FileFilter?
+    public var fileFilter: FileFilter?
     /// The remote this codebase's content comes from: the one the app cloned for a
     /// `managedCheckout`, or the `origin` a picked local folder turned out to track.
-    var repository: CodebaseRepositoryReference?
+    public var repository: CodebaseRepositoryReference?
     /// `nil` until a first index offers the route, so codebases indexed before it existed are never offered one.
-    var guidedRoute: GuidedRouteOffer?
+    public var guidedRoute: GuidedRouteOffer?
     /// A revision a local folder is analysed at, read from its repository's history without touching
     /// the checkout. `nil` means the working tree. Never set for a `managedCheckout`, whose revision
     /// is `repository.ref`.
-    var analysedRevision: String?
+    public var analysedRevision: String?
+
+    public init(
+        id: UUID = UUID(), name: String, directoryPath: String,
+        securityScopedBookmark: SecurityScopedBookmark? = nil, managedCheckout: ManagedCheckout? = nil,
+        hasArtifact: Bool = false, lastIndexed: Date? = nil, repository: CodebaseRepositoryReference? = nil,
+        analysedRevision: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.directoryPath = directoryPath
+        self.securityScopedBookmark = securityScopedBookmark
+        self.managedCheckout = managedCheckout
+        self.hasArtifact = hasArtifact
+        self.lastIndexed = lastIndexed
+        self.repository = repository
+        self.analysedRevision = analysedRevision
+    }
 
     /// The revision the analysis reflects when it isn't the working tree.
-    var pinnedRevision: String? {
+    public var pinnedRevision: String? {
         managedCheckout == nil ? analysedRevision : nil
     }
 }
@@ -45,7 +62,7 @@ extension Codebase {
         case guidedRoute, analysedRevision
     }
 
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try container.decode(String.self, forKey: .name)
@@ -66,7 +83,7 @@ extension Codebase {
     }
 }
 
-enum GuidedRouteOffer: String, Codable, Hashable {
+public enum GuidedRouteOffer: String, Codable, Hashable, Sendable {
     case offered
     case dismissed
 }

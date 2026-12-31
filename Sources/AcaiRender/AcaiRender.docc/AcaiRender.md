@@ -26,8 +26,8 @@ because it runs the same layout and the same views.
 - **Snapshot views** — ``DiagramSnapshotView``, ``SequenceDiagramSnapshotView``,
   ``PackageDiagramSnapshotView``, and ``CallGraphSnapshotView`` draw a fully-laid-out diagram into
   a static SwiftUI view that `ImageRenderer` can rasterise.
-- **Styling** — ``ClassDiagramConfiguration`` and ``DiagramPalette`` control grouping, theme, and
-  colours.
+- **Styling** — [ClassDiagramConfiguration](/documentation/acaidiagram/classdiagramconfiguration) and
+  ``DiagramPalette`` control grouping, theme, and colours.
 - **The Codebase Atlas** — ``AtlasDocument`` bundles one codebase's diagrams, statistics and
   findings into a multi-page PDF. The caller supplies the rendered diagram pages, so the app
   exports the user's saved diagrams and canvas positions while ``AtlasDiagramSet`` renders the
@@ -71,5 +71,4 @@ because it runs the same layout and the same views.
 - ``SequenceDiagramSnapshotView``
 - ``PackageDiagramSnapshotView``
 - ``CallGraphSnapshotView``
-- ``ClassDiagramConfiguration``
 - ``DiagramPalette``

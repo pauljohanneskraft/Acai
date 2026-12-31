@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import AcaiDiagram
-@testable import AcaiApp
+import AcaiAppModel
 
 /// Coverage for configuration-derived auto-naming. A generated diagram's name follows its
 /// configuration (via `autoName`) until the user renames it (`isNameUserDefined`).
