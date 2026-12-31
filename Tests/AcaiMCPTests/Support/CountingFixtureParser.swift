@@ -6,18 +6,12 @@ final class CountingFixtureParser: CodeParser, @unchecked Sendable {
     let fileExtensions: [String]
     var configuration: LanguageConfiguration { LanguageConfiguration() }
 
-    /// Runs before each parse, so a test can hold an analysis open.
-    private let beforeParsing: @Sendable () -> Void
     private let lock = NSLock()
     private var count = 0
 
-    init(
-        _ language: CodeArtifact.SourceLanguage = .init(rawValue: "fixture"), fileExtension: String = "fx",
-        beforeParsing: @escaping @Sendable () -> Void = {}
-    ) {
+    init(_ language: CodeArtifact.SourceLanguage = .init(rawValue: "fixture"), fileExtension: String = "fx") {
         self.language = language
         self.fileExtensions = [fileExtension]
-        self.beforeParsing = beforeParsing
     }
 
     var parsedCount: Int {
@@ -27,7 +21,6 @@ final class CountingFixtureParser: CodeParser, @unchecked Sendable {
     }
 
     func parse(source: String, fileName: String) -> CodeArtifact {
-        beforeParsing()
         lock.lock()
         count += 1
         lock.unlock()

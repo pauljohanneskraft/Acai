@@ -30,7 +30,7 @@ actor AnalysisSnapshotCache {
         var callerCount = 0
     }
 
-    private let service: AnalysisService
+    private let service: any ProjectAnalyzer
     private let store: FragmentStore
     private let fileSystem: any SnapshotFileSystem
     private let languageResolver = SourceLanguageResolver()
@@ -45,7 +45,7 @@ actor AnalysisSnapshotCache {
     var waitingCallerCount: Int { runs.values.reduce(0) { $0 + $1.callerCount } }
 
     init(
-        service: AnalysisService = .standard, store: FragmentStore = .standard,
+        service: any ProjectAnalyzer = AnalysisService.standard, store: FragmentStore = .standard,
         fileSystem: any SnapshotFileSystem = LocalSnapshotFileSystem(), capacity: Int = 8
     ) {
         self.service = service

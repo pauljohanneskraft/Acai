@@ -20,12 +20,11 @@ struct SnapshotCacheReuseTests {
     }
 
     private func cache(
-        parser: CountingFixtureParser = CountingFixtureParser(),
+        analyzer: any ProjectAnalyzer = AnalysisService(parsers: [CountingFixtureParser()]),
         fileSystem: any SnapshotFileSystem = FakeSnapshotFileSystem(), capacity: Int = 8
     ) -> AnalysisSnapshotCache {
         AnalysisSnapshotCache(
-            service: AnalysisService(parsers: [parser]), store: MCPTestSupport.freshStore(),
-            fileSystem: fileSystem, capacity: capacity)
+            service: analyzer, store: MCPTestSupport.freshStore(), fileSystem: fileSystem, capacity: capacity)
     }
 
     private func waitForCallers(_ count: Int, of cache: AnalysisSnapshotCache) async throws {
@@ -40,14 +39,13 @@ struct SnapshotCacheReuseTests {
 
     @Test func concurrentCallsShareOneAnalysis() async throws {
         try await withProject { project in
-            let hold = DispatchSemaphore(value: 0)
-            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
             async let first = cache.artifact(path: project.path)
             async let second = cache.artifact(path: project.path)
-            defer { for _ in 0..<4 { hold.signal() } }
             try await waitForCallers(2, of: cache)
             #expect(await cache.analysisCount == 1)
-            for _ in 0..<2 { hold.signal() }
+            await analyzer.gate.open()
             #expect(try await first == second)
             #expect(await cache.snapshotCount == 1)
         }
@@ -55,45 +53,42 @@ struct SnapshotCacheReuseTests {
 
     @Test func aCallAfterAnEditDoesNotJoinTheRunFromBeforeIt() async throws {
         try await withProject { project in
-            let hold = DispatchSemaphore(value: 0)
-            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
             async let before = cache.artifact(path: project.path)
-            defer { for _ in 0..<8 { hold.signal() } }
             try await waitForCallers(1, of: cache)
             try write("B", in: project)
             async let after = cache.artifact(path: project.path)
             try await waitForCallers(2, of: cache)
-            for _ in 0..<4 { hold.signal() }
-            _ = try await before
-            #expect(try await after.types.count == 2)
+            #expect(await cache.analysisCount == 2)
+            await analyzer.gate.open()
+            _ = try await (before, after)
         }
     }
 
     @Test func aRefreshDoesNotJoinAnOrdinaryRun() async throws {
         try await withProject { project in
-            let hold = DispatchSemaphore(value: 0)
-            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
             async let ordinary = cache.artifact(path: project.path)
             async let refreshed = cache.artifact(path: project.path, refresh: true)
-            defer { for _ in 0..<4 { hold.signal() } }
             try await waitForCallers(2, of: cache)
             #expect(await cache.analysisCount == 2)
-            for _ in 0..<2 { hold.signal() }
+            await analyzer.gate.open()
             _ = try await (ordinary, refreshed)
         }
     }
 
     @Test func aCancelledCallLeavesTheAnalysisToTheOthers() async throws {
         try await withProject { project in
-            let hold = DispatchSemaphore(value: 0)
-            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
             let cancelled = Task { try await cache.artifact(path: project.path) }
             let other = Task { try await cache.artifact(path: project.path) }
-            defer { for _ in 0..<4 { hold.signal() } }
             try await waitForCallers(2, of: cache)
             cancelled.cancel()
             try await waitForCallers(1, of: cache)
-            hold.signal()
+            await analyzer.gate.open()
             #expect(try await other.value.types.count == 1)
             #expect(await cache.analysisCount == 1)
         }
@@ -101,14 +96,13 @@ struct SnapshotCacheReuseTests {
 
     @Test func cancellingTheOnlyCallStopsTheAnalysis() async throws {
         try await withProject { project in
-            let hold = DispatchSemaphore(value: 0)
-            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
             let only = Task { try await cache.artifact(path: project.path) }
-            defer { for _ in 0..<4 { hold.signal() } }
             try await waitForCallers(1, of: cache)
             only.cancel()
             try await waitForCallers(0, of: cache)
-            hold.signal()
+            await analyzer.gate.open()
             await #expect(throws: CancellationError.self) { try await only.value }
             #expect(await cache.snapshotCount == 0)
         }
