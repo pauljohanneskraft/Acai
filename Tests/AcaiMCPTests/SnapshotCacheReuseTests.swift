@@ -162,6 +162,32 @@ struct SnapshotCacheReuseTests {
         }
     }
 
+    @Test func aWatchedTreeAnswersEachFilterWithItsOwnAnalysis() async throws {
+        try await withProject { project in
+            try "B".write(to: project.appendingPathComponent("B.swift"), atomically: true, encoding: .utf8)
+            let swift = CodeArtifact.SourceLanguage(rawValue: "swift")
+            let cache = cache(analyzer: AnalysisService(
+                parsers: [CountingFixtureParser(), CountingFixtureParser(swift, fileExtension: "swift")]))
+            #expect(try await cache.artifact(path: project.path).types.count == 2)
+            let filtered = try await cache.artifact(path: project.path, languageNames: ["swift"])
+            #expect(filtered.types.count == 1)
+            #expect(await cache.analysisCount == 2)
+        }
+    }
+
+    @Test func aStoredArtifactIsReadOnEveryCallInsteadOfWatched() async throws {
+        try await withProject { project in
+            let fileSystem = FakeSnapshotFileSystem()
+            let cache = cache(fileSystem: fileSystem)
+            let baseline = project.appendingPathComponent("baseline.json")
+            let artifact = CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "fixture")))
+            try JSONEncoder().encode(artifact).write(to: baseline)
+            for _ in 0..<2 { #expect(try await cache.artifact(path: baseline.path) == artifact) }
+            #expect(fileSystem.watches.value.isEmpty)
+            #expect(fileSystem.fingerprintCount.value == 2)
+        }
+    }
+
     @Test(arguments: ["", "/."])
     func aRefreshOfAWatchedUnchangedTreeAnalyzesAgain(suffix: String) async throws {
         try await withProject { project in
