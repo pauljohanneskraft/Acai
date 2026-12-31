@@ -26,11 +26,14 @@ struct SelfAnalysisTests {
         }
     }
 
-    /// The `Sources` folder alone, so that no manifest leaves the macOS-only modules out on Linux.
+    /// Reads `Sources` without the manifest, which leaves the macOS-only modules out on Linux.
     @Test("No module cycle joins the app and its git library, which shares only a type's name with it")
     func theGitLibraryDependsOnNoAcaiModule() async throws {
         let artifact = try await AnalysisService.standard.analyzeProject(
-            at: packageRoot.appendingPathComponent("Sources"), allowedLanguages: [.swift])
+            at: packageRoot.appendingPathComponent("Sources"), allowedLanguages: [.swift]
+        ) { path in
+            ["AcaiGit/", "AcaiApp/GitHub/", "AcaiApp/Remote/"].contains { path.hasPrefix($0) }
+        }
         let git = try #require(artifact.computeMetrics().modules.first { $0.name == "AcaiGit" })
         #expect(git.afferentCoupling > 0)
         #expect(git.efferentCoupling == 0)
