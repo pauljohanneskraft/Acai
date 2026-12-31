@@ -1,0 +1,246 @@
+import AcaiCore
+import AcaiTestSupport
+import Foundation
+import Testing
+@testable import AcaiMCP
+
+@Suite("Snapshot Cache Reuse", .timeLimit(.minutes(1)))
+struct SnapshotCacheReuseTests {
+
+    private func withProject(_ body: (URL) async throws -> Void) async throws {
+        try await MCPTestSupport.withTempDirectory { directory in
+            let project = LocalSnapshotFileSystem().resolvedURL(for: directory.path)
+            try write("A", in: project)
+            try await body(project)
+        }
+    }
+
+    private func write(_ name: String, in directory: URL) throws {
+        try name.write(to: directory.appendingPathComponent("\(name).fx"), atomically: true, encoding: .utf8)
+    }
+
+    private func cache(
+        parser: CountingFixtureParser = CountingFixtureParser(),
+        fileSystem: any SnapshotFileSystem = FakeSnapshotFileSystem(), capacity: Int = 8
+    ) -> AnalysisSnapshotCache {
+        AnalysisSnapshotCache(
+            service: AnalysisService(parsers: [parser]), store: MCPTestSupport.freshStore(),
+            fileSystem: fileSystem, capacity: capacity)
+    }
+
+    private func waitForCallers(_ count: Int, of cache: AnalysisSnapshotCache) async throws {
+        let deadline = ContinuousClock.now + .seconds(20)
+        while await cache.waitingCallerCount != count {
+            try #require(ContinuousClock.now < deadline, "never had \(count) waiting callers")
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    // MARK: - Shared runs
+
+    @Test func concurrentCallsShareOneAnalysis() async throws {
+        try await withProject { project in
+            let hold = DispatchSemaphore(value: 0)
+            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            async let first = cache.artifact(path: project.path)
+            async let second = cache.artifact(path: project.path)
+            defer { for _ in 0..<4 { hold.signal() } }
+            try await waitForCallers(2, of: cache)
+            #expect(await cache.analysisCount == 1)
+            for _ in 0..<2 { hold.signal() }
+            #expect(try await first == second)
+            #expect(await cache.snapshotCount == 1)
+        }
+    }
+
+    @Test func aCallAfterAnEditDoesNotJoinTheRunFromBeforeIt() async throws {
+        try await withProject { project in
+            let hold = DispatchSemaphore(value: 0)
+            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            async let before = cache.artifact(path: project.path)
+            defer { for _ in 0..<8 { hold.signal() } }
+            try await waitForCallers(1, of: cache)
+            try write("B", in: project)
+            async let after = cache.artifact(path: project.path)
+            try await waitForCallers(2, of: cache)
+            for _ in 0..<4 { hold.signal() }
+            _ = try await before
+            #expect(try await after.types.count == 2)
+        }
+    }
+
+    @Test func aRefreshDoesNotJoinAnOrdinaryRun() async throws {
+        try await withProject { project in
+            let hold = DispatchSemaphore(value: 0)
+            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            async let ordinary = cache.artifact(path: project.path)
+            async let refreshed = cache.artifact(path: project.path, refresh: true)
+            defer { for _ in 0..<4 { hold.signal() } }
+            try await waitForCallers(2, of: cache)
+            #expect(await cache.analysisCount == 2)
+            for _ in 0..<2 { hold.signal() }
+            _ = try await (ordinary, refreshed)
+        }
+    }
+
+    @Test func aCancelledCallLeavesTheAnalysisToTheOthers() async throws {
+        try await withProject { project in
+            let hold = DispatchSemaphore(value: 0)
+            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            let cancelled = Task { try await cache.artifact(path: project.path) }
+            let other = Task { try await cache.artifact(path: project.path) }
+            defer { for _ in 0..<4 { hold.signal() } }
+            try await waitForCallers(2, of: cache)
+            cancelled.cancel()
+            try await waitForCallers(1, of: cache)
+            hold.signal()
+            #expect(try await other.value.types.count == 1)
+            #expect(await cache.analysisCount == 1)
+        }
+    }
+
+    @Test func cancellingTheOnlyCallStopsTheAnalysis() async throws {
+        try await withProject { project in
+            let hold = DispatchSemaphore(value: 0)
+            let cache = cache(parser: CountingFixtureParser(beforeParsing: { hold.wait() }))
+            let only = Task { try await cache.artifact(path: project.path) }
+            defer { for _ in 0..<4 { hold.signal() } }
+            try await waitForCallers(1, of: cache)
+            only.cancel()
+            try await waitForCallers(0, of: cache)
+            hold.signal()
+            await #expect(throws: CancellationError.self) { try await only.value }
+            #expect(await cache.snapshotCount == 0)
+        }
+    }
+
+    @Test func aFailedAnalysisIsNotRepeatedToTheNextCall() async throws {
+        try await withProject { project in
+            let cache = cache()
+            let baseline = project.appendingPathComponent("baseline.json")
+            try Data("{".utf8).write(to: baseline)
+            await #expect(throws: (any Error).self) { try await cache.artifact(path: baseline.path) }
+            #expect(await cache.waitingCallerCount == 0)
+
+            let artifact = CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "fixture")))
+            try JSONEncoder().encode(artifact).write(to: baseline)
+            #expect(try await cache.artifact(path: baseline.path) == artifact)
+        }
+    }
+
+    // MARK: - Watched trees
+
+    @Test func aCallOnAWatchedUnchangedTreeReadsNothing() async throws {
+        try await withProject { project in
+            let fileSystem = FakeSnapshotFileSystem()
+            let cache = cache(fileSystem: fileSystem)
+            let first = try await cache.artifact(path: project.path)
+            let reads = fileSystem.readCount.value
+            #expect(try await cache.artifact(path: project.path) == first)
+            #expect(fileSystem.readCount.value == reads)
+            #expect(await cache.analysisCount == 1)
+        }
+    }
+
+    @Test func aWatchedTreeReachedByAnotherSpellingIsNotWalkedAgain() async throws {
+        try await withProject { project in
+            let fileSystem = FakeSnapshotFileSystem()
+            let cache = cache(fileSystem: fileSystem)
+            _ = try await cache.artifact(path: project.path)
+            _ = try await cache.artifact(path: project.path + "/.")
+            #expect(fileSystem.fingerprintCount.value == 1)
+        }
+    }
+
+    @Test func aChangeInAWatchedTreeIsAnalyzed() async throws {
+        try await withProject { project in
+            let fileSystem = FakeSnapshotFileSystem()
+            let cache = cache(fileSystem: fileSystem)
+            _ = try await cache.artifact(path: project.path)
+            try write("B", in: project)
+            fileSystem.watches.value.last?.changed.value = true
+            #expect(try await cache.artifact(path: project.path).types.count == 2)
+        }
+    }
+
+    /// A build writes into directories no analysis reads.
+    @Test func anEventWithoutASourceChangeIsReadOnceAndKeepsTheAnalysis() async throws {
+        try await withProject { project in
+            let fileSystem = FakeSnapshotFileSystem()
+            let cache = cache(fileSystem: fileSystem)
+            _ = try await cache.artifact(path: project.path)
+            fileSystem.watches.value.last?.changed.value = true
+            for _ in 0..<3 { _ = try await cache.artifact(path: project.path) }
+            #expect(await cache.analysisCount == 1)
+            #expect(fileSystem.fingerprintCount.value == 2)
+        }
+    }
+
+    @Test func aTreeThatCannotBeWatchedIsReadOnEveryCall() async throws {
+        try await withProject { project in
+            let fileSystem = FakeSnapshotFileSystem(canWatch: false)
+            let cache = cache(fileSystem: fileSystem)
+            _ = try await cache.artifact(path: project.path)
+            try write("B", in: project)
+            #expect(try await cache.artifact(path: project.path).types.count == 2)
+            #expect(fileSystem.fingerprintCount.value == 2)
+        }
+    }
+
+    // MARK: - Capacity
+
+    @Test func onlyTheMostRecentlyUsedSnapshotsAreKept() async throws {
+        try await withProject { root in
+            let projects = try ["one", "two", "three"].map { name in
+                let project = root.appendingPathComponent(name, isDirectory: true)
+                try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+                try write("A", in: project)
+                return project.path
+            }
+            let cache = cache(capacity: 2)
+            for index in [0, 1, 0, 2] {
+                _ = try await cache.artifact(path: projects[index])
+                #expect(await cache.snapshotCount <= 2)
+            }
+            #expect(await cache.analysisCount == 3)
+            _ = try await cache.artifact(path: projects[0])
+            #expect(await cache.analysisCount == 3, "the project used last but one is kept")
+            _ = try await cache.artifact(path: projects[1])
+            #expect(await cache.analysisCount == 4, "the project unused for longest was dropped")
+        }
+    }
+
+    @Test func eightSnapshotsAreKeptByDefault() async throws {
+        try await withProject { root in
+            let cache = AnalysisSnapshotCache(
+                service: AnalysisService(parsers: [CountingFixtureParser()]), store: MCPTestSupport.freshStore())
+            for index in 0..<10 {
+                let project = root.appendingPathComponent("\(index)", isDirectory: true)
+                try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+                try write("A", in: project)
+                _ = try await cache.artifact(path: project.path)
+            }
+            #expect(await cache.snapshotCount == 8)
+        }
+    }
+
+    // MARK: - File events
+
+    #if os(macOS)
+    @Test @MainActor func fileEventsReportAnEditAndNothingElse() async throws {
+        try await withProject { project in
+            var watch = try #require(FileEventTreeWatch(directory: project))
+            // Events from creating the project can still arrive after the first watch starts.
+            while watch.hasChanged {
+                try await Task.sleep(for: .milliseconds(50))
+                watch = try #require(FileEventTreeWatch(directory: project))
+            }
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(!watch.hasChanged)
+
+            try write("B", in: project)
+            try await Eventually().waitUntil("the edit is reported") { watch.hasChanged }
+        }
+    }
+    #endif
+}
