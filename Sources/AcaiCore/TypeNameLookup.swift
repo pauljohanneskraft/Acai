@@ -1,5 +1,4 @@
-/// Decides which declared type a name written at a ``ReferenceSite`` means: the first of the enclosing types, the
-/// file, the module and what other modules expose that declares it. Only its own module can offer a nested type.
+/// Finds the declared type a name means at a ``ReferenceSite``; only its own module can offer a nested type.
 struct TypeNameLookup: Sendable {
     private struct Declaration {
         let id: String
@@ -116,7 +115,6 @@ struct TypeNameLookup: Sendable {
     /// The ids `name` can mean in the nearest scope that declares it.
     private func candidates(named name: String, at site: ReferenceSite) -> Set<String> {
         let declared = offsetsByName[name, default: []].map { declarations[$0] }
-        let local = declared.filter { $0.scope.module == site.scope.module }
         let nameable = declared.filter {
             ($0.enclosingTypeID == nil || $0.unqualifiedID == name) && isVisible($0, from: site)
         }
@@ -125,8 +123,7 @@ struct TypeNameLookup: Sendable {
             nameable.filter { $0.scope.module == site.scope.module },
             nameable,
             // Languages differ in what else a module's files can name, such as another file's private type.
-            local.filter { isVisible($0, from: site) },
-            local
+            declared.filter { $0.scope.module == site.scope.module }
         ]
         return Set(scopes.first { !$0.isEmpty }?.map(\.id) ?? [])
     }

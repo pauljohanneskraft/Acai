@@ -47,6 +47,7 @@ struct TypeNameLookupTests {
                 showExternalTypes: true, focus: focus, languages: artifact.standardLanguageResolver)
             ).build(from: artifact)
             #expect(diagram.relationships.filter { $0.source == "Git.Clone" }.map(\.target) == ["Repository"])
+            #expect(diagram.types.count == (focus == nil ? 3 : 1))
         }
         let report = ImpactAnalysis(artifact: artifact, rootType: "Client.Repository").report
         #expect(report.found)
