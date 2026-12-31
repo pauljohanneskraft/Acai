@@ -202,6 +202,24 @@ struct AnalysisSnapshotCacheTests {
         }
     }
 
+    @Test(arguments: [("Sub", "Core/Sub/Inner.swift"), ("Inner.swift", "Core/Inner.swift")])
+    func anEditBehindAnIgnoredLinkIntoATargetIsNoticed(linked: String, edited: String) async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            try write("0links/\n", to: ".gitignore", in: dir)
+            try write(Self.manifest(targetPath: "Core"), to: "Package.swift", in: dir)
+            try write("class First {}", to: edited, in: dir)
+            let links = dir.appendingPathComponent("0links", isDirectory: true)
+            try FileManager.default.createDirectory(at: links, withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(
+                atPath: links.appendingPathComponent(linked).path, withDestinationPath: "../Core/\(linked)")
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            #expect(try await cache.artifact(path: dir.path).types.map(\.name) == ["First"])
+
+            try write("class Renamed {}", to: edited, in: dir)
+            #expect(try await cache.artifact(path: dir.path).types.map(\.name) == ["Renamed"])
+        }
+    }
+
     @Test func snapshotsOfAnUnchangedTreeAreKeptForEveryFilter() async throws {
         try await MCPTestSupport.withTempDirectory { dir in
             try write("{}", to: "package.json", in: dir)

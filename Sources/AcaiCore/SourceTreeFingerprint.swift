@@ -36,8 +36,8 @@ public struct SourceTreeFingerprint: Sendable {
         var latest = Date.distantPast
         var count = 0
         var digest = sourceSpecs.reduce(into: UInt64(0)) { $0 &+= $1.layout(relativeTo: directory).stableHash }
-        for (relativePath, location) in tree.files where gitignore.includes(relativePath) {
-            guard let file = FileFingerprint(of: location, relativePath: relativePath, keys: keys)
+        for entry in tree.files.values where gitignore.includes(entry.relativePath) {
+            guard let file = FileFingerprint(of: entry.location, relativePath: entry.relativePath, keys: keys)
             else { continue }
             count += 1
             latest = max(latest, file.modified)
@@ -52,9 +52,10 @@ private struct TreeListing {
     let excludedDirectories: Set<String>
     let reads: DirectoryReadCache
 
-    private(set) var files: [String: URL] = [:]
+    /// Keyed by the path a walk reached the file by, because one file may be ignored under one path only.
+    private(set) var files: [String: (relativePath: String, location: URL)] = [:]
     private(set) var ignoringDirectories: [URL] = []
-    private var listedDirectories: Set<String> = []
+    private var walkedSources: Set<String> = []
 
     init(root: URL, excludedDirectories: Set<String>, reads: DirectoryReadCache) {
         self.root = root
@@ -64,21 +65,20 @@ private struct TreeListing {
 
     /// `source` may be a single file, as a manifest can name one.
     mutating func add(_ source: URL) {
-        let sourcePath = source.relativePath(from: root)
-        guard !listedDirectories.contains(sourcePath), files[sourcePath] == nil else { return }
+        guard walkedSources.insert(source.path).inserted else { return }
         if (try? source.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == false {
-            files[sourcePath] = source.resolvingSymlinksInPath()
+            files[source.path] = (source.relativePath(from: root), source.resolvingSymlinksInPath())
             return
         }
         var walk = DirectoryTreeWalk(excludedDirectories: excludedDirectories)
         walk.reads = reads
         walk.walkListed(from: source) { parent, entries in
             let parentPath = parent.relativePath(from: root)
-            listedDirectories.insert(parentPath)
             for entry in entries {
                 if entry.name == GitignoreFilter.fileName { ignoringDirectories.append(parent) }
                 guard !entry.name.hasPrefix(".") else { continue }
-                files[parentPath.isEmpty ? entry.name : "\(parentPath)/\(entry.name)"] = entry.resolved
+                let relativePath = parentPath.isEmpty ? entry.name : "\(parentPath)/\(entry.name)"
+                files["\(parent.path)/\(entry.name)"] = (relativePath, entry.resolved)
             }
         }
     }
