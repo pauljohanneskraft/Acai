@@ -108,6 +108,22 @@ struct SnapshotCacheReuseTests {
         }
     }
 
+    @Test func aCallAfterACancelledOneStartsItsOwnRun() async throws {
+        try await withProject { project in
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
+            let cancelled = Task { try await cache.artifact(path: project.path) }
+            try await waitForCallers(1, of: cache)
+            cancelled.cancel()
+            try await waitForCallers(0, of: cache)
+            let next = Task { try await cache.artifact(path: project.path) }
+            try await waitForCallers(1, of: cache)
+            await analyzer.gate.open()
+            #expect(try await next.value.types.count == 1)
+            #expect(await cache.analysisCount == 2)
+        }
+    }
+
     @Test func aFailedAnalysisIsNotRepeatedToTheNextCall() async throws {
         try await withProject { project in
             let cache = cache()
