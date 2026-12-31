@@ -1,3 +1,4 @@
+import ArgumentParser
 import Foundation
 import Testing
 import AcaiCore
@@ -87,6 +88,10 @@ struct JSONOutputTests {
             let largestType = try #require(artifact.types.map { try JSONEncoder().encode($0).count }.max())
             let largestChunk = try #require(sink.chunks.map(\.count).max())
             #expect(largestChunk <= largestType)
+
+            let rendered = CountingSink()
+            try RenderedReport.json(artifact, pretty: false).write(to: rendered)
+            #expect(rendered.chunks.count > 1)
         }
     }
 
@@ -100,18 +105,6 @@ struct JSONOutputTests {
             #expect(first.contents.starts(with: Data(#"{"freestandingFunctions":[{"accessLevel""#.utf8)))
         }
     }
-
-    private static let reportCommands: [[String]] = {
-        var commands = [
-            ["analyze"], ["analyze", "--health"], ["metrics"], ["quality", "--explore"], ["inspect"],
-            ["inspect", "--enums"], ["callgraph"], ["callgraph", "--mode", "cycles"],
-            ["callgraph", "--mode", "deadcode"], ["dependents", "Repository"]
-        ]
-        #if os(macOS)
-        commands.append(["hotspots"])
-        #endif
-        return commands
-    }()
 
     private func output(of arguments: [String], in directory: URL) async throws -> Data {
         let file = directory.appendingPathComponent("\(UUID().uuidString).json")
@@ -133,29 +126,41 @@ struct JSONOutputTests {
         #expect(try JSONSerialization.jsonObject(with: compact) as? NSDictionary == reindented)
     }
 
-    @Test(arguments: reportCommands)
-    func onlyPrettyOutputIsIndented(command: [String]) async throws {
+    private func withSourceDirectory(_ body: (_ source: URL, _ outputs: URL) async throws -> Void) async throws {
         try await CLITestSupport.withTempDirectory { directory in
             let source = directory.appendingPathComponent("source")
             try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
-            if command == ["hotspots"] {
-                try GitProcess(directory: source).initRepository()
-            }
             try CLITestSupport.writeSampleSwiftSource(in: source)
-            if command == ["hotspots"] {
-                try GitProcess(directory: source).commitAll("Initial")
-            }
-            try await expectOnlyPrettyIsIndented(command + ["--source", source.path], in: directory)
+            try await body(source, directory)
+        }
+    }
+
+    @Test(arguments: [
+        ["analyze"], ["analyze", "--health"], ["metrics"], ["quality", "--explore"], ["inspect"],
+        ["inspect", "--enums"], ["callgraph"], ["callgraph", "--mode", "cycles"],
+        ["callgraph", "--mode", "deadcode"], ["dependents", "Repository"]
+    ])
+    func onlyPrettyOutputIsIndented(command: [String]) async throws {
+        try await withSourceDirectory { source, outputs in
+            try await expectOnlyPrettyIsIndented(command + ["--source", source.path], in: outputs)
         }
     }
 
     @Test func onlyAPrettyDiffIsIndented() async throws {
-        try await CLITestSupport.withTempDirectory { directory in
-            let source = directory.appendingPathComponent("source")
-            try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
-            try CLITestSupport.writeSampleSwiftSource(in: source)
+        try await withSourceDirectory { source, outputs in
             try await expectOnlyPrettyIsIndented(
-                ["diff", "--source-old", source.path, "--source-new", source.path], in: directory)
+                ["diff", "--source-old", source.path, "--source-new", source.path], in: outputs)
         }
     }
+
+    #if os(macOS)
+    @Test func onlyAPrettyHotspotsReportIsIndented() async throws {
+        try await withSourceDirectory { source, outputs in
+            let git = GitRepositoryFixture(directory: source)
+            try git.initialize()
+            try git.commitAll("Initial")
+            try await expectOnlyPrettyIsIndented(["hotspots", "--source", source.path], in: outputs)
+        }
+    }
+    #endif
 }
