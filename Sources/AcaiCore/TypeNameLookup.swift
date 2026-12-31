@@ -123,7 +123,7 @@ struct TypeNameLookup: Sendable {
             nameable.filter { $0.scope.module == site.scope.module },
             nameable,
             // Languages differ in what else a module's files can name, such as another file's private type.
-            declared.filter { $0.scope.module == site.scope.module }
+            site.modules == nil ? [] : declared.filter { $0.scope.module == site.scope.module }
         ]
         return Set(scopes.first { !$0.isEmpty }?.map(\.id) ?? [])
     }

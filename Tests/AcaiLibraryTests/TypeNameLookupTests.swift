@@ -195,4 +195,55 @@ struct TypeNameLookupTests {
         let again = artifact.enriched(using: artifact.standardLanguageResolver)
         #expect(targets(of: "Core.Host", in: again) == ["Feature.Widget"])
     }
+
+    @Test("A nested type's supertype is looked up in the types around it first", arguments: [
+        ("Sources/App/Node.swift", "protocol Element {}\nstruct Node { protocol Element {}; struct Leaf: Element {} }"),
+        ("app/src/main/kotlin/Node.kt", "interface Element\nclass Node { interface Element\nclass Leaf : Element }"),
+        ("app/src/main/java/Node.java",
+         "interface Element {}\nclass Node { interface Element {} static class Leaf implements Element {} }")
+    ])
+    func nestedSupertypesComeFirst(path: String, source: String) async throws {
+        let artifact = try await analyze([path: source])
+        let leaf = try #require(artifact.flattened().first { $0.name == "Leaf" })
+        let element = try #require(artifact.flattened().first { $0.id.hasSuffix(".Node.Element") })
+        #expect(targets(of: leaf.id, in: artifact) == [element.id])
+        #expect(leaf.inheritedTypes.map(\.name) == [element.id])
+    }
+
+    @Test("A supertype can be one the enclosing type inherits, whichever file declares it")
+    func supertypesThroughTheEnclosingTypesSuperclass() async throws {
+        let artifact = try await analyze([
+            "app/src/main/kotlin/A.kt": "class Sub : Marker, Middle() { class Part : Slot() }",
+            "app/src/main/kotlin/B.kt": "interface Marker\nopen class Middle : Root()",
+            "app/src/main/kotlin/C.kt": "open class Root { open class Slot }",
+            "app/src/main/kotlin/D.kt": "open class Slot"
+        ])
+        #expect(targets(of: "app.Sub.Part", in: artifact) == ["app.Root.Slot"])
+        #expect(artifact.flattened().first { $0.id == "app.Sub.Part" }?.inheritedTypes.map(\.name)
+            == ["app.Root.Slot"])
+    }
+
+    @Test("An extension's external supertype is not a hidden namesake in the extended type's module")
+    func extensionSupertypeStaysExternal() async throws {
+        let artifact = try await analyze([
+            "Sources/Core/Thing.swift": "protocol Shape { func area() }\npublic struct Thing {}",
+            "Sources/Feature/Thing+Shape.swift": "extension Thing: Shape { func area() {} }"
+        ])
+        let languages = artifact.standardLanguageResolver
+        for enriched in [artifact, artifact.enriched(using: languages)] {
+            #expect(enriched.types.first { $0.id == "Core.Thing" }?.inheritedTypes.map(\.name) == ["Shape"])
+            #expect(targets(of: "Core.Thing", in: enriched) == ["Shape"])
+        }
+        #expect(DeadCodeScan(artifact: artifact, languages: languages).report.candidates.map(\.id) == ["Thing.area()"])
+        #expect(ImpactAnalysis(artifact: artifact, rootType: "Core.Shape").report.dependents.isEmpty)
+    }
+
+    @Test("A parser doesn't settle for another type's nested type before the module is known")
+    func aTopLevelTypeInAnotherFileWinsOverAnUnrelatedNestedOne() async throws {
+        let artifact = try await analyze([
+            "app/src/main/kotlin/Canvas.kt": "class Other { open class Shape }\nclass Canvas : Shape()",
+            "app/src/main/kotlin/Shape.kt": "open class Shape"
+        ])
+        #expect(targets(of: "app.Canvas", in: artifact) == ["app.Shape"])
+    }
 }

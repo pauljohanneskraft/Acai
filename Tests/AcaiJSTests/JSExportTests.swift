@@ -13,6 +13,10 @@ struct JSExportTests {
         ("module.exports = { Late, other: Shown };", ["Late", "Shown"]),
         ("module.exports.Late = Late;", ["Late"]),
         ("exports.Late = Late;", ["Late"]),
+        ("exports = module.exports = Late;", ["Late"]),
+        ("exports.One = exports.Late = Late;", ["Late"]),
+        ("module.exports = settings.late = Late;", ["Late"]),
+        ("settings.late = settings.Late = Late;", []),
         ("settings.Late = Late;", [])
     ])
     func aTypeExportedApartFromItsDeclarationIsPublic(statement: String, exported: [String]) {

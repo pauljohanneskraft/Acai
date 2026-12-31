@@ -20,12 +20,11 @@ extension CodeArtifact {
     func enrichedAndIndexed(
         using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
     ) -> (artifact: CodeArtifact, index: ArtifactIndex) {
-        let extended = mergingExtensions(counting: counter)
-        let merged = extended.artifact.resolvingDeferredFieldReads()
+        let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads()
         let modules = ModuleMap(artifact: merged)
         var index = ArtifactIndex(types: merged.types, counting: counter)
         let enriched = merged
-            .resolvingRelationshipNames(in: &index, modules: modules, addedByExtensions: extended.supertypes)
+            .resolvingRelationshipNames(in: &index, modules: modules)
             .reclassifyingRelationshipKinds(in: index)
             .inferringStructuralEdges(using: resolver, in: index, modules: modules)
             // Inference synthesises edges from member and supertype names, so those endpoints need
@@ -53,10 +52,10 @@ extension CodeArtifact {
         return resolvingRelationshipNames(in: &index, modules: ModuleMap(artifact: self))
     }
 
-    private func resolvingRelationshipNames(
-        in index: inout ArtifactIndex, modules: ModuleMap, addedByExtensions: [String: ExtensionSupertypes] = [:]
-    ) -> CodeArtifact {
+    private func resolvingRelationshipNames(in index: inout ArtifactIndex, modules: ModuleMap) -> CodeArtifact {
         var copy = self
+        // Edges are looked up through the supertypes, so those come first.
+        let ambiguousSupertypes = index.resolveInheritedTypeNames(modules: modules, relationships: relationships)
         var reporter = AmbiguityReporter(recorded: metadata.parseDiagnostics)
 
         copy.relationships = relationships.map { rel in
@@ -76,8 +75,7 @@ extension CodeArtifact {
             }
             return resolved
         }
-        index.resolveInheritedTypeNames(
-            modules: modules, addedByExtensions: addedByExtensions, reporting: &reporter)
+        for (name, type) in ambiguousSupertypes { reporter.recordSupertype(name, of: type) }
         copy.types = index.applyingInheritedTypes(to: types)
         copy.metadata.parseDiagnostics.append(contentsOf: reporter.diagnostics)
         return copy

@@ -58,29 +58,43 @@ public struct ArtifactIndex: Sendable {
         names.enclosingTypeID(of: id)
     }
 
-    /// Rewrites each `inheritedTypes[].name` to its canonical id where one is known, each named where it is written.
+    /// Rewrites each `inheritedTypes[].name` to its canonical id where one is known; returns the ambiguous names.
     mutating func resolveInheritedTypeNames(
-        modules: ModuleMap, addedByExtensions: [String: ExtensionSupertypes] = [:],
-        reporting reporter: inout AmbiguityReporter
-    ) {
-        for index in types.indices where !types[index].inheritedTypes.isEmpty {
-            let type = types[index]
-            let added = offsetByID[type.id] == index ? addedByExtensions[type.id] : nil
-            let site = supertypeSite(of: type, filePath: nil, modules: modules)
-            var resolved = type.inheritedTypes.prefix(added?.declaredCount ?? .max).map { reference in
-                let identity = resolveEndpoint(reference.name, at: site)
-                if case .ambiguous(let name) = identity {
-                    reporter.recordSupertype(name, of: type)
+        modules: ModuleMap?, relationships: [Relationship]
+    ) -> [(name: String, type: TypeDeclaration)] {
+        let origins = SupertypeOrigins(relationships: relationships)
+        var ambiguous: [(offset: Int, name: String)] = []
+        for offset in offsetsFromOutermost where !types[offset].inheritedTypes.isEmpty {
+            let type = types[offset]
+            var resolved: [TypeReference] = []
+            for reference in type.inheritedTypes {
+                for filePath in origins.filePaths(naming: reference.name, of: type.id) {
+                    let site = supertypeSite(of: type, filePath: filePath, modules: modules)
+                    let identity = resolveEndpoint(reference.name, at: site)
+                    if case .ambiguous(let name) = identity { ambiguous.append((offset, name)) }
+                    let named = reference.named(identity.canonicalName)
+                    if !resolved.contains(named) { resolved.append(named) }
                 }
-                return reference.named(identity.canonicalName)
             }
-            for (reference, filePath) in added?.references ?? [] {
-                let site = supertypeSite(of: type, filePath: filePath, modules: modules)
-                let name = resolveEndpoint(reference.name, at: site).canonicalName
-                if !resolved.contains(where: { $0.name == name }) { resolved.append(reference.named(name)) }
-            }
-            types[index].inheritedTypes = resolved
+            types[offset].inheritedTypes = resolved
         }
+        return ambiguous.sorted { $0.offset < $1.offset }.map { ($0.name, types[$0.offset]) }
+    }
+
+    /// A nested type can name its supertype through what the types around it inherit, so those come first.
+    private var offsetsFromOutermost: [Int] {
+        let depths = types.map { type in
+            sequence(first: type.id) { self.enclosingTypeID(of: $0) }.reduce(0) { depth, _ in depth + 1 }
+        }
+        return types.indices.sorted { (depths[$0], $0) < (depths[$1], $1) }
+    }
+
+    /// The types with each supertype `artifact`, which this index describes, declares named by its id.
+    public func typesNamingSupertypesByID(in artifact: CodeArtifact) -> [TypeDeclaration] {
+        var copy = self
+        _ = copy.resolveInheritedTypeNames(
+            modules: ModuleMap(artifact: artifact), relationships: artifact.relationships)
+        return copy.types
     }
 
     /// `tree`, which this index was built from, with the index's `inheritedTypes`.

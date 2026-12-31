@@ -52,6 +52,7 @@ extension TypeDeclaration {
 
 extension CodeArtifact {
     /// Prefixes each type id with its file's module in `modules` (`AcaiCLI.ThemeOption`), or its file if file-private.
+    /// An edge's target stays the name its source writes, which only enrichment can tell from a namesake's id.
     public func scopingTypeIDs(modules: ModuleMap) -> CodeArtifact {
         var stamped = self
         stamped.types = types.map { $0.stampingModule(from: modules) }
@@ -68,7 +69,7 @@ extension CodeArtifact {
         }
     }
 
-    /// Asks `newID` per top-level type and per type nested in an extension; nested types and edges follow.
+    /// Asks `newID` per top-level type and per type nested in an extension; nested types and edge sources follow.
     private func renamingTypeIDs(_ newID: (TypeDeclaration) -> String?) -> CodeArtifact {
         var renames: [String: String] = [:]
         var copy = self
@@ -77,7 +78,6 @@ extension CodeArtifact {
         copy.relationships = relationships.map { relationship in
             var renamed = relationship
             renamed.source = renames[relationship.source] ?? relationship.source
-            renamed.target = renames[relationship.target] ?? relationship.target
             return renamed
         }
         return copy

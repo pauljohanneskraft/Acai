@@ -30,8 +30,17 @@ struct JSExportList {
         guard expression.nodeType == "assignment_expression",
               let left = expression.child(byFieldName: "left")?.text(in: context),
               let right = expression.child(byFieldName: "right") else { return [] }
-        if left == "module.exports" { return exportedValues(of: right) }
-        return left.hasPrefix("module.exports.") || left.hasPrefix("exports.") ? identifiers(in: right) : []
+        let value = assignedValue(of: right)
+        let inner = commonJSExports(of: right)
+        if left == "module.exports" { return inner + exportedValues(of: value) }
+        return inner + (left.hasPrefix("module.exports.") || left.hasPrefix("exports.") ? identifiers(in: value) : [])
+    }
+
+    /// `c` in `a = b = c`.
+    private func assignedValue(of node: Node) -> Node {
+        guard node.nodeType == "assignment_expression", let right = node.child(byFieldName: "right")
+        else { return node }
+        return assignedValue(of: right)
     }
 
     private func exportedValues(of node: Node) -> [String] {

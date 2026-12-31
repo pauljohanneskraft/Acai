@@ -3,6 +3,7 @@ struct ReferenceSite: Sendable {
     let scope: TypeIDScope
     /// The innermost type enclosing the name; `nil` outside every type.
     let enclosingTypeID: String?
+    /// `nil` while the rest of the project isn't known.
     let modules: ModuleMap?
 }
 
@@ -20,17 +21,10 @@ extension ArtifactIndex {
             modules: modules)
     }
 
-    /// The supertypes of `type`, as ids where they are declared.
-    public func canonicalSupertypeNames(of type: TypeDeclaration) -> [String] {
-        let site = supertypeSite(of: type, filePath: nil, modules: nil)
-        return type.inheritedTypes.map { resolveEndpoint($0.name, at: site).canonicalName }
-    }
-
     /// The target of an edge whose source is already an id; without such a source only a project-wide match counts.
     func resolveTarget(of edge: Relationship, modules: ModuleMap?) -> ResolvedTypeIdentity {
         guard let owner = type(id: edge.source) else { return identity.resolve(edge.target) }
-        let namesSupertype = edge.kind == .inheritance || edge.kind == .conformance
-        let site = namesSupertype
+        let site = edge.namesSupertype
             ? supertypeSite(of: owner, filePath: edge.origin, modules: modules)
             : site(in: owner, filePath: edge.origin, modules: modules)
         return resolveEndpoint(edge.target, at: site)
@@ -40,7 +34,36 @@ extension ArtifactIndex {
 private extension TypeDeclaration {
     func scope(ofFile filePath: String?, modules: ModuleMap?) -> TypeIDScope {
         let home = idScope
-        guard let filePath, filePath != home.filePath, let modules else { return home }
-        return TypeIDScope(filePath: filePath, module: modules.module(forFilePath: filePath))
+        guard let filePath, filePath != home.filePath else { return home }
+        let module = modules?.module(forFilePath: filePath)
+            ?? ModuleResolver.standard.productName(forFilePath: filePath)
+        return TypeIDScope(filePath: filePath, module: module)
     }
+}
+
+/// The files that declare each supertype of each type, which may be an extension's.
+struct SupertypeOrigins {
+    private struct Reference: Hashable {
+        let typeID: String
+        let name: String
+    }
+
+    private var filePaths: [Reference: [String?]] = [:]
+
+    init(relationships: [Relationship]) {
+        for edge in relationships where edge.namesSupertype {
+            let declaring = (edge.origin == nil ? [nil] : []) + edge.origins.map { Optional($0.filePath) }
+            let reference = Reference(typeID: edge.source, name: edge.target)
+            filePaths[reference] = (filePaths[reference, default: []] + declaring).uniqued()
+        }
+    }
+
+    /// `nil` stands for the type's own file.
+    func filePaths(naming name: String, of typeID: String) -> [String?] {
+        filePaths[Reference(typeID: typeID, name: name)] ?? [nil]
+    }
+}
+
+private extension Relationship {
+    var namesSupertype: Bool { kind == .inheritance || kind == .conformance }
 }
