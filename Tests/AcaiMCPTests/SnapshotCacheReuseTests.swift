@@ -231,7 +231,7 @@ struct SnapshotCacheReuseTests {
     // MARK: - File events
 
     #if os(macOS)
-    @Test @MainActor func fileEventsReportAnEditAndNothingElse() async throws {
+    @Test func fileEventsReportAnEditAndNothingElse() async throws {
         try await withProject { project in
             var watch = try #require(FileEventTreeWatch(directory: project))
             // Events from creating the project can still arrive after the first watch starts.
@@ -243,7 +243,7 @@ struct SnapshotCacheReuseTests {
             #expect(!watch.hasChanged)
 
             try write("B", in: project)
-            try await Eventually().waitUntil("the edit is reported") { watch.hasChanged }
+            try await Eventually().waitUntil("the edit is reported") { [watch] in watch.hasChanged }
         }
     }
     #endif
