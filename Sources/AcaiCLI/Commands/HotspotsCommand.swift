@@ -55,7 +55,7 @@ extension AcaiCommand {
             }
             let churn = try churnByFile(at: url)
             let artifact = try await generatedScope.applied(
-                to: ArtifactSource.resolve(from: nil, source: source, language: language))
+                to: ArtifactRequest(source: source, language: language).resolve())
             let report = AcaiQuality.Hotspots.Report(
                 hotspots: AcaiQuality.Hotspots(artifact: artifact, churnByFile: churn),
                 commitWindow: commits, top: top)

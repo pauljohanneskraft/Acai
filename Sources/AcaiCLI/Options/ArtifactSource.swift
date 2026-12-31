@@ -31,16 +31,21 @@ struct ArtifactSource: ParsableArguments {
     }
 
     func resolve() async throws -> CodeArtifact {
-        try await Self.resolve(from: from, source: source, language: language)
+        try await ArtifactRequest(from: from, source: source, language: language).resolve()
     }
+}
 
-    /// Also used by commands loading more than one artifact (e.g. `diff`'s old/new sides).
-    static func resolve(
-        from: String?, source: String?, language: [LanguageOption], service: AnalysisService = .standard
-    ) async throws -> CodeArtifact {
+/// The inputs of one artifact, for a command that loads several or has its own flags for them.
+struct ArtifactRequest {
+    var from: String?
+    var source: String?
+    var language: [LanguageOption]
+    var service: AnalysisService = .standard
+
+    func resolve() async throws -> CodeArtifact {
         let artifact: CodeArtifact
         if let from {
-            artifact = try await loadStored(from)
+            artifact = try await StoredArtifactReference(value: from).load()
         } else if let source {
             let url = URL(fileURLWithPath: source).standardizedFileURL
             guard FileManager.default.fileExists(atPath: url.path) else {
@@ -55,9 +60,13 @@ struct ArtifactSource: ParsableArguments {
         artifact.warnIfLowHealth()
         return artifact
     }
+}
 
-    /// Tries `--from` as a `.json` path, then a source directory with a complete stored analysis, then a stored name.
-    static func loadStored(_ value: String) async throws -> CodeArtifact {
+struct StoredArtifactReference {
+    let value: String
+
+    /// Tries a `.json` path, then a source directory with a complete stored analysis, then a stored name.
+    func load() async throws -> CodeArtifact {
         let directURL = URL(fileURLWithPath: value)
         var isDirectory: ObjCBool = false
         let exists = FileManager.default.fileExists(atPath: directURL.path, isDirectory: &isDirectory)

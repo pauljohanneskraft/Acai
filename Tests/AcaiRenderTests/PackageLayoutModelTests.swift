@@ -122,14 +122,14 @@ struct PackageLayoutModelTests {
     }
 
     @Test func estimatedSizeGrowsWithNameLength() {
-        let short = PackageLayoutModel.estimatedSize(
-            for: .init(id: "A", name: "A", typeCount: 1, afferentCoupling: 0,
-                       efferentCoupling: 0, instability: 0, abstractness: 0)
-        )
-        let long = PackageLayoutModel.estimatedSize(
-            for: .init(id: "X", name: "AVeryLongModuleNameIndeed", typeCount: 1, afferentCoupling: 0,
-                       efferentCoupling: 0, instability: 0, abstractness: 0)
-        )
+        let short = PackageDiagram.Node(
+            id: "A", name: "A", typeCount: 1, afferentCoupling: 0,
+            efferentCoupling: 0, instability: 0, abstractness: 0
+        ).estimatedSize
+        let long = PackageDiagram.Node(
+            id: "X", name: "AVeryLongModuleNameIndeed", typeCount: 1, afferentCoupling: 0,
+            efferentCoupling: 0, instability: 0, abstractness: 0
+        ).estimatedSize
         #expect(long.width > short.width)
         #expect(short.height == long.height)
     }

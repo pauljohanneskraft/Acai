@@ -44,7 +44,7 @@ extension FreeformDiagramView {
         Divider()
         ForEach(FreeformDiagramNodeKind.CatalogGroup.allCases, id: \.rawValue) { group in
             Menu {
-                ForEach(FreeformDiagramNodeKind.cases(in: group)) { kind in
+                ForEach(group.kinds) { kind in
                     Button {
                         let canvasPoint = CGPoint(
                             x: (cursorLocation.x - canvasOffset.x) / canvasScale,

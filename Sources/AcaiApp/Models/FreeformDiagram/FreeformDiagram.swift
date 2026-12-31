@@ -200,7 +200,7 @@ extension FreeformDiagram.Node {
         var stereotype: String? {
             switch self {
             case .type(let c):
-                c.stereotype ?? Self.defaultTypeStereotype(c.typeKind)
+                c.stereotype ?? c.typeKind.stereotypeString
             case .actor:
                 "actor"
             case .useCase:
@@ -232,10 +232,6 @@ extension FreeformDiagram.Node {
             case .method:
                 nil
             }
-        }
-
-        private static func defaultTypeStereotype(_ typeKind: TypeKind) -> String? {
-            typeKind.stereotypeString
         }
 
         /// How this content places on the canvas: whether it's a user-resizable container, and

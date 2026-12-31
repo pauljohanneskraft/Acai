@@ -28,7 +28,7 @@ struct FreeformDiagramNodeKindMetadataTests {
     @Test("Every catalog entry belongs to the group it's filed under")
     func catalogGroupRoundTrips() {
         for group in FreeformDiagramNodeKind.CatalogGroup.allCases {
-            for kind in FreeformDiagramNodeKind.cases(in: group) {
+            for kind in group.kinds {
                 #expect(kind.catalogGroup == group)
             }
         }

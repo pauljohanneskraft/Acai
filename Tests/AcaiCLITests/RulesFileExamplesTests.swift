@@ -52,7 +52,7 @@ struct RulesFileExamplesTests {
         #expect(examples.count >= 4)
         for (page, yaml) in examples {
             #expect(throws: Never.self, Comment(rawValue: "\(page):\n\(yaml)")) {
-                _ = try QualityRules.load(yaml: yaml)
+                _ = try QualityRules(yaml: yaml)
             }
         }
     }
@@ -62,7 +62,7 @@ struct RulesFileExamplesTests {
         for path in ["quality.yml", "App/AcaiUITests/Fixtures/seeded/quality.yml"] {
             let yaml = try String(contentsOf: repositoryRoot.appending(path: path), encoding: .utf8)
             #expect(throws: Never.self, Comment(rawValue: path)) {
-                _ = try QualityRules.load(yaml: yaml)
+                _ = try QualityRules(yaml: yaml)
             }
         }
     }
@@ -76,7 +76,7 @@ struct RulesFileExamplesTests {
             for includeGenerated in [false, true] {
                 let yaml = StarterQualityRules(graph: graph, includeGenerated: includeGenerated).yaml
 
-                let rules = try QualityRules.load(yaml: yaml)
+                let rules = try QualityRules(yaml: yaml)
                 #expect(rules.ruleCount > 0)
                 #expect(rules.includeGenerated == includeGenerated)
             }

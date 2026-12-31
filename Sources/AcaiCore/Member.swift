@@ -115,8 +115,7 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
     public var isBehaviour: Bool { isMethod || (kind == .property && isComputed) || kind == .subscript }
 
     public func isVisible(atLeast minimum: AccessLevel?) -> Bool {
-        guard let minimum else { return true }
-        return accessLevel.visibilityRank >= minimum.visibilityRank
+        accessLevel.isVisible(atLeast: minimum)
     }
 
     /// Whether this is a publicly *settable* stored property: its setter (`setAccessLevel`, or

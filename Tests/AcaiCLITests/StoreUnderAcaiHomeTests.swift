@@ -33,7 +33,7 @@ struct StoreUnderAcaiHomeTests {
 
     private func thrownMessage(loading value: String) async -> String {
         do {
-            _ = try await ArtifactSource.loadStored(value)
+            _ = try await StoredArtifactReference(value: value).load()
             return ""
         } catch {
             return String(describing: error)
@@ -53,12 +53,15 @@ struct StoreUnderAcaiHomeTests {
 
     @Test func aStoredNameAndItsDirectoryBothGiveTheAnalysisBack() async throws {
         try await withSource { source, name in
-            let expected = try await ArtifactSource.resolve(from: nil, source: source.path, language: [])
+            let expected = try await ArtifactRequest(source: source.path, language: []).resolve()
             try await runStore([name, source.path])
             try writeKotlinFile(in: source)
 
-            #expect(try await ArtifactSource.loadStored(name) == expected)
-            #expect(try await ArtifactSource.loadStored(source.path) == expected, "read as stored, not as it is now")
+            #expect(try await StoredArtifactReference(value: name).load() == expected)
+            #expect(
+                try await StoredArtifactReference(value: source.path).load() == expected,
+                "read as stored, not as it is now"
+            )
         }
     }
 
@@ -67,11 +70,11 @@ struct StoreUnderAcaiHomeTests {
             try writeKotlinFile(in: source)
             try await runStore([name, source.path, "--language", "swift"])
 
-            #expect(try await ArtifactSource.loadStored(name).metadata.filePaths.count == 1)
+            #expect(try await StoredArtifactReference(value: name).load().metadata.filePaths.count == 1)
             #expect(await thrownMessage(loading: source.path).contains("limited to some languages or files"))
 
             try await runStore([name, source.path])
-            #expect(try await ArtifactSource.loadStored(source.path).metadata.filePaths.count == 2)
+            #expect(try await StoredArtifactReference(value: source.path).load().metadata.filePaths.count == 2)
         }
     }
 
@@ -81,14 +84,14 @@ struct StoreUnderAcaiHomeTests {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
             defer { try? FileManager.default.removeItem(at: folder) }
             try await runStore([name, source.path])
-            #expect(try await ArtifactSource.loadStored(name).metadata.filePaths.count == 1)
+            #expect(try await StoredArtifactReference(value: name).load().metadata.filePaths.count == 1)
 
             let other = "\(name)-folder"
             defer { try? FileManager.default.removeItem(at: store.url(forName: other)) }
             try CLITestSupport.writeSampleSwiftSource(in: folder)
             try writeKotlinFile(in: folder)
             try await runStore([other, folder.path])
-            #expect(try await ArtifactSource.loadStored(name).metadata.filePaths.count == 2)
+            #expect(try await StoredArtifactReference(value: name).load().metadata.filePaths.count == 2)
         }
     }
 

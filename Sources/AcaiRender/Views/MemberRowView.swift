@@ -1,7 +1,7 @@
 import SwiftUI
 import AcaiCore
 
-/// `compact` rows carry no weight change and no icon: `DiagramLayoutModel.estimateSize`'s char-count
+/// `compact` rows carry no weight change and no icon: `GeneratedDiagramNode.estimatedSize`'s char-count
 /// width heuristic drives the headless CLI renderer, where no live SwiftUI measurement ever runs, and
 /// a `.semibold` public/open row shifts glyph widths enough to fail the committed `Examples/` PNG
 /// pixel-diff.

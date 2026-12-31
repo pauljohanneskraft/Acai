@@ -10,7 +10,7 @@ final class RepositoryManagementJourneyTests: UIJourneyTestCase {
         // Account and first index are staged, so the allowance goes on git (`GitHubSignInTests` owns sign-in).
         let browser = launchSeeded(analysis: .cannedForEveryCodebase) { app, destination in
             try SeededFixture().stageSignedInGitHubAccount(in: destination)
-            remoteURL = try Self.stageRemote(for: app, in: destination)
+            remoteURL = try SeededFixture().stageGitHubRemote(for: app, in: destination)
         }
         // Both on the default branch and named after the repository, so the second one is numbered.
         addCodebases(expecting: ["fixture-repo", "fixture-repo 2"], browser: browser)
@@ -31,13 +31,6 @@ final class RepositoryManagementJourneyTests: UIJourneyTestCase {
         // No other journey reaches this confirmation; the list update is a `RepositoryDetailModelTests` case.
         returnToSidebar(browser: browser)
         browser.deleteCodebase(browser.sidebarCodebaseRow(named: "fixture-repo 2"))
-    }
-
-    private static func stageRemote(for app: XCUIApplication, in destination: URL) throws -> String {
-        let remoteDir = destination.appendingPathComponent("GitHubRemote")
-        try GitFixtureRepository(directory: remoteDir).makeRemote()
-        app.launchEnvironment["ACAI_UITEST_GITHUB_REMOTE_URL"] = remoteDir.path
-        return URL(fileURLWithPath: remoteDir.path, isDirectory: true).absoluteString
     }
 
     private func addCodebases(expecting names: [String], browser: ProjectBrowserScreen) {

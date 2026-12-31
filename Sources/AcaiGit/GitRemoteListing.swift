@@ -33,14 +33,14 @@ public struct GitRemoteListing {
 
         var remotePointer: OpaquePointer?
         guard git_remote_create_detached(&remotePointer, remoteURL.absoluteString) == 0, let remotePointer else {
-            throw GitFailure(message: lastErrorMessage("Couldn't read the remote address"))
+            throw GitFailure(message: LastLibgit2Error().message(for: "Couldn't read the remote address"))
         }
         defer { git_remote_free(remotePointer) }
 
         var callbacks = git_remote_callbacks()
         git_remote_init_callbacks(&callbacks, UInt32(GIT_REMOTE_CALLBACKS_VERSION))
         guard git_remote_connect(remotePointer, GIT_DIRECTION_FETCH, &callbacks, nil, nil) == 0 else {
-            throw GitFailure(message: lastErrorMessage("Couldn't connect to the remote"))
+            throw GitFailure(message: LastLibgit2Error().message(for: "Couldn't connect to the remote"))
         }
         defer { git_remote_disconnect(remotePointer) }
         try Task.checkCancellation()
@@ -48,7 +48,7 @@ public struct GitRemoteListing {
         var heads: UnsafeMutablePointer<UnsafePointer<git_remote_head>?>?
         var count = 0
         guard git_remote_ls(&heads, &count, remotePointer) == 0 else {
-            throw GitFailure(message: lastErrorMessage("Couldn't list the remote's branches"))
+            throw GitFailure(message: LastLibgit2Error().message(for: "Couldn't list the remote's branches"))
         }
 
         var branches: [String] = []
@@ -73,13 +73,6 @@ public struct GitRemoteListing {
         defer { git_buf_dispose(&buffer) }
         guard git_remote_default_branch(&buffer, remotePointer) == 0, let pointer = buffer.ptr else { return nil }
         return String(cString: pointer).dropPrefix("refs/heads/")
-    }
-
-    private func lastErrorMessage(_ context: String) -> String {
-        if let error = git_error_last(), let message = error.pointee.message {
-            return "\(context): \(String(cString: message))"
-        }
-        return context
     }
 }
 

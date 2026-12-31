@@ -85,8 +85,8 @@ extension AcaiCommand {
         var output: String?
 
         mutating func validate() throws {
-            try Self.validateSide(name: "old", ref: old, source: sourceOld)
-            try Self.validateSide(name: "new", ref: new, source: sourceNew)
+            try side(ref: old, source: sourceOld).validate(named: "old")
+            try side(ref: new, source: sourceNew).validate(named: "new")
             let modeFlags = [sequenceFrom != nil, stateFrom != nil, package, moduleCoupling, callGraph]
                 .filter { $0 }.count
             if modeFlags > 1 {
@@ -104,16 +104,6 @@ extension AcaiCommand {
                 throw ValidationError("--call-graph-scope requires --call-graph.")
             }
             try DiagramLimits().validate(maxDepth: maxDepth, maxStates: maxStates)
-        }
-
-        private static func validateSide(name: String, ref: String?, source: String?) throws {
-            if ref == nil && source == nil {
-                throw ValidationError("Specify the \(name) side: a positional artifact or --source-\(name).")
-            }
-            if ref != nil && source != nil {
-                throw ValidationError(
-                    "For the \(name) side, give either a positional artifact or --source-\(name), not both.")
-            }
         }
 
         mutating func run() async throws {

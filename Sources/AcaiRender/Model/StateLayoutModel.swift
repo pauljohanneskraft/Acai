@@ -32,7 +32,7 @@ public struct StateLayoutModel: Sendable {
         // `LayerAssignment` puts inheritance *targets* in the top layer, so transitions are fed
         // reversed (origin state as "parent"), putting the initial pseudo-state at the top.
         let placement = DirectedGraphPlacement(
-            nodeSizes: diagram.states.map { ($0.id, Self.estimatedSize(for: $0)) },
+            nodeSizes: diagram.states.map { ($0.id, $0.estimatedSize) },
             edges: diagram.transitions.map { ($0.to, $0.from) }
         )
         self.init(diagram: diagram, placement: placement, positionOverrides: positionOverrides)
@@ -58,9 +58,11 @@ public struct StateLayoutModel: Sendable {
     public func frame(for id: String) -> CGRect? {
         framesByID[id]
     }
+}
 
-    public static func estimatedSize(for state: StateDiagram.State) -> CGSize {
-        switch state.kind {
+extension StateDiagram.State {
+    public var estimatedSize: CGSize {
+        switch kind {
         case .initial:
             return CGSize(width: 24, height: 24)
         case .final:
@@ -70,9 +72,9 @@ public struct StateLayoutModel: Sendable {
         case .fork, .join:
             return CGSize(width: 80, height: 10)
         case .normal, .composite:
-            let actionLines = [state.entryAction, state.exitAction, state.doActivity]
+            let actionLines = [entryAction, exitAction, doActivity]
                 .compactMap { $0 }.count
-            let width = max(80, CGFloat(state.name.count) * 7.5 + 28)
+            let width = max(80, CGFloat(name.count) * 7.5 + 28)
             let height = 40 + CGFloat(actionLines) * 14
             return CGSize(width: width, height: height)
         }
