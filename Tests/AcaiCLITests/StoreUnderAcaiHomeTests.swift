@@ -5,7 +5,7 @@ import AcaiCore
 import AcaiTestSupport
 @testable import AcaiCLI
 
-/// `--from` takes a name or a directory, so both are read through `ArtifactSource`, as every command does.
+/// `--from` takes a name or a directory, so both are read through `StoredArtifactReference`, as every command does.
 @Suite("`acai store` under ACAI_HOME", .timeLimit(.minutes(2)))
 struct StoreUnderAcaiHomeTests {
     private let store = FragmentStore.standard
@@ -62,6 +62,15 @@ struct StoreUnderAcaiHomeTests {
                 try await StoredArtifactReference(value: source.path).load() == expected,
                 "read as stored, not as it is now"
             )
+        }
+    }
+
+    @Test func aRequestAnalysesOnlyItsLanguages() async throws {
+        try await withSource { source, _ in
+            try writeKotlinFile(in: source)
+            let language = try #require(LanguageOption(argument: "kotlin"))
+            let artifact = try await ArtifactRequest(source: source.path, language: [language]).resolve()
+            #expect(artifact.metadata.filePaths.map { ($0 as NSString).lastPathComponent } == ["Extra.kt"])
         }
     }
 
