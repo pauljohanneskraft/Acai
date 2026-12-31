@@ -146,6 +146,16 @@ struct SnapshotCacheReuseTests {
         }
     }
 
+    @Test(arguments: ["", "/."])
+    func aRefreshOfAWatchedUnchangedTreeAnalyzesAgain(suffix: String) async throws {
+        try await withProject { project in
+            let cache = cache()
+            _ = try await cache.artifact(path: project.path)
+            _ = try await cache.artifact(path: project.path + suffix, refresh: true)
+            #expect(await cache.analysisCount == 2)
+        }
+    }
+
     @Test func aChangeInAWatchedTreeIsAnalyzed() async throws {
         try await withProject { project in
             let fileSystem = FakeSnapshotFileSystem()
