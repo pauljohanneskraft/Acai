@@ -134,7 +134,7 @@ extension JSExtractor {
             let varName = nameNode.map { $0.text(in: context) }
             let value = child.child(byFieldName: "value")
             if let value, value.nodeType == "class" {
-                var typeDecl = extractClassLikeDeclaration(value, isExported: false, isDefault: false)
+                var typeDecl = extractClassLikeDeclaration(value, isExported: isExported, isDefault: false)
                 typeDecl.documentation = documentation.documentation(above: child, in: context)
                 if typeDecl.name == "_Anonymous" || typeDecl.name == "default", let varName {
                     typeDecl.name = varName

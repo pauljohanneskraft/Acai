@@ -52,12 +52,9 @@ struct TypeIdentityModuleScopingTests {
         let resolvedCanvas = resolved.types.first { $0.name == "Canvas" }
         #expect(resolvedCanvas?.inheritedTypes.first?.name == "Renderer.Node")
 
-        // A reference from outside both modules still can't tell which "Node" is meant.
+        // A bare name from outside both modules can mean neither nested type.
         let appUser = resolved.types.first { $0.name == "AppUser" }
         #expect(appUser?.inheritedTypes.first?.name == "Node")
-        let diagnostics = resolved.metadata.parseDiagnostics.filter { $0.kind == .unresolvedReference }
-        #expect(diagnostics.count == 1)
-        #expect(diagnostics.first?.message.contains("'Node'") == true)
-        #expect(diagnostics.first?.location.filePath == "Sources/App/AppUser.swift")
+        #expect(resolved.metadata.parseDiagnostics.isEmpty)
     }
 }

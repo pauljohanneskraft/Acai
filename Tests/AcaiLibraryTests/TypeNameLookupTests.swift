@@ -1,0 +1,197 @@
+import Foundation
+import Testing
+@testable import AcaiLibrary
+
+@Suite("Type name lookup")
+struct TypeNameLookupTests {
+    private func analyze(_ files: [String: String]) async throws -> CodeArtifact {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("acai-name-lookup-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        for (path, source) in files {
+            let url = root.appendingPathComponent(path)
+            try FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try source.write(to: url, atomically: true, encoding: .utf8)
+        }
+        return try await AnalysisService.standard.analyzeProject(at: root, allowedLanguages: [])
+    }
+
+    private func targets(of source: String, in artifact: CodeArtifact) -> Set<String> {
+        Set(artifact.relationships.filter { $0.source == source }.map(\.target))
+    }
+
+    private let externalName = [
+        "Sources/Git/Clone.swift": """
+            struct Clone { var repository: Repository; func open() { _ = Repository(path: "") } }
+            """,
+        "Sources/App/Client.swift": "public struct Client { public struct Repository {} }"
+    ]
+
+    @Test("An external name stays unresolved beside another module's nested type of that name")
+    func externalNameIsNotAForeignNestedType() async throws {
+        let artifact = try await analyze(externalName)
+        #expect(targets(of: "Git.Clone", in: artifact) == ["Repository"])
+        #expect(artifact.metadata.parseDiagnostics.isEmpty)
+
+        let metrics = artifact.computeMetrics()
+        #expect(metrics.modules.map(\.efferentCoupling) == [0, 0])
+        #expect(metrics.types.map(\.fanIn) == [0, 0, 0])
+    }
+
+    @Test("The class diagram and its focus draw such a name as external")
+    func diagramsKeepAnExternalName() async throws {
+        let artifact = try await analyze(externalName)
+        for focus in [nil, FocusConfiguration(rootTypeName: "Clone")] {
+            let diagram = ClassDiagramBuilder(options: ClassDiagramOptions(
+                showExternalTypes: true, focus: focus, languages: artifact.standardLanguageResolver)
+            ).build(from: artifact)
+            #expect(diagram.relationships.filter { $0.source == "Git.Clone" }.map(\.target) == ["Repository"])
+        }
+        let report = ImpactAnalysis(artifact: artifact, rootType: "Client.Repository").report
+        #expect(report.found)
+        #expect(report.dependents.isEmpty)
+    }
+
+    @Test("A foreign nested protocol of an external supertype's name exempts nothing from the dead-code scan")
+    func externalSupertypeOwesNoRequirements() async throws {
+        let artifact = try await analyze([
+            "Sources/Git/Clone.swift": "struct Clone: Repository { func open() {} }",
+            "Sources/App/Client.swift": "public struct Client { public protocol Repository { func open() } }"
+        ])
+        let report = DeadCodeScan(artifact: artifact, languages: artifact.standardLanguageResolver).report
+        #expect(report.candidates.map(\.id) == ["Clone.open()"])
+    }
+
+    @Test("A type names its own nested type, and a nested type its siblings")
+    func enclosingTypesComeFirst() async throws {
+        let artifact = try await analyze([
+            "Sources/App/Operation.swift": """
+                struct Operation {
+                    enum Kind {}
+                    struct Step { var kind: Kind }
+                    var kind: Kind
+                    func make() { _ = Kind.self }
+                }
+                """,
+            "Sources/App/Other.swift": "struct Other { enum Kind {}; var kind: Kind }",
+            "Sources/App/Kind.swift": "enum Kind {}",
+            "Sources/App/User.swift": "struct User { var kind: Kind }"
+        ])
+        #expect(targets(of: "App.Operation", in: artifact) == ["App.Operation.Kind"])
+        #expect(targets(of: "App.Operation.Step", in: artifact) == ["App.Operation.Kind"])
+        #expect(targets(of: "App.Other", in: artifact) == ["App.Other.Kind"])
+        #expect(targets(of: "App.User", in: artifact) == ["App.Kind"])
+    }
+
+    @Test("A supertype is looked up outside the type's own body")
+    func supertypesIgnoreOwnNestedTypes() async throws {
+        let artifact = try await analyze([
+            "Sources/App/Node.swift": """
+                protocol Element {}
+                struct Node: Element { struct Element {} }
+                """
+        ])
+        #expect(targets(of: "App.Node", in: artifact) == ["App.Element"])
+        #expect(artifact.types.first { $0.id == "App.Node" }?.inheritedTypes.map(\.name) == ["App.Element"])
+    }
+
+    @Test("A file's own private type wins over a namesake in its module")
+    func sameFileComesBeforeSameModule() async throws {
+        let artifact = try await analyze([
+            "Sources/App/A.swift": "private struct Helper {}\nstruct First { private var helper: Helper }",
+            "Sources/App/B.swift": "struct Helper {}\nstruct Second { var helper: Helper }"
+        ])
+        #expect(targets(of: "App.First", in: artifact) == ["Sources/App/A.swift:Helper"])
+        #expect(targets(of: "App.Second", in: artifact) == ["App.Helper"])
+    }
+
+    @Test("Another module's type is found only when it is visible there", arguments: [
+        ("struct Shape {}", "Shape"),
+        ("public struct Shape {}", "Core.Shape"),
+        ("package struct Shape {}", "Core.Shape")
+    ])
+    func visibilityAcrossModules(declaration: String, target: String) async throws {
+        let artifact = try await analyze([
+            "Sources/Core/Shape.swift": declaration,
+            "Sources/Other/Shape.swift": "struct Shape {}",
+            "Sources/App/Canvas.swift": "struct Canvas { var shape: Shape }"
+        ])
+        #expect(targets(of: "App.Canvas", in: artifact) == [target])
+        #expect(artifact.metadata.parseDiagnostics.isEmpty)
+    }
+
+    @Test("A type nested in an internal one is as invisible to other modules, even spelled in full")
+    func nestedTypesAreNoMoreVisibleThanTheirOwner() async throws {
+        let artifact = try await analyze([
+            "Sources/Core/Outer.swift": """
+                struct Outer { public struct Inner {} }
+                public struct Open { public struct Inner {} }
+                """,
+            "Sources/App/User.swift": "struct User { var hidden: Outer.Inner; var shown: Open.Inner }"
+        ])
+        #expect(targets(of: "App.User", in: artifact) == ["Outer.Inner", "Core.Open.Inner"])
+    }
+
+    @Test("The same module wins over a public namesake elsewhere, also in metrics")
+    func sameModuleWins() async throws {
+        let artifact = try await analyze([
+            "Sources/Core/Shape.swift": "public struct Shape {}",
+            "Sources/App/Shape.swift": "struct Shape {}",
+            "Sources/App/Canvas.swift": "struct Canvas { func draw() { _ = Shape() } }"
+        ])
+        let metrics = artifact.computeMetrics()
+        #expect(metrics.types.filter { $0.fanIn == 1 }.map(\.id) == ["App.Shape"])
+        #expect(metrics.types.filter { $0.featureEnvyMethods == 1 }.map(\.id) == ["App.Canvas"])
+        #expect(metrics.modules.map(\.efferentCoupling) == [0, 0])
+    }
+
+    @Test("Folders without a module layout may be one module, so internal types stay visible between them")
+    func guessedModulesShareInternalTypes() async throws {
+        let artifact = try await analyze([
+            "App/Screen.swift": "struct Screen { var theme: Theme }",
+            "Shared/Theme.swift": "struct Theme {}"
+        ])
+        #expect(targets(of: "App.Screen", in: artifact) == ["Shared.Theme"])
+    }
+
+    @Test("A private type of another file is still found when nothing else has its name")
+    func modulePrivateNamesResolve() async throws {
+        let artifact = try await analyze([
+            "lib/base.dart": "part 'user.dart';\nclass _Base {}\n",
+            "lib/user.dart": "part of 'base.dart';\nclass User extends _Base {}\n"
+        ])
+        #expect(artifact.relationships.map(\.target) == ["lib/base.dart:_Base"])
+    }
+
+    @Test("A subclass in another module names a protected type its superclass declares")
+    func protectedNestedTypesAreInherited() async throws {
+        let artifact = try await analyze([
+            "core/src/main/java/Base.java": "public class Base { protected static class Slot {} }",
+            "app/src/main/java/Sub.java": "public class Sub extends Base { Slot slot; }"
+        ])
+        #expect(targets(of: "app.Sub", in: artifact) == ["core.Base", "core.Base.Slot"])
+    }
+
+    @Test("An extension's conformance names the protocol of the extension's module")
+    func extensionConformanceResolvesInItsOwnModule() async throws {
+        let artifact = try await analyze([
+            "Sources/Core/Thing.swift": "public protocol Shape {}\npublic struct Thing: Shape {}",
+            "Sources/Feature/Thing+Shape.swift": "protocol Shape {}\nextension Thing: Shape {}"
+        ])
+        #expect(targets(of: "Core.Thing", in: artifact) == ["Core.Shape", "Feature.Shape"])
+        #expect(artifact.types.first { $0.id == "Core.Thing" }?.inheritedTypes.map(\.name)
+            == ["Core.Shape", "Feature.Shape"])
+    }
+
+    @Test("A type is not mistaken for one whose path starts with its module's name")
+    func aModuleIsNotATypeOfThatName() async throws {
+        let artifact = try await analyze([
+            "Sources/Core/Host.swift": "public enum Feature { public struct Widget {} }\npublic struct Host {}",
+            "Sources/Feature/Widget.swift": "struct Widget {}\nextension Host { func use(_ widget: Widget) {} }"
+        ])
+        #expect(targets(of: "Core.Host", in: artifact) == ["Feature.Widget"])
+        let again = artifact.enriched(using: artifact.standardLanguageResolver)
+        #expect(targets(of: "Core.Host", in: again) == ["Feature.Widget"])
+    }
+}

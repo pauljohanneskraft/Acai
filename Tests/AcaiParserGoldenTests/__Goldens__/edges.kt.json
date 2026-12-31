@@ -100,7 +100,7 @@
     {
       "kind" : "inheritance",
       "source" : "com.example.graph.Leaf",
-      "target" : "Tree"
+      "target" : "com.example.graph.Tree"
     },
     {
       "kind" : "conformance",
@@ -2342,7 +2342,7 @@
           ],
           "isArray" : false,
           "isOptional" : false,
-          "name" : "Tree"
+          "name" : "com.example.graph.Tree"
         },
         {
           "genericArguments" : [

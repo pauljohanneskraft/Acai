@@ -67,6 +67,10 @@ struct JSExtractor {
 
     mutating func extract(from root: Node) -> CodeArtifact {
         walkSourceFile(root)
+        let exportedNames = JSExportList(context: context).localNames(in: root)
+        for index in declarations.types.indices where exportedNames.contains(declarations.types[index].name) {
+            declarations.types[index].accessLevel = .public
+        }
         // A class inside `namespace Zoo` becomes `Zoo.Animal`, so edges and inherited-type names to
         // namespaced types resolve during enrichment.
         declarations.qualifyNestedTypeIDs()

@@ -156,11 +156,16 @@ struct InferredEdgeOriginTests {
         #expect(enriched.relationships.isEmpty)
     }
 
-    /// `Feature` declares only `Other.Widget`, which a bare `Widget` can't name.
+    /// `Other.Widget`, which a bare `Widget` can't name.
+    private var nestedWidget: TypeDeclaration {
+        var other = type("Other", id: "Feature.Other", module: "Feature")
+        other.nestedTypes = [type("Widget", id: "Feature.Other.Widget", module: "Feature")]
+        return other
+    }
+
     @Test func aBareNameSkipsANestedTypeInTheMembersModule() {
         let enriched = artifact([
-            type("Widget", id: "Core.Widget", module: "Core"),
-            type("Widget", id: "Feature.Other.Widget", module: "Feature"),
+            type("Widget", id: "Core.Widget", module: "Core"), nestedWidget,
             type("Host", module: "Core", members: [member("use", .method, of: "Widget", file: away)])
         ])
 
@@ -182,13 +187,12 @@ struct InferredEdgeOriginTests {
         #expect(target(privateIn: away) == ["\(away):Widget"])
     }
 
-    @Test(arguments: ["Feature.Other.Widget", "Sources/Feature/Private.swift:Widget"])
-    func aTypeTheMemberCannotNameDoesNotHideTheOneItNames(unreachableID: String) {
-        var unreachable = type("Widget", id: unreachableID, module: "Feature")
-        if unreachableID.contains(":") {
-            unreachable.accessLevel = .private
-            unreachable.location = SourceLocation(filePath: "Sources/Feature/Private.swift", line: 1, column: 1)
-        }
+    @Test(arguments: [true, false])
+    func aTypeTheMemberCannotNameDoesNotHideTheOneItNames(isNested: Bool) {
+        var unreachable = type("Widget", id: "Sources/Feature/Private.swift:Widget", module: "Feature")
+        unreachable.accessLevel = .private
+        unreachable.location = SourceLocation(filePath: "Sources/Feature/Private.swift", line: 1, column: 1)
+        if isNested { unreachable = nestedWidget }
         let enriched = artifact([
             type("Widget", id: "Core.Widget", module: "Core"),
             type("Widget", id: "Feature.Widget", module: "Feature"), unreachable,
@@ -201,7 +205,7 @@ struct InferredEdgeOriginTests {
     /// Branches of an `#if` share one id; the same name in two files gets an id per file.
     @Test(arguments: [
         (["Feature.Widget", "Feature.Widget"], "Feature.Widget"),
-        (["Sources/Feature/A.swift:Widget", "Sources/Feature/B.swift:Widget"], "Core.Widget")
+        (["Sources/Feature/A.swift:Widget", "Sources/Feature/B.swift:Widget"], "Widget")
     ])
     func onlyOneIDInTheMembersModuleIsBoundTo(ids: [String], target: String) {
         let declared = ids.map { id in
@@ -221,16 +225,17 @@ struct InferredEdgeOriginTests {
 
     @Test func aNameMeansTheSameInEveryFileOfTheOwnersModule() {
         func target(in file: String) -> [String] {
-            artifact([
-                type("Widget", id: "Core.Widget", module: "Core"),
-                type("Widget", id: "Core.Other.Widget", module: "Core"),
+            var other = type("Other", id: "Core.Other", module: "Core")
+            other.nestedTypes = [type("Widget", id: "Core.Other.Widget", module: "Core")]
+            return artifact([
+                type("Widget", id: "Core.Widget", module: "Core"), other,
                 type("Widget", id: "Feature.Widget", module: "Feature"),
                 type("Host", module: "Core", members: [member("use", .method, of: "Widget", file: file)])
             ]).relationships.map(\.target)
         }
 
-        #expect(target(in: home) == ["Widget"])
-        #expect(target(in: "Sources/Core/Host+More.swift") == ["Widget"])
+        #expect(target(in: home) == ["Core.Widget"])
+        #expect(target(in: "Sources/Core/Host+More.swift") == ["Core.Widget"])
     }
 
     @Test(.timeLimit(.minutes(1)))
