@@ -167,6 +167,31 @@ struct SnapshotCacheReuseTests {
         }
     }
 
+    @Test func aCallAsksTheWatchOfAChangedTreeOnce() async throws {
+        try await withProject { project in
+            let fileSystem = FakeSnapshotFileSystem()
+            let cache = cache(fileSystem: fileSystem)
+            _ = try await cache.artifact(path: project.path)
+            let watch = try #require(fileSystem.watches.value.last)
+            watch.changed.value = true
+            _ = try await cache.artifact(path: project.path)
+            #expect(watch.checkCount.value == 1)
+        }
+    }
+
+    @Test func anEditWhileTheTreeIsReadIsNoticed() async throws {
+        try await withProject { project in
+            let fileSystem = FakeSnapshotFileSystem()
+            let cache = cache(fileSystem: fileSystem)
+            fileSystem.editAfterFingerprint.value = {
+                fileSystem.watches.value.forEach { $0.changed.value = true }
+            }
+            _ = try await cache.artifact(path: project.path)
+            _ = try await cache.artifact(path: project.path)
+            #expect(fileSystem.fingerprintCount.value == 2)
+        }
+    }
+
     /// A build writes into directories no analysis reads.
     @Test func anEventWithoutASourceChangeIsReadOnceAndKeepsTheAnalysis() async throws {
         try await withProject { project in

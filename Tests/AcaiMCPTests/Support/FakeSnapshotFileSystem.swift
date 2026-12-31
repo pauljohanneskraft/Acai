@@ -7,12 +7,17 @@ import Foundation
 final class FakeSnapshotFileSystem: SnapshotFileSystem {
     final class Watch: TreeWatch {
         let changed = Locked(false)
-        var hasChanged: Bool { changed.value }
+        let checkCount = Locked(0)
+        var hasChanged: Bool {
+            checkCount.withValue { $0 += 1 }
+            return changed.value
+        }
     }
 
     let readCount = Locked(0)
     let fingerprintCount = Locked(0)
     let watches = Locked<[Watch]>([])
+    let editAfterFingerprint = Locked<(@Sendable () -> Void)?>(nil)
     private let canWatch: Bool
     private let disk = LocalSnapshotFileSystem()
 
@@ -33,7 +38,9 @@ final class FakeSnapshotFileSystem: SnapshotFileSystem {
     func fingerprint(of url: URL) -> CodeStateFingerprint {
         readCount.withValue { $0 += 1 }
         fingerprintCount.withValue { $0 += 1 }
-        return disk.fingerprint(of: url)
+        let fingerprint = disk.fingerprint(of: url)
+        editAfterFingerprint.value?()
+        return fingerprint
     }
 
     func watchTree(at url: URL) -> (any TreeWatch)? {

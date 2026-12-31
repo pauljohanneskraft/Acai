@@ -68,7 +68,7 @@ actor AnalysisSnapshotCache {
         let isStoredArtifact = !isDirectory && url.pathExtension == "json"
         let languages = isStoredArtifact ? [] : requestedLanguages
         let key = Key(path: url.path, languages: Set(languages))
-        if !refresh, let artifact = unchangedArtifact(for: key) { return artifact }
+        if !refresh, key != unresolvedKey, let artifact = unchangedArtifact(for: key) { return artifact }
 
         // Watching starts before the tree is read, so a change in between isn't missed.
         let watch = isDirectory ? fileSystem.watchTree(at: url) : nil
