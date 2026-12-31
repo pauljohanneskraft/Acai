@@ -246,4 +246,24 @@ struct TypeNameLookupTests {
         ])
         #expect(targets(of: "app.Canvas", in: artifact) == ["app.Shape"])
     }
+
+    @Test("Among types a bare name can't mean, the one in the same file is the closest")
+    func anUnqualifiedNestedNamePrefersItsOwnFile() async throws {
+        let artifact = try await analyze([
+            "app/src/main/kotlin/Tree.kt": "class Tree { interface Listener }\nclass Leaf : Tree.Listener",
+            "app/src/main/kotlin/Button.kt": "class Button { interface Listener }"
+        ])
+        #expect(targets(of: "app.Leaf", in: artifact) == ["app.Tree.Listener"])
+    }
+
+    @Test("A type in a namespace that has no location is found by its path")
+    func namespacedTypesResolve() async throws {
+        let artifact = try await analyze([
+            "packages/app/src/a.ts":
+                "export namespace Graph { export class Grid {} }\nclass Mixed extends Graph.Grid {}"
+        ])
+        let grid = try #require(artifact.flattened().first { $0.name == "Grid" })
+        #expect(targets(of: "app.Mixed", in: artifact) == [grid.id])
+        #expect(artifact.types.first { $0.name == "Mixed" }?.inheritedTypes.map(\.name) == [grid.id])
+    }
 }

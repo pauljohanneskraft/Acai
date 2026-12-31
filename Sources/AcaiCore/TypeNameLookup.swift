@@ -23,10 +23,12 @@ struct TypeNameLookup: Sendable {
     private mutating func register(_ type: TypeDeclaration, in parent: Declaration?) {
         let offset = declarations.count
         let owner = parent ?? declaredOwner(ofID: type.id)
+        let simpleName = type.name.components(separatedBy: ".").last ?? type.name
         let declaration = Declaration(
             id: type.id,
-            simpleName: type.name.components(separatedBy: ".").last ?? type.name,
-            unqualifiedID: type.unqualifiedID,
+            simpleName: simpleName,
+            // A nested type can sit in another module than its owner, whose module its id then starts with.
+            unqualifiedID: owner.map { "\($0.unqualifiedID).\(simpleName)" } ?? type.unqualifiedID,
             scope: type.idScope,
             accessLevel: type.accessLevel,
             visibilityRank: min(type.accessLevel.visibilityRank, owner?.visibilityRank ?? .max),
@@ -121,10 +123,12 @@ struct TypeNameLookup: Sendable {
         let scopes: [[Declaration]] = [
             nameable.filter { $0.scope.filePath == site.scope.filePath },
             nameable.filter { $0.scope.module == site.scope.module },
-            nameable,
+            nameable
+        ] + (site.modules == nil ? [] : [
             // Languages differ in what else a module's files can name, such as another file's private type.
-            site.modules == nil ? [] : declared.filter { $0.scope.module == site.scope.module }
-        ]
+            declared.filter { $0.scope.filePath == site.scope.filePath },
+            declared.filter { $0.scope.module == site.scope.module }
+        ])
         return Set(scopes.first { !$0.isEmpty }?.map(\.id) ?? [])
     }
 
