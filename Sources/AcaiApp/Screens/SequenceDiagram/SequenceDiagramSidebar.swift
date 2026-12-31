@@ -4,11 +4,6 @@ import AcaiDiagram
 import AcaiQuality
 import AcaiRender
 
-/// Sidebar tab choices for the sequence diagram, matching Class Diagram's closed vocabulary.
-enum SequenceDiagramSidebarTab {
-    case settings, inspector
-}
-
 /// Sequence Diagram's sidebar: folds `SequenceConfigSheet`'s entry-point/interface-resolution
 /// fields into a live Settings tab (instead of a one-shot modal), and adds an Inspector tab showing
 /// detail for the selected lifeline or message — neither existed before this pass.
@@ -20,7 +15,7 @@ enum SequenceDiagramSidebarTab {
 struct SequenceDiagramSidebar: View {
     @ObservedObject var viewModel: SequenceDiagramViewModel
     let codebaseID: UUID
-    @Binding var tab: SequenceDiagramSidebarTab
+    @Binding var tab: DiagramSidebarTab
     let onApply: (SequenceDiagramConfiguration) -> Void
     let onApplyFilter: (AcaiQuality.Selector?) -> Void
     let onSaveAsFreeform: () -> Void
@@ -36,7 +31,7 @@ struct SequenceDiagramSidebar: View {
     init(
         viewModel: SequenceDiagramViewModel,
         codebaseID: UUID,
-        tab: Binding<SequenceDiagramSidebarTab>,
+        tab: Binding<DiagramSidebarTab>,
         onApply: @escaping (SequenceDiagramConfiguration) -> Void,
         onApplyFilter: @escaping (AcaiQuality.Selector?) -> Void,
         onSaveAsFreeform: @escaping () -> Void,
@@ -53,31 +48,10 @@ struct SequenceDiagramSidebar: View {
     }
 
     var body: some View {
-        VStack(spacing: .zero) {
-            Picker("", selection: $tab) {
-                Text(.app("View.SequenceDiagramSidebar.Settings")).tag(SequenceDiagramSidebarTab.settings)
-                Text(.app("View.SequenceDiagramSidebar.Inspector")).tag(SequenceDiagramSidebarTab.inspector)
-            }
-            .pickerStyle(.segmented)
-            .padding(.spacingS)
-
-            Divider()
-
-            switch tab {
-            case .settings:
-                settingsContent
-                    .accessibilityIdentifier("diagram.sidebarContent.settings")
-            case .inspector:
-                selectionInspector
-                    .accessibilityIdentifier("diagram.sidebarContent.inspector")
-            }
-        }
-        .background {
-            #if os(macOS)
-            Color(nsColor: .controlBackgroundColor)
-            #else
-            Color(uiColor: .secondarySystemBackground)
-            #endif
+        DiagramSidebar(tab: $tab) {
+            settingsContent
+        } inspector: {
+            selectionInspector
         }
     }
 
@@ -170,20 +144,10 @@ struct SequenceDiagramSidebar: View {
                 projectID: model.projectID(for: codebaseID) ?? codebaseID
             )
 
-            Section(.app("View.SequenceDiagramSidebar.Export")) {
-                Button(action: onSaveAsFreeform) {
-                    Label(.app("View.SequenceDiagramSidebar.SaveFreeform"), systemImage: "document.on.document")
-                }
-                .help(.app("View.SequenceDiagramSidebar.SaveCopyEditableFreeform"))
-                .disabled(viewModel.isEmpty)
-                .accessibilityIdentifier("diagram.saveAsFreeformButton")
-                Button(action: onExportImage) {
-                    Label(.app("View.SequenceDiagramSidebar.ExportImage"), systemImage: "photo")
-                }
-                .help(.app("View.SequenceDiagramSidebar.ExportDiagramImage"))
-                .disabled(viewModel.isEmpty)
-                .accessibilityIdentifier("diagram.exportImageButton")
-            }
+            DiagramExportSection(
+                isDisabled: viewModel.isEmpty,
+                onSaveAsFreeform: onSaveAsFreeform, onExportImage: onExportImage
+            )
         }
         .formStyle(.grouped)
     }

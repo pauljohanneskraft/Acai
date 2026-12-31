@@ -43,6 +43,18 @@ struct SequenceDiagramViewModelTests {
         #expect(!vm.isEmpty)
     }
 
+    @Test func fittingAHeaderIncludesTheMessagesBelowAndAHeaderDraggedLeft() throws {
+        let vm = SequenceDiagramViewModel(artifact: artifact(), configuration: config())
+        let id = try #require(vm.allNodeIDs.first)
+        vm.moveNode(id, to: CGPoint(x: -500, y: 0))
+
+        let fitted = try #require(vm.fitRect(for: id))
+
+        #expect(fitted.maxY == vm.layout.contentSize.height)
+        #expect(fitted.minX == vm.nodeRect(id)?.minX)
+        #expect(vm.fitRect(for: "missing") == nil)
+    }
+
     @Test func untraceableEntryPointIsEmpty() {
         let vm = SequenceDiagramViewModel(artifact: artifact(), configuration: config(type: "Nope", method: "x"))
         #expect(vm.isEmpty)
