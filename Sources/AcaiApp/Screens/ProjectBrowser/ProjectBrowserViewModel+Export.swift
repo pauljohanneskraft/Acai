@@ -64,15 +64,19 @@ extension ProjectBrowserViewModel {
         }
 
         do {
-            let access = ScopedResourceAccess(path: codebase.directoryPath, bookmark: codebase.securityScopedBookmark)
-            return try await access.withResolvedURL { url in
-                let artifact = try await AnalysisService.standard.analyzeProject(at: url, allowedLanguages: [])
-                return ClassDiagramDOTRenderer(options: exportOptions(for: artifact))
-                    .generate(from: hidingGeneratedTypes(artifact))
-            }
+            let artifact = try await analyzedForExport(codebase)
+            return ClassDiagramDOTRenderer(options: exportOptions(for: artifact))
+                .generate(from: hidingGeneratedTypes(artifact))
         } catch {
             store.report(.app("Error.ProjectBrowserViewModel.DOTAnalysisFailed \(error.localizedDescription)"))
             return "digraph Acai { label=\"No analysis available\" }"
+        }
+    }
+
+    private func analyzedForExport(_ codebase: Codebase) async throws -> CodeArtifact {
+        let access = ScopedResourceAccess(path: codebase.directoryPath, bookmark: codebase.securityScopedBookmark)
+        return try await access.withResolvedURL { url in
+            try await CodebaseAnalyzer().enrichedArtifact(at: url)
         }
     }
 
@@ -104,12 +108,9 @@ extension ProjectBrowserViewModel {
         }
 
         do {
-            let access = ScopedResourceAccess(path: codebase.directoryPath, bookmark: codebase.securityScopedBookmark)
-            return try await access.withResolvedURL { url in
-                let artifact = try await AnalysisService.standard.analyzeProject(at: url, allowedLanguages: [])
-                return ClassDiagramMermaidRenderer(options: exportOptions(for: artifact))
-                    .generate(from: hidingGeneratedTypes(artifact))
-            }
+            let artifact = try await analyzedForExport(codebase)
+            return ClassDiagramMermaidRenderer(options: exportOptions(for: artifact))
+                .generate(from: hidingGeneratedTypes(artifact))
         } catch {
             store.report(
                 .app("Error.ProjectBrowserViewModel.MermaidAnalysisFailed \(error.localizedDescription)"))

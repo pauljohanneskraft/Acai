@@ -41,6 +41,23 @@ struct ProjectBrowserViewModelExportTests {
         #expect(dot.contains("Widget"))
     }
 
+    @Test func exportingAFolderWithoutSourcesReportsTheAppsOwnWording() async throws {
+        let (model, _, codebaseID) = makeModel()
+        model.store.artifacts[codebaseID] = nil
+        let directory = try #require(model.codebase(for: codebaseID)).directoryPath
+        try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(atPath: directory) }
+
+        _ = await model.generateDOT(for: codebaseID)
+        let dotError = try #require(model.store.lastError)
+        model.store.lastError = nil
+        _ = await model.generateMermaid(for: codebaseID)
+        let mermaidError = try #require(model.store.lastError)
+
+        #expect(!dotError.message.contains(directory))
+        #expect(!mermaidError.message.contains(directory))
+    }
+
     @Test func unknownCodebaseYieldsEmptyDigraph() async {
         let (model, _, _) = makeModel()
         let dot = await model.generateDOT(for: UUID())
