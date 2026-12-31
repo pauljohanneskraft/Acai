@@ -119,13 +119,13 @@ struct ExternalLanguagePluginTests {
                 at: root.appendingPathComponent(name), withIntermediateDirectories: true)
         }
         let service = AnalysisService(parsers: [FakeLangParser()])
-        let before = service.sourceTreeFingerprint(of: root)
+        let before = service.sourceTreeFingerprint(of: root, allowedLanguages: [])
 
         try "x".write(to: root.appendingPathComponent("fake_modules/a.fk"), atomically: true, encoding: .utf8)
-        #expect(service.sourceTreeFingerprint(of: root) == before)
+        #expect(service.sourceTreeFingerprint(of: root, allowedLanguages: []) == before)
 
         try "x".write(to: root.appendingPathComponent("src/a.fk"), atomically: true, encoding: .utf8)
-        #expect(service.sourceTreeFingerprint(of: root) != before)
+        #expect(service.sourceTreeFingerprint(of: root, allowedLanguages: []) != before)
     }
 
     @Test("an artifact with an unregistered language is refused by name, at any level")

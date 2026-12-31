@@ -44,7 +44,7 @@ actor AnalysisSnapshotCache {
         let isStoredArtifact = !isDirectory.boolValue && url.pathExtension == "json"
         let languages = isStoredArtifact ? [] : languageResolver.resolve(names: languageNames)
         let key = Key(path: url.path, languages: Set(languages))
-        let fingerprint = service.sourceTreeFingerprint(of: url)
+        let fingerprint = currentFingerprint(for: key)
         if !refresh, let cached = entries[key], cached.fingerprint == fingerprint {
             return cached.artifact
         }
@@ -53,13 +53,23 @@ actor AnalysisSnapshotCache {
             : try await analyze(
                 url, languages: languages, reusing: AnalysisCache(store: store, for: url, reparsing: refresh))
         analysisCount += 1
-        entries = entries.filter { $0.key.path != key.path || $0.value.fingerprint == fingerprint }
+        entries = entries.filter { other, entry in
+            guard other.path == key.path else { return true }
+            return other != key && entry.fingerprint == currentFingerprint(for: other)
+        }
         entries[key] = Entry(fingerprint: fingerprint, artifact: artifact)
         return artifact
     }
 
     nonisolated func resolvedURL(for path: String) -> URL {
         URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
+    }
+
+    /// Differs by filter even for the same tree, because the filter decides which source directories are found.
+    private func currentFingerprint(for key: Key) -> CodeStateFingerprint {
+        service.sourceTreeFingerprint(
+            of: URL(fileURLWithPath: key.path),
+            allowedLanguages: key.languages.sorted { $0.rawValue < $1.rawValue })
     }
 
     private func analyze(

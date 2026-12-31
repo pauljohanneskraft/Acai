@@ -87,9 +87,12 @@ public struct AnalysisService: Sendable {
     // MARK: - Source Tree State
 
     /// Changes only with files an analysis by this service could read, or with the project layout it discovers.
-    public func sourceTreeFingerprint(of directory: URL) -> CodeStateFingerprint {
+    public func sourceTreeFingerprint(
+        of directory: URL, allowedLanguages: [CodeArtifact.SourceLanguage]
+    ) -> CodeStateFingerprint {
         let reads = DirectoryReadCache()
-        let specs = projectDiscovery.discoverSourceSpecs(in: directory, requestedLanguages: [], reading: reads)
+        let specs = projectDiscovery.discoverSourceSpecs(
+            in: directory, requestedLanguages: allowedLanguages, reading: reads)
         return SourceTreeFingerprint(
             directory: directory, excludingDirectories: excludedDirectories, sourceSpecs: specs
         ).compute(reading: reads)

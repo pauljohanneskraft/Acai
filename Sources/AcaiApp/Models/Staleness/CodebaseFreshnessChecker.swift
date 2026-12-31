@@ -21,6 +21,6 @@ struct CodebaseFreshnessChecker {
            let isDirty = try? checkout.hasUncommittedChanges {
             return .git(headCommitSHA: headCommitSHA, isDirty: isDirty)
         }
-        return AnalysisService.standard.sourceTreeFingerprint(of: directory)
+        return AnalysisService.standard.sourceTreeFingerprint(of: directory, allowedLanguages: [])
     }
 }
