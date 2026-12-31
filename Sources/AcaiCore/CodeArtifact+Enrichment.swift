@@ -20,17 +20,19 @@ extension CodeArtifact {
     func enrichedAndIndexed(
         using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
     ) -> (artifact: CodeArtifact, index: ArtifactIndex) {
-        let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads()
+        let extended = mergingExtensions(counting: counter)
+        let merged = extended.artifact.resolvingDeferredFieldReads()
+        let modules = ModuleMap(artifact: merged)
         var index = ArtifactIndex(types: merged.types, counting: counter)
         let enriched = merged
-            .resolvingRelationshipNames(in: &index)
+            .resolvingRelationshipNames(in: &index, modules: modules, addedByExtensions: extended.supertypes)
             .reclassifyingRelationshipKinds(in: index)
-            .inferringStructuralEdges(using: resolver, in: index)
+            .inferringStructuralEdges(using: resolver, in: index, modules: modules)
             // Inference synthesises edges from member and supertype names, so those endpoints need
             // the same resolution — and the same ambiguity reporting — the parsed edges got above.
             // Resolving an already-canonical endpoint is a no-op, so this only adds the diagnostics a
             // single pass would otherwise leave to the next one.
-            .resolvingRelationshipNames(in: &index)
+            .resolvingRelationshipNames(in: &index, modules: modules)
             .deduplicatingRelationships()
         return (enriched, index)
     }
@@ -48,20 +50,20 @@ extension CodeArtifact {
     /// qualified names, not just tree-sitter extractors that opt in.
     public func resolvingRelationshipNames() -> CodeArtifact {
         var index = ArtifactIndex(types: types)
-        return resolvingRelationshipNames(in: &index)
+        return resolvingRelationshipNames(in: &index, modules: ModuleMap(artifact: self))
     }
 
-    private func resolvingRelationshipNames(in index: inout ArtifactIndex) -> CodeArtifact {
+    private func resolvingRelationshipNames(
+        in index: inout ArtifactIndex, modules: ModuleMap, addedByExtensions: [String: ExtensionSupertypes] = [:]
+    ) -> CodeArtifact {
         var copy = self
         var reporter = AmbiguityReporter(recorded: metadata.parseDiagnostics)
 
         copy.relationships = relationships.map { rel in
             var resolved = rel
-            // `source` is already the referencing type's own id, so its module locates both endpoints.
             let owner = index.type(id: rel.source)
-            let module = owner?.idScope.module
-            let source = index.identity.resolve(rel.source, referencingModule: module)
-            let target = index.identity.resolve(rel.target, referencingModule: module)
+            let source = owner.map { .resolved(TypeID($0.id)) } ?? index.identity.resolve(rel.source)
+            let target = index.resolveTarget(of: rel, modules: modules)
             resolved.source = source.canonicalName
             resolved.target = target.canonicalName
             // Only ambiguous names (shared by several declared types, left unresolved) are flagged;
@@ -74,7 +76,8 @@ extension CodeArtifact {
             }
             return resolved
         }
-        index.resolveInheritedTypeNames(reporting: &reporter)
+        index.resolveInheritedTypeNames(
+            modules: modules, addedByExtensions: addedByExtensions, reporting: &reporter)
         copy.types = index.applyingInheritedTypes(to: types)
         copy.metadata.parseDiagnostics.append(contentsOf: reporter.diagnostics)
         return copy
@@ -112,18 +115,21 @@ extension CodeArtifact {
     /// `resolver` classifies primitive/collection type names *per type* from its own language, so a
     /// polyglot artifact doesn't misclassify one language's collections under another's rules.
     public func inferringStructuralEdges(using resolver: LanguageConfigurationResolver) -> CodeArtifact {
-        inferringStructuralEdges(using: resolver, in: ArtifactIndex(types: types))
+        inferringStructuralEdges(
+            using: resolver, in: ArtifactIndex(types: types), modules: ModuleMap(artifact: self))
     }
 
     private func inferringStructuralEdges(
-        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex
+        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex, modules: ModuleMap
     ) -> CodeArtifact {
-        let modules = ModuleMap(artifact: self)
         var edges: [Relationship] = []
         for type in index.types {
             let inference = StructuralEdgeInference(
                 configuration: resolver.configuration(for: type),
-                resolveId: { index.canonicalName(for: $0, writtenAt: $1, in: type, modules: modules) })
+                resolveId: { name, location in
+                    index.resolve(name, at: index.site(in: type, filePath: location?.filePath, modules: modules))
+                        .canonicalName
+                })
             edges.append(contentsOf: inference.edges(for: type))
         }
 

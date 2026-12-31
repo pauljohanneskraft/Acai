@@ -85,6 +85,12 @@ public struct ModuleMap: Sendable {
         return resolver.productName(forFilePath: filePath, inRoot: root, project: projectsByRoot[root])
     }
 
+    /// A folder that follows no known layout is only a guess at a module, so files in two of them may share one.
+    func mayShareModule(_ filePath: String, _ otherFilePath: String) -> Bool {
+        !isRootQualified && !resolver.namesModule(ofFilePath: filePath)
+            && !resolver.namesModule(ofFilePath: otherFilePath)
+    }
+
     /// The project a qualified module belongs to; `nil` for an unqualified one.
     public func project(ofModule module: String) -> String? {
         projectsByRoot.values

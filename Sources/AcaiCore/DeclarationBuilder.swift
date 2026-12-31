@@ -113,16 +113,17 @@ public struct DeclarationBuilder: Sendable {
     /// resolver and ambiguity rule as the agnostic enrichment pass.
     public mutating func resolveRelationshipNames() {
         var index = ArtifactIndex(types: types)
+        let modules = ModuleMap(roots: [], filePaths: [])
 
         relationships = relationships.map { relationship in
             var resolved = relationship
             resolved.source = index.identity.canonicalName(for: relationship.source)
-            resolved.target = index.identity.canonicalName(for: relationship.target)
+            resolved.target = index.resolveTarget(of: resolved, modules: modules).canonicalName
             return resolved
         }
 
         var reporter = AmbiguityReporter(recorded: [])
-        index.resolveInheritedTypeNames(reporting: &reporter)
+        index.resolveInheritedTypeNames(modules: modules, reporting: &reporter)
         types = index.applyingInheritedTypes(to: types)
     }
 

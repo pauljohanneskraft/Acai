@@ -16,8 +16,22 @@ public final class TypeFlattenCounter: @unchecked Sendable {
     }
 }
 
+/// The supertypes extensions add to one type, still as each extension's own file names them.
+struct ExtensionSupertypes {
+    /// How many of the merged type's `inheritedTypes` its declaration names itself.
+    let declaredCount: Int
+    var references: [(reference: TypeReference, filePath: String?)] = []
+}
+
 extension CodeArtifact {
     func resolvingExtensions(counting counter: TypeFlattenCounter?) -> CodeArtifact {
+        mergingExtensions(counting: counter).artifact
+    }
+
+    /// The merged artifact, and by type id what its extensions conform it to.
+    func mergingExtensions(
+        counting counter: TypeFlattenCounter?
+    ) -> (artifact: CodeArtifact, supertypes: [String: ExtensionSupertypes]) {
         let extensions = types.filter { $0.kind == .extension }
         var resolved = ExtensionTargetIndex(
             types: types.filter { $0.kind != .extension }, counting: counter)
@@ -43,13 +57,14 @@ extension CodeArtifact {
             }
         }
 
-        return CodeArtifact(
+        let artifact = CodeArtifact(
             metadata: metadata,
             types: resolved.types,
             relationships: resolvedRelationships,
             freestandingFunctions: freestandingFunctions,
             globalVariables: globalVariables
         )
+        return (artifact, resolved.addedSupertypes)
     }
 }
 
@@ -113,6 +128,7 @@ struct ExtensionTargetIndex {
     }
 
     private(set) var types: [TypeDeclaration]
+    private(set) var addedSupertypes: [String: ExtensionSupertypes] = [:]
     private var entries: [Entry] = []
     /// The earliest-registered type per qualified name or id.
     private var entryByExactName: [String: Int] = [:]
@@ -143,7 +159,13 @@ struct ExtensionTargetIndex {
     mutating func merge(_ ext: TypeDeclaration, targetName: String) -> String? {
         guard let target = targetEntry(for: ext, name: targetName.withoutGenericArguments) else { return nil }
         let path = entries[target].path
-        let alreadyNested = types.type(at: path[...])?.nestedTypes.count ?? 0
+        let extended = types.type(at: path[...])
+        let alreadyNested = extended?.nestedTypes.count ?? 0
+        if !ext.inheritedTypes.isEmpty {
+            addedSupertypes[
+                entries[target].id, default: ExtensionSupertypes(declaredCount: extended?.inheritedTypes.count ?? 0)
+            ].references.append(contentsOf: ext.inheritedTypes.map { ($0, ext.location?.filePath) })
+        }
         types.absorb(ext, at: path[...])
         for (offset, nested) in ext.nestedTypes.enumerated() {
             register(nested, at: path + [alreadyNested + offset])

@@ -131,12 +131,11 @@ extension CodeArtifact {
     /// `index` must describe this artifact's `types`.
     public func computeMetrics(modules: ModuleMap, index: ArtifactIndex) -> CodeMetrics {
         let flat = index.types
-        let identity = index.identity
         let spans = declarationSpans
         return CodeMetrics(
             counts: computeCounts(flat: flat, spans: spans),
-            modules: computeModuleCoupling(flat: flat, identity: identity, spans: spans, modules: modules),
-            types: computeTypeMetrics(flat: flat, identity: identity, modules: modules)
+            modules: computeModuleCoupling(flat: flat, index: index, spans: spans, modules: modules),
+            types: computeTypeMetrics(flat: flat, index: index, modules: modules)
         )
     }
 
@@ -184,10 +183,10 @@ extension CodeArtifact {
     }
 
     private func computeTypeMetrics(
-        flat: [TypeDeclaration], identity: TypeIdentityResolver, modules: ModuleMap
+        flat: [TypeDeclaration], index: ArtifactIndex, modules: ModuleMap
     ) -> [CodeMetrics.TypeMetric] {
         let shape = InheritanceShape(types: flat, relationships: relationships)
-        let (fanIn, fanOut) = fanMetrics(flat: flat, identity: identity)
+        let (fanIn, fanOut) = fanMetrics(flat: flat, index: index, modules: modules)
         // Measured over the original (un-flattened) tree since flattening clears `nestedTypes`.
         let nesting = nestingDepths(types)
         return flat.map { type in
@@ -213,7 +212,7 @@ extension CodeArtifact {
                 overrideCount: type.overrideCount,
                 nestingDepth: nesting[type.id] ?? 0,
                 lackOfCohesion: LcomAnalysis(type: type).componentCount,
-                featureEnvyMethods: FeatureEnvy(type: type, identity: identity).enviousMethodCount,
+                featureEnvyMethods: FeatureEnvy(type: type, index: index, modules: modules).enviousMethodCount,
                 deepAndWide: shape.deepAndWide(of: type.id),
                 linesOfCode: type.linesOfCode
             )
@@ -233,7 +232,7 @@ extension CodeArtifact {
     /// Per-type fan-in/fan-out sets: signature edges (dependency/composition/aggregation/association)
     /// plus construction/body dependencies not visible in signatures (e.g. a factory constructing the type).
     private func fanMetrics(
-        flat: [TypeDeclaration], identity: TypeIdentityResolver
+        flat: [TypeDeclaration], index: ArtifactIndex, modules: ModuleMap
     ) -> (fanIn: [String: Set<String>], fanOut: [String: Set<String>]) {
         let depKinds: Set<Relationship.Kind> = [.dependency, .composition, .aggregation, .association]
         var fanOut: [String: Set<String>] = [:]
@@ -244,8 +243,9 @@ extension CodeArtifact {
         }
         for type in flat {
             for member in type.members {
+                let site = index.site(in: type, filePath: member.location?.filePath, modules: modules)
                 for name in member.referencedTypeNames {
-                    guard let target = identity.resolvedID(for: name)?.value, target != type.id else { continue }
+                    guard let target = index.resolve(name, at: site).declaredID, target != type.id else { continue }
                     fanOut[type.id, default: []].insert(target)
                     fanIn[target, default: []].insert(type.id)
                 }
@@ -255,7 +255,7 @@ extension CodeArtifact {
     }
 
     private func computeModuleCoupling(
-        flat: [TypeDeclaration], identity: TypeIdentityResolver, spans: LineSpanUnion, modules: ModuleMap
+        flat: [TypeDeclaration], index: ArtifactIndex, spans: LineSpanUnion, modules: ModuleMap
     ) -> [CodeMetrics.ModuleCoupling] {
         let idToModule = modules.modules(ofTypes: flat)
         var moduleTypes: [String: [TypeDeclaration]] = [:]
@@ -275,7 +275,7 @@ extension CodeArtifact {
             }
         }
         addBodyReferenceCoupling(
-            flat: flat, identity: identity, idToModule: idToModule, modules: modules, into: &sets)
+            flat: flat, index: index, idToModule: idToModule, modules: modules, into: &sets)
 
         return moduleCouplings(moduleTypes: moduleTypes, sets: sets, spans: spans, modules: modules)
     }
@@ -284,15 +284,16 @@ extension CodeArtifact {
     /// extension on a foreign type counts toward the extension's module), target is the referenced
     /// type's module.
     private func addBodyReferenceCoupling(
-        flat: [TypeDeclaration], identity: TypeIdentityResolver, idToModule: [String: String],
+        flat: [TypeDeclaration], index: ArtifactIndex, idToModule: [String: String],
         modules: ModuleMap, into sets: inout ModuleCouplingSets
     ) {
         for type in flat {
             for member in type.members {
                 let sourceModule = modules.module(
                     forFilePath: member.location?.filePath ?? type.location?.filePath ?? "")
+                let site = index.site(in: type, filePath: member.location?.filePath, modules: modules)
                 for name in member.referencedTypeNames {
-                    guard let target = identity.resolvedID(for: name)?.value, let targetModule = idToModule[target],
+                    guard let target = index.resolve(name, at: site).declaredID, let targetModule = idToModule[target],
                           sourceModule != targetModule
                     else { continue }
                     sets.record(sourceModule: sourceModule, targetModule: targetModule,
