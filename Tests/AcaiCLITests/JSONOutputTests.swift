@@ -1,0 +1,161 @@
+import Foundation
+import Testing
+import AcaiCore
+import AcaiTestSupport
+@testable import AcaiCLI
+
+@Suite("JSON output", .timeLimit(.minutes(1)))
+struct JSONOutputTests {
+
+    private final class CountingSink: ReportSink {
+        private(set) var textWrites = 0
+        private(set) var chunks: [Data] = []
+
+        var contents: Data { chunks.reduce(into: Data()) { $0.append($1) } }
+
+        func write(_ text: String) {
+            textWrites += 1
+        }
+
+        func write(_ data: Data) {
+            chunks.append(data)
+        }
+    }
+
+    private func withArtifact(_ body: (CodeArtifact) throws -> Void) async throws {
+        try await CLITestSupport.withTempDirectory { directory in
+            try """
+            class First { let second = Second(); func run() { second.save() } }
+            class Second { let third = Third(); func save() {} }
+            class Third { let note = "a/b \\"é\\"" }
+            func one() {}
+            func two() {}
+            func three() {}
+            let firstGlobal = 1
+            let secondGlobal = 2
+            let thirdGlobal = 3
+            """.write(
+                to: directory.appendingPathComponent("Sample.swift"), atomically: true, encoding: .utf8)
+            try body(try await ArtifactSource.resolve(from: nil, source: directory.path, language: []))
+        }
+    }
+
+    private func wholeDocument(_ artifact: CodeArtifact) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return try encoder.encode(artifact)
+    }
+
+    @Test func encodedBytesNeverBecomeText() async throws {
+        try await withArtifact { artifact in
+            for pretty in [false, true] {
+                let artifactSink = CountingSink()
+                try RenderedReport.json(artifact, pretty: pretty).write(to: artifactSink)
+                #expect(artifactSink.textWrites == 0)
+                #expect(try JSONDecoder().decode(CodeArtifact.self, from: artifactSink.contents) == artifact)
+
+                let healthSink = CountingSink()
+                try RenderedReport.json(HealthCheck(artifact: artifact).report, pretty: pretty).write(to: healthSink)
+                #expect(healthSink.textWrites == 0)
+                #expect(healthSink.chunks.count == 1)
+            }
+        }
+    }
+
+    @Test(arguments: [1, 2, 3, 256])
+    func batchesJoinToTheWholeDocument(batchSize: Int) async throws {
+        try await withArtifact { artifact in
+            try #require(artifact.types.count == 3 && artifact.relationships.count > 1)
+            try #require(artifact.freestandingFunctions.count == 3 && artifact.globalVariables.count == 3)
+            let sink = CountingSink()
+            try ArtifactJSONReport(artifact: artifact, batchSize: batchSize).write(to: sink)
+            #expect(sink.contents == (try wholeDocument(artifact)))
+        }
+    }
+
+    @Test func anEmptyArtifactMatchesTheWholeDocument() throws {
+        let artifact = CodeArtifact(metadata: .init(sourceLanguage: .swift))
+        let sink = CountingSink()
+        try ArtifactJSONReport(artifact: artifact).write(to: sink)
+        #expect(sink.contents == (try wholeDocument(artifact)))
+    }
+
+    @Test func noWriteHoldsMoreThanOneBatch() async throws {
+        try await withArtifact { artifact in
+            let sink = CountingSink()
+            try ArtifactJSONReport(artifact: artifact, batchSize: 1).write(to: sink)
+            let largestType = try #require(artifact.types.map { try JSONEncoder().encode($0).count }.max())
+            let largestChunk = try #require(sink.chunks.map(\.count).max())
+            #expect(largestChunk <= largestType)
+        }
+    }
+
+    @Test func repeatedWritesAreIdentical() async throws {
+        try await withArtifact { artifact in
+            let first = CountingSink()
+            let second = CountingSink()
+            try RenderedReport.json(artifact, pretty: false).write(to: first)
+            try RenderedReport.json(artifact, pretty: false).write(to: second)
+            #expect(first.contents == second.contents)
+            #expect(first.contents.starts(with: Data(#"{"freestandingFunctions":[{"accessLevel""#.utf8)))
+        }
+    }
+
+    private static let reportCommands: [[String]] = {
+        var commands = [
+            ["analyze"], ["analyze", "--health"], ["metrics"], ["quality", "--explore"], ["inspect"],
+            ["inspect", "--enums"], ["callgraph"], ["callgraph", "--mode", "cycles"],
+            ["callgraph", "--mode", "deadcode"], ["dependents", "Repository"]
+        ]
+        #if os(macOS)
+        commands.append(["hotspots"])
+        #endif
+        return commands
+    }()
+
+    private func output(of arguments: [String], in directory: URL) async throws -> Data {
+        let file = directory.appendingPathComponent("\(UUID().uuidString).json")
+        var command = try AcaiCommand.parseAsRoot(arguments + ["--format", "json", "--output", file.path])
+        if var asynchronous = command as? any AsyncParsableCommand {
+            try await asynchronous.run()
+        } else {
+            try command.run()
+        }
+        return try Data(contentsOf: file)
+    }
+
+    private func expectOnlyPrettyIsIndented(_ arguments: [String], in directory: URL) async throws {
+        let compact = try await output(of: arguments, in: directory)
+        let pretty = try await output(of: arguments + ["--pretty"], in: directory)
+        #expect(!compact.contains(UInt8(ascii: "\n")))
+        #expect(String(bytes: pretty, encoding: .utf8)?.contains("\n  ") == true)
+        let reindented = try JSONSerialization.jsonObject(with: pretty) as? NSDictionary
+        #expect(try JSONSerialization.jsonObject(with: compact) as? NSDictionary == reindented)
+    }
+
+    @Test(arguments: reportCommands)
+    func onlyPrettyOutputIsIndented(command: [String]) async throws {
+        try await CLITestSupport.withTempDirectory { directory in
+            let source = directory.appendingPathComponent("source")
+            try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+            if command == ["hotspots"] {
+                try GitProcess(directory: source).initRepository()
+            }
+            try CLITestSupport.writeSampleSwiftSource(in: source)
+            if command == ["hotspots"] {
+                try GitProcess(directory: source).commitAll("Initial")
+            }
+            try await expectOnlyPrettyIsIndented(command + ["--source", source.path], in: directory)
+        }
+    }
+
+    @Test func onlyAPrettyDiffIsIndented() async throws {
+        try await CLITestSupport.withTempDirectory { directory in
+            let source = directory.appendingPathComponent("source")
+            try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+            try CLITestSupport.writeSampleSwiftSource(in: source)
+            try await expectOnlyPrettyIsIndented(
+                ["diff", "--source-old", source.path, "--source-new", source.path], in: directory)
+        }
+    }
+}

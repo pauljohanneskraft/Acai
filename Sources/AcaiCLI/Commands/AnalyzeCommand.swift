@@ -47,6 +47,8 @@ extension AcaiCommand {
             + " the artifact JSON is written, because it is the --from input rather than a report."))
         var format: ReportFormatOption = .human
 
+        @OptionGroup var json: JSONFormattingOption
+
         @Option(name: .long, help: "Output file path for the result. Prints to stdout if omitted.")
         var output: String?
 
@@ -64,17 +66,17 @@ extension AcaiCommand {
             if health {
                 try healthReport(artifact).writeOutput(to: output, label: "health report")
             } else {
-                try JSONReport(artifact).text.writeOutput(to: output, label: "analysis")
+                try json.report(artifact).writeOutput(to: output, label: "analysis")
             }
         }
 
-        private func healthReport(_ artifact: CodeArtifact) throws -> String {
+        private func healthReport(_ artifact: CodeArtifact) -> RenderedReport {
             let report = HealthCheck(artifact: artifact).report
             switch format {
             case .json:
-                return try JSONReport(report).text
+                return json.report(report)
             case .human:
-                return HealthTextReport(report: report).render()
+                return .text(HealthTextReport(report: report).render())
             }
         }
     }

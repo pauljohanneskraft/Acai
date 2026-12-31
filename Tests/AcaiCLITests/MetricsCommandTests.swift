@@ -55,8 +55,8 @@ struct MetricsCommandTests {
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
-            #expect(contents.contains("\"score\" : 1"))
-            #expect(contents.contains("\"diagnosticCount\" : 0"))
+            #expect(contents.contains("\"score\":1"))
+            #expect(contents.contains("\"diagnosticCount\":0"))
         }
     }
 
@@ -69,7 +69,7 @@ struct MetricsCommandTests {
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
-            #expect(!contents.contains("\"score\" : 1"))
+            #expect(!contents.contains("\"score\":1"))
         }
     }
 

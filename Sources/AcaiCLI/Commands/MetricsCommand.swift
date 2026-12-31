@@ -17,6 +17,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
+        @OptionGroup var json: JSONFormattingOption
+
         @Option(name: .long, help: ArgumentHelp(
             "Per-type ranking, applied to the human tables and to --top: "
             + "fanOut (default), fanIn, weightedMethods, numberOfMethods, depthOfInheritance, "
@@ -40,15 +42,15 @@ extension AcaiCommand {
         mutating func run() async throws {
             let artifact = try await generatedScope.applied(to: artifactSource.resolve())
             let metrics = artifact.computeMetrics()
-            let rendered: String
+            let rendered: RenderedReport
             switch format {
             case .json:
                 let payload = MetricsPayload(
                     metrics: metrics.boundedToTop(top, rankedBy: sort),
                     health: HealthCheck(artifact: artifact).summary)
-                rendered = try JSONReport(payload).text
+                rendered = json.report(payload)
             case .human:
-                rendered = MetricsTextReport(metrics: metrics, sort: sort, top: top).render() + "\n"
+                rendered = .text(MetricsTextReport(metrics: metrics, sort: sort, top: top).render() + "\n")
             }
             try rendered.writeOutput(to: output, label: "metrics")
         }
