@@ -39,6 +39,7 @@ let dot = ClassDiagramDOTRenderer(options: options).generate(from: artifact)
 
 - ``ClassDiagramDOTRenderer``
 - ``ClassDiagramOptions``
+- ``ClassDiagramConfiguration``
 - ``ClassDiagramMermaidRenderer``
 - ``ClassDiagram``
 - ``EnrichmentOptions``

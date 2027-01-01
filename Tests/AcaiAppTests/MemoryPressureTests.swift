@@ -3,6 +3,7 @@ import CoreGraphics
 import Foundation
 import Testing
 import AcaiCore
+import AcaiTestSupport
 @testable import AcaiApp
 
 @Suite("Memory pressure", .timeLimit(.minutes(1)))
@@ -75,6 +76,14 @@ struct MemoryPressureTests {
             browser.resolvedMergeBases[mergeBase] = ref
             browser.mergeBaseRecency.use(mergeBase)
         }
+    }
+
+    @Test func aSystemSourceCanBeReleasedOffTheMainActor() async {
+        let source = Locked<MemoryPressureSource?>(MemoryPressureSource())
+
+        await Task.detached { source.value = nil }.value
+
+        #expect(source.value == nil)
     }
 
     @Test func oneEventPurgesEveryViewModelExactlyOnce() {

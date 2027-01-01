@@ -37,7 +37,7 @@ struct FragmentStoreTests {
         try FileManager.default.removeItem(at: fixture.root)
 
         let stored = try storedAnalysis("baseline", in: store)
-        #expect(await fixture.service.artifact(from: stored, in: store) == artifact)
+        #expect(try await fixture.service.artifact(from: stored, in: store) == artifact)
         #expect(artifact.types.count == 4)
         #expect(store.storedNames == ["baseline"])
         #expect(stored.typeCount == 4)
@@ -89,7 +89,27 @@ struct FragmentStoreTests {
         #expect(throws: ValidationError.self) { try store.write(broken, named: "baseline") }
 
         #expect(try storedAnalysis("baseline", in: store) == earlier)
-        #expect(await fixture.service.artifact(from: broken, in: store) == nil)
+        #expect(try await fixture.service.artifact(from: broken, in: store) == nil)
+    }
+
+    @Test(arguments: [("unknown", "fixture"), ("fixture", "unknown")])
+    func anAnalysisWithAnUnregisteredLanguageIsRefused(part: String, file: String) async throws {
+        let fixture = try FragmentStoreFixture()
+        defer { fixture.remove() }
+        let store = fixture.store()
+        let artifact = CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: file), filePaths: ["A.fx"]))
+        let digest = ContentDigest(of: "fragment")
+        store.write(artifact, as: digest)
+        let stored = StoredAnalysis(
+            of: artifact,
+            from: AnalysisRecipe(
+                parts: [.init(language: .init(rawValue: part), fragments: [digest], diagnostics: [])],
+                discoveredRoots: [], diagnostics: []),
+            sourcePath: fixture.sourcePath, build: store.build)
+
+        await #expect(throws: UnregisteredLanguageError(languages: [.init(rawValue: "unknown")])) {
+            _ = try await fixture.service.artifact(from: stored, in: store)
+        }
     }
 
     @Test func aManifestOfANewerSchemaIsUnreadableAndKeepsItsFragments() async throws {
@@ -167,7 +187,7 @@ struct FragmentStoreTests {
 
         #expect(fixture.fragmentFiles.count == 3, "only the named analysis is exempt from the limit")
         let stored = try storedAnalysis("baseline", in: fixture.store())
-        #expect(await fixture.service.artifact(from: stored, in: fixture.store()) == artifact)
+        #expect(try await fixture.service.artifact(from: stored, in: fixture.store()) == artifact)
     }
 
     @Test func theLeastRecentlyUsedSourceTreeGoesFirst() async throws {

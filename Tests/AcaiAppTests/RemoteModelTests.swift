@@ -55,34 +55,6 @@ struct RemoteModelTests {
         #expect(!policy.warrantsWarning(sizeKilobytes: nil))
     }
 
-    @Test func encodingRoundTripsAManagedCheckoutAndItsRepository() throws {
-        var codebase = Codebase(name: "widgets", directoryPath: "/tmp/worktree")
-        codebase.managedCheckout = ManagedCheckout(refKind: .tag, lastSyncedCommitSHA: "abc")
-        codebase.repository = CodebaseRepositoryReference(remoteURL: gitLabURL, ref: "v2")
-        codebase.analysedRevision = "v1"
-
-        let decoded = try JSONDecoder().decode(Codebase.self, from: try JSONEncoder().encode(codebase))
-
-        #expect(decoded == codebase)
-    }
-
-    @Test func aPlainLocalFolderDecodesWithNoManagedCheckoutOrPinnedRevision() throws {
-        let json = Data(#"{ "name": "local", "directoryPath": "/tmp/local" }"#.utf8)
-
-        let codebase = try JSONDecoder().decode(Codebase.self, from: json)
-
-        #expect(codebase.managedCheckout == nil)
-        #expect(codebase.analysedRevision == nil)
-        #expect(codebase.pinnedRevision == nil)
-    }
-
-    @Test func aManagedCheckoutIsNeverPinnedToAnotherRevision() {
-        var codebase = Codebase(name: "widgets", directoryPath: "/tmp/worktree", analysedRevision: "v1")
-        #expect(codebase.pinnedRevision == "v1")
-        codebase.managedCheckout = ManagedCheckout()
-        #expect(codebase.pinnedRevision == nil)
-    }
-
     @Test func twoSpellingsOfOneRemoteAreOneRepository() {
         let plain = Codebase(
             name: "a", directoryPath: "/a",

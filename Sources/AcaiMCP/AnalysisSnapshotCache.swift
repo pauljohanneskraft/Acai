@@ -71,8 +71,10 @@ actor AnalysisSnapshotCache {
         if !refresh, key != unresolvedKey, let artifact = unchangedArtifact(for: key) { return artifact }
 
         // Watching starts before the tree is read, so a change in between isn't missed.
-        let watch = isDirectory ? fileSystem.watchTree(at: url) : nil
-        let fingerprint = fileSystem.fingerprint(of: url)
+        let directoryWatch = isDirectory ? fileSystem.watchTree(at: url) : nil
+        let state = currentState(for: key)
+        let fingerprint = state.fingerprint
+        let watch = state.readsOutsideDirectory ? nil : directoryWatch
         if !refresh, let cached = snapshots.value(for: key), cached.fingerprint == fingerprint {
             snapshots.insert(
                 Snapshot(fingerprint: fingerprint, artifact: cached.artifact, watch: watch), for: key)
@@ -83,8 +85,8 @@ actor AnalysisSnapshotCache {
         let task = runs[request]?.task ?? start(request) {
             isStoredArtifact
                 ? try self.decodeArtifact(at: url)
-                : try await self.service.analyzeProject(
-                    at: url, allowedLanguages: languages,
+                : try await self.analyze(
+                    url, languages: languages,
                     reusing: AnalysisCache(store: self.store, for: url, reparsing: refresh))
         }
         let result = await waitForResult(of: task, for: request)
@@ -141,9 +143,33 @@ actor AnalysisSnapshotCache {
         guard runs[request]?.task == task else { return }
         runs[request] = nil
         guard case .success(let artifact) = result else { return }
-        let fingerprint = request.fingerprint
-        snapshots.removeAll { $0.path == request.key.path && $1.fingerprint != fingerprint }
-        snapshots.insert(Snapshot(fingerprint: fingerprint, artifact: artifact, watch: watch), for: request.key)
+        snapshots.removeAll { key, snapshot in
+            key.path == request.key.path && key != request.key
+                && snapshot.fingerprint != currentState(for: key).fingerprint
+        }
+        snapshots.insert(
+            Snapshot(fingerprint: request.fingerprint, artifact: artifact, watch: watch), for: request.key)
+    }
+
+    /// Differs by filter even for the same tree, because the filter decides which source directories are found.
+    private func currentState(for key: Key) -> SourceTreeState {
+        service.sourceTreeState(
+            of: URL(fileURLWithPath: key.path),
+            allowedLanguages: key.languages.sorted { $0.rawValue < $1.rawValue })
+    }
+
+    nonisolated private func analyze(
+        _ url: URL, languages: [CodeArtifact.SourceLanguage], reusing cache: AnalysisCache
+    ) async throws -> CodeArtifact {
+        do {
+            return try await service.analyzeProject(at: url, allowedLanguages: languages, reusing: cache)
+        } catch let error as NoSourceFilesError {
+            let hint = error.requestedLanguages.isEmpty
+                ? "Point 'path' at a directory with sources in a supported language: "
+                    + "\(languageResolver.names.joined(separator: ", "))."
+                : "Change 'languages', or omit it to analyze every language."
+            throw MCPError.invalidParams("\(error.localizedDescription) \(hint)")
+        }
     }
 
     nonisolated private func decodeArtifact(at url: URL) throws -> CodeArtifact {
@@ -155,6 +181,11 @@ actor AnalysisSnapshotCache {
                 "Could not read an Açaí artifact from \(url.path): \(error.localizedDescription)")
         }
         try validateSchemaVersion(of: artifact, at: url.path)
+        do {
+            try AnalysisService.standard.registry.validateLanguages(of: artifact)
+        } catch {
+            throw MCPError.invalidParams("Could not use the artifact at \(url.path): \(error.localizedDescription)")
+        }
         return artifact
     }
 

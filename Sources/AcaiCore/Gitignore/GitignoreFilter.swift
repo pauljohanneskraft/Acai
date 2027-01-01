@@ -23,6 +23,8 @@ public struct GitignoreFilter: Sendable {
     private static let maximumFiles = 4096
     private static let maximumLinesPerFile = 10_000
 
+    static let fileName = ".gitignore"
+
     private let files: [File]
 
     /// Problems found while reading the rules, each located at the `.gitignore` line it came from.
@@ -42,16 +44,26 @@ public struct GitignoreFilter: Sendable {
         fileManager: FileManager = .default,
         reads: DirectoryReadCache?
     ) {
-        var files: [File] = []
-        var diagnostics: [ParseDiagnostic] = []
+        var directories: [URL] = []
         var walk = DirectoryTreeWalk(excludedDirectories: excludingDirectories, fileManager: fileManager)
         walk.reads = reads
-        walk.walk(from: root) { directory, entries in
-            guard files.count < Self.maximumFiles else { return }
-            guard let source = entries.first(where: { $0.lastPathComponent == ".gitignore" }) else { return }
+        walk.walkListed(from: root) { directory, entries in
+            guard entries.contains(where: { $0.name == Self.fileName }) else { return }
+            directories.append(directory)
+        }
+        self.init(root: root, readingRulesIn: directories)
+    }
+
+    /// `directories` each hold a `.gitignore`, in the order a walk from `root` reaches them.
+    init(root: URL, readingRulesIn directories: [URL]) {
+        var files: [File] = []
+        var diagnostics: [ParseDiagnostic] = []
+        for directory in directories {
+            guard files.count < Self.maximumFiles else { break }
+            let source = directory.appendingPathComponent(Self.fileName, isDirectory: false)
             let read = Reading(file: source, relativePath: source.relativePath(from: root))
             diagnostics.append(contentsOf: read.diagnostics)
-            guard !read.patterns.isEmpty else { return }
+            guard !read.patterns.isEmpty else { continue }
             files.append(File(
                 directory: directory.relativePath(from: root).split(separator: "/").map(String.init),
                 patterns: read.patterns

@@ -8,6 +8,12 @@ struct HeldAnalyzer: ProjectAnalyzer {
     let gate = AsyncGate()
     private let service = AnalysisService(parsers: [CountingFixtureParser()])
 
+    func sourceTreeState(
+        of directory: URL, allowedLanguages: [CodeArtifact.SourceLanguage]
+    ) -> SourceTreeState {
+        service.sourceTreeState(of: directory, allowedLanguages: allowedLanguages)
+    }
+
     func analyzeProject(
         at rootURL: URL, allowedLanguages: [CodeArtifact.SourceLanguage], reusing cache: AnalysisCache
     ) async throws -> CodeArtifact {

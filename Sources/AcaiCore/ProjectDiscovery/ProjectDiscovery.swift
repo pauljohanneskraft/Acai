@@ -260,7 +260,7 @@ private struct PathStandardizer {
 extension String {
     /// Whether this path is `other` or sits below it, compared on a path-component boundary so
     /// `/a/foobar` is not treated as being inside `/a/foo`.
-    fileprivate func isInside(_ other: String) -> Bool {
+    func isInside(_ other: String) -> Bool {
         self == other || hasPrefix(other.hasSuffix("/") ? other : other + "/")
     }
 }

@@ -3,6 +3,7 @@ import Foundation
 import AcaiGit
 import AcaiQuality
 import AcaiCore
+import AcaiLibrary
 import Yams
 
 /// Per-file persistence layout:
@@ -251,7 +252,9 @@ final class ProjectStore: ObservableObject {
             markCodebaseNotIndexed(codebaseID)
             return
         }
-        guard !rejectingUnsupportedSchema(of: entry.artifact, for: codebaseID) else { return }
+        guard !rejectingUnsupportedSchema(of: entry.artifact, for: codebaseID),
+              !rejectingUnregisteredLanguages(of: entry.artifact, for: codebaseID)
+        else { return }
         artifacts[codebaseID] = entry.artifact
     }
 
@@ -265,6 +268,18 @@ final class ProjectStore: ObservableObject {
         report(.app("Error.ProjectStore.UnsupportedArtifactSchema \(found) \(expected)"))
         markCodebaseNotIndexed(codebaseID)
         return true
+    }
+
+    private func rejectingUnregisteredLanguages(of artifact: CodeArtifact, for codebaseID: UUID) -> Bool {
+        do {
+            try AnalysisService.standard.registry.validateLanguages(of: artifact)
+            return false
+        } catch {
+            let names = (error as? UnregisteredLanguageError)?.languageNames ?? error.localizedDescription
+            report(.app("Error.ProjectStore.UnregisteredLanguage \(names)"))
+            markCodebaseNotIndexed(codebaseID)
+            return true
+        }
     }
 
     /// The standardized, symlink-resolved absolute path `AnalysisStore` keys entries on, for the

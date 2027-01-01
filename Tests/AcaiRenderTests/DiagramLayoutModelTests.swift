@@ -2,6 +2,7 @@ import Testing
 import CoreGraphics
 @testable import AcaiRender
 @testable import AcaiCore
+import AcaiDiagram
 import AcaiQuality
 
 @Suite("Diagram Layout Model Tests")

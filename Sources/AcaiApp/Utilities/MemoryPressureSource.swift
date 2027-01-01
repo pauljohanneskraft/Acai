@@ -18,7 +18,7 @@ final class MemoryPressureSource {
             MainActor.assumeIsolated { self.post() }
         }
         source.activate()
-        systemObservation = AnyCancellable { source.cancel() }
+        systemObservation = AnyCancellable(source.cancel)
         #else
         systemObservation = NotificationCenter.default
             .publisher(for: UIApplication.didReceiveMemoryWarningNotification)

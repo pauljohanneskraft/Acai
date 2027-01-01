@@ -5,10 +5,6 @@ import AcaiDiff
 import AcaiQuality
 import AcaiRender
 
-enum StateDiagramSidebarTab {
-    case settings, inspector
-}
-
 /// State Diagram's sidebar: folds `StateConfigSheet`'s variable-selection fields into a live
 /// Settings tab, plus an Inspector tab for the selected state/transition.
 ///
@@ -18,7 +14,7 @@ enum StateDiagramSidebarTab {
 struct StateDiagramSidebar: View {
     @ObservedObject var viewModel: StateDiagramViewModel
     let codebaseID: UUID
-    @Binding var tab: StateDiagramSidebarTab
+    @Binding var tab: DiagramSidebarTab
     let onApply: (StateDiagramConfiguration) -> Void
     let onApplyFilter: (AcaiQuality.Selector?) -> Void
     let onSaveAsFreeform: () -> Void
@@ -34,7 +30,7 @@ struct StateDiagramSidebar: View {
     init(
         viewModel: StateDiagramViewModel,
         codebaseID: UUID,
-        tab: Binding<StateDiagramSidebarTab>,
+        tab: Binding<DiagramSidebarTab>,
         onApply: @escaping (StateDiagramConfiguration) -> Void,
         onApplyFilter: @escaping (AcaiQuality.Selector?) -> Void,
         onSaveAsFreeform: @escaping () -> Void,
@@ -51,31 +47,10 @@ struct StateDiagramSidebar: View {
     }
 
     var body: some View {
-        VStack(spacing: .zero) {
-            Picker("", selection: $tab) {
-                Text(.app("View.StateDiagramSidebar.Settings")).tag(StateDiagramSidebarTab.settings)
-                Text(.app("View.StateDiagramSidebar.Inspector")).tag(StateDiagramSidebarTab.inspector)
-            }
-            .pickerStyle(.segmented)
-            .padding(.spacingS)
-
-            Divider()
-
-            switch tab {
-            case .settings:
-                settingsContent
-                    .accessibilityIdentifier("diagram.sidebarContent.settings")
-            case .inspector:
-                selectionInspector
-                    .accessibilityIdentifier("diagram.sidebarContent.inspector")
-            }
-        }
-        .background {
-            #if os(macOS)
-            Color(nsColor: .controlBackgroundColor)
-            #else
-            Color(uiColor: .secondarySystemBackground)
-            #endif
+        DiagramSidebar(tab: $tab) {
+            settingsContent
+        } inspector: {
+            selectionInspector
         }
     }
 
@@ -155,20 +130,10 @@ struct StateDiagramSidebar: View {
                 projectID: model.projectID(for: codebaseID) ?? codebaseID
             )
 
-            Section(.app("View.StateDiagramSidebar.Export")) {
-                Button(action: onSaveAsFreeform) {
-                    Label(.app("View.StateDiagramSidebar.SaveFreeform"), systemImage: "document.on.document")
-                }
-                .help(.app("View.StateDiagramSidebar.SaveCopyEditableFreeform"))
-                .disabled(viewModel.diagram == nil)
-                .accessibilityIdentifier("diagram.saveAsFreeformButton")
-                Button(action: onExportImage) {
-                    Label(.app("View.StateDiagramSidebar.ExportImage"), systemImage: "photo")
-                }
-                .help(.app("View.StateDiagramSidebar.ExportDiagramImage"))
-                .disabled(viewModel.diagram == nil)
-                .accessibilityIdentifier("diagram.exportImageButton")
-            }
+            DiagramExportSection(
+                isDisabled: viewModel.diagram == nil,
+                onSaveAsFreeform: onSaveAsFreeform, onExportImage: onExportImage
+            )
         }
         .formStyle(.grouped)
     }

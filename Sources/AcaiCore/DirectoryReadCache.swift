@@ -94,6 +94,16 @@ public final class DirectoryReadCache {
         return entries
     }
 
+    /// Whether a listed directory or a walked file lives outside `directory`, or may, as a broken link's target.
+    func hasReadOutside(_ directory: URL) -> Bool {
+        let root = resolvedPath(of: directory).path
+        if listings.keys.contains(where: { !$0.isInside(root) }) { return true }
+        return listedEntries.values.joined().contains { entry in
+            guard !entry.name.hasPrefix(".") || entry.name == GitignoreFilter.fileName else { return false }
+            return entry.kind == .missing || (entry.kind == .file && !entry.resolvedPath.isInside(root))
+        }
+    }
+
     func resolvedPath(of url: URL) -> URL {
         if let known = resolvedPaths[url.path] { return known }
         let resolved = url.resolvingSymlinksInPath()

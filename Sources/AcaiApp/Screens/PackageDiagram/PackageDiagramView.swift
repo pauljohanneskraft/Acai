@@ -29,20 +29,9 @@ struct PackageDiagramView: View {
     @State private var activeDragCanvasLocation: CGPoint?
     @State private var canvasAutoPanController = EdgeAutoPanController()
     @State private var showSidebar = false
-    @State private var sidebarTab: PackageDiagramSidebarTab = .settings
+    @State private var sidebarTab: DiagramSidebarTab = .settings
     @State private var canvasViewportSize = CGSize(width: 900, height: 600)
     @Namespace private var rotorNamespace
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
-
-    private var isCompactWidth: Bool {
-        #if os(iOS)
-        horizontalSizeClass == .compact
-        #else
-        false
-        #endif
-    }
 
     init(
         diagram: GeneratedDiagram, artifact: CodeArtifact, codebase: Codebase,
@@ -67,50 +56,20 @@ struct PackageDiagramView: View {
         sidebarPresentedCanvas
             .toolbar { toolbarContent }
             .diagramCanvasLifecycle(
-                title: diagram.name, model: viewModel, onSave: savePositions, onCenter: centerDiagram
+                title: diagram.name, model: viewModel, onSave: canvasActions.savePositions,
+                onCenter: canvasActions.fitToView
             )
             .onChange(of: comparisonIdentity) { _, _ in
                 viewModel.updateComparison(artifact: artifact, comparison: comparisonArtifact)
             }
     }
 
-    /// See `ClassDiagramView.sidebarPresentedCanvas`'s doc comment for why compact width (iPhone)
-    /// uses a real `.sheet` here instead of relying on `.inspector`'s own collapsed presentation.
-    @ViewBuilder
     private var sidebarPresentedCanvas: some View {
-        #if os(iOS)
-        if isCompactWidth {
-            canvasContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .sheet(isPresented: $showSidebar) {
-                    NavigationStack {
-                        sidebar
-                            .navigationTitle(.app("View.PackageDiagramView.PackageDiagram"))
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button(.app("View.PackageDiagramView.Done")) { showSidebar = false }
-                                        .accessibilityIdentifier("diagram.sidebarDoneButton")
-                                }
-                            }
-                    }
-                }
-        } else {
-            canvasContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .inspector(isPresented: $showSidebar) {
-                    sidebar
-                        .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-                }
-        }
-        #else
         canvasContent
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .inspector(isPresented: $showSidebar) {
-                sidebar
-                    .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-            }
-        #endif
+            .diagramInspector(
+                isPresented: $showSidebar, title: Text(.app("View.PackageDiagramView.PackageDiagram"))
+            ) { sidebar }
     }
 
     /// Save as Freeform/Export Image move into the Settings tab; the Inspector tab becomes
@@ -124,8 +83,8 @@ struct PackageDiagramView: View {
             codebaseID: codebase.id,
             tab: $sidebarTab,
             onSelect: { viewModel.selectNode($0, extending: false) },
-            onSaveAsFreeform: confirmSaveAsFreeform,
-            onExportImage: exportImage,
+            onSaveAsFreeform: canvasActions.saveAsFreeform,
+            onExportImage: canvasActions.exportImage,
             deltaStatus: { viewModel.nodeDeltaStatus(id: $0) }
         )
     }
@@ -240,7 +199,7 @@ struct PackageDiagramView: View {
             model: viewModel,
             dragStartPositions: $dragStartPositions,
             activeDragCanvasLocation: $activeDragCanvasLocation,
-            onCommit: savePositions
+            onCommit: canvasActions.savePositions
         )
     }
 
@@ -249,14 +208,12 @@ struct PackageDiagramView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup {
-            UndoRedoToolbarButtons(model: viewModel, onChange: savePositions)
+            UndoRedoToolbarButtons(model: viewModel, onChange: canvasActions.savePositions)
             #if !os(macOS)
             MultiSelectToggleButton(model: viewModel)
             #endif
 
-            Button {
-                centerDiagram()
-            } label: {
+            Button(action: canvasActions.fitToView) {
                 Label(.app("View.PackageDiagramView.FitView"), systemImage: "rectangle.dashed")
             }
             .help(.app("View.PackageDiagramView.FitDiagramVisibleCanvas"))
@@ -272,46 +229,10 @@ struct PackageDiagramView: View {
         }
     }
 
-    private func exportImage() {
-        model.exportImage(named: diagram.name, using: viewModel)
-    }
-
-    // MARK: - Save as Freeform
-
-    /// Reflects the current, non-diff artifact even when `Compare vs git` is active — the converted
-    /// copy is always built from the plain current tree, same as the rest of this conversion.
-    private func confirmSaveAsFreeform() {
-        let layoutPositions = Dictionary(
-            viewModel.layout.nodes.map { ($0.id, CGPoint(x: $0.rect.midX, y: $0.rect.midY)) },
-            uniquingKeysWith: { first, _ in first }
+    private var canvasActions: LayoutBackedCanvasActions<PackageDiagramViewModel> {
+        LayoutBackedCanvasActions(
+            browser: model, diagram: diagram, model: viewModel,
+            scale: $canvasScale, offset: $canvasOffset, viewportSize: $canvasViewportSize
         )
-        model.saveAsFreeformDiagram(
-            id: diagram.id,
-            positions: layoutPositions,
-            scale: canvasScale,
-            offset: canvasOffset
-        )
-    }
-
-    // MARK: - Persistence & layout
-
-    private func savePositions() {
-        model.diagrams.updatePositions(
-            diagramID: diagram.id,
-            positions: viewModel.positionOverrides,
-            scale: canvasScale,
-            offset: canvasOffset
-        )
-    }
-
-    private func centerDiagram() {
-        guard let fit = FitToView(
-            nodeIDs: viewModel.layout.nodes.map(\.id),
-            rect: { viewModel.nodeRect($0) },
-            viewport: canvasViewportSize
-        ).transform else { return }
-        canvasScale = fit.scale
-        canvasOffset = fit.offset
-        savePositions()
     }
 }
