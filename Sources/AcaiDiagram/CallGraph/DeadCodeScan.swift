@@ -65,7 +65,7 @@ public struct DeadCodeScan: Sendable {
     public var report: Report {
         let graph = CallGraphBuilder(scope: scope).build(from: artifact, index: index)
         let targeted = Set(graph.edges.map(\.to))
-        let conformances = ConformanceIndex(index: index)
+        let conformances = ConformanceIndex(types: index.typesNamingSupertypesByID(in: artifact))
         let nodeIdentity = CallGraphNodeIdentity(index: index)
 
         var candidates: [Candidate] = []
@@ -142,27 +142,22 @@ private struct ConformanceIndex {
         }
     }
 
-    private let resolver: TypeIdentityResolver
     private let requirementsByProtocol: [TypeID: Set<Requirement>]
     private let supertypesByType: [TypeID: [String]]
     /// Lets a marker naming a bare `View` match a supertype the artifact declares as `MyUI.View`.
     private let simpleNames: [TypeID: String]
 
-    init(index: ArtifactIndex) {
-        let resolver = index.identity
+    init(types: [TypeDeclaration]) {
         var requirements: [TypeID: Set<Requirement>] = [:]
         var supertypes: [TypeID: [String]] = [:]
         var simpleNames: [TypeID: String] = [:]
-        for type in index.types {
+        for type in types {
             let id = TypeID(type.id)
             simpleNames[id] = type.name
-            supertypes[id] = type.inheritedTypes.map {
-                resolver.canonicalName(for: $0.name, referencingModule: type.idScope.module)
-            }
+            supertypes[id] = type.inheritedTypes.map(\.name)
             guard type.kind.isInterfaceLike else { continue }
             requirements[id] = Set(type.members.map { Requirement($0) })
         }
-        self.resolver = resolver
         requirementsByProtocol = requirements
         supertypesByType = supertypes
         self.simpleNames = simpleNames
@@ -173,10 +168,11 @@ private struct ConformanceIndex {
         var result = Supertypes()
         var pending = supertypesByType[TypeID(type.id)] ?? []
         while let name = pending.popLast() {
-            guard result.names.insert(name).inserted, let id = resolver.resolvedID(for: name),
+            let id = TypeID(name)
+            guard result.names.insert(name).inserted, let inherited = supertypesByType[id],
                   result.ids.insert(id).inserted else { continue }
             if let simple = simpleNames[id] { result.names.insert(simple) }
-            pending.append(contentsOf: supertypesByType[id] ?? [])
+            pending.append(contentsOf: inherited)
         }
         return result
     }

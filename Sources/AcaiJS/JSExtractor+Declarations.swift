@@ -8,8 +8,9 @@ extension JSExtractor {
     // MARK: - Program
 
     mutating func walkSourceFile(_ node: Node) {
+        let isExported = exportsImplicitly(node)
         for child in node.children() {
-            visitTopLevelNode(child)
+            visitTopLevelNode(child, isExported: isExported)
         }
         if !isTypeScript {
             detectPrototypePatterns(node)
@@ -20,9 +21,20 @@ extension JSExtractor {
         }
     }
 
+    /// An ambient body shares everything it declares unless one of its statements only exports.
+    func exportsImplicitly(_ body: Node) -> Bool {
+        let isAmbient = [".d.ts", ".d.mts", ".d.cts"].contains { context.fileName.hasSuffix($0) }
+            || sequence(first: body, next: \.parent).contains { $0.nodeType == "ambient_declaration" }
+        return isAmbient && !body.namedChildren().contains {
+            // `export as namespace Lib` only names a global.
+            $0.nodeType == "export_statement" && $0.child(byFieldName: "declaration") == nil
+                && !$0.children().contains { $0.nodeType == "namespace" }
+        }
+    }
+
     // MARK: - Top-Level Dispatch
 
-    private mutating func visitTopLevelNode(_ node: Node) {
+    private mutating func visitTopLevelNode(_ node: Node, isExported: Bool) {
         guard let nodeType = node.nodeType else { return }
         if nodeType == "export_statement" {
             visitExportStatement(node)
@@ -34,7 +46,7 @@ extension JSExtractor {
             for inner in node.namedChildren() {
                 guard let nodeType = inner.nodeType,
                       nodeType == "internal_module" || nodeType == "module" else { continue }
-                let (newTypes, newFunctions) = dispatchDeclaration(inner, isExported: false)
+                let (newTypes, newFunctions) = dispatchDeclaration(inner, isExported: isExported)
                 declarations.types += newTypes; declarations.freestandingFunctions += newFunctions
             }
         } else if nodeType == "expression_statement" {
@@ -44,7 +56,7 @@ extension JSExtractor {
             topLevelCallSites.append(contentsOf: callSites.callSites(
                 in: node, scope: CallSiteScope(knownTypeNames: declarations.declaredTypeNames)))
         } else {
-            let (newTypes, newFunctions) = dispatchDeclaration(node, isExported: false)
+            let (newTypes, newFunctions) = dispatchDeclaration(node, isExported: isExported)
             declarations.types += newTypes; declarations.freestandingFunctions += newFunctions
         }
     }
@@ -134,7 +146,7 @@ extension JSExtractor {
             let varName = nameNode.map { $0.text(in: context) }
             let value = child.child(byFieldName: "value")
             if let value, value.nodeType == "class" {
-                var typeDecl = extractClassLikeDeclaration(value, isExported: false, isDefault: false)
+                var typeDecl = extractClassLikeDeclaration(value, isExported: isExported, isDefault: false)
                 typeDecl.documentation = documentation.documentation(above: child, in: context)
                 if typeDecl.name == "_Anonymous" || typeDecl.name == "default", let varName {
                     typeDecl.name = varName

@@ -28,7 +28,7 @@ struct TypeIDScopingTests {
             ])
     }
 
-    @Test("Module scoping prefixes every declared id, nested ones and the edges naming them included")
+    @Test("Module scoping prefixes every declared id, nested ones and edge sources included")
     func moduleScoping() {
         let scoped = file.scopingTypeIDs(modules: modules)
         #expect(scoped.flattened().map(\.id)
@@ -37,7 +37,7 @@ struct TypeIDScopingTests {
         #expect(scoped.types[0].name == "Outer")
         #expect(scoped.types[1].extensionOf == "Outer")
         #expect(scoped.relationships.map { "\($0.source)->\($0.target)" }
-            == ["ModA.Outer->ModA.Outer.Inner", "ModA.Outer->Elsewhere"])
+            == ["ModA.Outer->Outer.Inner", "ModA.Outer->Elsewhere"])
         #expect(scoped.flattened().map(\.unqualifiedID) == ["Outer", "Outer.Inner", "extension.Outer", "Outer.Extra"])
     }
 

@@ -68,16 +68,16 @@ extension CodeArtifact {
         }
     }
 
-    /// Asks `newID` per top-level type and per type nested in an extension; nested types and edges follow.
+    /// Asks `newID` per top-level type and per type nested in an extension; nested types and edge sources follow.
     private func renamingTypeIDs(_ newID: (TypeDeclaration) -> String?) -> CodeArtifact {
         var renames: [String: String] = [:]
         var copy = self
         copy.types = types.map { $0.renamingID(newID, renames: &renames) }
         guard !renames.isEmpty else { return copy }
         copy.relationships = relationships.map { relationship in
+            // The target is still a name, which only enrichment can tell from a namesake's id.
             var renamed = relationship
             renamed.source = renames[relationship.source] ?? relationship.source
-            renamed.target = renames[relationship.target] ?? relationship.target
             return renamed
         }
         return copy

@@ -23,16 +23,17 @@ extension CodeArtifact {
         on executor: any ShardExecutor = ConcurrentShardExecutor.standard
     ) -> (artifact: CodeArtifact, index: ArtifactIndex) {
         let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads(on: executor)
+        let modules = ModuleMap(artifact: merged)
         var index = ArtifactIndex(types: merged.types, counting: counter)
         let enriched = merged
-            .resolvingRelationshipNames(in: &index, on: executor)
+            .resolvingRelationshipNames(in: &index, modules: modules, on: executor)
             .reclassifyingRelationshipKinds(in: index)
-            .inferringStructuralEdges(using: resolver, in: index, on: executor)
+            .inferringStructuralEdges(using: resolver, in: index, modules: modules, on: executor)
             // Inference synthesises edges from member and supertype names, so those endpoints need
             // the same resolution — and the same ambiguity reporting — the parsed edges got above.
             // Resolving an already-canonical endpoint is a no-op, so this only adds the diagnostics a
             // single pass would otherwise leave to the next one.
-            .resolvingRelationshipNames(in: &index, on: executor)
+            .resolvingRelationshipNames(in: &index, modules: modules, on: executor)
             .deduplicatingRelationships()
         return (enriched, index)
     }
@@ -50,23 +51,26 @@ extension CodeArtifact {
     /// qualified names, not just tree-sitter extractors that opt in.
     public func resolvingRelationshipNames() -> CodeArtifact {
         var index = ArtifactIndex(types: types)
-        return resolvingRelationshipNames(in: &index, on: ConcurrentShardExecutor.standard)
+        return resolvingRelationshipNames(
+            in: &index, modules: ModuleMap(artifact: self), on: ConcurrentShardExecutor.standard)
     }
 
     private func resolvingRelationshipNames(
-        in index: inout ArtifactIndex, on executor: any ShardExecutor
+        in index: inout ArtifactIndex, modules: ModuleMap, on executor: any ShardExecutor
     ) -> CodeArtifact {
         var copy = self
+        // Edges are looked up through the supertypes, so those come first.
+        let ambiguousSupertypes = index.resolveInheritedTypeNames(modules: modules, relationships: relationships)
         var reporter = AmbiguityReporter(recorded: metadata.parseDiagnostics)
 
-        let resolutions = executor.map(relationships) { [index] in $0.resolvingEndpoints(in: index) }
+        let resolutions = executor.map(relationships) { [index] in $0.resolvingEndpoints(in: index, modules: modules) }
         copy.relationships = resolutions.map(\.edge)
         for resolution in resolutions {
             for name in resolution.ambiguousNames {
                 reporter.recordEdge(name, from: resolution.edge.source, at: resolution.location)
             }
         }
-        index.resolveInheritedTypeNames(reporting: &reporter)
+        for (name, type) in ambiguousSupertypes { reporter.recordSupertype(name, of: type) }
         copy.types = index.applyingInheritedTypes(to: types)
         copy.metadata.parseDiagnostics.append(contentsOf: reporter.diagnostics)
         return copy
@@ -105,17 +109,21 @@ extension CodeArtifact {
     /// polyglot artifact doesn't misclassify one language's collections under another's rules.
     public func inferringStructuralEdges(using resolver: LanguageConfigurationResolver) -> CodeArtifact {
         inferringStructuralEdges(
-            using: resolver, in: ArtifactIndex(types: types), on: ConcurrentShardExecutor.standard)
+            using: resolver, in: ArtifactIndex(types: types), modules: ModuleMap(artifact: self),
+            on: ConcurrentShardExecutor.standard)
     }
 
     private func inferringStructuralEdges(
-        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex, on executor: any ShardExecutor
+        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex, modules: ModuleMap,
+        on executor: any ShardExecutor
     ) -> CodeArtifact {
-        let modules = ModuleMap(artifact: self)
         let edges = executor.map(index.types) { type in
             let inference = StructuralEdgeInference(
                 configuration: resolver.configuration(for: type),
-                resolveId: { index.canonicalName(for: $0, writtenAt: $1, in: type, modules: modules) })
+                resolveId: { name, location in
+                    index.resolve(name, at: index.site(in: type, filePath: location?.filePath, modules: modules))
+                        .canonicalName
+                })
             return inference.edges(for: type)
         }
 
@@ -172,17 +180,18 @@ private extension Relationship {
         let location: SourceLocation?
     }
 
-    func resolvingEndpoints(in index: ArtifactIndex) -> EndpointResolution {
-        // `source` is already the referencing type's own id, so its module locates both endpoints.
+    func resolvingEndpoints(in index: ArtifactIndex, modules: ModuleMap) -> EndpointResolution {
         let owner = index.type(id: source)
-        let module = owner?.idScope.module
-        let endpoints = [source, target].map { index.identity.resolve($0, referencingModule: module) }
+        let sourceIdentity = owner.map { .resolved(TypeID($0.id)) } ?? index.identity.resolve(source)
+        let targetIdentity = index.resolveTarget(of: self, modules: modules)
         var resolved = self
-        resolved.source = endpoints[0].canonicalName
-        resolved.target = endpoints[1].canonicalName
+        resolved.source = sourceIdentity.canonicalName
+        resolved.target = targetIdentity.canonicalName
         return EndpointResolution(
             edge: resolved,
-            ambiguousNames: endpoints.compactMap { if case .ambiguous(let name) = $0 { name } else { nil } },
+            ambiguousNames: [sourceIdentity, targetIdentity].compactMap {
+                if case .ambiguous(let name) = $0 { name } else { nil }
+            },
             location: referenceLocation(declaredAt: owner?.location))
     }
 

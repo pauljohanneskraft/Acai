@@ -5,7 +5,7 @@ public struct ArtifactIndex: Sendable {
     public let identity: TypeIdentityResolver
     /// The first type wins where several share an id.
     private let offsetByID: [String: Int]
-    private let offsetsByUnqualifiedID: [String: [Int]]
+    private let names: TypeNameLookup
     private let nestedOffsetsByOwnerID: [String: [Int]]
 
     public init(types: [TypeDeclaration]) {
@@ -18,7 +18,7 @@ public struct ArtifactIndex: Sendable {
         identity = TypeIdentityResolver(types: flattened)
         offsetByID = Dictionary(
             flattened.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
-        offsetsByUnqualifiedID = Dictionary(grouping: flattened.indices) { flattened[$0].unqualifiedID }
+        names = TypeNameLookup(types: types)
         var nestedOffsets: [String: [Int]] = [:]
         var offset = 0
         types.recordNestedOffsets(into: &nestedOffsets, from: &offset)
@@ -42,68 +42,59 @@ public struct ArtifactIndex: Sendable {
         type.id.lastIndex(of: ".").flatMap { self.type(id: String(type.id[..<$0])) }
     }
 
-    /// In another module than `owner`'s: a type nested in `owner` or its supertypes, else a top-level one there.
-    func canonicalName(
-        for name: String, writtenAt location: SourceLocation?, in owner: TypeDeclaration, modules: ModuleMap
-    ) -> String {
-        let home = owner.idScope.module
-        if let filePath = location?.filePath {
-            let scope = TypeIDScope(filePath: filePath, module: modules.module(forFilePath: filePath))
-            if scope.module != home, let id = nestedID(named: name, in: owner.id, visibleFrom: scope)
-                ?? topLevelID(named: name, visibleFrom: scope) {
-                return id
-            }
+    /// What `name`, spelled as source code spells it, means at `site`.
+    func resolve(_ name: String, at site: ReferenceSite) -> ResolvedTypeIdentity {
+        names.resolve(name, at: site) { id in
+            offsetByID[id].map { types[$0].inheritedTypes.map(\.name) } ?? []
         }
-        return identity.canonicalName(for: name, referencingModule: home)
     }
 
-    private func nestedID(named name: String, in ownerID: String, visibleFrom scope: TypeIDScope) -> String? {
-        let path = name.split(separator: ".").map(String.init)
-        guard let head = path.first else { return nil }
-        var visited: Set<String> = [ownerID]
-        var level = [ownerID]
-        while !level.isEmpty {
-            for id in level {
-                let first = nestedID(named: head, directlyIn: id, visibleFrom: scope)
-                let nested = path.dropFirst().reduce(first) { parent, component in
-                    parent.flatMap { nestedID(named: component, directlyIn: $0, visibleFrom: scope) }
+    /// Like ``resolve(_:at:)`` for a name an earlier pass may have turned into an id.
+    func resolveEndpoint(_ name: String, at site: ReferenceSite) -> ResolvedTypeIdentity {
+        offsetByID[name] == nil ? resolve(name, at: site) : .resolved(TypeID(name))
+    }
+
+    func enclosingTypeID(of id: String) -> String? {
+        names.enclosingTypeID(of: id)
+    }
+
+    /// Rewrites each `inheritedTypes[].name` to its canonical id where one is known; returns the ambiguous names.
+    mutating func resolveInheritedTypeNames(
+        modules: ModuleMap?, relationships: [Relationship]
+    ) -> [(name: String, type: TypeDeclaration)] {
+        let origins = SupertypeOrigins(relationships: relationships)
+        var ambiguous: [(offset: Int, name: String)] = []
+        for offset in offsetsFromOutermost where !types[offset].inheritedTypes.isEmpty {
+            let type = types[offset]
+            var resolved: [TypeReference] = []
+            for reference in type.inheritedTypes {
+                for filePath in origins.filePaths(naming: reference.name, of: type.id) {
+                    let site = supertypeSite(of: type, filePath: filePath, modules: modules)
+                    let identity = resolveEndpoint(reference.name, at: site)
+                    if case .ambiguous(let name) = identity { ambiguous.append((offset, name)) }
+                    let named = reference.named(identity.canonicalName)
+                    if !resolved.contains(named) { resolved.append(named) }
                 }
-                if let nested { return nested }
             }
-            level = level.flatMap { type(id: $0)?.inheritedTypes ?? [] }.map(\.name)
-                .filter { visited.insert($0).inserted }
+            types[offset].inheritedTypes = resolved
         }
-        return nil
+        return ambiguous.sorted { $0.offset < $1.offset }.map { ($0.name, types[$0.offset]) }
     }
 
-    private func nestedID(named name: String, directlyIn ownerID: String, visibleFrom scope: TypeIDScope) -> String? {
-        let visible = nestedTypes(ofID: ownerID)
-            .filter { $0.name == name && $0.isVisible(from: scope) }
-        return visible.soleID
-    }
-
-    /// The only type a bare `name` can mean there: nested types and other files' private ones don't count.
-    private func topLevelID(named name: String, visibleFrom scope: TypeIDScope) -> String? {
-        let visible = offsetsByUnqualifiedID[name, default: []].map { types[$0] }
-            .filter { $0.idScope.module == scope.module && $0.isVisible(from: scope) }
-        return visible.soleID
-    }
-
-    /// Rewrites each `inheritedTypes[].name` to its canonical id where one is known.
-    mutating func resolveInheritedTypeNames(reporting reporter: inout AmbiguityReporter) {
-        for index in types.indices where !types[index].inheritedTypes.isEmpty {
-            let type = types[index]
-            let module = type.idScope.module
-            types[index].inheritedTypes = type.inheritedTypes.map { reference in
-                var resolved = reference
-                let identity = identity.resolve(reference.name, referencingModule: module)
-                resolved.name = identity.canonicalName
-                if case .ambiguous(let name) = identity {
-                    reporter.recordSupertype(name, of: type)
-                }
-                return resolved
-            }
+    /// A nested type can name its supertype through what the types around it inherit, so those come first.
+    private var offsetsFromOutermost: [Int] {
+        let depths = types.map { type in
+            sequence(first: type.id) { self.enclosingTypeID(of: $0) }.reduce(0) { depth, _ in depth + 1 }
         }
+        return types.indices.sorted { (depths[$0], $0) < (depths[$1], $1) }
+    }
+
+    /// The types with each supertype `artifact`, which this index describes, declares named by its id.
+    public func typesNamingSupertypesByID(in artifact: CodeArtifact) -> [TypeDeclaration] {
+        var copy = self
+        _ = copy.resolveInheritedTypeNames(
+            modules: ModuleMap(artifact: artifact), relationships: artifact.relationships)
+        return copy.types
     }
 
     /// `tree`, which this index was built from, with the index's `inheritedTypes`.
@@ -113,20 +104,7 @@ public struct ArtifactIndex: Sendable {
     }
 }
 
-private extension TypeDeclaration {
-    func isVisible(from scope: TypeIDScope) -> Bool {
-        if location?.filePath == scope.filePath { return true }
-        guard !isFileScoped else { return false }
-        return idScope.module == scope.module || accessLevel.visibilityRank > AccessLevel.internal.visibilityRank
-    }
-}
-
 private extension Array where Element == TypeDeclaration {
-    var soleID: String? {
-        let ids = Set(map(\.id))
-        return ids.count == 1 ? ids.first : nil
-    }
-
     /// `offset` counts the types in the order they are flattened.
     func recordNestedOffsets(into offsets: inout [String: [Int]], from offset: inout Int) {
         for type in self {
@@ -145,5 +123,13 @@ private extension Array where Element == TypeDeclaration {
             copy.nestedTypes = type.nestedTypes.adoptingInheritedTypes(from: &flattened)
             return copy
         }
+    }
+}
+
+private extension TypeReference {
+    func named(_ name: String) -> TypeReference {
+        var copy = self
+        copy.name = name
+        return copy
     }
 }

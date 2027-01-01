@@ -63,8 +63,7 @@ public struct ClassDiagram: Sendable {
         let base = artifact.enriched(using: options.languages)
 
         let flatTypes = TypeTree(types: base.types).flattened
-        let resolver = TypeResolver(types: flatTypes)
-        var relationships = base.relationships.map { resolver.resolve($0) }
+        var relationships = base.relationships
 
         if !options.inferCompositionFromProperties {
             relationships.removeAll { $0.kind == .composition || $0.kind == .aggregation }
@@ -103,55 +102,6 @@ public struct ClassDiagram: Sendable {
             ),
             directoryGroups: resultTypes.idsByDirectory
         )
-    }
-
-    // MARK: - Type Resolution
-
-    private struct TypeResolver {
-        let nameToId: [String: String]
-        let knownIds: Set<String>
-
-        init(types: [TypeDeclaration]) {
-            var map: [String: String] = [:]
-            var ids = Set<String>()
-            var simpleNameCount: [String: Int] = [:]
-
-            for type in types {
-                ids.insert(type.id)
-                map[type.id] = type.id
-                map[type.qualifiedName] = type.id
-                map[type.name] = type.id
-
-                let simpleName = type.name.components(separatedBy: ".").last ?? type.name
-                simpleNameCount[simpleName, default: 0] += 1
-            }
-
-            // Map simple names only when unambiguous; an ambiguous name still gets some mapping
-            // as a fallback rather than none.
-            for type in types {
-                let simpleName = type.name.components(separatedBy: ".").last ?? type.name
-                if simpleNameCount[simpleName] == 1 {
-                    map[simpleName] = type.id
-                }
-                if map[simpleName] == nil {
-                    map[simpleName] = type.id
-                }
-            }
-
-            self.nameToId = map
-            self.knownIds = ids
-        }
-
-        func resolveId(_ name: String) -> String {
-            nameToId[name] ?? name
-        }
-
-        func resolve(_ relationship: Relationship) -> Relationship {
-            var rel = relationship
-            rel.source = resolveId(rel.source)
-            rel.target = resolveId(rel.target)
-            return rel
-        }
     }
 }
 

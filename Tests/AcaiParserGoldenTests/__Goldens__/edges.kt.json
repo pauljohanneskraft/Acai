@@ -100,12 +100,12 @@
     {
       "kind" : "inheritance",
       "source" : "com.example.graph.Leaf",
-      "target" : "Tree"
+      "target" : "com.example.graph.Tree"
     },
     {
       "kind" : "conformance",
       "source" : "com.example.graph.Leaf",
-      "target" : "com.example.graph.Tree.Listener"
+      "target" : "Listener"
     },
     {
       "kind" : "extension",
@@ -2342,7 +2342,7 @@
           ],
           "isArray" : false,
           "isOptional" : false,
-          "name" : "Tree"
+          "name" : "com.example.graph.Tree"
         },
         {
           "genericArguments" : [
@@ -2350,7 +2350,7 @@
           ],
           "isArray" : false,
           "isOptional" : false,
-          "name" : "com.example.graph.Tree.Listener"
+          "name" : "Listener"
         }
       ],
       "kind" : "class",

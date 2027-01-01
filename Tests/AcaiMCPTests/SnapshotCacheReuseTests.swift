@@ -1,0 +1,176 @@
+import AcaiCore
+import AcaiLibrary
+import AcaiTestSupport
+import Foundation
+import Testing
+@testable import AcaiMCP
+
+@Suite("Snapshot Cache Reuse", .timeLimit(.minutes(1)))
+struct SnapshotCacheReuseTests {
+
+    private func withProject(_ body: (URL) async throws -> Void) async throws {
+        try await MCPTestSupport.withTempDirectory { directory in
+            try write("A", in: directory)
+            try await body(directory)
+        }
+    }
+
+    private func write(_ name: String, in directory: URL) throws {
+        try name.write(to: directory.appendingPathComponent("\(name).fx"), atomically: true, encoding: .utf8)
+    }
+
+    private func cache(
+        analyzer: any ProjectAnalyzer = AnalysisService(parsers: [CountingFixtureParser()]),
+        capacity: Int = 8
+    ) -> AnalysisSnapshotCache {
+        AnalysisSnapshotCache(service: analyzer, store: MCPTestSupport.freshStore(), capacity: capacity)
+    }
+
+    private func waitForCallers(_ count: Int, of cache: AnalysisSnapshotCache) async throws {
+        let deadline = ContinuousClock.now + .seconds(20)
+        while await cache.waitingCallerCount != count {
+            try #require(ContinuousClock.now < deadline, "never had \(count) waiting callers")
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    // MARK: - Shared runs
+
+    @Test func concurrentCallsShareOneAnalysis() async throws {
+        try await withProject { project in
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
+            async let first = cache.artifact(path: project.path)
+            async let second = cache.artifact(path: project.path)
+            try await waitForCallers(2, of: cache)
+            #expect(await cache.analysisCount == 1)
+            await analyzer.gate.open()
+            #expect(try await first == second)
+            #expect(await cache.snapshotCount == 1)
+        }
+    }
+
+    @Test func aCallAfterAnEditDoesNotJoinTheRunFromBeforeIt() async throws {
+        try await withProject { project in
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
+            async let before = cache.artifact(path: project.path)
+            try await waitForCallers(1, of: cache)
+            try write("B", in: project)
+            async let after = cache.artifact(path: project.path)
+            try await waitForCallers(2, of: cache)
+            #expect(await cache.analysisCount == 2)
+            await analyzer.gate.open()
+            _ = try await (before, after)
+        }
+    }
+
+    @Test func aRefreshDoesNotJoinAnOrdinaryRun() async throws {
+        try await withProject { project in
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
+            async let ordinary = cache.artifact(path: project.path)
+            async let refreshed = cache.artifact(path: project.path, refresh: true)
+            try await waitForCallers(2, of: cache)
+            #expect(await cache.analysisCount == 2)
+            await analyzer.gate.open()
+            _ = try await (ordinary, refreshed)
+        }
+    }
+
+    @Test func aCancelledCallLeavesTheAnalysisToTheOthers() async throws {
+        try await withProject { project in
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
+            let cancelled = Task { try await cache.artifact(path: project.path) }
+            let other = Task { try await cache.artifact(path: project.path) }
+            try await waitForCallers(2, of: cache)
+            cancelled.cancel()
+            try await waitForCallers(1, of: cache)
+            await analyzer.gate.open()
+            #expect(try await other.value.types.count == 1)
+            #expect(await cache.analysisCount == 1)
+        }
+    }
+
+    @Test func cancellingTheOnlyCallStopsTheAnalysis() async throws {
+        try await withProject { project in
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
+            let only = Task { try await cache.artifact(path: project.path) }
+            try await waitForCallers(1, of: cache)
+            only.cancel()
+            try await waitForCallers(0, of: cache)
+            await analyzer.gate.open()
+            await #expect(throws: CancellationError.self) { try await only.value }
+            #expect(await cache.snapshotCount == 0)
+        }
+    }
+
+    @Test func aCallAfterACancelledOneStartsItsOwnRun() async throws {
+        try await withProject { project in
+            let analyzer = HeldAnalyzer()
+            let cache = cache(analyzer: analyzer)
+            let cancelled = Task { try await cache.artifact(path: project.path) }
+            try await waitForCallers(1, of: cache)
+            cancelled.cancel()
+            try await waitForCallers(0, of: cache)
+            let next = Task { try await cache.artifact(path: project.path) }
+            try await waitForCallers(1, of: cache)
+            await analyzer.gate.open()
+            #expect(try await next.value.types.count == 1)
+            #expect(await cache.analysisCount == 2)
+        }
+    }
+
+    @Test func aFailedAnalysisIsNotRepeatedToTheNextCall() async throws {
+        try await withProject { project in
+            let cache = cache()
+            let baseline = project.appendingPathComponent("baseline.json")
+            try Data("{".utf8).write(to: baseline)
+            await #expect(throws: (any Error).self) { try await cache.artifact(path: baseline.path) }
+            #expect(await cache.waitingCallerCount == 0)
+
+            let artifact = CodeArtifact(metadata: .init(sourceLanguage: .swift))
+            try JSONEncoder().encode(artifact).write(to: baseline)
+            #expect(try await cache.artifact(path: baseline.path) == artifact)
+        }
+    }
+
+    // MARK: - Capacity
+
+    @Test func onlyTheMostRecentlyUsedSnapshotsAreKept() async throws {
+        try await withProject { root in
+            let projects = try ["one", "two", "three"].map { name in
+                let project = root.appendingPathComponent(name, isDirectory: true)
+                try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+                try write("A", in: project)
+                return project.path
+            }
+            let cache = cache(capacity: 2)
+            for index in [0, 1, 0, 2] {
+                _ = try await cache.artifact(path: projects[index])
+                #expect(await cache.snapshotCount <= 2)
+            }
+            #expect(await cache.analysisCount == 3)
+            _ = try await cache.artifact(path: projects[0])
+            #expect(await cache.analysisCount == 3, "the project used last but one is kept")
+            _ = try await cache.artifact(path: projects[1])
+            #expect(await cache.analysisCount == 4, "the project unused for longest was dropped")
+        }
+    }
+
+    @Test func eightSnapshotsAreKeptByDefault() async throws {
+        try await withProject { root in
+            let cache = AnalysisSnapshotCache(
+                service: AnalysisService(parsers: [CountingFixtureParser()]), store: MCPTestSupport.freshStore())
+            for index in 0..<10 {
+                let project = root.appendingPathComponent("\(index)", isDirectory: true)
+                try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+                try write("A", in: project)
+                _ = try await cache.artifact(path: project.path)
+            }
+            #expect(await cache.snapshotCount == 8)
+        }
+    }
+}

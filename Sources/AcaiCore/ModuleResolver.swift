@@ -88,6 +88,12 @@ public struct ModuleResolver: Sendable {
         return "\(name)/\(module)"
     }
 
+    /// `false` when no anchor locates a module and ``productName(forFilePath:)`` falls back to the top folder.
+    func namesModule(ofFilePath filePath: String) -> Bool {
+        if case .none = match(in: directories(of: filePath)) { return false }
+        return true
+    }
+
     // MARK: - Helpers
 
     private func match(in dirs: [String]) -> AnchorMatch {
