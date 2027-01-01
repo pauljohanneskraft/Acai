@@ -106,7 +106,8 @@ struct StoreUnderAcaiHomeTests {
 
             let message = await thrownMessage(loading: name)
             #expect(message.contains("different Açaí version"))
-            #expect(message.contains("999") == contents.contains("999"))
+            let reportedVersion = message.firstMatch(of: /schema version (\d+)/)?.1
+            #expect(reportedVersion == (contents.contains("999") ? "999" : nil))
         }
     }
 
