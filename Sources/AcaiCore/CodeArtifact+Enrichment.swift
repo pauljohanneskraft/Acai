@@ -7,31 +7,33 @@ extension CodeArtifact {
     /// so a polyglot artifact applies each language's own rules rather than one dominant config. Injected
     /// rather than hard-coded to stay language-agnostic; required, with no empty default. Idempotent.
     public func enriched(using resolver: LanguageConfigurationResolver) -> CodeArtifact {
-        enriched(using: resolver, counting: nil)
+        enriched(using: resolver, counting: nil, on: ConcurrentShardExecutor.standard)
     }
 
     func enriched(
-        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
+        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?,
+        on executor: any ShardExecutor
     ) -> CodeArtifact {
-        enrichedAndIndexed(using: resolver, counting: counter).artifact
+        enrichedAndIndexed(using: resolver, counting: counter, on: executor).artifact
     }
 
     /// The enriched artifact with the one index its passes shared, which still describes its types.
     func enrichedAndIndexed(
-        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
+        using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?,
+        on executor: any ShardExecutor = ConcurrentShardExecutor.standard
     ) -> (artifact: CodeArtifact, index: ArtifactIndex) {
-        let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads()
+        let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads(on: executor)
         let modules = ModuleMap(artifact: merged)
         var index = ArtifactIndex(types: merged.types, counting: counter)
         let enriched = merged
-            .resolvingRelationshipNames(in: &index, modules: modules)
+            .resolvingRelationshipNames(in: &index, modules: modules, on: executor)
             .reclassifyingRelationshipKinds(in: index)
-            .inferringStructuralEdges(using: resolver, in: index, modules: modules)
+            .inferringStructuralEdges(using: resolver, in: index, modules: modules, on: executor)
             // Inference synthesises edges from member and supertype names, so those endpoints need
             // the same resolution — and the same ambiguity reporting — the parsed edges got above.
             // Resolving an already-canonical endpoint is a no-op, so this only adds the diagnostics a
             // single pass would otherwise leave to the next one.
-            .resolvingRelationshipNames(in: &index, modules: modules)
+            .resolvingRelationshipNames(in: &index, modules: modules, on: executor)
             .deduplicatingRelationships()
         return (enriched, index)
     }
@@ -49,31 +51,24 @@ extension CodeArtifact {
     /// qualified names, not just tree-sitter extractors that opt in.
     public func resolvingRelationshipNames() -> CodeArtifact {
         var index = ArtifactIndex(types: types)
-        return resolvingRelationshipNames(in: &index, modules: ModuleMap(artifact: self))
+        return resolvingRelationshipNames(
+            in: &index, modules: ModuleMap(artifact: self), on: ConcurrentShardExecutor.standard)
     }
 
-    private func resolvingRelationshipNames(in index: inout ArtifactIndex, modules: ModuleMap) -> CodeArtifact {
+    private func resolvingRelationshipNames(
+        in index: inout ArtifactIndex, modules: ModuleMap, on executor: any ShardExecutor
+    ) -> CodeArtifact {
         var copy = self
         // Edges are looked up through the supertypes, so those come first.
         let ambiguousSupertypes = index.resolveInheritedTypeNames(modules: modules, relationships: relationships)
         var reporter = AmbiguityReporter(recorded: metadata.parseDiagnostics)
 
-        copy.relationships = relationships.map { rel in
-            var resolved = rel
-            let owner = index.type(id: rel.source)
-            let source = owner.map { .resolved(TypeID($0.id)) } ?? index.identity.resolve(rel.source)
-            let target = index.resolveTarget(of: rel, modules: modules)
-            resolved.source = source.canonicalName
-            resolved.target = target.canonicalName
-            // Only ambiguous names (shared by several declared types, left unresolved) are flagged;
-            // genuinely external references (`.external`) are the normal case.
-            let location = rel.referenceLocation(declaredAt: owner?.location)
-            for endpoint in [source, target] {
-                if case .ambiguous(let name) = endpoint {
-                    reporter.recordEdge(name, from: resolved.source, at: location)
-                }
+        let resolutions = executor.map(relationships) { [index] in $0.resolvingEndpoints(in: index, modules: modules) }
+        copy.relationships = resolutions.map(\.edge)
+        for resolution in resolutions {
+            for name in resolution.ambiguousNames {
+                reporter.recordEdge(name, from: resolution.edge.source, at: resolution.location)
             }
-            return resolved
         }
         for (name, type) in ambiguousSupertypes { reporter.recordSupertype(name, of: type) }
         copy.types = index.applyingInheritedTypes(to: types)
@@ -114,25 +109,26 @@ extension CodeArtifact {
     /// polyglot artifact doesn't misclassify one language's collections under another's rules.
     public func inferringStructuralEdges(using resolver: LanguageConfigurationResolver) -> CodeArtifact {
         inferringStructuralEdges(
-            using: resolver, in: ArtifactIndex(types: types), modules: ModuleMap(artifact: self))
+            using: resolver, in: ArtifactIndex(types: types), modules: ModuleMap(artifact: self),
+            on: ConcurrentShardExecutor.standard)
     }
 
     private func inferringStructuralEdges(
-        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex, modules: ModuleMap
+        using resolver: LanguageConfigurationResolver, in index: ArtifactIndex, modules: ModuleMap,
+        on executor: any ShardExecutor
     ) -> CodeArtifact {
-        var edges: [Relationship] = []
-        for type in index.types {
+        let edges = executor.map(index.types) { type in
             let inference = StructuralEdgeInference(
                 configuration: resolver.configuration(for: type),
                 resolveId: { name, location in
                     index.resolve(name, at: index.site(in: type, filePath: location?.filePath, modules: modules))
                         .canonicalName
                 })
-            edges.append(contentsOf: inference.edges(for: type))
+            return inference.edges(for: type)
         }
 
         var copy = self
-        copy.relationships = relationships + edges
+        copy.relationships = relationships + edges.joined()
         return copy
     }
 
@@ -154,35 +150,16 @@ extension CodeArtifact {
     /// every file project-wide, so `AnalysisService.analyzeProject` calls it once after all specs are
     /// merged. Idempotent.
     public func resolvingCallSiteReceivers() -> CodeArtifact {
+        resolvingCallSiteReceivers(on: ConcurrentShardExecutor.standard)
+    }
+
+    func resolvingCallSiteReceivers(on executor: any ShardExecutor) -> CodeArtifact {
         let resolver = CallSiteReceiverResolver(index: ArtifactIndex(types: types))
-
-        func resolvingCallSites(of member: Member, owningTypeID: String?) -> [CallSite] {
-            member.callSites.map { site in
-                var copy = site
-                copy.receiver = resolver.resolved(site.receiver, in: member, owningTypeID: owningTypeID)
-                return copy
-            }
-        }
-        func resolvingMembers(_ members: [Member], owningTypeID: String?) -> [Member] {
-            members.map { member in
-                var copy = member
-                copy.callSites = resolvingCallSites(of: member, owningTypeID: owningTypeID)
-                return copy
-            }
-        }
-        func resolvingTypes(_ types: [TypeDeclaration]) -> [TypeDeclaration] {
-            types.map { type in
-                var copy = type
-                copy.members = resolvingMembers(type.members, owningTypeID: type.id)
-                copy.nestedTypes = resolvingTypes(type.nestedTypes)
-                return copy
-            }
-        }
-
         var copy = self
-        copy.types = resolvingTypes(types)
-        // Freestanding functions have no enclosing type, so `.ownProperty` never applies here.
-        copy.freestandingFunctions = resolvingMembers(freestandingFunctions, owningTypeID: nil)
+        copy.types = executor.map(types, resolver.resolvingReceivers)
+        copy.freestandingFunctions = executor.map(freestandingFunctions) {
+            resolver.resolvingReceivers(of: $0, owningTypeID: nil)
+        }
         return copy
     }
 
@@ -196,6 +173,28 @@ extension CodeArtifact {
 }
 
 private extension Relationship {
+    struct EndpointResolution: Sendable {
+        let edge: Relationship
+        /// Shared by several declared types and left as written; an external name is not one of them.
+        let ambiguousNames: [String]
+        let location: SourceLocation?
+    }
+
+    func resolvingEndpoints(in index: ArtifactIndex, modules: ModuleMap) -> EndpointResolution {
+        let owner = index.type(id: source)
+        let sourceIdentity = owner.map { .resolved(TypeID($0.id)) } ?? index.identity.resolve(source)
+        let targetIdentity = index.resolveTarget(of: self, modules: modules)
+        var resolved = self
+        resolved.source = sourceIdentity.canonicalName
+        resolved.target = targetIdentity.canonicalName
+        return EndpointResolution(
+            edge: resolved,
+            ambiguousNames: [sourceIdentity, targetIdentity].compactMap {
+                if case .ambiguous(let name) = $0 { name } else { nil }
+            },
+            location: referenceLocation(declaredAt: owner?.location))
+    }
+
     func referenceLocation(declaredAt declaration: SourceLocation?) -> SourceLocation? {
         guard let origin else { return declaration }
         if let originLine { return SourceLocation(filePath: origin, line: originLine, column: 0) }
