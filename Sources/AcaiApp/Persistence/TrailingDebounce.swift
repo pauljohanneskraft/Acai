@@ -10,9 +10,9 @@ final class TrailingDebounce {
         self.delay = delay
     }
 
-    func schedule(_ id: UUID, _ action: @escaping @MainActor () async -> Void) {
+    func schedule(_ id: UUID, after customDelay: Duration? = nil, _ action: @escaping @MainActor () async -> Void) {
         cancel(id)
-        pending[id] = Task { [delay] in
+        pending[id] = Task { [delay = customDelay ?? delay] in
             guard (try? await Task.sleep(for: delay)) != nil else { return }
             await action()
         }

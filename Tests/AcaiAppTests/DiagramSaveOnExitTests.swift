@@ -100,7 +100,7 @@ struct DiagramSaveOnExitTests {
             try write()
         }
         recenter(model, diagramID, offsetX: 11)
-        await model.store.diagramWriter.flush()
+        await model.store.generatedDiagramWriter.flush()
 
         model.store.saveWaitingDiagrams()
 
@@ -142,7 +142,7 @@ struct DiagramSaveOnExitTests {
         let diagramID = try addDiagram(to: model, projectID)
         writer.interceptor.value = { _, _ in throw DiskFull() }
         recenter(model, diagramID, offsetX: 11)
-        await model.store.diagramWriter.flush()
+        await model.store.generatedDiagramWriter.flush()
         #expect(model.store.lastError != nil)
         writer.interceptor.value = nil
 
@@ -227,7 +227,7 @@ struct DiagramSaveOnExitTests {
         model.diagrams.remove(deletedID)
         // Reaches the main actor after the failure does.
         recenter(model, keptID, offsetX: 22)
-        await model.store.diagramWriter.flush()
+        await model.store.generatedDiagramWriter.flush()
 
         #expect(try storedOffset(model, keptID) == 22)
         #expect(model.store.lastError == nil)
@@ -250,7 +250,7 @@ struct DiagramSaveOnExitTests {
 
         recenter(model, diagramID, offsetX: 22)
         newerScheduled.signal()
-        await model.store.diagramWriter.flush()
+        await model.store.generatedDiagramWriter.flush()
 
         #expect(try storedOffset(model, diagramID) == 22)
     }

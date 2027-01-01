@@ -80,7 +80,7 @@ final class TypeMemberEditor {
         // Coalesce consecutive keystrokes in the same name field into one undo step.
         context.recordUndo(coalescingKey: TextEditField.name(nodeID))
         context.nodes[idx].name = name
-        context.save()
+        context.save(.debounced)
     }
 
     func updateNoteText(_ nodeID: String, text: String) {
@@ -89,6 +89,6 @@ final class TypeMemberEditor {
         // Coalesce consecutive keystrokes in the same note field into one undo step.
         context.recordUndo(coalescingKey: TextEditField.note(nodeID))
         context.nodes[idx].content = .note(text: text)
-        context.save()
+        context.save(.debounced)
     }
 }

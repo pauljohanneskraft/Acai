@@ -82,7 +82,7 @@ struct DiagramPositionSaveDebounceTests {
         for offsetX in [CGFloat(10), 20, 30] {
             recenter(model, diagramID, offsetX: offsetX)
         }
-        await model.store.diagramWriter.flush()
+        await model.store.generatedDiagramWriter.flush()
 
         #expect(writes.value.count == writesAfterCreation + 1)
         // The burst's *last* offset, not its first — the pending write reads the diagram when it
@@ -100,7 +100,7 @@ struct DiagramPositionSaveDebounceTests {
         recenter(model, diagramID, offsetX: 10)
         model.diagrams.updatePositions(
             diagramID: diagramID, positions: [:], scale: 1, offset: CGPoint(x: 99, y: 0))
-        await model.store.diagramWriter.flush()
+        await model.store.generatedDiagramWriter.flush()
 
         #expect(writes.value.count == writesAfterCreation + 1)
         #expect(writes.value.last == 99)
@@ -114,7 +114,7 @@ struct DiagramPositionSaveDebounceTests {
         recenter(model, diagramID, offsetX: 10)
         let writesBeforeDeletion = writes.value.count
         model.diagrams.remove(diagramID)
-        await model.store.diagramWriter.flush()
+        await model.store.generatedDiagramWriter.flush()
 
         #expect(writes.value.count == writesBeforeDeletion)
         #expect(!FileManager.default.fileExists(atPath: url.path))

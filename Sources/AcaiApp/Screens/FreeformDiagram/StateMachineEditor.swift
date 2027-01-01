@@ -48,7 +48,7 @@ final class StateMachineEditor {
         if let guardCondition { transition.guardCondition = guardCondition.isEmpty ? nil : guardCondition }
         if let action { transition.action = action.isEmpty ? nil : action }
         context.edges[idx].transition = transition
-        context.save()
+        context.save(.debounced)
     }
 
     func updateStateKind(_ nodeID: String, kind: StateDiagram.State.Kind) {

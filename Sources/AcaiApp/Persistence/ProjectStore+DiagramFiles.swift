@@ -1,6 +1,6 @@
 import Foundation
 
-// Generated-diagram persistence, routed through `diagramWriter` so a burst of saves coalesces. Kept
+// Diagram persistence, routed through one writer per kind so a burst of saves coalesces. Kept
 // out of `ProjectStore.swift` only to stay under that type's own body-length limit.
 extension ProjectStore {
 
@@ -8,12 +8,26 @@ extension ProjectStore {
         diagramsDir.appendingPathComponent("generated_\(diagramID.uuidString).json")
     }
 
+    func freeformDiagramURL(_ diagramID: UUID) -> URL {
+        diagramsDir.appendingPathComponent("freeform_\(diagramID.uuidString).json")
+    }
+
     func saveGeneratedDiagram(_ diagram: GeneratedDiagram) {
         generatedDiagrams[diagram.id] = diagram
         do {
-            try diagramWriter.writeNow(diagram, to: generatedDiagramURL(diagram.id))
+            try generatedDiagramWriter.writeNow(diagram, to: generatedDiagramURL(diagram.id))
         } catch {
-            report(.app("Error.ProjectStore.SaveDiagram \(diagram.name) \(error.localizedDescription)"))
+            reportFailedSave(ofDiagramNamed: diagram.name, error)
+        }
+    }
+
+    /// On disk when it returns, so that a project never names a new diagram that has no file.
+    func saveFreeformDiagram(_ diagram: FreeformDiagram) {
+        freeformDiagrams[diagram.id] = diagram
+        do {
+            try freeformDiagramWriter.writeNow(diagram, to: freeformDiagramURL(diagram.id))
+        } catch {
+            reportFailedSave(ofDiagramNamed: diagram.name, error)
         }
     }
 
@@ -23,18 +37,38 @@ extension ProjectStore {
     func saveGeneratedDiagramDebounced(_ diagram: GeneratedDiagram) {
         generatedDiagrams[diagram.id] = diagram
         let name = diagram.name
-        diagramWriter.schedule(
-            diagram.id, to: generatedDiagramURL(diagram.id),
+        generatedDiagramWriter.schedule(
+            diagram.id, to: generatedDiagramURL(diagram.id), timing: .debounced,
             latest: { [weak self] in self?.generatedDiagrams[diagram.id] },
             onFailure: { [weak self] error in
-                self?.report(.app("Error.ProjectStore.SaveDiagram \(name) \(error.localizedDescription)"))
+                self?.reportFailedSave(ofDiagramNamed: name, error)
             }
         )
     }
 
+    /// Updates the diagram in memory at once; the encode and the file write happen off the main actor.
+    func saveFreeformDiagram(_ diagram: FreeformDiagram, timing: DiagramSaveTiming) {
+        freeformDiagrams[diagram.id] = diagram
+        let name = diagram.name
+        freeformDiagramWriter.schedule(
+            diagram.id, to: freeformDiagramURL(diagram.id), timing: timing,
+            latest: { [weak self] in self?.freeformDiagrams[diagram.id] },
+            onFailure: { [weak self] error in
+                self?.reportFailedSave(ofDiagramNamed: name, error)
+            }
+        )
+    }
+
+    private func reportFailedSave(ofDiagramNamed name: String, _ error: any Error) {
+        report(.app("Error.ProjectStore.SaveDiagram \(name) \(error.localizedDescription)"))
+    }
+
     /// Synchronous, for an app about to be suspended or terminated.
     func saveWaitingDiagrams() {
-        activityCenter.holdBackgroundTime { diagramWriter.flushNow() }
+        activityCenter.holdBackgroundTime {
+            generatedDiagramWriter.flushNow()
+            freeformDiagramWriter.flushNow()
+        }
     }
 
 }

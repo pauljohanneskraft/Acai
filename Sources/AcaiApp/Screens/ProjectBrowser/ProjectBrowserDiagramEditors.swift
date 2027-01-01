@@ -427,10 +427,10 @@ struct FreeformDiagramEditor {
         return diagram.id
     }
 
-    func update(diagramID: UUID, diagram: FreeformDiagram) {
+    func update(diagramID: UUID, diagram: FreeformDiagram, timing: DiagramSaveTiming = .immediate) {
         var updated = diagram
         updated.lastModified = Date()
-        store.saveFreeformDiagram(updated)
+        store.saveFreeformDiagram(updated, timing: timing)
         notify()
     }
 
@@ -438,7 +438,7 @@ struct FreeformDiagramEditor {
         guard var diagram = store.freeformDiagrams[diagramID] else { return }
         diagram.name = name
         diagram.lastModified = Date()
-        store.saveFreeformDiagram(diagram)
+        store.saveFreeformDiagram(diagram, timing: .immediate)
         notify()
     }
 

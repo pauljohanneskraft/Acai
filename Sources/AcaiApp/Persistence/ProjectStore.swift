@@ -66,8 +66,8 @@ final class ProjectStore: ObservableObject {
 
     let baseDir: URL
     let writer: any StoreWriting
-    /// Writes generated diagrams, coalescing bursts.
-    let diagramWriter: DebouncedDiagramWriter
+    let generatedDiagramWriter: DebouncedDiagramWriter<GeneratedDiagram>
+    let freeformDiagramWriter: DebouncedDiagramWriter<FreeformDiagram>
     /// `AnalysisStore.standard` (`~/.acai/analysis`, shared with the CLI and an MCP session) for the
     /// production `baseDir`; `<baseDir>/analysis` for any other, so a test never writes the real store.
     let analysisStore: AnalysisStore
@@ -110,7 +110,8 @@ final class ProjectStore: ObservableObject {
         memoryPressure: MemoryPressureSource = MemoryPressureSource()
     ) {
         self.writer = writer
-        self.diagramWriter = DebouncedDiagramWriter(debounce: saveDebounce, writer: writer)
+        self.generatedDiagramWriter = DebouncedDiagramWriter(debounce: saveDebounce, writer: writer)
+        self.freeformDiagramWriter = DebouncedDiagramWriter(debounce: saveDebounce, writer: writer)
         self.projectSaveDebounce = TrailingDebounce(delay: saveDebounce)
         self.memoryPressure = memoryPressure
         let fileManager = FileManager.default
@@ -232,9 +233,8 @@ final class ProjectStore: ObservableObject {
 
     func loadFreeformDiagram(_ id: UUID) {
         guard freeformDiagrams[id] == nil else { return }
-        let url = diagramsDir.appendingPathComponent("freeform_\(id.uuidString).json")
         do {
-            let data = try Data(contentsOf: url)
+            let data = try Data(contentsOf: freeformDiagramURL(id))
             freeformDiagrams[id] = try JSONDecoder().decode(FreeformDiagram.self, from: data)
         } catch {
             report(.app("Error.ProjectStore.LoadFreeformDiagram \(error.localizedDescription)"))
@@ -313,16 +313,6 @@ final class ProjectStore: ObservableObject {
 
     // MARK: - Save
 
-    func saveFreeformDiagram(_ diagram: FreeformDiagram) {
-        freeformDiagrams[diagram.id] = diagram
-        let url = diagramsDir.appendingPathComponent("freeform_\(diagram.id.uuidString).json")
-        do {
-            try writer.write(diagram, to: url)
-        } catch {
-            report(.app("Error.ProjectStore.SaveDiagram \(diagram.name) \(error.localizedDescription)"))
-        }
-    }
-
     /// `movedDirectoryPath` is where a moved folder was found, before the codebase points there.
     func saveArtifactAndWait(
         _ artifact: CodeArtifact, for codebaseID: UUID, movedDirectoryPath: String? = nil
@@ -343,13 +333,12 @@ final class ProjectStore: ObservableObject {
 
     func deleteGeneratedDiagramFile(_ id: UUID) {
         generatedDiagrams.removeValue(forKey: id)
-        diagramWriter.delete(id, at: generatedDiagramURL(id))
+        generatedDiagramWriter.delete(id, at: generatedDiagramURL(id))
     }
 
     func deleteFreeformDiagramFile(_ id: UUID) {
         freeformDiagrams.removeValue(forKey: id)
-        let url = diagramsDir.appendingPathComponent("freeform_\(id.uuidString).json")
-        try? FileManager.default.removeItem(at: url)
+        freeformDiagramWriter.delete(id, at: freeformDiagramURL(id))
     }
 
     /// `directoryPath` is required once the codebase itself may already be gone from `projects`

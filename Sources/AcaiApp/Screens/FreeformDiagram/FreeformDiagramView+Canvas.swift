@@ -313,7 +313,7 @@ extension FreeformDiagramView {
             id: node.id,
             dragStartPositions: $dragStartPositions,
             activeDragCanvasLocation: $activeDragCanvasLocation,
-            onCommit: { viewModel.save() }
+            onCommit: { viewModel.save(.debounced) }
         ))
         .contextMenu {
             nodeContextMenu(for: node)
@@ -344,7 +344,7 @@ extension FreeformDiagramView {
                 id: node.id,
                 dragStartPositions: $dragStartPositions,
                 activeDragCanvasLocation: $activeDragCanvasLocation,
-                onCommit: { viewModel.save() }
+                onCommit: { viewModel.save(.debounced) }
             ))
             .contextMenu {
                 nodeContextMenu(for: node)
@@ -419,7 +419,7 @@ extension FreeformDiagramView {
                 position: pos,
                 size: size,
                 activeResizeState: $activeResizeState,
-                onCommit: { viewModel.save() }
+                onCommit: { viewModel.save(.debounced) }
             )
         }
     }
