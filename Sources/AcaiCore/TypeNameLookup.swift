@@ -14,7 +14,7 @@ struct TypeNameLookup: Sendable {
     private var declarations: [Declaration] = []
     private var offsetByID: [String: Int] = [:]
     private var offsetsByName: [String: [Int]] = [:]
-    private var nestedOffsetsByOwnerID: [String: [Int]] = [:]
+    private var nestedOffsetsByOwnerID: [String: [String: [Int]]] = [:]
 
     init(types: [TypeDeclaration]) {
         for type in types { register(type, in: nil) }
@@ -40,7 +40,7 @@ struct TypeNameLookup: Sendable {
                 offsetsByName[name, default: []].append(offset)
             }
         }
-        if let owner { nestedOffsetsByOwnerID[owner.id, default: []].append(offset) }
+        if let owner { nestedOffsetsByOwnerID[owner.id, default: [:]][simpleName, default: []].append(offset) }
         for nested in type.nestedTypes { register(nested, in: declaration) }
     }
 
@@ -104,8 +104,8 @@ struct TypeNameLookup: Sendable {
     private func descend(_ path: ArraySlice<String>, from ownerID: String, site: ReferenceSite) -> String? {
         path.reduce(Optional(ownerID)) { parent, name in
             parent.flatMap { parent in
-                let ids = Set(nestedOffsetsByOwnerID[parent, default: []].map { declarations[$0] }
-                    .filter { $0.simpleName == name && ($0.accessLevel == .protected || isVisible($0, from: site)) }
+                let ids = Set((nestedOffsetsByOwnerID[parent]?[name] ?? []).map { declarations[$0] }
+                    .filter { $0.accessLevel == .protected || isVisible($0, from: site) }
                     .map(\.id))
                 return ids.count == 1 ? ids.first : nil
             }

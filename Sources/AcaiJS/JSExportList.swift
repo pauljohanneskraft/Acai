@@ -21,7 +21,7 @@ struct JSExportList {
         // `export { A } from "b"` names nothing declared here.
         guard statement.child(byFieldName: "source") == nil else { return [] }
         return statement.namedChildren().flatMap { child -> [String] in
-            guard child.nodeType == "export_clause" else { return identifiers(in: child) }
+            guard child.nodeType == "export_clause" else { return exportedValues(of: child) }
             return child.namedChildren().compactMap { $0.child(byFieldName: "name")?.text(in: context) }
         }
     }
@@ -30,10 +30,13 @@ struct JSExportList {
         guard expression.nodeType == "assignment_expression",
               let left = expression.child(byFieldName: "left")?.text(in: context),
               let right = expression.child(byFieldName: "right") else { return [] }
-        let value = assignedValue(of: right)
         let inner = commonJSExports(of: right)
-        if left == "module.exports" { return inner + exportedValues(of: value) }
-        return inner + (left.hasPrefix("module.exports.") || left.hasPrefix("exports.") ? identifiers(in: value) : [])
+        return isExport(left) ? inner + exportedValues(of: assignedValue(of: right)) : inner
+    }
+
+    private func isExport(_ target: String) -> Bool {
+        target == "module.exports"
+            || ["module.exports.", "module.exports[", "exports.", "exports["].contains { target.hasPrefix($0) }
     }
 
     /// `c` in `a = b = c`.
@@ -43,12 +46,19 @@ struct JSExportList {
         return assignedValue(of: right)
     }
 
+    /// Includes what a wrapper is called with, as in `observer(A)`.
     private func exportedValues(of node: Node) -> [String] {
-        guard node.nodeType == "object" else { return identifiers(in: node) }
-        return node.namedChildren().flatMap { identifiers(in: $0.child(byFieldName: "value") ?? $0) }
-    }
-
-    private func identifiers(in node: Node) -> [String] {
-        ["identifier", "shorthand_property_identifier"].contains(node.nodeType) ? [node.text(in: context)] : []
+        switch node.nodeType {
+        case "identifier", "shorthand_property_identifier":
+            return [node.text(in: context)]
+        case "object":
+            return node.namedChildren().flatMap { exportedValues(of: $0.child(byFieldName: "value") ?? $0) }
+        case "call_expression":
+            return node.child(byFieldName: "arguments")?.namedChildren().flatMap(exportedValues) ?? []
+        case "parenthesized_expression":
+            return node.namedChildren().flatMap(exportedValues)
+        default:
+            return []
+        }
     }
 }

@@ -266,4 +266,13 @@ struct TypeNameLookupTests {
         #expect(targets(of: "app.Mixed", in: artifact) == [grid.id])
         #expect(artifact.types.first { $0.name == "Mixed" }?.inheritedTypes.map(\.name) == [grid.id])
     }
+
+    @Test("A global of a declaration file is found from another package")
+    func ambientGlobalsAreVisibleAcrossPackages() async throws {
+        let artifact = try await analyze([
+            "packages/types/src/global.d.ts": "interface Settings {}",
+            "packages/app/src/a.ts": "export class Screen { settings: Settings }"
+        ])
+        #expect(targets(of: "app.Screen", in: artifact) == ["types.Settings"])
+    }
 }
