@@ -2,6 +2,7 @@ import ArgumentParser
 import Foundation
 import Testing
 import AcaiCore
+import AcaiLibrary
 import AcaiTestSupport
 @testable import AcaiCLI
 
@@ -37,7 +38,7 @@ struct JSONOutputTests {
             let thirdGlobal = 3
             """.write(
                 to: directory.appendingPathComponent("Sample.swift"), atomically: true, encoding: .utf8)
-            try body(try await ArtifactSource.resolve(from: nil, source: directory.path, language: []))
+            try body(try await AnalysisService.standard.analyzeProject(at: directory, allowedLanguages: []))
         }
     }
 
@@ -118,6 +119,16 @@ struct JSONOutputTests {
             #expect(first.contents == second.contents)
             #expect(first.contents.starts(with: Data(#"{"freestandingFunctions":[{"accessLevel""#.utf8)))
         }
+    }
+
+    @Test(arguments: [false, true])
+    func reportKeysAreSorted(pretty: Bool) throws {
+        let names = (0..<20).map { "key\(String(format: "%02d", $0))" }
+        let report = Dictionary(uniqueKeysWithValues: names.map { ($0, 0) })
+        let sink = CountingSink()
+        try RenderedReport.json(report, pretty: pretty).write(to: sink)
+        let text = try #require(String(bytes: sink.contents, encoding: .utf8))
+        #expect(text.matches(of: /key\d\d/).map { String($0.output) } == names)
     }
 
     private func output(of arguments: [String], in directory: URL) async throws -> Data {
