@@ -12,15 +12,15 @@ private struct CountingFreeformWriter: StoreWriting {
     }
 
     let writes = Locked<[Write]>([])
-    let isDiskFull = Locked(false)
+    let interceptor = Locked<(@Sendable (() throws -> Void) throws -> Void)?>(nil)
 
     func write(_ value: some Encodable, to url: URL) throws {
-        if let diagram = value as? FreeformDiagram {
-            let write = Write(diagram: diagram, wasOnMainThread: Thread.isMainThread)
-            writes.withValue { $0.append(write) }
-        }
-        if isDiskFull.value { throw CocoaError(.fileWriteOutOfSpace) }
-        try DiskStoreWriter().write(value, to: url)
+        guard let diagram = value as? FreeformDiagram else { return try DiskStoreWriter().write(value, to: url) }
+        let write = Write(diagram: diagram, wasOnMainThread: Thread.isMainThread)
+        writes.withValue { $0.append(write) }
+        let writeToDisk = { try DiskStoreWriter().write(diagram, to: url) }
+        guard let interceptor = interceptor.value else { return try writeToDisk() }
+        try interceptor(writeToDisk)
     }
 
     func write(
@@ -47,6 +47,18 @@ struct FreeformDiagramSaveTests {
         #expect(fixture.writes.count == 1)
         #expect(fixture.writes.filter(\.wasOnMainThread).isEmpty)
         #expect(try fixture.storedDiagram().nodes.map(\.name) == ["Name 20", "B"])
+    }
+
+    @Test func typingIsNotWrittenBeforeItPauses() async throws {
+        let fixture = try Fixture(saveDebounce: Self.never)
+        defer { fixture.cleanUp() }
+
+        for name in ["R", "Re"] {
+            fixture.canvas.members.updateNodeName("A", name: name)
+            try await Task.sleep(for: .milliseconds(50))
+        }
+
+        #expect(fixture.writes.isEmpty)
     }
 
     @Test(arguments: [
@@ -95,7 +107,7 @@ struct FreeformDiagramSaveTests {
     @Test func typingAfterAFailedStructuralEditWaitsForItsPauseAgain() async throws {
         let fixture = try Fixture(saveDebounce: Self.never)
         defer { fixture.cleanUp() }
-        fixture.writer.isDiskFull.value = true
+        fixture.writer.interceptor.value = { _ in throw CocoaError(.fileWriteOutOfSpace) }
         fixture.canvas.removeNode("B")
         try await Eventually().waitUntil("the failure is reported") { fixture.store.lastError != nil }
 
@@ -124,6 +136,30 @@ struct FreeformDiagramSaveTests {
         fixture.store.saveWaitingDiagrams()
 
         #expect(fixture.writes.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: fixture.fileURL.path))
+    }
+
+    /// Once the deletion starts, the write gives it half a second to finish first.
+    @Test func aWriteUnderWayDoesNotBringADeletedDiagramBack() async throws {
+        let fixture = try Fixture(saveDebounce: Self.never)
+        defer { fixture.cleanUp() }
+        let deletionStarted = DispatchSemaphore(value: 0)
+        let deleted = DispatchSemaphore(value: 0)
+        let hasLanded = Locked(false)
+        fixture.writer.interceptor.value = { writeToDisk in
+            _ = deletionStarted.wait(timeout: .now() + 5)
+            _ = deleted.wait(timeout: .now() + 0.5)
+            try writeToDisk()
+            hasLanded.value = true
+        }
+        fixture.canvas.removeNode("B")
+        try await Eventually().waitUntil("the write starts") { !fixture.writes.isEmpty }
+
+        deletionStarted.signal()
+        fixture.model.freeforms.remove(fixture.diagramID)
+        deleted.signal()
+
+        try await Eventually().waitUntil("the write lands") { hasLanded.value }
         #expect(!FileManager.default.fileExists(atPath: fixture.fileURL.path))
     }
 
