@@ -38,7 +38,7 @@ public struct ConcurrentShardExecutor: ShardExecutor {
 
 extension ShardExecutor {
     /// `transform` of every element, in the elements' order whichever shard finishes first.
-    func map<Element: Sendable, Output: Sendable>(
+    public func map<Element: Sendable, Output: Sendable>(
         _ elements: [Element], _ transform: @escaping @Sendable (Element) -> Output
     ) -> [Output] {
         let size = max(1, elements.count / shardsPerPass)

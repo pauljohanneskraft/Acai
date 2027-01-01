@@ -9,7 +9,7 @@ import AcaiTestSupport
 @Suite("JSON output", .timeLimit(.minutes(1)))
 struct JSONOutputTests {
 
-    private final class CountingSink: ReportSink {
+    private final class CountingSink: ReportSink, @unchecked Sendable {
         private(set) var texts: [String] = []
         private(set) var chunks: [Data] = []
 
@@ -21,6 +21,16 @@ struct JSONOutputTests {
 
         func write(_ data: Data) {
             chunks.append(data)
+        }
+    }
+
+    private struct PassRecordingExecutor: ShardExecutor {
+        let sink: CountingSink
+        let passes = Locked<[(batches: Int, earlierWrites: Int)]>([])
+
+        func run(shards count: Int, _ work: @escaping @Sendable (Int) -> Void) {
+            passes.withValue { $0.append((count, sink.chunks.count)) }
+            for shard in 0..<count { work(shard) }
         }
     }
 
@@ -78,14 +88,37 @@ struct JSONOutputTests {
         }
     }
 
-    @Test(arguments: [1, 2, 3, 256])
-    func batchesJoinToTheWholeDocument(batchSize: Int) async throws {
+    @Test(arguments: [1, 2, 3, 256], [1, 2, 64])
+    func batchesJoinToTheWholeDocument(batchSize: Int, batchesPerWrite: Int) async throws {
         try await withArtifact { artifact in
             try #require(artifact.types.count == 3 && artifact.relationships.count > 1)
             try #require(artifact.freestandingFunctions.count == 3 && artifact.globalVariables.count == 3)
             let sink = CountingSink()
-            try ArtifactJSONReport(artifact: artifact, batchSize: batchSize).write(to: sink)
+            try ArtifactJSONReport(artifact: artifact, batchSize: batchSize, batchesPerWrite: batchesPerWrite)
+                .write(to: sink)
             #expect(sink.contents == (try wholeDocument(artifact)))
+        }
+    }
+
+    @Test func everyBatchIsAShardOfItsOwn() async throws {
+        try await withArtifact { artifact in
+            let sink = CountingSink()
+            let executor = PassRecordingExecutor(sink: sink)
+            try ArtifactJSONReport(artifact: artifact, batchSize: 1, shardExecutor: executor).write(to: sink)
+            #expect(executor.passes.value.map(\.batches) == [3, 3, artifact.relationships.count, 3])
+        }
+    }
+
+    @Test func onlyTheBatchesOfOneWriteAreEncodedAhead() async throws {
+        try await withArtifact { artifact in
+            let sink = CountingSink()
+            let executor = PassRecordingExecutor(sink: sink)
+            try ArtifactJSONReport(
+                artifact: artifact, batchSize: 1, batchesPerWrite: 2, shardExecutor: executor
+            ).write(to: sink)
+            let passes = executor.passes.value
+            #expect(passes.allSatisfy { $0.batches <= 2 })
+            #expect(Set(passes.map(\.earlierWrites)).count == passes.count)
         }
     }
 
