@@ -38,6 +38,8 @@ struct SourceTreeStateTests {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try "a".write(to: directory.appendingPathComponent("A.fx"), atomically: true, encoding: .utf8)
         }
+        try FileManager.default.createDirectory(
+            at: outside.appendingPathComponent("Empty"), withIntermediateDirectories: false)
         try body(project, outside)
     }
 
@@ -52,7 +54,8 @@ struct SourceTreeStateTests {
 
     @Test(arguments: [
         ("Link", "../project-shared"), ("Link.fx", "../project-shared/A.fx"),
-        (".gitignore", "../project-shared/A.fx"), ("Link", "../project-shared/Missing")
+        (".gitignore", "../project-shared/A.fx"), ("Link", "../project-shared/Missing"),
+        ("Link", "../project-shared/Empty")
     ])
     func aLinkOutOfTheDirectoryIsReadOutsideIt(name: String, destination: String) throws {
         try withProject { project, _ in
