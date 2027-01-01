@@ -176,4 +176,19 @@ struct DeferredCallReceiverResolutionTests {
         let site = resolved.types.first { $0.name == "Worker" }?.members.first { $0.name == "run" }?.callSites.first
         #expect(site?.receiver == .ownMethodReturn(methodName: "missing", remainingHops: []))
     }
+
+    @Test func receiversInNestedTypesAndFreeFunctionsAreResolved() {
+        let caller = method("run", callSites: [
+            CallSite(receiver: .unresolvedTypeName("Widget"), methodName: "use")
+        ])
+        let outer = type("Outer", nested: [type("Inner", members: [caller])])
+        var unresolved = artifact([outer, type("Widget", members: [method("use")])])
+        unresolved.freestandingFunctions = [caller]
+
+        let resolved = unresolved.resolvingCallSiteReceivers()
+
+        let nested = resolved.types.first { $0.name == "Outer" }?.nestedTypes.first?.members.first
+        #expect(nested?.callSites.map(\.receiver) == [.type("Widget")])
+        #expect(resolved.freestandingFunctions.first?.callSites.map(\.receiver) == [.type("Widget")])
+    }
 }

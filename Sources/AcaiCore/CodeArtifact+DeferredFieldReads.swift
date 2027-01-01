@@ -2,8 +2,12 @@ extension CodeArtifact {
     /// Promotes each member's ``Member/deferredFieldReads`` that name a property of its merged type
     /// into ``Member/fieldReads``, and drops the rest. Runs after extension resolution. Idempotent.
     public func resolvingDeferredFieldReads() -> CodeArtifact {
+        resolvingDeferredFieldReads(on: ConcurrentShardExecutor.standard)
+    }
+
+    func resolvingDeferredFieldReads(on executor: any ShardExecutor) -> CodeArtifact {
         var copy = self
-        copy.types = types.map { $0.resolvingDeferredFieldReads() }
+        copy.types = executor.map(types) { $0.resolvingDeferredFieldReads() }
         copy.freestandingFunctions = freestandingFunctions.map { $0.promotingDeferredFieldReads(among: []) }
         return copy
     }
