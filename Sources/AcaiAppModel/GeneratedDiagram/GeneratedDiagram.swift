@@ -184,15 +184,6 @@ extension GeneratedDiagram {
             self.x = x
             self.y = y
         }
-
-        public init(point: CGPoint) {
-            self.x = Double(point.x)
-            self.y = Double(point.y)
-        }
-
-        public var cgPoint: CGPoint {
-            CGPoint(x: x, y: y)
-        }
     }
 }
 
@@ -204,15 +195,6 @@ extension GeneratedDiagram {
         public init(width: Double, height: Double) {
             self.width = width
             self.height = height
-        }
-
-        public init(size: CGSize) {
-            self.width = Double(size.width)
-            self.height = Double(size.height)
-        }
-
-        public var cgSize: CGSize {
-            CGSize(width: width, height: height)
         }
     }
 }
