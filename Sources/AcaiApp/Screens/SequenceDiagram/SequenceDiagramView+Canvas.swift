@@ -79,7 +79,7 @@ extension SequenceDiagramView {
             model: viewModel,
             dragStartPositions: $dragStartPositions,
             activeDragCanvasLocation: $activeDragCanvasLocation,
-            onCommit: savePositions
+            onCommit: canvasActions.savePositions
         )
     }
 

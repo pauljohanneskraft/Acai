@@ -205,7 +205,9 @@ extension FreeformDiagramView {
             #endif
             .frame(width: tab.width, height: tab.height)
             .diagramNodeAccessibility(
-                DiagramElementDescription(label: fragment.kind.rawValue, details: [.app("FreeformKind.Fragment")]),
+                DiagramElementDescription(
+                    label: fragment.kind.rawValue,
+                    details: [FreeformDiagram.Node.Content.fragment(.init()).title]),
                 identifier: "diagram.freeformNode.\(fragment.id)",
                 isSelected: viewModel.selectedNodeIDs.contains(fragment.id),
                 onSelect: { viewModel.selectNode(fragment.id, extending: false) },

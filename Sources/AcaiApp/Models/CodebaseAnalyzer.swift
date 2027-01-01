@@ -7,6 +7,14 @@ import AcaiLibrary
 /// artifact (e.g. a git-revision snapshot for delta mode) yields a like-for-like artifact that
 /// diffs cleanly.
 struct CodebaseAnalyzer: CodebaseAnalyzing {
+    enum Failure: LocalizedError {
+        case noSourceFiles
+
+        var errorDescription: String? {
+            String(localized: .app("Error.CodebaseAnalyzer.NoSourceFiles"))
+        }
+    }
+
     let service: AnalysisService
 
     init(service: AnalysisService = .standard) {
@@ -19,8 +27,12 @@ struct CodebaseAnalyzer: CodebaseAnalyzing {
     func enrichedArtifact(
         at url: URL, fileFilter: FileFilter?, reusing cache: AnalysisCache
     ) async throws -> CodeArtifact {
-        try await service.analyzeProject(at: url, allowedLanguages: [], reusing: cache) { relativePath in
-            fileFilter?.includes(relativePath) ?? true
+        do {
+            return try await service.analyzeProject(at: url, allowedLanguages: [], reusing: cache) { relativePath in
+                fileFilter?.includes(relativePath) ?? true
+            }
+        } catch is NoSourceFilesError {
+            throw Failure.noSourceFiles
         }
     }
 

@@ -51,6 +51,18 @@ struct ReindexOutcomeTests {
         #expect(savedAtRelease == true)
     }
 
+    @Test func reindexingAFolderWithoutSourcesFailsWithTheAppsOwnWording() async throws {
+        let dir = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let source = dir.appendingPathComponent("source", isDirectory: true)
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        let (model, codebaseID) = modelWithCodebase(at: source, baseDir: dir)
+
+        await #expect(throws: CodebaseAnalyzer.Failure.noSourceFiles) {
+            try await model.editing.reindexOutcome(codebaseID: codebaseID)
+        }
+    }
+
     @Test func reindexingAnUnreachableFolderFailsWithARelocatableError() async {
         let dir = temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }

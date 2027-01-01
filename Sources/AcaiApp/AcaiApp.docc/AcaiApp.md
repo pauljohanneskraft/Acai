@@ -226,9 +226,10 @@ Settings › Acai (iOS).
 
 Every interface string is an identifier (`View.<Type>.<ShortTitle>`) resolved through
 `LocalizedStringResource.app(_:)` against `Resources/Localizable.xcstrings`, which holds all three
-languages. Adding a string means adding it there in all three at the same time: `LocalizationCatalogTests`
-fails on an identifier that is missing, unused, or untranslated, so translations cannot fall behind
-the app. Content the parser produced — type names, signatures, paths, metric readouts — and anything
+languages. The titles of the models in [AcaiAppModel](/documentation/acaiappmodel/) resolve through
+`.appModel(_:)` against that module's own catalog. Adding a string means adding it in all three languages
+at the same time: `LocalizationCatalogTests` checks both catalogs and fails on an identifier that is
+missing, unused, or untranslated, so translations cannot fall behind the app. Content the parser produced — type names, signatures, paths, metric readouts — and anything
 written into an export or a persisted name stays English in every language.
 
 `GermanLayoutJourneyTests` walks the densest screens with the app launched in German, the longest of
@@ -259,8 +260,9 @@ afterwards.
 ## Structure
 
 Screens live under `Screens/`, one directory per feature area, each pairing a SwiftUI view with an
-observable view model. Domain and persistence types live under `Models/` and `Persistence/`;
+observable view model. The persisted projects, codebases and diagrams are defined in
+[AcaiAppModel](/documentation/acaiappmodel/), which also builds on Linux; what needs Apple frameworks,
+git or the sandbox lives here under `Models/` and `Persistence/`;
 `Remote/` holds the host-neutral remote model, cloning and worktree synchronisation; `GitHub/` holds
 only what GitHub adds on top — the device-auth flow, repository browsing and change requests. Projects, diagrams and
-artifacts persist as per-file JSON, and export/import moves projects, layouts and rules between
-machines — indexed artifacts and clones are deliberately left out, since both are regenerable.
+artifacts persist as per-file JSON.

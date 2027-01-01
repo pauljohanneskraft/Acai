@@ -57,10 +57,14 @@ extension LanguageNameCatalog {
 extension CodeArtifact {
     /// Classifies **each type** by its own stamped `sourceLanguage`, so a mixed-language codebase is
     /// styled/enriched/filtered per-language rather than by one dominant config. Falls back to the
-    /// artifact's top-level config for an unstamped or unregistered language.
+    /// artifact's top-level config for an unstamped type.
+    ///
+    /// - Precondition: The artifact's language is built in; `validateLanguages(of:)` checks a decoded one.
     public var standardLanguageResolver: LanguageConfigurationResolver {
         let registry = AnalysisService.standard.registry
-        let fallback = registry.configuration(for: metadata.sourceLanguage) ?? LanguageConfiguration()
-        return LanguageConfigurationResolver(registry: registry, default: fallback)
+        guard let configuration = registry.configuration(for: metadata.sourceLanguage) else {
+            preconditionFailure("No configuration registered for language \(metadata.sourceLanguage.rawValue)")
+        }
+        return LanguageConfigurationResolver(registry: registry, default: configuration)
     }
 }

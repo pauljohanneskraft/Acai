@@ -125,6 +125,9 @@ protocol LayoutBackedCanvas: CanvasInteraction where Snapshot == [String: CGPoin
     func nodeFrame(_ id: String) -> CGRect?
 
     var defaultNodeSize: CGSize { get }
+
+    /// What "fit to view" brings on screen for a node.
+    func fitRect(for id: String) -> CGRect?
 }
 
 extension LayoutBackedCanvas {
@@ -149,6 +152,14 @@ extension LayoutBackedCanvas {
 
     func effectiveSize(for id: String) -> CGSize {
         nodeFrame(id)?.size ?? defaultNodeSize
+    }
+
+    func fitRect(for id: String) -> CGRect? { nodeRect(id) }
+
+    var nodePositions: [String: CGPoint] {
+        allNodeIDs.reduce(into: [:]) { positions, id in
+            positions[id] = nodePosition(id)
+        }
     }
 
     /// These nodes are fixed-size; resizing is a no-op.

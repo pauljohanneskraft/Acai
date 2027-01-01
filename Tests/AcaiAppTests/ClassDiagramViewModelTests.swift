@@ -1,6 +1,7 @@
 import CoreGraphics
 import Testing
 import AcaiCore
+import AcaiDiagram
 import AcaiRender
 @testable import AcaiApp
 

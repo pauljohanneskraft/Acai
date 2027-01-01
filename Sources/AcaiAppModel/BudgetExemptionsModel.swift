@@ -3,7 +3,7 @@ import AcaiQuality
 
 public struct BudgetExemptions: Sendable, Equatable {
 
-    /// Cases, not text: `AcaiAppModel` holds no localized strings.
+    /// Cases, not text: `AcaiApp` words them.
     public enum Problem: Sendable, Equatable, CaseIterable {
         case exemptsEverything
         case blankPattern

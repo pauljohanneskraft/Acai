@@ -1,5 +1,6 @@
 import Foundation
 import AcaiCore
+import AcaiDiagram
 
 // MARK: - Diagram Node
 

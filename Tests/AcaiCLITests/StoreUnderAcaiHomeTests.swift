@@ -122,6 +122,21 @@ struct StoreUnderAcaiHomeTests {
         }
     }
 
+    @Test func aStoredAnalysisWithAnUnknownLanguageIsRefusedByName() async throws {
+        try await withSource { source, name in
+            try writeKotlinFile(in: source)
+            try await runStore([name, source.path])
+            let manifest = try store.url(forName: name)
+            try String(contentsOf: manifest, encoding: .utf8)
+                .replacingOccurrences(of: #""language":"kotlin""#, with: #""language":"cobol""#)
+                .write(to: manifest, atomically: true, encoding: .utf8)
+
+            let message = await thrownMessage(loading: name)
+            #expect(message.contains("can't be used"))
+            #expect(message.contains("cobol"))
+        }
+    }
+
     // MARK: - acai list
 
     @Test func listReadsTheManifests() async throws {

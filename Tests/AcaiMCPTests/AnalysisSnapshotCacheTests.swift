@@ -1,4 +1,5 @@
 import Foundation
+import MCP
 import Testing
 import AcaiCore
 import AcaiLibrary
@@ -119,6 +120,147 @@ struct AnalysisSnapshotCacheTests {
         }
     }
 
+    @Test func buildOutputAnyLanguageExcludesKeepsTheSnapshot() async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            _ = try await cache.artifact(path: dir.path)
+
+            let output = dir.appendingPathComponent("target", isDirectory: true)
+            try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+            try "built".write(to: output.appendingPathComponent("out.txt"), atomically: true, encoding: .utf8)
+
+            _ = try await cache.artifact(path: dir.path)
+            #expect(await cache.analysisCount == 1)
+        }
+    }
+
+    @Test(arguments: ["out/Core", "target"])
+    func anEditInATargetNamedLikeBuildOutputIsNoticed(targetPath: String) async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            let target = dir.appendingPathComponent(targetPath, isDirectory: true)
+            try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+            try write(Self.manifest(targetPath: targetPath), to: "Package.swift", in: dir)
+            try "class First {}".write(
+                to: target.appendingPathComponent("First.swift"), atomically: true, encoding: .utf8)
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            _ = try await cache.artifact(path: dir.path)
+
+            try "class Second {}".write(
+                to: target.appendingPathComponent("Second.swift"), atomically: true, encoding: .utf8)
+            #expect(try await cache.artifact(path: dir.path).types.contains { $0.name == "Second" })
+        }
+    }
+
+    @Test func aGitignoredXcodeProjectThatAddsSourcesIsNoticed() async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            try write(Self.manifest(targetPath: "Core"), to: "Package.swift", in: dir)
+            try write("class Core {}", to: "Core/Core.swift", in: dir)
+            try write("class Screen {}", to: "App/Screen.swift", in: dir)
+            try write("*.xcodeproj\n", to: ".gitignore", in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            #expect(try await cache.artifact(path: dir.path).types.map(\.name) == ["Core"])
+
+            try write("generated", to: "App/App.xcodeproj/project.pbxproj", in: dir)
+            #expect(try await cache.artifact(path: dir.path).types.contains { $0.name == "Screen" })
+        }
+    }
+
+    private func write(_ contents: String, to path: String, in directory: URL) throws {
+        let file = directory.appendingPathComponent(path)
+        try FileManager.default.createDirectory(
+            at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try contents.write(to: file, atomically: true, encoding: .utf8)
+    }
+
+    private static func manifest(targetPath: String) -> String {
+        """
+        import PackageDescription
+        let package = Package(name: "P", targets: [.target(name: "Core", path: "\(targetPath)")])
+        """
+    }
+
+    @Test(arguments: [
+        ("src/native/out/Core/Second.swift", "class Second {}"),
+        ("src/native/Package.swift", manifest(targetPath: "Moved"))
+    ])
+    func aLanguageFilterNoticesAChangeInsideAnotherLanguagesSources(path: String, contents: String) async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            try write("Package.swift\n", to: ".gitignore", in: dir)
+            try write("{}", to: "package.json", in: dir)
+            try write("export class Page {}", to: "src/page.ts", in: dir)
+            try write(Self.manifest(targetPath: "out/Core"), to: "src/native/Package.swift", in: dir)
+            try write("class First {}", to: "src/native/out/Core/First.swift", in: dir)
+            try write("class Second {}", to: "src/native/Moved/Second.swift", in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            let before = try await cache.artifact(path: dir.path, languageNames: ["swift"])
+            #expect(before.types.map(\.name) == ["First"])
+
+            try write(contents, to: path, in: dir)
+            let after = try await cache.artifact(path: dir.path, languageNames: ["swift"])
+            #expect(after.types.contains { $0.name == "Second" })
+        }
+    }
+
+    @Test(arguments: [("Sub", "Core/Sub/Inner.swift"), ("Inner.swift", "Core/Inner.swift")])
+    func anEditBehindAnIgnoredLinkIntoATargetIsNoticed(linked: String, edited: String) async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            try write("0links/\n", to: ".gitignore", in: dir)
+            try write(Self.manifest(targetPath: "Core"), to: "Package.swift", in: dir)
+            try write("class First {}", to: edited, in: dir)
+            let links = dir.appendingPathComponent("0links", isDirectory: true)
+            try FileManager.default.createDirectory(at: links, withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(
+                atPath: links.appendingPathComponent(linked).path, withDestinationPath: "../Core/\(linked)")
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            #expect(try await cache.artifact(path: dir.path).types.map(\.name) == ["First"])
+
+            try write("class Renamed {}", to: edited, in: dir)
+            #expect(try await cache.artifact(path: dir.path).types.map(\.name) == ["Renamed"])
+        }
+    }
+
+    @Test func snapshotsOfAnUnchangedTreeAreKeptForEveryFilter() async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            try write("{}", to: "package.json", in: dir)
+            try write("export class Page {}", to: "src/page.ts", in: dir)
+            try write(Self.manifest(targetPath: "out/Core"), to: "src/native/Package.swift", in: dir)
+            try write("class First {}", to: "src/native/out/Core/First.swift", in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            for languages in [[], ["swift"], [], ["swift"]] {
+                _ = try await cache.artifact(path: dir.path, languageNames: languages)
+            }
+            #expect(await cache.analysisCount == 2)
+        }
+    }
+
+    private func rejection(of path: String, languages: [String] = []) async -> String {
+        let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        let error = await #expect(throws: MCPError.self) {
+            _ = try await cache.artifact(path: path, languageNames: languages)
+        }
+        guard case .invalidParams(let detail) = error else { return "" }
+        return detail ?? ""
+    }
+
+    @Test(arguments: [([String](), "Point 'path'"), (["kotlin"], "Change 'languages'")])
+    func aDirectoryWithoutSourcesIsExplainedInToolTerms(languages: [String], hint: String) async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            let message = await rejection(of: dir.path, languages: languages)
+            #expect(message.contains(hint))
+            #expect(!message.contains("--language"))
+        }
+    }
+
+    @Test func jsonBaselineInAnUnknownLanguageIsRefusedByName() async throws {
+        try await MCPTestSupport.withTempDirectory { dir in
+            let file = dir.appendingPathComponent("baseline.json")
+            try JSONEncoder().encode(CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "cobol"))))
+                .write(to: file)
+            #expect(await rejection(of: file.path).contains("cobol"))
+        }
+    }
+
     @Test func missingPathThrows() async {
         let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
         await #expect(throws: (any Error).self) {
@@ -158,14 +300,16 @@ struct AnalysisSnapshotCacheTests {
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let file = try MCPTestSupport.writeSampleSwiftSource(in: dir)
-        let before = SourceTreeFingerprint(directory: dir).compute()
+        // Whole seconds survive being written back on every filesystem.
+        let modified = Date(timeIntervalSince1970: 1_700_000_000)
+        try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: file.path)
+        let before = AnalysisService.standard.sourceTreeFingerprint(of: dir, allowedLanguages: [])
 
-        let mtime = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate]
         let renamed = dir.appendingPathComponent("Renamed.swift")
         try FileManager.default.moveItem(at: file, to: renamed)
-        try FileManager.default.setAttributes([.modificationDate: mtime as Any], ofItemAtPath: renamed.path)
+        try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: renamed.path)
 
-        let after = SourceTreeFingerprint(directory: dir).compute()
+        let after = AnalysisService.standard.sourceTreeFingerprint(of: dir, allowedLanguages: [])
         #expect(after != before)
     }
 
@@ -176,12 +320,12 @@ struct AnalysisSnapshotCacheTests {
         defer { try? FileManager.default.removeItem(at: dir) }
 
         try MCPTestSupport.writeSampleSwiftSource(in: dir)
-        let before = SourceTreeFingerprint(directory: dir).compute()
-        #expect(SourceTreeFingerprint(directory: dir).compute() == before)
+        let before = AnalysisService.standard.sourceTreeFingerprint(of: dir, allowedLanguages: [])
+        #expect(AnalysisService.standard.sourceTreeFingerprint(of: dir, allowedLanguages: []) == before)
 
         try "class Extra {}".write(
             to: dir.appendingPathComponent("Extra.swift"), atomically: true, encoding: .utf8)
-        #expect(SourceTreeFingerprint(directory: dir).compute() != before)
+        #expect(AnalysisService.standard.sourceTreeFingerprint(of: dir, allowedLanguages: []) != before)
     }
 
     // MARK: - Shared store

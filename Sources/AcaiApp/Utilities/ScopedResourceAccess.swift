@@ -1,18 +1,13 @@
 import Foundation
 
-/// A security-scoped bookmark for a directory or file the user granted access to via a system file
-/// picker (`.fileImporter`), so that access survives relaunch under App Sandbox rules. Both the
-/// macOS and the iOS app are sandboxed.
-struct SecurityScopedBookmark: Codable, Hashable, Sendable {
-    var data: Data
-
+extension SecurityScopedBookmark {
     /// Call this only while `url` is inside an active `startAccessingSecurityScopedResource()`
     /// scope — which a `.fileImporter` completion already is.
     init(resolving url: URL) throws {
         #if os(macOS)
-        data = try url.bookmarkData(options: .withSecurityScope)
+        self.init(data: try url.bookmarkData(options: .withSecurityScope))
         #else
-        data = try url.bookmarkData(options: .minimalBookmark)
+        self.init(data: try url.bookmarkData(options: .minimalBookmark))
         #endif
     }
 }

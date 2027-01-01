@@ -67,20 +67,9 @@ private struct CallGraphCanvasView: View {
     @State private var activeDragCanvasLocation: CGPoint?
     @State private var canvasAutoPanController = EdgeAutoPanController()
     @State private var showSidebar = false
-    @State private var sidebarTab: CallGraphSidebarTab = .settings
+    @State private var sidebarTab: DiagramSidebarTab = .settings
     @State private var canvasViewportSize = CGSize(width: 900, height: 600)
     @Namespace private var rotorNamespace
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
-
-    private var isCompactWidth: Bool {
-        #if os(iOS)
-        horizontalSizeClass == .compact
-        #else
-        false
-        #endif
-    }
 
     init(
         diagram: GeneratedDiagram, artifact: CodeArtifact, codebase: Codebase, scope: CallGraphScope,
@@ -110,51 +99,21 @@ private struct CallGraphCanvasView: View {
         sidebarPresentedCanvas
             .toolbar { toolbarContent }
             .diagramCanvasLifecycle(
-                title: diagram.name, model: viewModel, onSave: savePositions, onCenter: centerDiagram
+                title: diagram.name, model: viewModel, onSave: canvasActions.savePositions,
+                onCenter: canvasActions.fitToView
             )
             .onChange(of: comparisonIdentity) { _, _ in
                 viewModel.updateComparison(artifact: artifact, comparison: comparisonArtifact)
             }
     }
 
-    @ViewBuilder
     private var sidebarPresentedCanvas: some View {
-        #if os(iOS)
-        if isCompactWidth {
-            canvasContent
-                .overlay(alignment: .top) { coverageBanner }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .sheet(isPresented: $showSidebar) {
-                    NavigationStack {
-                        sidebar
-                            .navigationTitle(.app("View.CallGraphCanvasView.CallGraph"))
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button(.app("View.CallGraphCanvasView.Done")) { showSidebar = false }
-                                        .accessibilityIdentifier("diagram.sidebarDoneButton")
-                                }
-                            }
-                    }
-                }
-        } else {
-            canvasContent
-                .overlay(alignment: .top) { coverageBanner }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .inspector(isPresented: $showSidebar) {
-                    sidebar
-                        .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-                }
-        }
-        #else
         canvasContent
             .overlay(alignment: .top) { coverageBanner }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .inspector(isPresented: $showSidebar) {
-                sidebar
-                    .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-            }
-        #endif
+            .diagramInspector(
+                isPresented: $showSidebar, title: Text(.app("View.CallGraphCanvasView.CallGraph"))
+            ) { sidebar }
     }
 
     private var sidebar: CallGraphSidebar {
@@ -168,8 +127,8 @@ private struct CallGraphCanvasView: View {
             tab: $sidebarTab,
             onSelect: { viewModel.selectNode($0, extending: false) },
             onApplyScope: onApplyScope,
-            onSaveAsFreeform: confirmSaveAsFreeform,
-            onExportImage: exportImage,
+            onSaveAsFreeform: canvasActions.saveAsFreeform,
+            onExportImage: canvasActions.exportImage,
             deltaStatus: { viewModel.nodeDeltaStatus(id: $0) }
         )
     }
@@ -282,14 +241,12 @@ private struct CallGraphCanvasView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup {
-            UndoRedoToolbarButtons(model: viewModel, onChange: savePositions)
+            UndoRedoToolbarButtons(model: viewModel, onChange: canvasActions.savePositions)
             #if !os(macOS)
             MultiSelectToggleButton(model: viewModel)
             #endif
 
-            Button {
-                centerDiagram()
-            } label: {
+            Button(action: canvasActions.fitToView) {
                 Label(.app("View.CallGraphCanvasView.FitView"), systemImage: "rectangle.dashed")
             }
             .help(.app("View.CallGraphCanvasView.FitDiagramVisibleCanvas"))
@@ -305,47 +262,11 @@ private struct CallGraphCanvasView: View {
         }
     }
 
-    private func exportImage() {
-        model.exportImage(named: diagram.name, using: viewModel)
-    }
-
-    // MARK: - Save as Freeform
-
-    /// Reflects the current, non-diff artifact even when `Compare vs git` is active — the converted
-    /// copy is always built from the plain current tree.
-    private func confirmSaveAsFreeform() {
-        let layoutPositions = Dictionary(
-            viewModel.layout.nodes.map { ($0.id, CGPoint(x: $0.rect.midX, y: $0.rect.midY)) },
-            uniquingKeysWith: { first, _ in first }
+    private var canvasActions: LayoutBackedCanvasActions<CallGraphViewModel> {
+        LayoutBackedCanvasActions(
+            browser: model, diagram: diagram, model: viewModel,
+            scale: $canvasScale, offset: $canvasOffset, viewportSize: $canvasViewportSize
         )
-        model.saveAsFreeformDiagram(
-            id: diagram.id,
-            positions: layoutPositions,
-            scale: canvasScale,
-            offset: canvasOffset
-        )
-    }
-
-    // MARK: - Persistence & layout
-
-    private func savePositions() {
-        model.diagrams.updatePositions(
-            diagramID: diagram.id,
-            positions: viewModel.positionOverrides,
-            scale: canvasScale,
-            offset: canvasOffset
-        )
-    }
-
-    private func centerDiagram() {
-        guard let fit = FitToView(
-            nodeIDs: viewModel.layout.nodes.map(\.id),
-            rect: { viewModel.nodeRect($0) },
-            viewport: canvasViewportSize
-        ).transform else { return }
-        canvasScale = fit.scale
-        canvasOffset = fit.offset
-        savePositions()
     }
 }
 
@@ -396,7 +317,7 @@ extension CallGraphCanvasView {
             model: viewModel,
             dragStartPositions: $dragStartPositions,
             activeDragCanvasLocation: $activeDragCanvasLocation,
-            onCommit: savePositions
+            onCommit: canvasActions.savePositions
         )
     }
 }
