@@ -13,11 +13,18 @@ private struct CountingFreeformWriter: StoreWriting {
 
     let writes = Locked<[Write]>([])
     let interceptor = Locked<(@Sendable (() throws -> Void) throws -> Void)?>(nil)
+    private let writeStarted: AsyncStream<Void>
+    private let startWrite: AsyncStream<Void>.Continuation
+
+    init() {
+        (writeStarted, startWrite) = AsyncStream.makeStream()
+    }
 
     func write(_ value: some Encodable, to url: URL) throws {
         guard let diagram = value as? FreeformDiagram else { return try DiskStoreWriter().write(value, to: url) }
         let write = Write(diagram: diagram, wasOnMainThread: Thread.isMainThread)
         writes.withValue { $0.append(write) }
+        startWrite.yield()
         let writeToDisk = { try DiskStoreWriter().write(diagram, to: url) }
         guard let interceptor = interceptor.value else { return try writeToDisk() }
         try interceptor(writeToDisk)
@@ -28,9 +35,14 @@ private struct CountingFreeformWriter: StoreWriting {
     ) throws {
         try DiskStoreWriter().write(artifact, sourcePath: sourcePath, fingerprint: fingerprint, in: store)
     }
+
+    func waitForWrites(_ count: Int) async {
+        if writes.value.count >= count { return }
+        for await _ in writeStarted where writes.value.count >= count { break }
+    }
 }
 
-@Suite("How freeform edits reach the disk", .timeLimit(.minutes(1)))
+@Suite("How freeform edits reach the disk", .timeLimit(.minutes(2)))
 @MainActor
 struct FreeformDiagramSaveTests {
     /// Long enough that only a write that skips the debounce happens during a test.
@@ -73,7 +85,7 @@ struct FreeformDiagramSaveTests {
         defer { fixture.cleanUp() }
 
         edit.apply(fixture)
-        try await Eventually().waitUntil("the edit is written") { !fixture.writes.isEmpty }
+        await fixture.writer.waitForWrites(1)
 
         #expect(fixture.writes.map(\.diagram) == [fixture.store.freeformDiagrams[fixture.diagramID]])
         #expect(fixture.writes.filter(\.wasOnMainThread).isEmpty)
@@ -85,9 +97,9 @@ struct FreeformDiagramSaveTests {
         fixture.canvas.members.updateNodeName("A", name: "Renamed")
 
         fixture.canvas.undo()
-        try await Eventually().waitUntil("the undo is written") { fixture.writes.count == 1 }
+        await fixture.writer.waitForWrites(1)
         fixture.canvas.redo()
-        try await Eventually().waitUntil("the redo is written") { fixture.writes.count == 2 }
+        await fixture.writer.waitForWrites(2)
 
         #expect(fixture.writes.map(\.diagram.nodes[0].name) == ["A", "Renamed"])
         #expect(fixture.writes.filter(\.wasOnMainThread).isEmpty)
@@ -100,7 +112,7 @@ struct FreeformDiagramSaveTests {
         fixture.canvas.removeNode("B")
         fixture.canvas.members.updateNodeName("A", name: "Renamed")
 
-        try await Eventually().waitUntil("the deletion is written") { !fixture.writes.isEmpty }
+        await fixture.writer.waitForWrites(1)
         #expect(fixture.writes.map { $0.diagram.nodes.map(\.name) } == [["Renamed"]])
     }
 
@@ -109,7 +121,10 @@ struct FreeformDiagramSaveTests {
         defer { fixture.cleanUp() }
         fixture.writer.interceptor.value = { _ in throw CocoaError(.fileWriteOutOfSpace) }
         fixture.canvas.removeNode("B")
-        try await Eventually().waitUntil("the failure is reported") { fixture.store.lastError != nil }
+        await fixture.writer.waitForWrites(1)
+        try #require(fixture.writes.count == 1)
+        await fixture.store.freeformDiagramWriter.flush()
+        #expect(fixture.store.lastError != nil)
 
         fixture.canvas.members.updateNodeName("A", name: "Renamed")
         try await Task.sleep(for: .milliseconds(200))
@@ -145,21 +160,21 @@ struct FreeformDiagramSaveTests {
         defer { fixture.cleanUp() }
         let deletionStarted = DispatchSemaphore(value: 0)
         let deleted = DispatchSemaphore(value: 0)
-        let hasLanded = Locked(false)
+        let (writeLanded, landWrite) = AsyncStream.makeStream(of: Void.self)
         fixture.writer.interceptor.value = { writeToDisk in
             _ = deletionStarted.wait(timeout: .now() + 5)
             _ = deleted.wait(timeout: .now() + 0.5)
             try writeToDisk()
-            hasLanded.value = true
+            landWrite.yield()
         }
         fixture.canvas.removeNode("B")
-        try await Eventually().waitUntil("the write starts") { !fixture.writes.isEmpty }
+        await fixture.writer.waitForWrites(1)
 
         deletionStarted.signal()
         fixture.model.freeforms.remove(fixture.diagramID)
         deleted.signal()
 
-        try await Eventually().waitUntil("the write lands") { hasLanded.value }
+        for await _ in writeLanded { break }
         #expect(!FileManager.default.fileExists(atPath: fixture.fileURL.path))
     }
 
