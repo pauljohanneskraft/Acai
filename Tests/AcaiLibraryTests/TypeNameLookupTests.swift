@@ -147,6 +147,25 @@ struct TypeNameLookupTests {
         #expect(metrics.modules.map(\.efferentCoupling) == [0, 0])
     }
 
+    @Test("What an extension's body names is measured in the extension's module")
+    func extensionBodiesAreMeasuredInTheirOwnModule() async throws {
+        let artifact = try await analyze([
+            "Sources/Core/Host.swift": "public struct Host {}\nstruct Shape {}",
+            "Sources/Feature/Host+Draw.swift": """
+                struct Shape {}
+                struct Pen {}
+                extension Host {
+                    func draw() { _ = Shape() }
+                    func write() { _ = Pen() }
+                }
+                """
+        ])
+        let metrics = artifact.computeMetrics()
+        #expect(metrics.types.filter { $0.fanIn == 1 }.map(\.id) == ["Feature.Shape", "Feature.Pen"])
+        #expect(metrics.modules.map(\.efferentCoupling) == [0, 0])
+        #expect(metrics.types.filter { $0.featureEnvyMethods == 2 }.map(\.id) == ["Core.Host"])
+    }
+
     @Test("Folders without a module layout may be one module, so internal types stay visible between them")
     func guessedModulesShareInternalTypes() async throws {
         let artifact = try await analyze([

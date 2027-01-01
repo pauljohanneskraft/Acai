@@ -26,7 +26,9 @@ extension JSExtractor {
         let isAmbient = [".d.ts", ".d.mts", ".d.cts"].contains { context.fileName.hasSuffix($0) }
             || sequence(first: body, next: \.parent).contains { $0.nodeType == "ambient_declaration" }
         return isAmbient && !body.namedChildren().contains {
+            // `export as namespace Lib` only names a global.
             $0.nodeType == "export_statement" && $0.child(byFieldName: "declaration") == nil
+                && !$0.children().contains { $0.nodeType == "namespace" }
         }
     }
 

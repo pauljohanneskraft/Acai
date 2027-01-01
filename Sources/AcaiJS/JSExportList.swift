@@ -27,6 +27,7 @@ struct JSExportList {
     }
 
     private func commonJSExports(of expression: Node) -> [String] {
+        if expression.nodeType == "sequence_expression" { return expression.namedChildren().flatMap(commonJSExports) }
         guard expression.nodeType == "assignment_expression",
               let left = expression.child(byFieldName: "left")?.text(in: context),
               let right = expression.child(byFieldName: "right") else { return [] }
@@ -55,7 +56,8 @@ struct JSExportList {
             return node.namedChildren().flatMap { exportedValues(of: $0.child(byFieldName: "value") ?? $0) }
         case "call_expression":
             return node.child(byFieldName: "arguments")?.namedChildren().flatMap(exportedValues) ?? []
-        case "parenthesized_expression":
+        case "parenthesized_expression", "non_null_expression", "as_expression", "satisfies_expression",
+             "type_assertion":
             return node.namedChildren().flatMap(exportedValues)
         default:
             return []

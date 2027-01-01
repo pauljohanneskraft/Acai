@@ -23,7 +23,9 @@ struct JSExportTests {
         ("export default connect(state)(Late);", ["Late"]),
         ("export default (Late);", ["Late"]),
         ("module.exports = Object.freeze({ Late });", ["Late"]),
-        ("settings.late = freeze(Late);", [])
+        ("settings.late = freeze(Late);", []),
+        ("exports.default = Late, exports.Shown = Shown;", ["Late", "Shown"]),
+        ("settings.late = Late, exports.Shown = Shown;", ["Shown"])
     ])
     func aTypeExportedApartFromItsDeclarationIsPublic(statement: String, exported: [String]) {
         let artifact = JSCodeParser(isTypeScript: false).parse(
@@ -37,9 +39,13 @@ struct JSExportTests {
         #expect(artifact.types.map(\.accessLevel) == [.public, .internal])
     }
 
-    @Test func aTypeScriptExportAssignmentIsPublic() {
+    @Test(arguments: [
+        "export = Shape;", "export default Shape as Other;", "export default Shape satisfies Other;",
+        "export default Shape!;", "export default <Other>Shape;"
+    ])
+    func aTypeScriptExportAssignmentIsPublic(statement: String) {
         let artifact = JSCodeParser(isTypeScript: true).parse(
-            source: "interface Shape {}\nexport = Shape;", fileName: "a.ts")
+            source: "class Shape {}\n\(statement)", fileName: "a.ts")
         #expect(artifact.types.map(\.accessLevel) == [.public])
     }
 
@@ -48,6 +54,7 @@ struct JSExportTests {
         ("global.d.ts", "declare class A {}", ["A"]),
         ("global.d.ts", "declare namespace A { class B {} export namespace C { enum D {} } }", ["A", "B", "C", "D"]),
         ("module.d.ts", "interface A {}\nexport interface B {}", ["A", "B"]),
+        ("module.d.ts", "export as namespace Lib;\ninterface A {}\nexport interface B {}", ["A", "B"]),
         ("module.d.ts", "interface A {}\ninterface B {}\nexport { B };", ["B"]),
         ("module.d.ts", "interface A {}\nexport interface B {}\nexport {};", ["B"]),
         ("a.ts", "export declare namespace A { class B {} }", ["A", "B"]),
