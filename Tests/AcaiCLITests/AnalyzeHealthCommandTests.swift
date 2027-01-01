@@ -15,8 +15,8 @@ struct AnalyzeHealthCommandTests {
                 ["--source", dir.path, "--language", "swift", "--health", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
-            #expect(contents.contains("\"score\" : 1"))
-            #expect(contents.contains("\"diagnosticCount\" : 0"))
+            #expect(contents.contains("\"score\":1"))
+            #expect(contents.contains("\"diagnosticCount\":0"))
             #expect(contents.contains("\"typeCount\""))
         }
     }
@@ -32,8 +32,8 @@ struct AnalyzeHealthCommandTests {
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"discoveredRoots\""))
-            #expect(contents.contains("\"detector\" : \"FallbackDetector\""))
-            #expect(contents.contains("\"isFallback\" : true"))
+            #expect(contents.contains("\"detector\":\"FallbackDetector\""))
+            #expect(contents.contains("\"isFallback\":true"))
             #expect(contents.contains("\"sourceDirs\""))
         }
     }

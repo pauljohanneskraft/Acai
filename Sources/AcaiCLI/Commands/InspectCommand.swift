@@ -32,6 +32,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
+        @OptionGroup var json: JSONFormattingOption
+
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?
 
@@ -56,13 +58,13 @@ extension AcaiCommand {
                 languageResolver: artifact.standardLanguageResolver
             ).rows
 
-            let rendered: String
+            let rendered: RenderedReport
             switch format {
             case .json:
                 let payload = InspectPayload(types: rows, health: HealthCheck(artifact: artifact).summary)
-                rendered = try JSONReport(payload).text
+                rendered = json.report(payload)
             case .human:
-                rendered = humanReport(rows)
+                rendered = .text(humanReport(rows))
             }
             try rendered.writeOutput(to: output, label: "inspection")
         }
@@ -70,12 +72,12 @@ extension AcaiCommand {
         private func runEnumInventory() async throws {
             let artifact = try await generatedScope.applied(to: artifactSource.resolve())
             let entries = EnumInventory(artifact: artifact).entries
-            let rendered: String
+            let rendered: RenderedReport
             if format == .json {
                 let payload = EnumInventoryPayload(enums: entries, health: HealthCheck(artifact: artifact).summary)
-                rendered = try JSONReport(payload).text
+                rendered = json.report(payload)
             } else {
-                rendered = enumHuman(entries)
+                rendered = .text(enumHuman(entries))
             }
             try rendered.writeOutput(to: output, label: "enum inventory")
         }

@@ -24,7 +24,7 @@ struct DependentsCommandTests {
                  "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
-            #expect(contents.contains("\"found\" : true"))
+            #expect(contents.contains("\"found\":true"))
             #expect(contents.contains("Service"))
             #expect(contents.contains("\"blastRadius\""))
         }
@@ -40,8 +40,8 @@ struct DependentsCommandTests {
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
-            #expect(contents.contains("\"score\" : 1"))
-            #expect(contents.contains("\"diagnosticCount\" : 0"))
+            #expect(contents.contains("\"score\":1"))
+            #expect(contents.contains("\"diagnosticCount\":0"))
         }
     }
 
@@ -54,7 +54,7 @@ struct DependentsCommandTests {
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
             #expect(contents.contains("\"health\""))
-            #expect(!contents.contains("\"score\" : 1"))
+            #expect(!contents.contains("\"score\":1"))
         }
     }
 

@@ -20,6 +20,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
+        @OptionGroup var json: JSONFormattingOption
+
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?
 
@@ -31,14 +33,14 @@ extension AcaiCommand {
             let artifact = try await generatedScope.applied(to: artifactSource.resolve())
             let report = ImpactAnalysis(artifact: artifact, rootType: type, maxDepth: depth).report
 
-            let rendered: String
+            let rendered: RenderedReport
             switch format {
             case .json:
                 let payload = DependentsPayload(
                     dependents: report, health: HealthCheck(artifact: artifact).summary)
-                rendered = try JSONReport(payload).text
+                rendered = json.report(payload)
             case .human:
-                rendered = humanReport(report)
+                rendered = .text(humanReport(report))
             }
             try rendered.writeOutput(to: output, label: "dependents")
         }

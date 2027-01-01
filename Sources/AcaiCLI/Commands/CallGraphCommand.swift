@@ -39,6 +39,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
+        @OptionGroup var json: JSONFormattingOption
+
         @Option(name: .long, help: ArgumentHelp(
             "Report only the top N hottest methods, in human and JSON output alike."))
         var top: Int?
@@ -76,13 +78,13 @@ extension AcaiCommand {
         private func renderMetrics(_ artifact: CodeArtifact) throws {
             let callScope = try CallGraphScopeOption(raw: scope).resolved()
             let report = CallGraphMetrics(artifact: artifact, scope: callScope).report
-            let rendered: String
+            let rendered: RenderedReport
             if format == .json {
                 let payload = CallGraphMetricsPayload(
                     callGraph: report.boundedToTop(top), health: HealthCheck(artifact: artifact).summary)
-                rendered = try JSONReport(payload).text
+                rendered = json.report(payload)
             } else {
-                rendered = metricsHuman(report)
+                rendered = .text(metricsHuman(report))
             }
             try rendered.writeOutput(to: output, label: "call graph")
         }
@@ -107,13 +109,13 @@ extension AcaiCommand {
         private func renderCycles(_ artifact: CodeArtifact) throws {
             let callScope = try CallGraphScopeOption(raw: scope).resolved()
             let clusters = MethodCycles(artifact: artifact, scope: callScope).clusters
-            let rendered: String
+            let rendered: RenderedReport
             if format == .json {
                 let payload = CallGraphCyclesPayload(
                     cycles: clusters, health: HealthCheck(artifact: artifact).summary)
-                rendered = try JSONReport(payload).text
+                rendered = json.report(payload)
             } else {
-                rendered = cyclesHuman(clusters)
+                rendered = .text(cyclesHuman(clusters))
             }
             try rendered.writeOutput(to: output, label: "call cycles")
             if !clusters.isEmpty && !noFail { throw ExitCode.failure }
@@ -135,13 +137,13 @@ extension AcaiCommand {
             let report = DeadCodeScan(
                 artifact: artifact,
                 languages: artifact.standardLanguageResolver).report
-            let rendered: String
+            let rendered: RenderedReport
             if format == .json {
                 let payload = CallGraphDeadCodePayload(
                     deadCode: report, health: HealthCheck(artifact: artifact).summary)
-                rendered = try JSONReport(payload).text
+                rendered = json.report(payload)
             } else {
-                rendered = deadCodeHuman(report)
+                rendered = .text(deadCodeHuman(report))
             }
             try rendered.writeOutput(to: output, label: "dead code")
         }
