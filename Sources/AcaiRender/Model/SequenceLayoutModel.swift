@@ -112,8 +112,8 @@ public struct SequenceLayoutModel {
     public init(diagram: SequenceDiagram, positionOverrides: [String: CGFloat] = [:]) {
         let ordered = diagram.messages.sorted { $0.order < $1.order }
         let messageAreaTop = Self.headerHeight + Self.firstMessageGap
-        let (yByOrder, rowsBottom) = Self.rowYs(for: ordered, fragments: diagram.fragments, top: messageAreaTop)
-        let lifelineBottom = rowsBottom + Self.lifelineTailGap
+        let rows = MessageRows(messages: ordered, fragments: diagram.fragments, top: messageAreaTop)
+        let lifelineBottom = rows.bottom + Self.lifelineTailGap
 
         // Each participant keeps a stable default slot; an override moves only that header,
         // leaving neighbours untouched (so dragging one lifeline doesn't drag the rest).
@@ -121,7 +121,7 @@ public struct SequenceLayoutModel {
         var frameByID: [String: ParticipantFrame] = [:]
         var defaultRightEdge: CGFloat = 0  // right edge of the previous *default* slot
         for participant in diagram.participants {
-            let width = Self.headerWidth(for: participant.name)
+            let width = SequenceHeader(title: participant.name).size.width
             let defaultCentre = defaultRightEdge + (frames.isEmpty ? 0 : Self.participantGap) + width / 2
             defaultRightEdge = defaultCentre + width / 2
             let centre = positionOverrides[participant.id] ?? defaultCentre
@@ -153,24 +153,26 @@ public struct SequenceLayoutModel {
         // The initiating participant gets an implicit root activation, even though no message
         // ever activates it.
         if let first = ordered.first, frameByID[first.from] != nil {
-            pass.push(on: first.from, at: (yByOrder[first.order] ?? messageAreaTop) - Self.activationCap)
+            pass.push(on: first.from, at: (rows.yByOrder[first.order] ?? messageAreaTop) - Self.activationCap)
         }
 
         for (index, message) in ordered.enumerated() {
-            pass.layOut(message: message, index: index, y: yByOrder[message.order] ?? messageAreaTop)
+            pass.layOut(message: message, index: index, y: rows.yByOrder[message.order] ?? messageAreaTop)
         }
-        let lastY = ordered.last.flatMap { yByOrder[$0.order] } ?? messageAreaTop
+        let lastY = ordered.last.flatMap { rows.yByOrder[$0.order] } ?? messageAreaTop
         pass.closeRemaining(at: lastY + Self.activationCap)
 
         self.messages = pass.messages
         self.activations = pass.bars
 
         // Larger (outer) fragments first so nested fragments draw on top.
+        let placement = FragmentPlacement(rows: rows, messages: ordered, frameByID: frameByID)
         self.fragments = diagram.fragments
-            .compactMap { Self.fragmentFrame($0, yByOrder: yByOrder, messages: ordered, frameByID: frameByID) }
+            .compactMap(placement.frame(for:))
             .sorted { $0.rect.width * $0.rect.height > $1.rect.width * $1.rect.height }
 
-        let headerMaxX = frames.map(\.headerRect.maxX).max() ?? Self.headerWidth(for: diagram.title ?? "")
+        let headerMaxX = frames.map(\.headerRect.maxX).max()
+            ?? SequenceHeader(title: diagram.title ?? "").size.width
         let fragmentMaxX = self.fragments.map(\.rect.maxX).max() ?? 0
         // Reserve room for a self-loop hanging off the right-most lifeline.
         let width = max(headerMaxX + Self.selfLoopWidth, fragmentMaxX + 8)
@@ -184,36 +186,55 @@ public struct SequenceLayoutModel {
     public func participant(for id: String) -> ParticipantFrame? {
         frameByID[id]
     }
+}
 
-    private static func rowYs(
-        for ordered: [SequenceDiagram.Message],
-        fragments: [SequenceDiagram.Fragment],
-        top: CGFloat
-    ) -> (yByOrder: [Int: CGFloat], bottom: CGFloat) {
+/// Estimated header box for a lifeline's title (no SwiftUI measurement headlessly).
+public struct SequenceHeader {
+    public let title: String
+
+    public init(title: String) {
+        self.title = title
+    }
+
+    public var size: CGSize {
+        // ~8pt/char (13pt semibold monospaced) plus padding, clamped to a sensible range.
+        let estimated = CGFloat(title.count) * 8 + 32
+        return CGSize(width: min(max(estimated, 96), 300), height: SequenceLayoutModel.headerHeight)
+    }
+}
+
+private struct MessageRows {
+    /// Row y keyed by `Message.order`.
+    let yByOrder: [Int: CGFloat]
+    let bottom: CGFloat
+
+    init(messages: [SequenceDiagram.Message], fragments: [SequenceDiagram.Fragment], top: CGFloat) {
         var leadInBefore: [Int: CGFloat] = [:]
         for fragment in fragments {
             for operand in fragment.operands {
-                leadInBefore[operand.firstOrder, default: 0] += Self.fragmentLeadIn
+                leadInBefore[operand.firstOrder, default: 0] += SequenceLayoutModel.fragmentLeadIn
             }
         }
         var yByOrder: [Int: CGFloat] = [:]
         var nextY = top
-        for message in ordered {
+        for message in messages {
             nextY += leadInBefore[message.order] ?? 0
             yByOrder[message.order] = nextY
-            nextY += Self.messageRowHeight
+            nextY += SequenceLayoutModel.messageRowHeight
         }
-        return (yByOrder, max(nextY, top + Self.messageRowHeight))
+        self.yByOrder = yByOrder
+        bottom = max(nextY, top + SequenceLayoutModel.messageRowHeight)
     }
+}
+
+private struct FragmentPlacement {
+    let rows: MessageRows
+    let messages: [SequenceDiagram.Message]
+    let frameByID: [String: SequenceLayoutModel.ParticipantFrame]
 
     /// Lays out one combined fragment, or `nil` when none of its operands cover any laid-out
     /// message (fragments are anchored to message rows, not free-floating).
-    private static func fragmentFrame(
-        _ fragment: SequenceDiagram.Fragment,
-        yByOrder: [Int: CGFloat],
-        messages: [SequenceDiagram.Message],
-        frameByID: [String: ParticipantFrame]
-    ) -> FragmentFrame? {
+    func frame(for fragment: SequenceDiagram.Fragment) -> SequenceLayoutModel.FragmentFrame? {
         let operands = fragment.operands.sorted { $0.firstOrder < $1.firstOrder }
 
         var spans: [(operand: SequenceDiagram.Fragment.Operand, minY: CGFloat, maxY: CGFloat)] = []
@@ -221,7 +242,7 @@ public struct SequenceLayoutModel {
         var coversSelfMessage = false
         for operand in operands {
             let covered = messages.filter { $0.order >= operand.firstOrder && $0.order <= operand.lastOrder }
-            let rowYs = covered.compactMap { yByOrder[$0.order] }
+            let rowYs = covered.compactMap { rows.yByOrder[$0.order] }
             guard let minY = rowYs.min(), let maxY = rowYs.max() else { continue }
             spans.append((operand, minY, maxY))
             for message in covered {
@@ -236,33 +257,24 @@ public struct SequenceLayoutModel {
         guard let minLifelineX = lifelineXs.min(), let maxLifelineX = lifelineXs.max() else { return nil }
         let horizontalPad: CGFloat = 36
         let left = minLifelineX - horizontalPad
-        let right = maxLifelineX + horizontalPad + (coversSelfMessage ? Self.selfLoopWidth * 0.7 : 0)
+        let right = maxLifelineX + horizontalPad + (coversSelfMessage ? SequenceLayoutModel.selfLoopWidth * 0.7 : 0)
 
         // The lead-in inserted before each operand's first row hosts the tab, guard and
         // separator; a little slack below the last covered row.
-        let top = firstSpan.minY - Self.fragmentLeadIn + 2
+        let top = firstSpan.minY - SequenceLayoutModel.fragmentLeadIn + 2
         let rect = CGRect(
             x: left, y: top,
             width: right - left, height: (lastSpan.maxY + 14) - top
         )
-        let separatorYs = spans.dropFirst().map { $0.minY - Self.fragmentLeadIn + 4 }
+        let separatorYs = spans.dropFirst().map { $0.minY - SequenceLayoutModel.fragmentLeadIn + 4 }
         let guards: [(label: String, y: CGFloat)] = spans.compactMap { span in
             guard let label = span.operand.guardLabel, !label.isEmpty else { return nil }
             return ("[\(label)]", span.minY - 20)
         }
-        return FragmentFrame(
+        return SequenceLayoutModel.FragmentFrame(
             id: fragment.id, kind: fragment.kind, rect: rect,
             separatorYs: separatorYs, guards: guards
         )
-    }
-
-    // MARK: - Helpers
-
-    /// Estimated header width for a participant name (no SwiftUI measurement headlessly).
-    public static func headerWidth(for name: String) -> CGFloat {
-        // ~8pt/char (13pt semibold monospaced) plus padding, clamped to a sensible range.
-        let estimated = CGFloat(name.count) * 8 + 32
-        return min(max(estimated, 96), 300)
     }
 }
 

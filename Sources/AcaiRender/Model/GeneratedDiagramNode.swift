@@ -51,7 +51,7 @@ public struct GeneratedDiagramNode: Identifiable, Sendable {
 
         if showProps {
             self.properties = props
-                .filter { Self.passesAccessFilter($0.accessLevel, minimum: accessFilter) }
+                .filter { $0.isVisible(atLeast: accessFilter) }
                 .map { DiagramMember(from: $0, isMethod: false, collectionTypeNames: collectionTypeNames) }
         } else {
             self.properties = []
@@ -59,7 +59,7 @@ public struct GeneratedDiagramNode: Identifiable, Sendable {
 
         if showMeths {
             self.methods = meths
-                .filter { Self.passesAccessFilter($0.accessLevel, minimum: accessFilter) }
+                .filter { $0.isVisible(atLeast: accessFilter) }
                 .map { DiagramMember(from: $0, isMethod: true, collectionTypeNames: collectionTypeNames) }
         } else {
             self.methods = []
@@ -79,12 +79,6 @@ public struct GeneratedDiagramNode: Identifiable, Sendable {
             self.directoryPath = nil
             self.productGroup = nil
         }
-    }
-
-    /// Uses the `AccessLevel.visibilityRank` ordering shared with the DOT/Mermaid renderers.
-    public static func passesAccessFilter(_ access: AccessLevel, minimum: AccessLevel?) -> Bool {
-        guard let minimum else { return true }
-        return access.visibilityRank >= minimum.visibilityRank
     }
 }
 

@@ -88,7 +88,7 @@ struct QualityCommandTests {
 
     @Test func lenientYAMLDecodesPartialRulesFile() throws {
         // Only a budgets section — forbidden/cycles omitted must not fail decoding.
-        let rules = try QualityRules.load(yaml: """
+        let rules = try QualityRules(yaml: """
         budgets:
           - metric: distance
             max: 0.5
@@ -100,7 +100,7 @@ struct QualityCommandTests {
     }
 
     @Test func budgetExclusionsDecodeFromYAML() throws {
-        let rules = try QualityRules.load(yaml: """
+        let rules = try QualityRules(yaml: """
         budgets:
           - target:
               kind: class
@@ -120,7 +120,7 @@ struct QualityCommandTests {
     @Test func schemaMismatchSurfacesReadableCause() {
         // `budgets` must be a list; a scalar is a type mismatch the decoder can locate.
         #expect {
-            _ = try QualityRules.load(yaml: "budgets: 5\n")
+            _ = try QualityRules(yaml: "budgets: 5\n")
         } throws: { error in
             let message = "\(error)"
             // The cause is preserved (the offending key is named) without the raw `Context(...)` dump.
@@ -133,7 +133,7 @@ struct QualityCommandTests {
     @Test func malformedYAMLStillSurfacesAsValidationError() {
         // A syntax error (unterminated flow sequence) goes through the non-decoding branch.
         #expect {
-            _ = try QualityRules.load(yaml: "budgets: [unterminated\n")
+            _ = try QualityRules(yaml: "budgets: [unterminated\n")
         } throws: { error in
             "\(error)".contains("Invalid rules file:")
         }

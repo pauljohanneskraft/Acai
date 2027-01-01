@@ -9,7 +9,7 @@ struct ArtifactSourceTests {
 
     private func thrownMessage(loading path: String) async -> String {
         do {
-            _ = try await ArtifactSource.loadStored(path)
+            _ = try await StoredArtifactReference(value: path).load()
             return ""
         } catch {
             return String(describing: error)
@@ -61,7 +61,7 @@ struct ArtifactSourceTests {
 
         var thrown: Error?
         do {
-            _ = try await ArtifactSource.loadStored(url.path)
+            _ = try await StoredArtifactReference(value: url.path).load()
         } catch {
             thrown = error
         }

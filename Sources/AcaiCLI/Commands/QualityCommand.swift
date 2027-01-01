@@ -70,7 +70,7 @@ extension AcaiCommand {
 
         mutating func run() async throws {
             let artifact = try await artifactSource.resolve()
-            var ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) }
+            var ruleSet = try rules.map { try QualityRules(contentsOf: $0) }
                 ?? QualityRules.defaultQuality
             // --include-generated widens a rules file that excludes them; it never narrows one that opted in.
             ruleSet.includeGenerated = ruleSet.includeGenerated || generatedScope.includeGenerated
@@ -87,7 +87,7 @@ extension AcaiCommand {
             )
             var baselineArtifact: CodeArtifact?
             if let baseline {
-                baselineArtifact = try await ArtifactSource.loadStored(baseline)
+                baselineArtifact = try await StoredArtifactReference(value: baseline).load()
             }
             var report = evaluator.evaluate(artifact, baseline: baselineArtifact)
             if explore && ruleSet.cycles == nil {

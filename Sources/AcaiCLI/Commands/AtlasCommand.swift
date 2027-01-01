@@ -72,7 +72,7 @@ extension AcaiCommand {
         }
 
         func resolvedRules() throws -> QualityRules {
-            var ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) } ?? QualityRules.defaultQuality
+            var ruleSet = try rules.map { try QualityRules(contentsOf: $0) } ?? QualityRules.defaultQuality
             ruleSet.includeGenerated = ruleSet.includeGenerated || generatedScope.includeGenerated
             guard ruleSet.movements.isEmpty else {
                 throw ValidationError(

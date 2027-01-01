@@ -47,8 +47,7 @@ public struct SequenceDiagramBuilder: Sendable {
             guard let function = lookups.freeFunctionsByName[entryPoint.methodName] else {
                 return SequenceDiagram(title: diagramTitle)
             }
-            // Namespaced so a free function's id can't collide with a same-named type.
-            entryId = SequenceTraversal.freeFunctionID(entryPoint.methodName)
+            entryId = function.freeFunctionParticipantID
             entryName = entryPoint.methodName
             entryDecl = nil
             entryMember = function
@@ -124,6 +123,11 @@ private struct SequenceTraversalLookups {
     }
 }
 
+private extension Member {
+    /// Participant id for a free function, namespaced so it can't collide with a same-named type.
+    var freeFunctionParticipantID: String { "func:\(name)" }
+}
+
 private struct SequenceTraversal {
     let lookups: SequenceTraversalLookups
     let typeMapping: [String: String]
@@ -147,9 +151,6 @@ private struct SequenceTraversal {
         self.maxDepth = maxDepth
         self.participantKind = participantKind
     }
-
-    /// Participant id for a free function, namespaced so it can't collide with a same-named type.
-    static func freeFunctionID(_ name: String) -> String { "func:\(name)" }
 
     mutating func run(
         entryId: String, entryName: String, entryDecl: TypeDeclaration?,
@@ -234,13 +235,13 @@ private struct SequenceTraversal {
             // A bare `foo()` may be a free function rather than a same-type method.
             guard let function = lookups.freeFunctionsByName[site.methodName] else { return nil }
             return ResolvedTarget(
-                id: SequenceTraversal.freeFunctionID(site.methodName), name: site.methodName,
+                id: function.freeFunctionParticipantID, name: site.methodName,
                 member: function, decl: nil, isFreeFunction: true
             )
         case .free:
             guard let function = lookups.freeFunctionsByName[site.methodName] else { return nil }
             return ResolvedTarget(
-                id: SequenceTraversal.freeFunctionID(site.methodName), name: site.methodName,
+                id: function.freeFunctionParticipantID, name: site.methodName,
                 member: function, decl: nil, isFreeFunction: true
             )
         case .unknown, .unresolvedTypeName, .propertyChain, .ownProperty, .ownMethodReturn, .memberChain:

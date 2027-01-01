@@ -45,4 +45,9 @@ public enum AccessLevel: String, Codable, Equatable, Hashable, Sendable, CaseIte
             0
         }
     }
+
+    public func isVisible(atLeast minimum: AccessLevel?) -> Bool {
+        guard let minimum else { return true }
+        return visibilityRank >= minimum.visibilityRank
+    }
 }

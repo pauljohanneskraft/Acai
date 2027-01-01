@@ -73,7 +73,7 @@ public struct ClassImageRenderer {
     private func nodeSizes(for nodes: [GeneratedDiagramNode]) -> [String: CGSize] {
         var result: [String: CGSize] = [:]
         for node in nodes {
-            result[node.id] = measuredSize(for: node) ?? DiagramLayoutModel.estimateSize(for: node)
+            result[node.id] = measuredSize(for: node) ?? node.estimatedSize
         }
         return result
     }

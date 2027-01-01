@@ -60,7 +60,7 @@ extension AcaiCommand {
                 throw ValidationError("Specify either --from or --source, not both.")
             }
             let artifact = try await generatedScope.applied(
-                to: ArtifactSource.resolve(from: from, source: source, language: language))
+                to: ArtifactRequest(from: from, source: source, language: language).resolve())
             if health {
                 try healthReport(artifact).writeOutput(to: output, label: "health report")
             } else {

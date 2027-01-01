@@ -21,7 +21,7 @@ struct RulesCommandTests {
             #expect(yaml.contains("version: \(QualityRules.currentVersion)"))
 
             // The active sections must re-parse — a draft the checker can immediately consume.
-            let reloaded = try QualityRules.load(contentsOf: output.path)
+            let reloaded = try QualityRules(contentsOf: output.path)
             #expect(reloaded.cycles?.scope == .modules)
             #expect(!reloaded.budgets.isEmpty)
             #expect(reloaded.version == QualityRules.currentVersion)

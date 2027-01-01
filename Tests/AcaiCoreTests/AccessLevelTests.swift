@@ -23,4 +23,11 @@ struct AccessLevelTests {
         #expect(AccessLevel.packagePrivate.visibilityRank > AccessLevel.internal.visibilityRank)
         #expect(AccessLevel.internal.visibilityRank > AccessLevel.protected.visibilityRank)
     }
+
+    @Test func isVisibleAtTheMinimumAndAboveIt() {
+        #expect(AccessLevel.public.isVisible(atLeast: .internal))
+        #expect(AccessLevel.internal.isVisible(atLeast: .internal))
+        #expect(!AccessLevel.private.isVisible(atLeast: .internal))
+        #expect(AccessLevel.private.isVisible(atLeast: nil))
+    }
 }

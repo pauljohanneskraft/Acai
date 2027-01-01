@@ -252,20 +252,19 @@ public enum FreeformDiagramNodeKind: Equatable, Hashable, Sendable, Identifiable
         ]
         return items
     }()
+}
 
-    public static func cases(in group: CatalogGroup) -> [FreeformDiagramNodeKind] {
-        allCases.filter { $0.catalogGroup == group }
+extension FreeformDiagramNodeKind.CatalogGroup {
+    public var kinds: [FreeformDiagramNodeKind] {
+        FreeformDiagramNodeKind.allCases.filter { $0.catalogGroup == self }
     }
 }
 
 extension FreeformDiagram.Node.Content {
     // swiftlint:disable cyclomatic_complexity
-    /// The default content for a newly-added element of `kind`. Lives on `Content` — rather than as
-    /// `FreeformDiagramNodeKind.defaultContent()` — so the kind enum does not depend on `Content`,
-    /// breaking the `Content ↔ FreeformDiagramNodeKind` reference cycle (`Content.kind` is the other
-    /// direction).
-    public static func makeDefault(for kind: FreeformDiagramNodeKind) -> FreeformDiagram.Node.Content {
-        switch kind {
+    /// Lives on `Content`, which already depends on the kind, so that the two form no cycle.
+    public init(defaultFor kind: FreeformDiagramNodeKind) {
+        self = switch kind {
         case .type(let tk):
             .type(.init(typeKind: tk))
         case .actor:

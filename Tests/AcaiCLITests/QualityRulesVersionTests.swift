@@ -7,13 +7,13 @@ import AcaiQuality
 struct QualityRulesVersionTests {
 
     @Test func aFileWithoutTheKeyLoadsAsVersionOne() throws {
-        let rules = try QualityRules.load(yaml: "cycles:\n  scope: modules\n")
+        let rules = try QualityRules(yaml: "cycles:\n  scope: modules\n")
         #expect(rules.version == 1)
         #expect(rules.cycles?.scope == .modules)
     }
 
     @Test func theCurrentVersionLoads() throws {
-        let rules = try QualityRules.load(yaml: """
+        let rules = try QualityRules(yaml: """
         version: \(QualityRules.currentVersion)
         budgets:
           - metric: distance
@@ -26,7 +26,7 @@ struct QualityRulesVersionTests {
     @Test func aNewerVersionIsRefusedNamingBothVersions() {
         let newer = QualityRules.currentVersion + 1
         #expect {
-            _ = try QualityRules.load(yaml: "version: \(newer)\n")
+            _ = try QualityRules(yaml: "version: \(newer)\n")
         } throws: { error in
             let refusal = UnsupportedRulesVersion(found: newer, supported: QualityRules.currentVersion)
             return "\(error)" == refusal.description
@@ -35,7 +35,7 @@ struct QualityRulesVersionTests {
 
     @Test func aVersionBelowOneIsRefused() {
         #expect {
-            _ = try QualityRules.load(yaml: "version: 0\n")
+            _ = try QualityRules(yaml: "version: 0\n")
         } throws: { error in
             "\(error)" == UnsupportedRulesVersion(found: 0, supported: QualityRules.currentVersion).description
         }
@@ -44,7 +44,7 @@ struct QualityRulesVersionTests {
     @Test func aNewerVersionIsRefusedEvenWhenTheRestOfTheFileIsValid() {
         let newer = QualityRules.currentVersion + 1
         #expect {
-            _ = try QualityRules.load(yaml: """
+            _ = try QualityRules(yaml: """
             version: \(newer)
             cycles:
               scope: modules
