@@ -61,7 +61,7 @@ struct ClassDiagramFlags: ParsableArguments {
                 "--color-by \(metric.rawValue) is a per-module metric; class-diagram colouring needs a per-type metric."
             )
         }
-        let ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) } ?? QualityRules.defaultQuality
+        let ruleSet = try rules.map { try QualityRules(contentsOf: $0) } ?? QualityRules.defaultQuality
         guard let budget = ruleSet.budgets.first(where: { $0.metric == metric }),
               let readings = budget.colorReadings(for: artifact.computeMetrics().types)
         else {

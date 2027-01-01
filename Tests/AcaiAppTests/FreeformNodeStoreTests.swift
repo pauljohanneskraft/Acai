@@ -14,7 +14,7 @@ struct FreeformNodeStoreTests {
             FreeformDiagram.Node(
                 id: "n\(index)",
                 name: "N\(index)",
-                content: FreeformDiagram.Node.Content.makeDefault(for: .type(.class)),
+                content: FreeformDiagram.Node.Content(defaultFor: .type(.class)),
                 positionX: Double(index * 10),
                 positionY: Double(index * 20)
             )

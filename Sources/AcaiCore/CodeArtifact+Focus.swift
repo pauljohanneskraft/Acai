@@ -67,29 +67,30 @@ public struct FocusedSubsetBuilder {
     /// whether or not the caller already resolved relationship names. An unresolvable root yields an
     /// empty subset.
     public var subset: (types: [TypeDeclaration], relationships: [Relationship]) {
-        let identity = index.identity
-        guard let rootId = identity.resolvedID(for: configuration.rootTypeName)?.value else {
+        guard let rootId = index.identity.resolvedID(for: configuration.rootTypeName)?.value else {
             return (types: [], relationships: [])
         }
-        let resolveId: (String) -> String = { identity.canonicalName(for: $0) }
+        let resolved = relationships.map { relationship in
+            var resolved = relationship
+            resolved.source = index.identity.canonicalName(for: relationship.source)
+            resolved.target = index.resolveTarget(of: resolved, modules: nil).canonicalName
+            return resolved
+        }
 
         let traversal = FocusTraversal(
-            relationships: relationships,
-            resolveId: resolveId,
+            relationships: resolved,
             allowedKinds: configuration.includedRelationshipKinds,
             maxDepth: configuration.maxDepth
         )
         let walk = traversal.walk(from: rootId, direction: configuration.direction)
 
-        let keptRelationships = relationships.filter { rel in
+        let keptRelationships = zip(relationships, resolved).filter { _, rel in
             guard configuration.includedRelationshipKinds.contains(rel.kind) else { return false }
-            let source = resolveId(rel.source)
-            let target = resolveId(rel.target)
             if configuration.includeInterconnections {
-                return walk.selected.contains(source) && walk.selected.contains(target)
+                return walk.selected.contains(rel.source) && walk.selected.contains(rel.target)
             }
-            return walk.usedPairs.contains("\(source)→\(target)")
-        }
+            return walk.usedPairs.contains("\(rel.source)→\(rel.target)")
+        }.map(\.0)
 
         return (types: filterTypes(types, keeping: walk.selected), relationships: keptRelationships)
     }
@@ -121,17 +122,14 @@ private struct FocusTraversal {
 
     init(
         relationships: [Relationship],
-        resolveId: (String) -> String,
         allowedKinds: Set<Relationship.Kind>,
         maxDepth: Int?
     ) {
         var forward: [String: [String]] = [:]
         var backward: [String: [String]] = [:]
         for rel in relationships where allowedKinds.contains(rel.kind) {
-            let source = resolveId(rel.source)
-            let target = resolveId(rel.target)
-            forward[source, default: []].append(target)
-            backward[target, default: []].append(source)
+            forward[rel.source, default: []].append(rel.target)
+            backward[rel.target, default: []].append(rel.source)
         }
         self.forward = forward
         self.backward = backward

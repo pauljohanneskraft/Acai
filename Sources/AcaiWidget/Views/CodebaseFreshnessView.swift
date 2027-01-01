@@ -62,9 +62,15 @@ struct RelativeDate {
     /// "2 hours ago", kept current by the system rather than frozen at the entry's date.
     var text: Text {
         if #available(iOS 18, *) {
-            Text(.currentDate, format: .reference(to: date, maxFieldCount: 1))
+            Text(.currentDate, format: format)
         } else {
             Text(date, style: .relative)
         }
+    }
+
+    /// Without the threshold, an age that crosses a month or year change shows only that month or year.
+    @available(iOS 18, *)
+    var format: SystemFormatStyle.DateReference {
+        .reference(to: date, maxFieldCount: 1, thresholdField: .year)
     }
 }

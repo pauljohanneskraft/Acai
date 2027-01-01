@@ -20,9 +20,6 @@ struct ModuleCouplingChartView: View {
     @State private var loader = ModuleCouplingChartLoader()
     @State private var showSidebar = false
     @State private var reindexPhase: AsyncOperationPhase = .idle
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
 
     init(diagram: GeneratedDiagram, artifact: CodeArtifact, codebase: Codebase) {
         self.diagram = diagram
@@ -45,54 +42,17 @@ struct ModuleCouplingChartView: View {
         return .loaded
     }
 
-    private var isCompactWidth: Bool {
-        #if os(iOS)
-        horizontalSizeClass == .compact
-        #else
-        false
-        #endif
-    }
-
     var body: some View {
-        sidebarPresentedContent
+        chartContent
+            .diagramInspector(
+                isPresented: $showSidebar, title: Text(.app("View.ModuleCouplingChartView.Modules"))
+            ) { legendList }
             .navigationTitle(diagram.name)
             #if !os(macOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { toolbarContent }
             .task(id: chartIdentity) { await loader.load(identity: chartIdentity, of: artifact) }
-    }
-
-    @ViewBuilder
-    private var sidebarPresentedContent: some View {
-        #if os(iOS)
-        if isCompactWidth {
-            chartContent
-                .sheet(isPresented: $showSidebar) {
-                    NavigationStack {
-                        legendList
-                            .navigationTitle(.app("View.ModuleCouplingChartView.Modules"))
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button(.app("View.ModuleCouplingChartView.Done")) { showSidebar = false }
-                                        .accessibilityIdentifier("diagram.sidebarDoneButton")
-                                }
-                            }
-                    }
-                }
-        } else {
-            chartContent
-                .inspector(isPresented: $showSidebar) {
-                    legendList.inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-                }
-        }
-        #else
-        chartContent
-            .inspector(isPresented: $showSidebar) {
-                legendList.inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-            }
-        #endif
     }
 
     // MARK: - Chart

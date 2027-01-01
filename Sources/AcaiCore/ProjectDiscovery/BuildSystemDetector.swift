@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Source Spec
 
-public struct SourceSpec {
+public struct SourceSpec: Sendable {
     public var language: CodeArtifact.SourceLanguage
     public var sourceDirs: [URL]
     /// The directory the detector claimed — the folder carrying the indicator file, which is the

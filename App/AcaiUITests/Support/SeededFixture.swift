@@ -15,6 +15,15 @@ struct SeededFixture {
         )
     }
 
+    /// Points the app's fixture GitHub at a real local repository and returns that repository's address.
+    @MainActor
+    func stageGitHubRemote(for app: XCUIApplication, in destination: URL) throws -> String {
+        let remoteDir = destination.appendingPathComponent("GitHubRemote")
+        try GitFixtureRepository(directory: remoteDir).makeRemote()
+        app.launchEnvironment["ACAI_UITEST_GITHUB_REMOTE_URL"] = remoteDir.path
+        return URL(fileURLWithPath: remoteDir.path, isDirectory: true).absoluteString
+    }
+
     /// Where a reindex of the seeded codebase gets its analysis from.
     enum Analysis {
         /// The real analyzer parses the fixture's sources.

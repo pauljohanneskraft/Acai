@@ -192,6 +192,7 @@ extension JSExtractor {
         var nestedFunctions: [Member] = []
 
         if let body = node.child(byFieldName: "body") {
+            let exportsImplicitly = exportsImplicitly(body)
             for child in body.children() {
                 guard let childType = child.nodeType else { continue }
                 if childType == "export_statement" {
@@ -205,7 +206,8 @@ extension JSExtractor {
                         nestedTypes += newTypes; nestedFunctions += newFunctions
                     }
                 } else {
-                    let (newTypes, newFunctions) = dispatchDeclaration(child, isExported: false, namespace: name)
+                    let (newTypes, newFunctions) = dispatchDeclaration(
+                        child, isExported: exportsImplicitly, namespace: name)
                     nestedTypes += newTypes; nestedFunctions += newFunctions
                 }
             }

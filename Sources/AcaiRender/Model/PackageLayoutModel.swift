@@ -46,7 +46,7 @@ public struct PackageLayoutModel: Sendable {
             if let project = node.project { groups[node.id] = project }
         }
         let placement = DirectedGraphPlacement(
-            nodeSizes: diagram.nodes.map { ($0.id, Self.estimatedSize(for: $0)) },
+            nodeSizes: diagram.nodes.map { ($0.id, $0.estimatedSize) },
             edges: diagram.edges.map { ($0.from, $0.to) },
             groups: projects
         )
@@ -90,11 +90,13 @@ public struct PackageLayoutModel: Sendable {
     public func frame(for id: String) -> CGRect? {
         framesByID[id]
     }
+}
 
+extension PackageDiagram.Node {
     /// Estimated render size for a module's package box: wide enough for its name plus the
     /// folder chrome, with a fixed height (the body area is empty in a dependency view).
-    public static func estimatedSize(for node: PackageDiagram.Node) -> CGSize {
-        let width = max(140, CGFloat(node.moduleName.count) * 8 + 40)
+    public var estimatedSize: CGSize {
+        let width = max(140, CGFloat(moduleName.count) * 8 + 40)
         return CGSize(width: min(width, 320), height: 72)
     }
 }

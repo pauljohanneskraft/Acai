@@ -53,7 +53,7 @@ struct FreeformDiagramCatalog: View {
         VStack(alignment: .leading, spacing: .spacingM) {
             ForEach(FreeformDiagramNodeKind.CatalogGroup.allCases, id: \.rawValue) { group in
                 catalogSection(group.title) {
-                    ForEach(FreeformDiagramNodeKind.cases(in: group)) { kind in
+                    ForEach(group.kinds) { kind in
                         catalogButton(kind: kind)
                     }
                 }

@@ -101,7 +101,7 @@ public struct GitClone {
 
         var cloneOptions = git_clone_options()
         guard git_clone_options_init(&cloneOptions, UInt32(GIT_CLONE_OPTIONS_VERSION)) == 0 else {
-            throw Failure.libgit2(lastErrorMessage("Couldn't initialize clone options"))
+            throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't initialize clone options"))
         }
         cloneOptions.fetch_opts.depth = depth.libgit2Depth
         cloneOptions.fetch_opts.callbacks.transfer_progress = { stats, payload in
@@ -134,15 +134,8 @@ public struct GitClone {
             if status == GIT_EUSER.rawValue || Task.isCancelled {
                 throw CancellationError()
             }
-            throw Failure.libgit2(lastErrorMessage("Couldn't clone \"\(remoteURL.absoluteString)\""))
+            throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't clone \"\(remoteURL.absoluteString)\""))
         }
-    }
-
-    private func lastErrorMessage(_ context: String) -> String {
-        if let error = git_error_last(), let message = error.pointee.message {
-            return "\(context): \(String(cString: message))"
-        }
-        return context
     }
 }
 

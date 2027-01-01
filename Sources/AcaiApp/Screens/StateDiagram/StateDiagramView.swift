@@ -30,19 +30,8 @@ struct StateDiagramView: View {
     @State var canvasAutoPanController = EdgeAutoPanController()
     @State var canvasViewportSize = CGSize(width: 900, height: 600)
     @State var showSidebar = false
-    @State var sidebarTab: StateDiagramSidebarTab = .settings
+    @State var sidebarTab: DiagramSidebarTab = .settings
     @Namespace var rotorNamespace
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
-
-    private var isCompactWidth: Bool {
-        #if os(iOS)
-        horizontalSizeClass == .compact
-        #else
-        false
-        #endif
-    }
 
     init(
         diagram: GeneratedDiagram, artifact: CodeArtifact, codebase: Codebase,
@@ -67,50 +56,18 @@ struct StateDiagramView: View {
         sidebarPresentedCanvas
             .toolbar { toolbarContent }
             .diagramCanvasLifecycle(
-                title: diagram.name, model: viewModel, onSave: savePositions, onCenter: centerDiagram
+                title: diagram.name, model: viewModel, onSave: canvasActions.savePositions,
+                onCenter: canvasActions.fitToView
             )
             .onChange(of: comparisonIdentity) { _, _ in
                 viewModel.updateComparison(artifact: artifact, comparison: comparisonArtifact)
             }
     }
 
-    /// See `ClassDiagramView.sidebarPresentedCanvas`'s doc comment for why compact width (iPhone)
-    /// uses a real `.sheet` here instead of relying on `.inspector`'s own collapsed presentation.
-    @ViewBuilder
     private var sidebarPresentedCanvas: some View {
-        #if os(iOS)
-        if isCompactWidth {
-            diagramContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .sheet(isPresented: $showSidebar) {
-                    NavigationStack {
-                        sidebar
-                            .navigationTitle(diagram.name)
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button(.app("View.StateDiagramView.Done")) { showSidebar = false }
-                                        .accessibilityIdentifier("diagram.sidebarDoneButton")
-                                }
-                            }
-                    }
-                }
-        } else {
-            diagramContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .inspector(isPresented: $showSidebar) {
-                    sidebar
-                        .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-                }
-        }
-        #else
         diagramContent
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .inspector(isPresented: $showSidebar) {
-                sidebar
-                    .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-            }
-        #endif
+            .diagramInspector(isPresented: $showSidebar, title: Text(verbatim: diagram.name)) { sidebar }
     }
 
     private var sidebar: StateDiagramSidebar {
@@ -119,24 +76,11 @@ struct StateDiagramView: View {
             onApply: { config in
                 viewModel.applyConfiguration(config)
                 model.diagrams.updateStateConfiguration(diagramID: diagram.id, configuration: config)
-                centerDiagram()
+                canvasActions.fitToView()
             },
             onApplyFilter: applyFilter,
-            onSaveAsFreeform: {
-                // Pass every state's live centre (not just dragged overrides) so the freeform
-                // copy reproduces the current layout exactly.
-                let layoutPositions = Dictionary(
-                    viewModel.layout.nodes.map { ($0.id, CGPoint(x: $0.rect.midX, y: $0.rect.midY)) },
-                    uniquingKeysWith: { first, _ in first }
-                )
-                model.saveAsFreeformDiagram(
-                    id: diagram.id,
-                    positions: layoutPositions,
-                    scale: canvasScale,
-                    offset: canvasOffset
-                )
-            },
-            onExportImage: exportImage
+            onSaveAsFreeform: canvasActions.saveAsFreeform,
+            onExportImage: canvasActions.exportImage
         )
     }
 
@@ -160,14 +104,12 @@ struct StateDiagramView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup {
-            UndoRedoToolbarButtons(model: viewModel, onChange: savePositions)
+            UndoRedoToolbarButtons(model: viewModel, onChange: canvasActions.savePositions)
             #if !os(macOS)
             MultiSelectToggleButton(model: viewModel)
             #endif
 
-            Button {
-                centerDiagram()
-            } label: {
+            Button(action: canvasActions.fitToView) {
                 Label(.app("View.StateDiagramView.FitView"), systemImage: "rectangle.dashed")
             }
             .help(.app("View.StateDiagramView.FitDiagramVisibleCanvas"))
@@ -250,29 +192,12 @@ struct StateDiagramView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Persistence & layout
+    // MARK: - Canvas actions
 
-    func savePositions() {
-        model.diagrams.updatePositions(
-            diagramID: diagram.id,
-            positions: viewModel.positionOverrides,
-            scale: canvasScale,
-            offset: canvasOffset
+    var canvasActions: LayoutBackedCanvasActions<StateDiagramViewModel> {
+        LayoutBackedCanvasActions(
+            browser: model, diagram: diagram, model: viewModel,
+            scale: $canvasScale, offset: $canvasOffset, viewportSize: $canvasViewportSize
         )
-    }
-
-    private func centerDiagram() {
-        guard let fit = FitToView(
-            nodeIDs: viewModel.layout.nodes.map(\.id),
-            rect: { viewModel.nodeRect($0) },
-            viewport: canvasViewportSize
-        ).transform else { return }
-        canvasScale = fit.scale
-        canvasOffset = fit.offset
-        savePositions()
-    }
-
-    private func exportImage() {
-        model.exportImage(named: diagram.name, using: viewModel)
     }
 }

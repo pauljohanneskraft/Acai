@@ -38,4 +38,27 @@ struct ReindexArtifactPersistenceTests {
         let artifact = try #require(freshStore.artifacts[codebaseID])
         #expect(artifact.types.contains { $0.name == "Widget" })
     }
+
+    @Test("A stored analysis in a language this build doesn't know reads as not indexed and says so")
+    func unknownLanguageIsNotLoaded() throws {
+        let baseDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let sourceDir = baseDir.appendingPathComponent("source", isDirectory: true)
+        try FileManager.default.createDirectory(at: sourceDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: baseDir) }
+        let analysisStore = AnalysisStore(directory: baseDir.appendingPathComponent("analysis-store"))
+        try analysisStore.write(
+            CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "cobol"))),
+            sourcePath: sourceDir.standardizedFileURL.resolvingSymlinksInPath().path,
+            fingerprint: .git(headCommitSHA: "abc", isDirty: false))
+        let store = ProjectStore(baseDir: baseDir, analysisStore: analysisStore)
+        var codebase = Codebase(name: "C", directoryPath: sourceDir.path)
+        codebase.hasArtifact = true
+        store.projects = [Project(title: "P", subtitle: "", codebases: [codebase])]
+
+        store.loadArtifact(for: codebase.id)
+
+        #expect(store.artifacts[codebase.id] == nil)
+        #expect(store.projects[0].codebases[0].hasArtifact == false)
+        #expect(store.lastError != nil)
+    }
 }

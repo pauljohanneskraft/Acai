@@ -2,6 +2,7 @@ import CoreGraphics
 import Testing
 @testable import AcaiRender
 import AcaiCore
+import AcaiDiagram
 
 /// Two distinct types can carry the same `id` when a language doesn't qualify by module — e.g.
 /// two top-level Python classes of the same name in different files. `DiagramLayoutModel` must

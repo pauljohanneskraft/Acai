@@ -172,6 +172,7 @@ copying it in place.
 | --- | --- | --- |
 | `--output <path>` | — | Writes to a file; prints to stdout if omitted. |
 | `--format` | `human`, `json` | Which report shape to print. **`human` everywhere by default**, on every command that reports. `analyze` without `--health` ignores it and writes the artifact JSON, because the artifact is the `--from` input rather than a report. |
+| `--pretty` | flag | Indents JSON output. **JSON is compact by default**, always with its keys sorted, so the same report is the same bytes on every run. |
 | `--notation` | `dot`, `mermaid` | Which notation a diagram is written in — `diagram` and `diff --diagram`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); **`mermaid`** for any other extension or stdout. |
 | `--include-generated` | flag | Machine-generated types are **excluded by default**; this includes them. |
 
@@ -257,6 +258,7 @@ looking at without guessing from a decode failure; a file written before this fi
 | `--from`, `--source`, `--language` | artifact source |
 | `--health` | Report parse health instead of the model. |
 | `--format` | `human` (default), `json` — applies to `--health`. Without `--health` the artifact JSON is written. |
+| `--pretty` | Indent JSON output, which is compact by default. |
 | `--output` | file or stdout |
 | `--include-generated` | |
 
@@ -436,6 +438,7 @@ The PDF carries a format marker (`Acai Codebase Atlas — Format 1`) on the titl
 | `--from`, `--source`, `--language` | artifact source |
 | `--include-generated` | |
 | `--format` | `human` (default), `json` |
+| `--pretty` | Indent JSON output, which is compact by default. |
 | `--sort <metric>` | Ranking for the human tables. Default `fanOut`. |
 | `--top <n>` | Report only the top N types by `--sort`, in human and JSON output alike. `counts` and the module table still describe the whole codebase. |
 | `--output` | file or stdout |
@@ -468,6 +471,7 @@ walk, so `--source` must point inside a git checkout — a plain folder is an er
 | `--commits <n>` | How many commits of history to walk for churn. Default `50`. |
 | `--top <n>` | Limit the ranked list. |
 | `--format` | `human` (default), `json` |
+| `--pretty` | Indent JSON output, which is compact by default. |
 | `--output <path>` | |
 
 `--format json` output: `{ "churnThreshold": <median>, "complexityThreshold": <median>,
@@ -496,6 +500,7 @@ acai hotspots --source . --commits 200 --format json --output hotspots.json
 | `--scope` | `modules`, `types`, `all` (default) — cycle scope in explore mode. |
 | `--baseline <name-or-path>` | Also report architectural drift since that baseline, and evaluate the rules file's `movements` (required if the rules file declares any). |
 | `--format` | `human` (default), `json` |
+| `--pretty` | Indent JSON output, which is compact by default. |
 | `--output` | file or stdout |
 
 ```sh
@@ -605,6 +610,7 @@ Takes all [selector facets](#Selector-facets) — `--module`, `--type`, `--kind`
 | `--overrides` | Only members overriding an inherited member. |
 | `--enums` | List enum cases with raw and associated values instead. |
 | `--format` | `human` (default), `json` |
+| `--pretty` | Indent JSON output, which is compact by default. |
 | `--output` | file or stdout |
 
 ```sh
@@ -643,6 +649,7 @@ necessarily all of them.
 | `--mode` | `metrics` (default), `cycles`, `deadcode` |
 | `--scope` | `type:Name` or `module:Name` — metrics/cycles only. |
 | `--format` | `human` (default), `json` |
+| `--pretty` | Indent JSON output, which is compact by default. |
 | `--top <n>` | `--mode metrics`: report only the top N hottest methods, in human and JSON output alike. `nodeCount`/`edgeCount` still describe the whole graph. |
 | `--no-fail` | In `cycles` mode, exit 0 even when cycles are found. |
 | `--output` | file or stdout |
@@ -673,6 +680,7 @@ acai dependents [options] <type>
 | `--include-generated` | |
 | `--depth <n>` | Limit reverse reachability to *n* hops. Unlimited if omitted. |
 | `--format` | `human` (default), `json` |
+| `--pretty` | Indent JSON output, which is compact by default. |
 | `--output` | file or stdout |
 
 ```sh
@@ -695,6 +703,7 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 | `--source-old` / `--source-new` | Analyze a directory as that side. |
 | `--language` | Restrict analysis to one or more languages. Repeatable. Applied to **both** sides analysed on the fly. |
 | `--format` | `human` (default), `json` |
+| `--pretty` | Indent JSON output, which is compact by default. |
 | `--diagram` | Render a colour-coded delta diagram instead of a report. Its notation comes from `--notation`. |
 | `--notation` | `dot`, `mermaid` — delta-diagram notation, inferred from `--output`'s extension when omitted. Requires `--diagram`. |
 | `--sequence-from`, `--state-from`, `--package`, `--module-coupling`, `--call-graph`, `--call-graph-scope` | Pick the diagram family for `--diagram`. |

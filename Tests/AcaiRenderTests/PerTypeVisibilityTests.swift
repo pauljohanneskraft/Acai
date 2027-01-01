@@ -2,6 +2,7 @@ import Testing
 import Foundation
 @testable import AcaiRender
 @testable import AcaiCore
+import AcaiDiagram
 
 @Suite("Per-Type Visibility Tests")
 struct PerTypeVisibilityTests {

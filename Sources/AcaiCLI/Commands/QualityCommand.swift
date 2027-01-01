@@ -61,6 +61,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
+        @OptionGroup var json: JSONFormattingOption
+
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?
 
@@ -70,7 +72,7 @@ extension AcaiCommand {
 
         mutating func run() async throws {
             let artifact = try await artifactSource.resolve()
-            var ruleSet = try rules.map { try QualityRules.load(contentsOf: $0) }
+            var ruleSet = try rules.map { try QualityRules(contentsOf: $0) }
                 ?? QualityRules.defaultQuality
             // --include-generated widens a rules file that excludes them; it never narrows one that opted in.
             ruleSet.includeGenerated = ruleSet.includeGenerated || generatedScope.includeGenerated
@@ -87,7 +89,7 @@ extension AcaiCommand {
             )
             var baselineArtifact: CodeArtifact?
             if let baseline {
-                baselineArtifact = try await ArtifactSource.loadStored(baseline)
+                baselineArtifact = try await StoredArtifactReference(value: baseline).load()
             }
             var report = evaluator.evaluate(artifact, baseline: baselineArtifact)
             if explore && ruleSet.cycles == nil {
@@ -112,16 +114,18 @@ extension AcaiCommand {
             return scopes.flatMap { finder.violations(scope: $0) }
         }
 
-        private func render(report: QualityReport, drift: ArtifactDiff?, health: HealthCheck.Summary) throws -> String {
+        private func render(
+            report: QualityReport, drift: ArtifactDiff?, health: HealthCheck.Summary
+        ) -> RenderedReport {
             switch format {
             case .human:
                 var text = report.humanReport()
                 if let drift {
                     text += "\n── Drift since baseline ──\n" + drift.humanReport()
                 }
-                return text
+                return .text(text)
             case .json:
-                return try JSONReport(QualityPayload(quality: report, drift: drift, health: health)).text
+                return json.report(QualityPayload(quality: report, drift: drift, health: health))
             }
         }
     }

@@ -41,9 +41,7 @@ struct FreeformNodeView: View {
             // Shared with the generated state view for visual parity. The explicit frame
             // (states size by kind + title) stops the flexible state box from greedily
             // expanding under `.measuredNode`.
-            let size = StateLayoutModel.estimatedSize(
-                for: .init(id: node.id, name: node.name, kind: kind)
-            )
+            let size = StateDiagram.State(id: node.id, name: node.name, kind: kind).estimatedSize
             StateNodeView(name: node.name, kind: kind, isSelected: isSelected)
                 .frame(width: size.width, height: size.height)
         case .method:

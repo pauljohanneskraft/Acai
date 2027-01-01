@@ -147,13 +147,6 @@ public struct GitCheckout {
         }
         try GitHistoryAvailability(directory: root).requireFullHistory()
 
-        func message(_ context: String) -> String {
-            if let error = git_error_last(), let text = error.pointee.message {
-                return "\(context): \(String(cString: text))"
-            }
-            return context
-        }
-
         do {
             try SwiftGitXRuntime.initialize()
         } catch {
@@ -163,7 +156,7 @@ public struct GitCheckout {
 
         var repositoryPointer: OpaquePointer?
         guard git_repository_open(&repositoryPointer, root.path) == 0, let repositoryPointer else {
-            throw GitFailure(message: message("Couldn't open \"\(root.path)\""))
+            throw GitFailure(message: LastLibgit2Error().message(for: "Couldn't open \"\(root.path)\""))
         }
         defer { git_repository_free(repositoryPointer) }
 
@@ -177,7 +170,7 @@ public struct GitCheckout {
                 return oid
             }
             guard let oid = revparsedOID(for: revision, in: repositoryPointer) else {
-                throw GitFailure(message: message("Couldn't resolve \"\(revision)\""))
+                throw GitFailure(message: LastLibgit2Error().message(for: "Couldn't resolve \"\(revision)\""))
             }
             return oid
         }
@@ -194,7 +187,9 @@ public struct GitCheckout {
 
         var result = git_oid()
         guard git_merge_base(&result, repositoryPointer, &oidA, &oidB) == 0 else {
-            throw GitFailure(message: message("Couldn't find a merge base for \"\(a)\" and \"\(b)\""))
+            throw GitFailure(
+                message: LastLibgit2Error().message(for: "Couldn't find a merge base for \"\(a)\" and \"\(b)\"")
+            )
         }
 
         guard let hex = git_oid_tostr_s(&result) else {

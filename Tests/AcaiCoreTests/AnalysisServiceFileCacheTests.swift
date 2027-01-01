@@ -266,6 +266,6 @@ struct AnalysisServiceFileCacheTests {
             Issue.record("another build finds the complete analysis by its path")
             return
         }
-        #expect(await fixture.service.artifact(from: stored, in: fixture.store()) == complete)
+        #expect(try await fixture.service.artifact(from: stored, in: fixture.store()) == complete)
     }
 }

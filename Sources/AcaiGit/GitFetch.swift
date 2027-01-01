@@ -49,13 +49,13 @@ public struct GitFetch {
     private func fetchOrigin(from repositoryPointer: OpaquePointer, onProgress: (@Sendable (Double) -> Void)?) throws {
         var remotePointer: OpaquePointer?
         guard git_remote_lookup(&remotePointer, repositoryPointer, "origin") == 0, let remotePointer else {
-            throw Failure.libgit2(lastErrorMessage("Couldn't find the \"origin\" remote"))
+            throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't find the \"origin\" remote"))
         }
         defer { git_remote_free(remotePointer) }
 
         var fetchOptions = git_fetch_options()
         guard git_fetch_options_init(&fetchOptions, UInt32(GIT_FETCH_OPTIONS_VERSION)) == 0 else {
-            throw Failure.libgit2(lastErrorMessage("Couldn't initialize fetch options"))
+            throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't initialize fetch options"))
         }
         fetchOptions.depth = depth.libgit2Depth
         fetchOptions.callbacks.transfer_progress = { stats, payload in
@@ -84,7 +84,7 @@ public struct GitFetch {
             if status == GIT_EUSER.rawValue || Task.isCancelled {
                 throw CancellationError()
             }
-            throw Failure.libgit2(lastErrorMessage("Couldn't fetch \"origin\""))
+            throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't fetch \"origin\""))
         }
     }
 
@@ -102,18 +102,11 @@ public struct GitFetch {
 
         var repositoryPointer: OpaquePointer?
         guard git_repository_open(&repositoryPointer, root.path) == 0, let repositoryPointer else {
-            throw Failure.libgit2(lastErrorMessage("Couldn't open \"\(root.path)\""))
+            throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't open \"\(root.path)\""))
         }
         defer { git_repository_free(repositoryPointer) }
 
         return try body(repositoryPointer)
-    }
-
-    private func lastErrorMessage(_ context: String) -> String {
-        if let error = git_error_last(), let message = error.pointee.message {
-            return "\(context): \(String(cString: message))"
-        }
-        return context
     }
 }
 

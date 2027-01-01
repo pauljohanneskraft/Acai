@@ -154,8 +154,8 @@ dark-appearance value. Haptics for a small, consistent set of events. One loadin
 app-wide.
 
 **Localization.** The app ships in English, German and French. No hardcoded user-facing strings — every
-one goes into `Sources/AcaiApp/Resources/Localizable.xcstrings` as it is written, in all three
-languages, and reaches the interface as `.app("Identifier")`, never as a bare literal. No manual
+one goes into its module's `Localizable.xcstrings` as it is written, in all three languages, and reaches the
+interface as `.app("Identifier")` (`.appModel(…)` in `AcaiAppModel`), never as a bare literal. No manual
 pluralization, and no hand-built date, number or byte-size formatting. Layouts tolerate strings longer
 than the English source, and use leading/trailing rather than left/right throughout. The rules are in
 [Writing a user-facing string](#Writing-a-user-facing-string).
@@ -178,7 +178,7 @@ button has a tooltip.
 
 ## Writing a user-facing string
 
-Every string the interface shows is an identifier resolved against `AcaiApp`'s String Catalog:
+Every string the interface shows is an identifier resolved against a String Catalog, `AcaiApp`'s for a screen:
 
 ```swift
 Text(.app("View.ClassDiagramSidebar.ShowProperties"))
@@ -198,6 +198,9 @@ in the *app* bundle and silently renders the identifier.
   source of truth for `en`, `de` and `fr`, and every identifier carries all three — an identifier
   with a missing language reaches users as raw text, which is what `LocalizationCatalogTests` fails
   on.
+- **A model in `AcaiAppModel` uses `.appModel(_:)`** and that module's own `Resources/Localizable.xcstrings`,
+  under the same rules. Its localized titles live in `#if canImport(Darwin)` extension files, because
+  Linux builds the models without the text. `LocalizationCatalogTests` checks both catalogs together.
 - **Interpolate after the identifier**, in argument order: `.app("View.Foo.Found \(count)")` looks up
   `View.Foo.Found %lld`, whose value places the `%lld` wherever that language needs it.
 - **Plurals are catalog `variations`**, never `count == 1 ? … : …` and never `"item(s)"`. German is

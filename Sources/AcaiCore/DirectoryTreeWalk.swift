@@ -106,20 +106,17 @@ struct DirectoryTreeWalk {
 
     private func listing(at resolvedDirectory: URL) -> [Listed] {
         sortedEntries(at: resolvedDirectory).map { entry in
-            let kind = kind(of: entry)
-            let resolved = kind == .missing ? entry : resolved(entry, in: resolvedDirectory)
+            let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            let kind = kind(of: entry, values: values)
+            // Only a link needs resolving: anything else sits at its resolved parent's path plus its name.
+            let resolved = values?.isSymbolicLink == false
+                ? resolvedDirectory.appendingPathComponent(entry.lastPathComponent)
+                : kind == .missing ? entry : resolvedPath(of: entry)
             return Listed(
                 name: entry.lastPathComponent, kind: kind, resolved: resolved, resolvedPath: resolved.path,
                 pathExtension: kind == .file ? entry.pathExtension.lowercased() : ""
             )
         }
-    }
-
-    /// Only a link needs resolving: anything else sits at its resolved parent's path plus its name.
-    private func resolved(_ entry: URL, in resolvedParent: URL) -> URL {
-        let values = try? entry.resourceValues(forKeys: [.isSymbolicLinkKey])
-        guard values?.isSymbolicLink == false else { return resolvedPath(of: entry) }
-        return resolvedParent.appendingPathComponent(entry.lastPathComponent)
     }
 
     private func isDescendable(_ name: String) -> Bool {
@@ -150,8 +147,7 @@ struct DirectoryTreeWalk {
 
     /// A symbolic link is classified by what it resolves to, so a link to a directory is descended
     /// into and a link that dangles is dropped rather than parsed as an empty file.
-    private func kind(of url: URL) -> Entry {
-        let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+    private func kind(of url: URL, values: URLResourceValues?) -> Entry {
         guard let values else { return .missing }
         guard values.isSymbolicLink != true else { return resolvedKind(of: url) }
         return values.isDirectory == true ? .directory : .file

@@ -108,4 +108,56 @@ struct ExternalLanguagePluginTests {
         #expect(service.parser(for: .fake) != nil)
         #expect(service.registry.configuration(for: .fake) != nil)
     }
+
+    @Test("the source tree fingerprint leaves out the external language's excluded directories")
+    func fingerprintHonoursExternalExclusions() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("acai-external-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        for name in ["src", "fake_modules"] {
+            try FileManager.default.createDirectory(
+                at: root.appendingPathComponent(name), withIntermediateDirectories: true)
+        }
+        let service = AnalysisService(parsers: [FakeLangParser()])
+        let before = service.sourceTreeFingerprint(of: root, allowedLanguages: [])
+
+        try "x".write(to: root.appendingPathComponent("fake_modules/a.fk"), atomically: true, encoding: .utf8)
+        #expect(service.sourceTreeFingerprint(of: root, allowedLanguages: []) == before)
+
+        try "x".write(to: root.appendingPathComponent("src/a.fk"), atomically: true, encoding: .utf8)
+        #expect(service.sourceTreeFingerprint(of: root, allowedLanguages: []) != before)
+    }
+
+    @Test("an artifact with an unregistered language is refused by name, at any level")
+    func unregisteredLanguagesAreRefused() throws {
+        let registry = LanguageRegistry(parsers: [FakeLangParser()])
+        let known = TypeDeclaration(
+            id: "Outer", name: "Outer", qualifiedName: "Outer", kind: .class, accessLevel: .public)
+        var outer = known
+        outer.nestedTypes = [known.stampingSourceLanguage(.init(rawValue: "nested"))]
+
+        try registry.validateLanguages(of: CodeArtifact(metadata: .init(sourceLanguage: .fake), types: [known]))
+        #expect(throws: UnregisteredLanguageError(languages: [.init(rawValue: "nested")])) {
+            try registry.validateLanguages(of: CodeArtifact(metadata: .init(sourceLanguage: .fake), types: [outer]))
+        }
+        #expect(throws: UnregisteredLanguageError(languages: [.init(rawValue: "unknown")])) {
+            try registry.validateLanguages(
+                of: CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "unknown"))))
+        }
+    }
+
+    @Test("finding no sources names no surface's option", arguments: [[], [CodeArtifact.SourceLanguage.fake]])
+    func noSourcesErrorIsSurfaceNeutral(languages: [CodeArtifact.SourceLanguage]) async throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("acai-empty-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let error = await #expect(throws: NoSourceFilesError.self) {
+            _ = try await AnalysisService(parsers: [FakeLangParser()])
+                .analyzeProject(at: root, allowedLanguages: languages)
+        }
+        #expect(error?.requestedLanguages == languages)
+        #expect(error?.localizedDescription.contains("--") == false)
+    }
 }

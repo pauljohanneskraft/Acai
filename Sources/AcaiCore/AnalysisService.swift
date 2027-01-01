@@ -84,6 +84,20 @@ public struct AnalysisService: Sendable {
         parsers.first { $0.language == language }
     }
 
+    // MARK: - Source Tree State
+
+    /// Changes only with files an analysis by this service could read, or with the project layout it discovers.
+    public func sourceTreeFingerprint(
+        of directory: URL, allowedLanguages: [CodeArtifact.SourceLanguage]
+    ) -> CodeStateFingerprint {
+        let reads = DirectoryReadCache()
+        let specs = projectDiscovery.discoverSourceSpecs(
+            in: directory, requestedLanguages: allowedLanguages, reading: reads)
+        return SourceTreeFingerprint(
+            directory: directory, excludingDirectories: excludedDirectories, sourceSpecs: specs
+        ).compute(reading: reads)
+    }
+
     // MARK: - Project Analysis
 
     /// `includingFile` is an optional caller-supplied predicate over each candidate file's path
@@ -150,10 +164,7 @@ public struct AnalysisService: Sendable {
         try Task.checkCancellation()
 
         guard !specs.isEmpty else {
-            let hint = allowedLanguages.isEmpty
-                ? "Use --language to specify a language explicitly."
-                : "No \(allowedLanguages.map(\.rawValue).joined(separator: "/")) source files found."
-            throw ValidationError("Could not discover any source files in \(rootURL.path). \(hint)")
+            throw NoSourceFilesError(directory: rootURL, requestedLanguages: allowedLanguages)
         }
 
         let collection = sourceCollection(at: rootURL, over: specs, gitignore: gitignore, reads: reads)

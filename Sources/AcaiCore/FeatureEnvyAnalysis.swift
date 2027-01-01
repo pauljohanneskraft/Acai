@@ -3,12 +3,8 @@
 /// own"). A high count marks logic living in the wrong place.
 struct FeatureEnvy {
     let type: TypeDeclaration
-    let identity: TypeIdentityResolver
-
-    init(type: TypeDeclaration, identity: TypeIdentityResolver) {
-        self.type = type
-        self.identity = identity
-    }
+    let index: ArtifactIndex
+    let modules: ModuleMap
 
     /// Count of methods that interact with some single other declared type more than with their owner.
     var enviousMethodCount: Int {
@@ -22,8 +18,9 @@ struct FeatureEnvy {
     private func isEnvious(_ method: Member, ownProperties: Set<String>) -> Bool {
         var foreign: [String: Int] = [:]
         var own = 0
+        let site = index.site(in: type, filePath: method.location?.filePath, modules: modules)
         for call in method.callSites {
-            switch classify(call.receiver) {
+            switch classify(call.receiver, at: site) {
             case .own:
                 own += 1
             case .foreign(let id):
@@ -36,7 +33,7 @@ struct FeatureEnvy {
             own += 1
         }
         for name in method.referencedTypeNames {
-            if case .foreign(let id) = classifyTypeName(name) { foreign[id, default: 0] += 1 }
+            if case .foreign(let id) = classifyTypeName(name, at: site) { foreign[id, default: 0] += 1 }
         }
         return (foreign.values.max() ?? 0) > own
     }
@@ -49,20 +46,20 @@ struct FeatureEnvy {
         case unknown
     }
 
-    private func classify(_ receiver: CallReceiver) -> Target {
+    private func classify(_ receiver: CallReceiver, at site: ReferenceSite) -> Target {
         switch receiver {
         case .selfDispatch:
             return .own
         case .type(let name):
-            return classifyTypeName(name)
+            return classifyTypeName(name, at: site)
         case .free, .unknown, .unresolvedTypeName, .propertyChain, .ownProperty, .ownMethodReturn, .memberChain:
             return .unknown
         }
     }
 
-    private func classifyTypeName(_ name: String) -> Target {
+    private func classifyTypeName(_ name: String, at site: ReferenceSite) -> Target {
         if name == type.name { return .own }
-        guard let id = identity.resolvedID(for: name)?.value, id != type.id else { return .unknown }
+        guard let id = index.resolve(name, at: site).declaredID, id != type.id else { return .unknown }
         return .foreign(id)
     }
 }

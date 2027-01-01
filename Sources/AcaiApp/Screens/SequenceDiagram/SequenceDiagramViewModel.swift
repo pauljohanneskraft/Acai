@@ -243,6 +243,11 @@ final class SequenceDiagramViewModel: ObservableObject, LayoutBackedCanvas {
 
     var defaultNodeSize: CGSize { CGSize(width: 120, height: SequenceLayoutModel.headerHeight) }
 
+    /// Includes the messages below the headers, which have no node of their own.
+    func fitRect(for id: String) -> CGRect? {
+        nodeRect(id)?.union(CGRect(origin: .zero, size: layout.contentSize))
+    }
+
     /// Lifelines slide horizontally only — pin the override's `y` to 0 so nothing meaningless is
     /// persisted (the layout ignores `y`, and the saved positions round-trip cleanly).
     func moveNodes(_ positions: [String: CGPoint]) {

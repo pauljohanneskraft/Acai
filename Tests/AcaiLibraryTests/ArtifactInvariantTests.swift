@@ -47,12 +47,11 @@ struct ArtifactInvariantTests {
         }
     }
 
-    /// Seed 190 first caught enrichment re-appending its ambiguous-reference diagnostics, and seed 1
-    /// then caught the deeper cause: the edges `inferringStructuralEdges` synthesises were never
-    /// resolved on the pass that created them, so a second pass diagnosed them for the first time.
+    /// Every name the generated types leave external is declared by two other modules, so it becomes ambiguous.
     @Test("An ambiguous reference is diagnosed once, on the first pass", arguments: [UInt64(1), 190])
     func ambiguousReferencesAreDiagnosedOnceOnTheFirstPass(seed: UInt64) {
         let artifact = ArtifactGenerator(seed: seed).makeArtifact()
+            .declaringExternalNamesTwice(configuration: configuration)
         let once = artifact.enriched(configuration: configuration)
         let ambiguous = once.metadata.parseDiagnostics.filter { $0.kind == .unresolvedReference }
         #expect(!ambiguous.isEmpty, "seed \(seed) no longer produces an ambiguous reference")
@@ -91,6 +90,22 @@ struct ArtifactInvariantTests {
 }
 
 private extension CodeArtifact {
+    func declaringExternalNamesTwice(configuration: LanguageConfiguration) -> CodeArtifact {
+        let enriched = enriched(configuration: configuration)
+        let declaredIDs = Set(enriched.flattened().map(\.id))
+        let externalNames = Set(enriched.relationships.map(\.target)).subtracting(declaredIDs).sorted()
+        var copy = self
+        copy.types += ["First", "Second"].flatMap { module in
+            externalNames.map { name in
+                TypeDeclaration(
+                    id: "\(module).\(name)", name: name, qualifiedName: "\(module).\(name)", kind: .class,
+                    accessLevel: .public,
+                    location: SourceLocation(filePath: "Sources/\(module)/\(name).swift", line: 1, column: 1))
+            }
+        }
+        return copy
+    }
+
     /// Every declaration in the tree, counted without going through `flattened()` — the thing under
     /// test cannot also be the expectation.
     var declaredTypeCount: Int {

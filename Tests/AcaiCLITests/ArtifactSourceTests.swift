@@ -1,3 +1,4 @@
+import ArgumentParser
 import Foundation
 import Testing
 import AcaiCore
@@ -8,7 +9,7 @@ struct ArtifactSourceTests {
 
     private func thrownMessage(loading path: String) async -> String {
         do {
-            _ = try await ArtifactSource.loadStored(path)
+            _ = try await StoredArtifactReference(value: path).load()
             return ""
         } catch {
             return String(describing: error)
@@ -60,7 +61,7 @@ struct ArtifactSourceTests {
 
         var thrown: Error?
         do {
-            _ = try await ArtifactSource.loadStored(url.path)
+            _ = try await StoredArtifactReference(value: url.path).load()
         } catch {
             thrown = error
         }
@@ -82,6 +83,38 @@ struct ArtifactSourceTests {
             #expect(message.contains("was produced by a different Açaí version"))
             #expect(message.contains("999"))
             #expect(!message.contains("is not an Açaí analysis"))
+        }
+    }
+
+    @Test func artifactInAnUnknownLanguageIsRefusedByName() async throws {
+        let artifact = CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "cobol")))
+        try await withTempFile(JSONEncoder().encode(artifact)) { url in
+            let message = await thrownMessage(loading: url.path)
+            #expect(message.contains("can't be used"))
+            #expect(message.contains("cobol"))
+        }
+    }
+
+    @Test(arguments: [([String](), "supported language: swift"), (["kotlin"], "Change --language")])
+    func aDirectoryWithoutSourcesIsExplainedInCommandLineTerms(languages: [String], hint: String) async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("artifact-source-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        for command in [["analyze", "--source", directory.path], ["store", "empty", directory.path]] {
+            var parsed = try AcaiCommand.parseAsRoot(command + languages.flatMap { ["--language", $0] })
+            var message = ""
+            do {
+                if var asynchronous = parsed as? AsyncParsableCommand {
+                    try await asynchronous.run()
+                } else {
+                    try parsed.run()
+                }
+            } catch {
+                message = String(describing: error)
+            }
+            #expect(message.contains(hint), "\(command[0]): \(message)")
         }
     }
 }

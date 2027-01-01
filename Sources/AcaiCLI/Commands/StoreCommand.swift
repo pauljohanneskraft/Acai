@@ -29,8 +29,13 @@ extension AcaiCommand {
             }
 
             let store = FragmentStore.standard
-            let artifact = try await AnalysisService.standard.storeAnalysis(
-                named: name, of: url, allowedLanguages: language.map(\.sourceLanguage), in: store)
+            let artifact: CodeArtifact
+            do {
+                artifact = try await AnalysisService.standard.storeAnalysis(
+                    named: name, of: url, allowedLanguages: language.map(\.sourceLanguage), in: store)
+            } catch let error as NoSourceFilesError {
+                throw ValidationError(error.commandLineMessage)
+            }
             artifact.warnIfLowHealth()
             print("Stored analysis '\(name)' at \(try store.url(forName: name).path)")
         }

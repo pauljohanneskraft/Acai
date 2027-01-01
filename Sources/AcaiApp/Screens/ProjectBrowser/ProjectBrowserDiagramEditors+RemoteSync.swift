@@ -54,7 +54,7 @@ extension ProjectCodebaseEditor {
                     name: uniqueCodebaseName(name, inProjectAt: index),
                     directoryPath: destination.worktreeDirectory.path,
                     managedCheckout: ManagedCheckout(
-                        refKind: refKind, lastSyncedCommitSHA: headSHA, lastSyncedAt: Date()),
+                        refKind: .init(refKind), lastSyncedCommitSHA: headSHA, lastSyncedAt: Date()),
                     repository: CodebaseRepositoryReference(remoteURL: persistedRemoteURL, ref: ref)
                 ))
                 persist(projectID)
@@ -125,7 +125,7 @@ extension ProjectCodebaseEditor {
                 )
                 guard let headSHA = switchResult else { return .cancelled }
                 mutateCodebase(codebaseID) {
-                    $0.managedCheckout?.refKind = kind
+                    $0.managedCheckout?.refKind = .init(kind)
                     $0.managedCheckout?.lastSyncedCommitSHA = headSHA
                     $0.managedCheckout?.lastSyncedAt = Date()
                     $0.repository?.ref = ref

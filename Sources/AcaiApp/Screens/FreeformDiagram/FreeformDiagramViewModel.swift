@@ -1,6 +1,7 @@
 import Combine
 import SwiftUI
 import AcaiCore
+import AcaiDiagram
 import AcaiRender
 #if os(macOS)
 import AppKit
@@ -149,7 +150,7 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
         FreeformDiagram.Node(
             id: id,
             name: name,
-            content: FreeformDiagram.Node.Content.makeDefault(for: kind),
+            content: FreeformDiagram.Node.Content(defaultFor: kind),
             positionX: Double(position.x),
             positionY: Double(position.y)
         )
@@ -255,7 +256,7 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
                     existing.typeKind = newTK
                     nodes[idx].content = .type(existing)
                 default:
-                    nodes[idx].content = FreeformDiagram.Node.Content.makeDefault(for: kind)
+                    nodes[idx].content = FreeformDiagram.Node.Content(defaultFor: kind)
                 }
             }
             save()
@@ -446,15 +447,10 @@ extension FreeformDiagramViewModel {
             return CGSize(width: width, height: 150)
         case .lifeline:
             // Match the generated sequence view's header sizing exactly.
-            return CGSize(
-                width: SequenceLayoutModel.headerWidth(for: node.name),
-                height: SequenceLayoutModel.headerHeight
-            )
+            return SequenceHeader(title: node.name).size
         case .state(let kind):
             // Match the generated state view's node sizing exactly.
-            return StateLayoutModel.estimatedSize(
-                for: .init(id: node.id, name: node.name, kind: kind)
-            )
+            return StateDiagram.State(id: node.id, name: node.name, kind: kind).estimatedSize
         case .fragment:
             let width = max(100, CGFloat(node.name.count) * 8.5 + 40)
             return CGSize(width: width, height: 60)

@@ -47,11 +47,12 @@ extension AnalysisService {
         return run.artifact
     }
 
-    /// Reads no source file; `nil` when a fragment is gone or this build can't read it.
+    /// Reads no source file; `nil` when a fragment is gone or unreadable. Throws ``UnregisteredLanguageError``.
     public func artifact(
         from stored: StoredAnalysis, in store: FragmentStore = .standard
-    ) async -> CodeArtifact? {
+    ) async throws -> CodeArtifact? {
         guard let fragments = await store.fragments(stored.recipe.fragments) else { return nil }
+        try registry.validate(stored.recipe.parts.map(\.language) + fragments.map(\.metadata.sourceLanguage))
         var remaining = fragments[...]
         var project = ParsedProject(
             discoveredRoots: stored.recipe.discoveredRoots, diagnostics: stored.recipe.diagnostics)

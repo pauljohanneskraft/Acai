@@ -100,4 +100,7 @@ struct CanvasInteractionDefaultsTests {
         #expect(vm.nodeRect("b") == CGRect(x: 100, y: 100, width: 40, height: 60))
         #expect(vm.nodeRect("missing") == nil)
     }
+    @Test func nodePositionsCoverEveryFramedNode() {
+        #expect(stub().nodePositions == ["a": CGPoint(x: 5, y: 10), "b": CGPoint(x: 120, y: 130)])
+    }
 }

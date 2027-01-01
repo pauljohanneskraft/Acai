@@ -34,6 +34,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
+        @OptionGroup var json: JSONFormattingOption
+
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?
 
@@ -55,16 +57,16 @@ extension AcaiCommand {
             }
             let churn = try churnByFile(at: url)
             let artifact = try await generatedScope.applied(
-                to: ArtifactSource.resolve(from: nil, source: source, language: language))
+                to: ArtifactRequest(source: source, language: language).resolve())
             let report = AcaiQuality.Hotspots.Report(
                 hotspots: AcaiQuality.Hotspots(artifact: artifact, churnByFile: churn),
                 commitWindow: commits, top: top)
-            let rendered: String
+            let rendered: RenderedReport
             switch format {
             case .json:
-                rendered = try JSONReport(report).text
+                rendered = json.report(report)
             case .human:
-                rendered = report.text
+                rendered = .text(report.text)
             }
             try rendered.writeOutput(to: output, label: "hotspots")
         }
