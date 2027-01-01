@@ -148,8 +148,10 @@ class DiagramScreenBase {
         #if os(macOS)
         button.tapWhenReady("toolbar button \(label)", file: file, line: line)
         #else
-        let overflowIdentifier = "OverflowBarButtonItem"
-        app.buttons.matching(NSPredicate(format: "identifier IN %@", [identifier, overflowIdentifier])).firstMatch
+        // iOS 27 renamed the item.
+        let overflowIdentifiers = ["OverflowBarButtonItem", "TopOverflowBarButtonItem"]
+        let overflow = app.buttons.matching(NSPredicate(format: "identifier IN %@", overflowIdentifiers)).firstMatch
+        app.buttons.matching(NSPredicate(format: "identifier IN %@", [identifier] + overflowIdentifiers)).firstMatch
             .waitOrFail("toolbar button \(label), directly or in overflow", file: file, line: line)
         if button.exists {
             if let destination {
@@ -159,7 +161,7 @@ class DiagramScreenBase {
             }
             return
         }
-        app.buttons[overflowIdentifier].tapWhenReady("the toolbar's overflow menu", file: file, line: line)
+        overflow.tapWhenReady("the toolbar's overflow menu", file: file, line: line)
         if let destination {
             app.buttons[label].tap("overflow item \(label)", until: destination, file: file, line: line)
         } else {

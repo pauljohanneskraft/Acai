@@ -43,6 +43,9 @@ acai image --source ~/path/to/project --output project.png     # PNG, macOS
 acai diagram --source ~/path/to/project --output project.mmd   # Mermaid, everywhere
 ```
 
+The Homebrew formula and the prebuilt binaries are available from the first release; until then, build
+from source.
+
 `brew install acai` puts both `acai` and `acai-mcp` on your `PATH`, for macOS (arm64 / x86_64) and
 Linux (x86_64 / arm64). No Homebrew? Grab a prebuilt binary from the
 [latest release](https://github.com/pauljohanneskraft/Acai/releases) instead — see the

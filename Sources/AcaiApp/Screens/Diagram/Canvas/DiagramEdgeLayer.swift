@@ -35,6 +35,14 @@ struct DiagramEdgeLayer: View {
 
 /// Equatable, so panning, selecting and dragging don't build the elements again.
 private struct DiagramEdgeAccessibilityLayer: View, Equatable {
+    private struct ElementsShape: Shape {
+        let frames: [CGRect]
+
+        nonisolated func path(in rect: CGRect) -> Path {
+            Path { $0.addRects(frames) }
+        }
+    }
+
     let connections: [DiagramRotorPlan.Element]
     let rotorNamespace: Namespace.ID
     let onActivate: ((String) -> Void)?
@@ -54,6 +62,8 @@ private struct DiagramEdgeAccessibilityLayer: View, Equatable {
                     }
                 }
             }
+            // The layer spans the whole canvas, so without this it hides the controls floating above from VoiceOver.
+            .contentShape(.accessibility, ElementsShape(frames: connections.map(\.frame)))
     }
 
     /// A line has no area for VoiceOver to focus on, so an edge is a square at its midpoint.

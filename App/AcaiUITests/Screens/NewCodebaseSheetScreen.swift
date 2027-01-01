@@ -49,6 +49,8 @@ final class NewCodebaseSheetScreen {
     func flip(_ toggle: XCUIElement, _ description: String, file: StaticString = #filePath, line: UInt = #line) {
         #if os(macOS)
         let control = toggle
+        // It starts below a short window's fold, where XCTest still calls it hittable and clicks the footer.
+        app.sheets.firstMatch.scrollViews.firstMatch.scroll(byDeltaX: 0, deltaY: -200)
         #else
         let control = toggle.switches.firstMatch
         #endif

@@ -5,7 +5,7 @@
 # nor XCTActivity survives a `-parallel-testing-enabled` run's console output.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 OUT="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 
 # Where the iOS UI-test jobs write their result bundle; the other jobs that run this have none.
@@ -66,6 +66,7 @@ fi
         else
             VERDICT="ok"
         fi
+        # shellcheck disable=SC2016
         printf '| `%s` | %s%% (%s cells) | %s%% | %s |\n' "$NAME" "$DRIFT" "$CELLS" "$THRESHOLD" "$VERDICT"
     done
     echo

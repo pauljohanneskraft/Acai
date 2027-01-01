@@ -3,47 +3,60 @@ name: Documentation
 on:
   push:
     branches: [main]
+  pull_request:
+    # A code change can break a link too, but this job is too slow to run for every one.
+    paths:
+      - '**/*.docc/**'
+      - 'Scripts/docs_generate.sh'
+      - '.github/workflows/docs.yml'
   workflow_dispatch:
 
-# Allow the workflow to publish to GitHub Pages.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allow one concurrent deployment; don't cancel an in-progress publish.
+# One deployment at a time, never cancelled; a pull request only replaces its own run.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build-and-deploy:
-    name: Build & Deploy DocC
-    runs-on: macos-26
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    name: Build DocC
+    runs-on: xcode-27
+    timeout-minutes: 25
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Configure Git to use HTTPS
-        run: 'git config --global url."https://github.com/".insteadOf git@github.com:'
+      - uses: ./.github/actions/setup-apple
 
       - name: Show Swift version
         run: swift --version
-
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v6
 
       - name: Build documentation
         run: ./Scripts/docs_generate.sh "$RUNNER_TEMP/docs"
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/docs
+
+  deploy:
+    name: Deploy DocC
+    if: github.event_name != 'pull_request'
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
 
       - name: Deploy to GitHub Pages
         id: deployment

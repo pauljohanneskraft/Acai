@@ -43,9 +43,12 @@ struct InterruptedClonesBanner: View {
             retryButton(record, request: request, identifier: "menuRetryButton", isRetrying: isRetrying)
             dismissButton(record, identifier: "menuDismissButton", isRetrying: isRetrying)
         }
+        #if !os(macOS)
+        // On macOS this row is outside a `List`, where a swipe view would cover the buttons for accessibility clients.
         .swipeActions(edge: .trailing) {
             dismissButton(record, identifier: "swipeDismissButton", isRetrying: isRetrying)
         }
+        #endif
     }
 
     private func dismissButton(

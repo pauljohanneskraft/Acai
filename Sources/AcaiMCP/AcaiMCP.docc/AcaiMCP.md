@@ -37,7 +37,8 @@ Every tool is marked **read-only**. The server never writes to your source tree.
 
 ## Install
 
-The server ships in the same release archives as the CLI — see [AcaiCLI](/documentation/acaicli/). Or build it:
+The server ships in the same archives as the CLI, available from the first release — see
+[AcaiCLI](/documentation/acaicli/). Until then, build it:
 
 ```sh
 ./Scripts/mcp_create.sh     # swift build -c release --product AcaiMCP

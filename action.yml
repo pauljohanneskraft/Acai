@@ -44,6 +44,9 @@ runs:
   steps:
     - name: Install acai
       shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        REPOSITORY: ${{ github.action_repository }}
       run: |
         set -euo pipefail
         case "$(uname -s)" in
@@ -57,12 +60,11 @@ runs:
           *) echo "::error::acai has no release build for this architecture: $(uname -m)" >&2; exit 1 ;;
         esac
 
-        version="${{ inputs.version }}"
         asset="acai-${platform}-${arch}.tar.gz"
-        if [ "$version" = "latest" ]; then
-          base_url="https://github.com/${{ github.action_repository }}/releases/latest/download"
+        if [ "$VERSION" = "latest" ]; then
+          base_url="https://github.com/$REPOSITORY/releases/latest/download"
         else
-          base_url="https://github.com/${{ github.action_repository }}/releases/download/${version}"
+          base_url="https://github.com/$REPOSITORY/releases/download/$VERSION"
         fi
 
         work_dir="$(mktemp -d)"
@@ -86,15 +88,21 @@ runs:
     - name: Run acai quality
       id: run-quality
       shell: bash
+      env:
+        SOURCE: ${{ inputs.source }}
+        RULES: ${{ inputs.rules }}
+        BASELINE: ${{ inputs.baseline }}
+        FORMAT: ${{ inputs.format }}
+        OUTPUT: ${{ inputs.output }}
       run: |
         set -euo pipefail
         report_file="$(mktemp)"
-        args=(quality --source "${{ inputs.source }}" --format "${{ inputs.format }}" --output "$report_file")
-        if [ -n "${{ inputs.rules }}" ]; then
-          args+=(--rules "${{ inputs.rules }}")
+        args=(quality --source "$SOURCE" --format "$FORMAT" --output "$report_file")
+        if [ -n "$RULES" ]; then
+          args+=(--rules "$RULES")
         fi
-        if [ -n "${{ inputs.baseline }}" ]; then
-          args+=(--baseline "${{ inputs.baseline }}")
+        if [ -n "$BASELINE" ]; then
+          args+=(--baseline "$BASELINE")
         fi
 
         set +e
@@ -103,8 +111,8 @@ runs:
         set -e
 
         cat "$report_file"
-        if [ -n "${{ inputs.output }}" ]; then
-          cp "$report_file" "${{ inputs.output }}"
+        if [ -n "$OUTPUT" ]; then
+          cp "$report_file" "$OUTPUT"
         fi
 
         {
