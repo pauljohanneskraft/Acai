@@ -53,26 +53,36 @@ public struct ModuleMap: Sendable {
     private let roots: ProjectRoots
     private let projectsByRoot: [String: String]
     private var modulesByFilePath: [String: String]
+    private let sourceDirs: ProjectRoots
+    private var sourceDirsByFilePath: [String: String]
 
     public init(artifact: CodeArtifact, resolver: ModuleResolver = .standard) {
         self.init(
             roots: artifact.metadata.discoveredRoots.map(\.path),
             filePaths: artifact.metadata.filePaths,
+            sourceDirs: artifact.metadata.discoveredRoots.filter { !$0.isFallback }.flatMap(\.sourceDirs),
             resolver: resolver
         )
     }
 
-    /// - Parameter filePaths: the paths to resolve up front; any other path is resolved on demand.
-    public init(roots: [String], filePaths: [String], resolver: ModuleResolver = .standard) {
+    /// - Parameters:
+    ///   - filePaths: the paths to resolve up front; any other path is resolved on demand.
+    ///   - sourceDirs: the source directories the build systems declare.
+    public init(
+        roots: [String], filePaths: [String], sourceDirs: [String] = [], resolver: ModuleResolver = .standard
+    ) {
         self.resolver = resolver
         self.roots = ProjectRoots(roots)
         self.isRootQualified = self.roots.count > 1
         self.projectsByRoot = isRootQualified ? self.roots.projectNames(analysedFolder: resolver.fallbackGroup) : [:]
         self.modulesByFilePath = [:]
+        self.sourceDirs = ProjectRoots(sourceDirs)
+        self.sourceDirsByFilePath = [:]
         var modules: [String: String] = [:]
         modules.reserveCapacity(filePaths.count)
         for filePath in filePaths where modules[filePath] == nil {
             modules[filePath] = module(forFilePath: filePath)
+            sourceDirsByFilePath[filePath] = self.sourceDirs.enclosing(filePath)
         }
         self.modulesByFilePath = modules
     }
@@ -83,6 +93,19 @@ public struct ModuleMap: Sendable {
             return resolver.productName(forFilePath: filePath)
         }
         return resolver.productName(forFilePath: filePath, inRoot: root, project: projectsByRoot[root])
+    }
+
+    /// Folders are only a guess at modules where they follow no known layout or divide one declared source directory.
+    func mayShareModule(_ filePath: String, _ otherFilePath: String) -> Bool {
+        if let sourceDir = sourceDir(ofFilePath: filePath), sourceDir == self.sourceDir(ofFilePath: otherFilePath) {
+            return true
+        }
+        return !isRootQualified && !resolver.namesModule(ofFilePath: filePath)
+            && !resolver.namesModule(ofFilePath: otherFilePath)
+    }
+
+    private func sourceDir(ofFilePath filePath: String) -> String? {
+        sourceDirsByFilePath[filePath] ?? sourceDirs.enclosing(filePath)
     }
 
     /// The project a qualified module belongs to; `nil` for an unqualified one.

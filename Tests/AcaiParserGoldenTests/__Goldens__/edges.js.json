@@ -280,7 +280,7 @@
   "schemaVersion" : 5,
   "types" : [
     {
-      "accessLevel" : "internal",
+      "accessLevel" : "public",
       "annotations" : [
 
       ],
@@ -698,7 +698,7 @@
       "qualifiedName" : "Tree"
     },
     {
-      "accessLevel" : "internal",
+      "accessLevel" : "public",
       "annotations" : [
 
       ],
@@ -785,7 +785,7 @@
       "qualifiedName" : "Leaf"
     },
     {
-      "accessLevel" : "internal",
+      "accessLevel" : "public",
       "annotations" : [
 
       ],

@@ -109,4 +109,22 @@ struct ModuleMapTests {
         #expect(byID[types[0].id] == "one/Core")
         #expect(byID[types[1].id] == "two/Core")
     }
+
+    @Test(arguments: [([], true), (["api", "web"], false)])
+    func foldersWithoutALayoutMayShareAModuleUnlessTheyAreProjects(roots: [String], shared: Bool) {
+        let modules = ModuleMap(roots: roots, filePaths: [])
+        #expect(modules.mayShareModule("api/Theme.swift", "web/Screen.swift") == shared)
+        #expect(!modules.mayShareModule("Sources/Core/Theme.swift", "web/Screen.swift"))
+    }
+
+    @Test(arguments: [[], ["api", "web"]])
+    func filesShareAModuleOnlyWithinTheirInnermostSourceDirectory(roots: [String]) {
+        let paths = ["api/Sources/Models/A.swift", "api/Sources/Views/B.swift", "api/Sources/Core/C.swift"]
+        for resolved in [paths, []] {
+            let modules = ModuleMap(
+                roots: roots, filePaths: resolved, sourceDirs: ["api/Sources", "api/Sources/Core"])
+            #expect(modules.mayShareModule(paths[0], paths[1]))
+            #expect(!modules.mayShareModule(paths[0], paths[2]))
+        }
+    }
 }
