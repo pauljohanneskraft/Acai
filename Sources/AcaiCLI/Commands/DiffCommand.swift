@@ -44,6 +44,8 @@ extension AcaiCommand {
         @Option(name: .long, help: "Report format: human (default) or json.")
         var format: ReportFormatOption = .human
 
+        @OptionGroup var json: JSONFormattingOption
+
         @Flag(name: .long, help: ArgumentHelp(
             "Render a delta diagram with added/removed/changed elements colour-coded, instead of a"
             + " textual report. Defaults to a class diagram; combine with one of --sequence-from /"
@@ -112,16 +114,16 @@ extension AcaiCommand {
                 new: side(ref: new, source: sourceNew)
             ).resolved()
 
-            let rendered: String
+            let rendered: RenderedReport
             if diagram {
-                rendered = try deltaDiagram(old: oldArtifact, new: newArtifact)
+                rendered = .text(try deltaDiagram(old: oldArtifact, new: newArtifact))
             } else {
                 async let oldRevision = DiffRevision(oldArtifact)
                 async let newRevision = DiffRevision(newArtifact)
                 let diff = await ArtifactDiffer().diff(old: oldRevision, new: newRevision)
                 let health = HealthCheck(artifact: oldArtifact).summary
                     .combined(with: HealthCheck(artifact: newArtifact).summary)
-                rendered = try report(for: diff, health: health)
+                rendered = report(for: diff, health: health)
             }
             try rendered.writeOutput(to: output, label: "diff")
         }
@@ -130,12 +132,12 @@ extension AcaiCommand {
             DiffSide(ref: ref, source: source, language: language, generated: generatedScope.scope)
         }
 
-        private func report(for diff: ArtifactDiff, health: HealthCheck.Summary) throws -> String {
+        private func report(for diff: ArtifactDiff, health: HealthCheck.Summary) -> RenderedReport {
             switch format {
             case .human:
-                return diff.humanReport()
+                return .text(diff.humanReport())
             case .json:
-                return try JSONReport(DiffPayload(diff: diff, health: health)).text
+                return json.report(DiffPayload(diff: diff, health: health))
             }
         }
 
