@@ -65,7 +65,6 @@ struct ToolRegistry: Sendable {
         }
     }
 
-    /// Matches the CLI's `JSONReport` output shape, so a tool call and its 1:1 CLI command read identically.
     private func prettyJSON(_ value: Value) -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

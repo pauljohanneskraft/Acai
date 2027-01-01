@@ -9,13 +9,13 @@ import AcaiTestSupport
 struct JSONOutputTests {
 
     private final class CountingSink: ReportSink {
-        private(set) var textWrites = 0
+        private(set) var texts: [String] = []
         private(set) var chunks: [Data] = []
 
         var contents: Data { chunks.reduce(into: Data()) { $0.append($1) } }
 
         func write(_ text: String) {
-            textWrites += 1
+            texts.append(text)
         }
 
         func write(_ data: Data) {
@@ -52,14 +52,28 @@ struct JSONOutputTests {
             for pretty in [false, true] {
                 let artifactSink = CountingSink()
                 try RenderedReport.json(artifact, pretty: pretty).write(to: artifactSink)
-                #expect(artifactSink.textWrites == 0)
+                #expect(artifactSink.texts.isEmpty)
                 #expect(try JSONDecoder().decode(CodeArtifact.self, from: artifactSink.contents) == artifact)
 
                 let healthSink = CountingSink()
                 try RenderedReport.json(HealthCheck(artifact: artifact).report, pretty: pretty).write(to: healthSink)
-                #expect(healthSink.textWrites == 0)
+                #expect(healthSink.texts.isEmpty)
                 #expect(healthSink.chunks.count == 1)
             }
+        }
+    }
+
+    @Test func withoutAPathTheReportGoesToStandardOutput() async throws {
+        try await withArtifact { artifact in
+            let json = CountingSink()
+            try RenderedReport.json(artifact, pretty: false)
+                .writeOutput(to: nil, label: "analysis", standardOutput: json)
+            #expect(json.contents == (try wholeDocument(artifact)))
+            #expect(json.texts == ["\n"])
+
+            let text = CountingSink()
+            try RenderedReport.text("report").writeOutput(to: nil, label: "report", standardOutput: text)
+            #expect(text.texts == ["report", "\n"])
         }
     }
 

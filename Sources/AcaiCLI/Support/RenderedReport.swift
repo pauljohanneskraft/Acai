@@ -16,11 +16,13 @@ enum RenderedReport {
         }
     }
 
-    func writeOutput(to path: String?, label: String) throws {
+    func writeOutput(
+        to path: String?, label: String,
+        standardOutput: some ReportSink = FileHandleSink(handle: .standardOutput, name: "standard output")
+    ) throws {
         guard let path else {
-            let sink = FileHandleSink(handle: .standardOutput)
-            try write(to: sink)
-            try sink.write("\n")
+            try write(to: standardOutput)
+            try standardOutput.write("\n")
             return
         }
         try AtomicOutputFile(path: path).write { try write(to: $0) }
