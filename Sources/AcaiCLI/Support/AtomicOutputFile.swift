@@ -10,6 +10,8 @@ struct AtomicOutputFile {
             .appendingPathComponent(".acai-\(UUID().uuidString)")
         let descriptor = open(staging.path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0o666)
         guard descriptor >= 0 else { throw OutputFileError(path: path, code: errno) }
+        var earlier = stat()
+        if stat(destination.path, &earlier) == 0 { fchmod(descriptor, earlier.st_mode & 0o777) }
         let handle = FileHandle(fileDescriptor: descriptor)
         do {
             try body(FileHandleSink(handle: handle))

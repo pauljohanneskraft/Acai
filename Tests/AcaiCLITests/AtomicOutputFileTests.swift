@@ -20,6 +20,29 @@ struct AtomicOutputFileTests {
         }
     }
 
+    @Test(arguments: [0o600, 0o640, 0o755])
+    func keepsThePermissionsOfTheEarlierFile(permissions: Int) async throws {
+        try await CLITestSupport.withTempDirectory { directory in
+            let file = directory.appendingPathComponent("report.json")
+            try Data("earlier".utf8).write(to: file)
+            try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: file.path)
+            try AtomicOutputFile(path: file.path).write { try $0.write("text") }
+            let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
+            #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == permissions)
+            #expect(try Data(contentsOf: file) == Data("text".utf8))
+        }
+    }
+
+    @Test func aNewFileIsReadableAndWritableByItsOwner() async throws {
+        try await CLITestSupport.withTempDirectory { directory in
+            let file = directory.appendingPathComponent("report.json")
+            try AtomicOutputFile(path: file.path).write { try $0.write("text") }
+            let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
+            let permissions = try #require(attributes[.posixPermissions] as? NSNumber).intValue
+            #expect(permissions & 0o600 == 0o600)
+        }
+    }
+
     @Test func aFailedWriteLeavesTheEarlierFileAlone() async throws {
         try await CLITestSupport.withTempDirectory { directory in
             let file = directory.appendingPathComponent("report.json")
