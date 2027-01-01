@@ -16,7 +16,6 @@ actor AnalysisSnapshotCache {
     private struct Snapshot {
         let fingerprint: CodeStateFingerprint
         let artifact: CodeArtifact
-        let watch: (any TreeWatch)?
     }
 
     private struct Request: Hashable {
@@ -32,7 +31,6 @@ actor AnalysisSnapshotCache {
 
     private let service: any ProjectAnalyzer
     private let store: FragmentStore
-    private let fileSystem: any SnapshotFileSystem
     private let languageResolver = SourceLanguageResolver()
     private var snapshots: LeastRecentlyUsed<Key, Snapshot>
     private var runs: [Request: Run] = [:]
@@ -45,39 +43,26 @@ actor AnalysisSnapshotCache {
     var waitingCallerCount: Int { runs.values.reduce(0) { $0 + $1.callerCount } }
 
     init(
-        service: any ProjectAnalyzer = AnalysisService.standard, store: FragmentStore = .standard,
-        fileSystem: any SnapshotFileSystem = LocalSnapshotFileSystem(), capacity: Int = 8
+        service: any ProjectAnalyzer = AnalysisService.standard, store: FragmentStore = .standard, capacity: Int = 8
     ) {
         self.service = service
         self.store = store
-        self.fileSystem = fileSystem
         self.snapshots = LeastRecentlyUsed(capacity: capacity)
     }
 
     /// `path` is a source directory to analyze, or a `.json` artifact file to decode (a stored
     /// baseline, used by `acai_diff`).
     func artifact(path: String, languageNames: [String] = [], refresh: Bool = false) async throws -> CodeArtifact {
-        let requestedLanguages = languageResolver.resolve(names: languageNames)
-        let unresolvedKey = Key(path: path, languages: Set(requestedLanguages))
-        if !refresh, let artifact = unchangedArtifact(for: unresolvedKey) { return artifact }
-
-        let url = fileSystem.resolvedURL(for: path)
-        guard let isDirectory = fileSystem.isDirectory(at: url) else {
+        let url = resolvedURL(for: path)
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
             throw MCPError.invalidParams("Path does not exist: \(path)")
         }
-        let isStoredArtifact = !isDirectory && url.pathExtension == "json"
-        let languages = isStoredArtifact ? [] : requestedLanguages
+        let isStoredArtifact = !isDirectory.boolValue && url.pathExtension == "json"
+        let languages = isStoredArtifact ? [] : languageResolver.resolve(names: languageNames)
         let key = Key(path: url.path, languages: Set(languages))
-        if !refresh, key != unresolvedKey, let artifact = unchangedArtifact(for: key) { return artifact }
-
-        // Watching starts before the tree is read, so a change in between isn't missed.
-        let directoryWatch = isDirectory ? fileSystem.watchTree(at: url) : nil
-        let state = currentState(for: key)
-        let fingerprint = state.fingerprint
-        let watch = state.readsOutsideDirectory ? nil : directoryWatch
+        let fingerprint = currentFingerprint(for: key)
         if !refresh, let cached = snapshots.value(for: key), cached.fingerprint == fingerprint {
-            snapshots.insert(
-                Snapshot(fingerprint: fingerprint, artifact: cached.artifact, watch: watch), for: key)
             return cached.artifact
         }
 
@@ -90,19 +75,12 @@ actor AnalysisSnapshotCache {
                     reusing: AnalysisCache(store: self.store, for: url, reparsing: refresh))
         }
         let result = await waitForResult(of: task, for: request)
-        finish(task, for: request, with: result, watch: watch)
+        finish(task, for: request, with: result)
         return try result.get()
     }
 
     nonisolated func resolvedURL(for path: String) -> URL {
-        fileSystem.resolvedURL(for: path)
-    }
-
-    /// Answers without reading the disk; `nil` when only reading it can tell.
-    private func unchangedArtifact(for key: Key) -> CodeArtifact? {
-        guard let snapshot = snapshots.value(for: key), let watch = snapshot.watch, !watch.hasChanged
-        else { return nil }
-        return snapshot.artifact
+        URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
     }
 
     private func start(
@@ -137,23 +115,21 @@ actor AnalysisSnapshotCache {
 
     /// Only the first of a run's callers to resume stores its snapshot.
     private func finish(
-        _ task: Task<CodeArtifact, any Error>, for request: Request,
-        with result: Result<CodeArtifact, any Error>, watch: (any TreeWatch)?
+        _ task: Task<CodeArtifact, any Error>, for request: Request, with result: Result<CodeArtifact, any Error>
     ) {
         guard runs[request]?.task == task else { return }
         runs[request] = nil
         guard case .success(let artifact) = result else { return }
         snapshots.removeAll { key, snapshot in
             key.path == request.key.path && key != request.key
-                && snapshot.fingerprint != currentState(for: key).fingerprint
+                && snapshot.fingerprint != currentFingerprint(for: key)
         }
-        snapshots.insert(
-            Snapshot(fingerprint: request.fingerprint, artifact: artifact, watch: watch), for: request.key)
+        snapshots.insert(Snapshot(fingerprint: request.fingerprint, artifact: artifact), for: request.key)
     }
 
     /// Differs by filter even for the same tree, because the filter decides which source directories are found.
-    private func currentState(for key: Key) -> SourceTreeState {
-        service.sourceTreeState(
+    private func currentFingerprint(for key: Key) -> CodeStateFingerprint {
+        service.sourceTreeFingerprint(
             of: URL(fileURLWithPath: key.path),
             allowedLanguages: key.languages.sorted { $0.rawValue < $1.rawValue })
     }

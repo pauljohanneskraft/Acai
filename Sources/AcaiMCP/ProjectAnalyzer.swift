@@ -2,9 +2,9 @@ import AcaiCore
 import Foundation
 
 protocol ProjectAnalyzer: Sendable {
-    func sourceTreeState(
+    func sourceTreeFingerprint(
         of directory: URL, allowedLanguages: [CodeArtifact.SourceLanguage]
-    ) -> SourceTreeState
+    ) -> CodeStateFingerprint
 
     func analyzeProject(
         at rootURL: URL, allowedLanguages: [CodeArtifact.SourceLanguage], reusing cache: AnalysisCache

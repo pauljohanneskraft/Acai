@@ -10,9 +10,8 @@ struct SnapshotCacheReuseTests {
 
     private func withProject(_ body: (URL) async throws -> Void) async throws {
         try await MCPTestSupport.withTempDirectory { directory in
-            let project = LocalSnapshotFileSystem().resolvedURL(for: directory.path)
-            try write("A", in: project)
-            try await body(project)
+            try write("A", in: directory)
+            try await body(directory)
         }
     }
 
@@ -22,10 +21,9 @@ struct SnapshotCacheReuseTests {
 
     private func cache(
         analyzer: any ProjectAnalyzer = AnalysisService(parsers: [CountingFixtureParser()]),
-        fileSystem: any SnapshotFileSystem = FakeSnapshotFileSystem(), capacity: Int = 8
+        capacity: Int = 8
     ) -> AnalysisSnapshotCache {
-        AnalysisSnapshotCache(
-            service: analyzer, store: MCPTestSupport.freshStore(), fileSystem: fileSystem, capacity: capacity)
+        AnalysisSnapshotCache(service: analyzer, store: MCPTestSupport.freshStore(), capacity: capacity)
     }
 
     private func waitForCallers(_ count: Int, of cache: AnalysisSnapshotCache) async throws {
@@ -139,154 +137,6 @@ struct SnapshotCacheReuseTests {
         }
     }
 
-    // MARK: - Watched trees
-
-    @Test func aCallOnAWatchedUnchangedTreeReadsNothing() async throws {
-        try await withProject { project in
-            let fileSystem = FakeSnapshotFileSystem()
-            let analyzer = TreeReadCountingAnalyzer()
-            let cache = cache(analyzer: analyzer, fileSystem: fileSystem)
-            let first = try await cache.artifact(path: project.path)
-            let reads = fileSystem.readCount.value
-            #expect(try await cache.artifact(path: project.path) == first)
-            #expect(fileSystem.readCount.value == reads)
-            #expect(analyzer.treeReadCount.value == 1)
-            #expect(await cache.analysisCount == 1)
-        }
-    }
-
-    @Test func aWatchedTreeReachedByAnotherSpellingIsNotWalkedAgain() async throws {
-        try await withProject { project in
-            let analyzer = TreeReadCountingAnalyzer()
-            let cache = cache(analyzer: analyzer)
-            _ = try await cache.artifact(path: project.path)
-            _ = try await cache.artifact(path: project.path + "/.")
-            #expect(analyzer.treeReadCount.value == 1)
-        }
-    }
-
-    @Test func aWatchedTreeAnswersEachFilterWithItsOwnAnalysis() async throws {
-        try await withProject { project in
-            try "B".write(to: project.appendingPathComponent("B.swift"), atomically: true, encoding: .utf8)
-            let swift = CodeArtifact.SourceLanguage(rawValue: "swift")
-            let cache = cache(analyzer: AnalysisService(
-                parsers: [CountingFixtureParser(), CountingFixtureParser(swift, fileExtension: "swift")]))
-            #expect(try await cache.artifact(path: project.path).types.count == 2)
-            let filtered = try await cache.artifact(path: project.path, languageNames: ["swift"])
-            #expect(filtered.types.count == 1)
-            #expect(await cache.analysisCount == 2)
-        }
-    }
-
-    @Test func aStoredArtifactIsReadOnEveryCallInsteadOfWatched() async throws {
-        try await withProject { project in
-            let fileSystem = FakeSnapshotFileSystem()
-            let analyzer = TreeReadCountingAnalyzer()
-            let cache = cache(analyzer: analyzer, fileSystem: fileSystem)
-            let baseline = project.appendingPathComponent("baseline.json")
-            let artifact = CodeArtifact(metadata: .init(sourceLanguage: .swift))
-            try JSONEncoder().encode(artifact).write(to: baseline)
-            for _ in 0..<2 { #expect(try await cache.artifact(path: baseline.path) == artifact) }
-            #expect(fileSystem.watches.value.isEmpty)
-            #expect(analyzer.treeReadCount.value == 2)
-        }
-    }
-
-    @Test(arguments: ["", "/."])
-    func aRefreshOfAWatchedUnchangedTreeAnalyzesAgain(suffix: String) async throws {
-        try await withProject { project in
-            let cache = cache()
-            _ = try await cache.artifact(path: project.path)
-            _ = try await cache.artifact(path: project.path + suffix, refresh: true)
-            #expect(await cache.analysisCount == 2)
-        }
-    }
-
-    @Test func aChangeInAWatchedTreeIsAnalyzed() async throws {
-        try await withProject { project in
-            let fileSystem = FakeSnapshotFileSystem()
-            let cache = cache(fileSystem: fileSystem)
-            _ = try await cache.artifact(path: project.path)
-            try write("B", in: project)
-            fileSystem.watches.value.last?.changed.value = true
-            #expect(try await cache.artifact(path: project.path).types.count == 2)
-        }
-    }
-
-    @Test func aCallAsksTheWatchOfAChangedTreeOnce() async throws {
-        try await withProject { project in
-            let fileSystem = FakeSnapshotFileSystem()
-            let cache = cache(fileSystem: fileSystem)
-            _ = try await cache.artifact(path: project.path)
-            let watch = try #require(fileSystem.watches.value.last)
-            watch.changed.value = true
-            _ = try await cache.artifact(path: project.path)
-            #expect(watch.checkCount.value == 1)
-        }
-    }
-
-    @Test func anEditWhileTheTreeIsReadIsNoticed() async throws {
-        try await withProject { project in
-            let fileSystem = FakeSnapshotFileSystem()
-            let analyzer = TreeReadCountingAnalyzer()
-            let cache = cache(analyzer: analyzer, fileSystem: fileSystem)
-            analyzer.editAfterTreeRead.value = {
-                fileSystem.watches.value.forEach { $0.changed.value = true }
-            }
-            _ = try await cache.artifact(path: project.path)
-            _ = try await cache.artifact(path: project.path)
-            #expect(analyzer.treeReadCount.value == 2)
-        }
-    }
-
-    /// A build writes into directories no analysis reads.
-    @Test func anEventWithoutASourceChangeIsReadOnceAndKeepsTheAnalysis() async throws {
-        try await withProject { project in
-            let fileSystem = FakeSnapshotFileSystem()
-            let analyzer = TreeReadCountingAnalyzer()
-            let cache = cache(analyzer: analyzer, fileSystem: fileSystem)
-            _ = try await cache.artifact(path: project.path)
-            fileSystem.watches.value.last?.changed.value = true
-            for _ in 0..<3 { _ = try await cache.artifact(path: project.path) }
-            #expect(await cache.analysisCount == 1)
-            #expect(analyzer.treeReadCount.value == 2)
-        }
-    }
-
-    @Test func aTreeThatCannotBeWatchedIsReadOnEveryCall() async throws {
-        try await withProject { project in
-            let fileSystem = FakeSnapshotFileSystem(canWatch: false)
-            let analyzer = TreeReadCountingAnalyzer()
-            let cache = cache(analyzer: analyzer, fileSystem: fileSystem)
-            _ = try await cache.artifact(path: project.path)
-            try write("B", in: project)
-            #expect(try await cache.artifact(path: project.path).types.count == 2)
-            #expect(analyzer.treeReadCount.value == 2)
-        }
-    }
-
-    /// The watch reports only the project's directory, so an edit behind the link causes no event.
-    @Test(arguments: ["Linked", "Linked.fx"])
-    func aTreeWithALinkOutOfItIsReadOnEveryCall(link: String) async throws {
-        try await withProject { root in
-            let project = root.appendingPathComponent("project", isDirectory: true)
-            let shared = root.appendingPathComponent("shared", isDirectory: true)
-            for directory in [project, shared] {
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            }
-            try write("A", in: project)
-            try write("B", in: shared)
-            let target = link.hasSuffix(".fx") ? shared.appendingPathComponent("B.fx") : shared
-            try FileManager.default.createSymbolicLink(
-                at: project.appendingPathComponent(link), withDestinationURL: target)
-            let cache = cache()
-            _ = try await cache.artifact(path: project.path)
-            try "edited".write(to: shared.appendingPathComponent("B.fx"), atomically: true, encoding: .utf8)
-            _ = try await cache.artifact(path: project.path)
-            #expect(await cache.analysisCount == 2)
-        }
-    }
-
     // MARK: - Capacity
 
     @Test func onlyTheMostRecentlyUsedSnapshotsAreKept() async throws {
@@ -323,23 +173,4 @@ struct SnapshotCacheReuseTests {
             #expect(await cache.snapshotCount == 8)
         }
     }
-
-    // MARK: - File events
-
-    #if os(macOS)
-    @Test func fileEventsReportAnEditAndNothingElse() async throws {
-        try await withProject { project in
-            for round in 0..<20 {
-                var watch = try #require(FileEventTreeWatch(directory: project, timeout: 20))
-                // Events of earlier edits can still arrive after a watch starts.
-                while watch.hasChanged {
-                    watch = try #require(FileEventTreeWatch(directory: project, timeout: 20))
-                }
-                #expect(!watch.hasChanged)
-                try write("Edit\(round)", in: project)
-                #expect(watch.hasChanged)
-            }
-        }
-    }
-    #endif
 }

@@ -90,20 +90,12 @@ public struct AnalysisService: Sendable {
     public func sourceTreeFingerprint(
         of directory: URL, allowedLanguages: [CodeArtifact.SourceLanguage]
     ) -> CodeStateFingerprint {
-        sourceTreeState(of: directory, allowedLanguages: allowedLanguages).fingerprint
-    }
-
-    public func sourceTreeState(
-        of directory: URL, allowedLanguages: [CodeArtifact.SourceLanguage]
-    ) -> SourceTreeState {
         let reads = DirectoryReadCache()
         let specs = projectDiscovery.discoverSourceSpecs(
             in: directory, requestedLanguages: allowedLanguages, reading: reads)
-        let fingerprint = SourceTreeFingerprint(
+        return SourceTreeFingerprint(
             directory: directory, excludingDirectories: excludedDirectories, sourceSpecs: specs
         ).compute(reading: reads)
-        return SourceTreeState(
-            fingerprint: fingerprint, readsOutsideDirectory: reads.hasReadOutside(directory))
     }
 
     // MARK: - Project Analysis

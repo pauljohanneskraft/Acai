@@ -8,10 +8,10 @@ struct HeldAnalyzer: ProjectAnalyzer {
     let gate = AsyncGate()
     private let service = AnalysisService(parsers: [CountingFixtureParser()])
 
-    func sourceTreeState(
+    func sourceTreeFingerprint(
         of directory: URL, allowedLanguages: [CodeArtifact.SourceLanguage]
-    ) -> SourceTreeState {
-        service.sourceTreeState(of: directory, allowedLanguages: allowedLanguages)
+    ) -> CodeStateFingerprint {
+        service.sourceTreeFingerprint(of: directory, allowedLanguages: allowedLanguages)
     }
 
     func analyzeProject(
