@@ -116,4 +116,15 @@ struct ModuleMapTests {
         #expect(modules.mayShareModule("api/Theme.swift", "web/Screen.swift") == shared)
         #expect(!modules.mayShareModule("Sources/Core/Theme.swift", "web/Screen.swift"))
     }
+
+    @Test(arguments: [[], ["api", "web"]])
+    func filesShareAModuleOnlyWithinTheirInnermostSourceDirectory(roots: [String]) {
+        let paths = ["api/Sources/Models/A.swift", "api/Sources/Views/B.swift", "api/Sources/Core/C.swift"]
+        for resolved in [paths, []] {
+            let modules = ModuleMap(
+                roots: roots, filePaths: resolved, sourceDirs: ["api/Sources", "api/Sources/Core"])
+            #expect(modules.mayShareModule(paths[0], paths[1]))
+            #expect(!modules.mayShareModule(paths[0], paths[2]))
+        }
+    }
 }

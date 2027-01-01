@@ -175,6 +175,25 @@ struct TypeNameLookupTests {
         #expect(targets(of: "App.Screen", in: artifact) == ["Shared.Theme"])
     }
 
+    @Test("Folders inside one declared source directory may be one module", arguments: [
+        ("Package.swift", #"let package = Package(name: "App", targets: [.target(name: "App", path: "Sources")])"#,
+         "Models.User"),
+        ("App.xcodeproj/project.pbxproj", "", "Models.User"),
+        ("Package.swift",
+         #"let package = Package(name: "App", targets: [.target(name: "Models"), .target(name: "Views")])"#,
+         "User")
+    ])
+    func aDeclaredSourceDirectoryIsNotSplitByItsFolders(
+        path: String, manifest: String, target: String
+    ) async throws {
+        let artifact = try await analyze([
+            path: manifest,
+            "Sources/Models/User.swift": "struct User {}",
+            "Sources/Views/Profile.swift": "struct Profile { var user: User }"
+        ])
+        #expect(targets(of: "Views.Profile", in: artifact) == [target])
+    }
+
     @Test("A private type of another file is still found when nothing else has its name")
     func modulePrivateNamesResolve() async throws {
         let artifact = try await analyze([
