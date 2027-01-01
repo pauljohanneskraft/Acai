@@ -96,7 +96,7 @@ struct GeneratedScopeSurfaceTests {
 
             let included = try await starterRules(in: dir, flags: ["--include-generated"])
             #expect(included.contains("metric: weightedMethods\n    max: 5\n"))
-            #expect(try QualityRules.load(yaml: included).includeGenerated)
+            #expect(try QualityRules(yaml: included).includeGenerated)
         }
     }
 

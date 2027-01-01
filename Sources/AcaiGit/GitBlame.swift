@@ -115,11 +115,7 @@ public struct GitBlame: Sendable {
 extension GitBlame.Failure {
     /// Appends libgit2's own last error message to `context`, when it left one.
     init(context: String) {
-        if let error = git_error_last(), let message = error.pointee.message {
-            self = .libgit2("\(context): \(String(cString: message))")
-        } else {
-            self = .libgit2(context)
-        }
+        self = .libgit2(LastLibgit2Error().message(for: context))
     }
 }
 

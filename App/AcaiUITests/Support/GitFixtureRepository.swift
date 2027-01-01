@@ -19,6 +19,10 @@ struct GitFixtureRepository {
         try ensureInitialBranchIsNamedMain(repository)
     }
 
+    func commitEveryFile() throws {
+        try commitInitialRevision(paths: files())
+    }
+
     /// Standalone repository standing in for a GitHub remote (`GitHubAddCodebaseTests`): `main`
     /// with two commits, and a `feature` branch one commit further ahead — so cloning `main` then
     /// switching to `feature` produces a visibly different Class Diagram, proving the switch
@@ -64,6 +68,16 @@ struct GitFixtureRepository {
                 try content.write(to: fileURL, atomically: true, encoding: .utf8)
             }
         }
+    }
+
+    private func files() throws -> [String] {
+        let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey])
+        var paths: [String] = []
+        while let url = enumerator?.nextObject() as? URL {
+            guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { continue }
+            paths.append(String(url.standardizedFileURL.path.dropFirst(directory.standardizedFileURL.path.count + 1)))
+        }
+        return paths
     }
 
     /// The UI test process has no reliable global `~/.gitconfig` to fall back on (confirmed

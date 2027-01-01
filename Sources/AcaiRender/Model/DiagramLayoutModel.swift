@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import AcaiCore
+import AcaiDiagram
 import AcaiQuality
 
 /// Pure, view-independent core of a generated class diagram: turns a `CodeArtifact` into laid-out
@@ -55,7 +56,7 @@ public struct DiagramLayoutModel: Sendable {
         // live-binds and rebuilds this model on every edit).
         let filterGraph = configuration.filter.map { _ in GraphView(artifact: resolved, languageResolver: languages) }
         let visibleTypes = resolved.types.filter {
-            GeneratedDiagramNode.passesAccessFilter($0.accessLevel, minimum: configuration.minimumAccessLevel)
+            $0.accessLevel.isVisible(atLeast: configuration.minimumAccessLevel)
         }.filter { type in
             guard let selector = configuration.filter else { return true }
             // A type absent from the filter graph (should not happen — both are derived from the
@@ -79,37 +80,7 @@ public struct DiagramLayoutModel: Sendable {
         }.removingDuplicates { $0.id }
 
         let typeIds = Set(visibleTypes.map(\.id))
-        self.edges = Self.buildEdges(
-            from: resolved.relationships,
-            knownTypeIds: typeIds,
-            configuration: configuration
-        )
-    }
-
-    private static func buildEdges(
-        from relationships: [Relationship],
-        knownTypeIds: Set<String>,
-        configuration: ClassDiagramConfiguration
-    ) -> [GeneratedDiagramEdge] {
-        guard configuration.showRelationships else { return [] }
-        return relationships.compactMap { rel in
-            guard knownTypeIds.contains(rel.source),
-                  knownTypeIds.contains(rel.target),
-                  rel.source != rel.target else { return nil }
-
-            switch rel.kind {
-            case .inheritance, .conformance:
-                guard configuration.showInheritance else { return nil }
-            case .composition, .aggregation:
-                guard configuration.showComposition else { return nil }
-            case .dependency:
-                guard configuration.showDependency else { return nil }
-            default:
-                break
-            }
-
-            return GeneratedDiagramEdge(from: rel, showMultiplicities: configuration.showMultiplicities)
-        }
+        self.edges = configuration.edges(from: resolved.relationships, knownTypeIds: typeIds)
     }
 
     // MARK: - Layout
@@ -196,18 +167,18 @@ public struct DiagramLayoutModel: Sendable {
             }
             .sorted { $0.depth < $1.depth }
     }
+}
 
-    // MARK: - Size Estimation
-
+extension GeneratedDiagramNode {
     /// Used before (or without) live SwiftUI measurement — notably by the headless CLI renderer,
     /// where preference-key measurement never fires.
-    public static func estimateSize(for node: GeneratedDiagramNode) -> CGSize {
+    public var estimatedSize: CGSize {
         let lineHeight: CGFloat = 18
-        let headerHeight: CGFloat = node.stereotype != nil ? 48 : 32
+        let headerHeight: CGFloat = stereotype != nil ? 48 : 32
 
-        let visibleProps = node.properties.count
-        let visibleMethods = node.methods.count
-        let visibleCases = node.enumCases.count
+        let visibleProps = properties.count
+        let visibleMethods = methods.count
+        let visibleCases = enumCases.count
 
         let propHeight = CGFloat(max(visibleProps, 1)) * lineHeight
         let methodHeight = CGFloat(max(visibleMethods, 1)) * lineHeight
@@ -217,13 +188,37 @@ public struct DiagramLayoutModel: Sendable {
 
         let height = headerHeight + propHeight + methodHeight + caseHeight + (dividerCount * 1) + padding
 
-        let allTexts = [node.name]
-            + node.properties.map(\.displayText)
-            + node.methods.map(\.displayText)
-            + node.enumCases.map(\.displayText)
+        let allTexts = [name]
+            + properties.map(\.displayText)
+            + methods.map(\.displayText)
+            + enumCases.map(\.displayText)
         let maxChars = allTexts.map(\.count).max() ?? 10
         let width = max(180, CGFloat(maxChars) * 7.5 + 28)
 
         return CGSize(width: min(width, 400), height: height)
+    }
+}
+
+private extension ClassDiagramConfiguration {
+    func edges(from relationships: [Relationship], knownTypeIds: Set<String>) -> [GeneratedDiagramEdge] {
+        guard showRelationships else { return [] }
+        return relationships.compactMap { rel in
+            guard knownTypeIds.contains(rel.source),
+                  knownTypeIds.contains(rel.target),
+                  rel.source != rel.target else { return nil }
+
+            switch rel.kind {
+            case .inheritance, .conformance:
+                guard showInheritance else { return nil }
+            case .composition, .aggregation:
+                guard showComposition else { return nil }
+            case .dependency:
+                guard showDependency else { return nil }
+            default:
+                break
+            }
+
+            return GeneratedDiagramEdge(from: rel, showMultiplicities: showMultiplicities)
+        }
     }
 }

@@ -3,6 +3,8 @@ import SwiftParser
 import SwiftSyntax
 
 struct AppStringCall: Sendable {
+    /// The helper called, which decides the catalog: `app` or `appModel`.
+    let helper: String
     let identifier: String
     let arguments: [String]
 }
@@ -78,7 +80,7 @@ private final class LocalizableCallVisitor: SyntaxVisitor {
         guard let first = arguments.first else { return true }
         if let label = first.label?.text { return Self.textIntentLabels.contains(label) || hasFormat(arguments) }
         if first.expression.is(StringLiteralExprSyntax.self) { return true }
-        if first.expression.as(FunctionCallExprSyntax.self)?.isAppCall == true { return true }
+        if first.expression.as(FunctionCallExprSyntax.self)?.catalogHelper != nil { return true }
         return hasFormat(arguments)
     }
 
@@ -133,15 +135,22 @@ extension StringLiteralExprSyntax {
 }
 
 extension FunctionCallExprSyntax {
-    var isAppCall: Bool { calledExpression.as(MemberAccessExprSyntax.self)?.declName.baseName.text == "app" }
+    private static let catalogHelpers: Set = ["app", "appModel"]
+
+    var catalogHelper: String? {
+        let name = calledExpression.as(MemberAccessExprSyntax.self)?.declName.baseName.text
+        return name.flatMap { Self.catalogHelpers.contains($0) ? $0 : nil }
+    }
 
     var appStringCall: AppStringCall? {
-        guard isAppCall, let literal = arguments.first?.expression.as(StringLiteralExprSyntax.self) else {
+        guard let helper = catalogHelper,
+              let literal = arguments.first?.expression.as(StringLiteralExprSyntax.self) else {
             return nil
         }
         let leading = literal.segments.first?.as(StringSegmentSyntax.self)?.content.text ?? ""
         let arguments = literal.segments.compactMap { $0.as(ExpressionSegmentSyntax.self)?.expressions }
         return AppStringCall(
+            helper: helper,
             identifier: String(leading.prefix { $0 != " " }),
             arguments: arguments.map(\.trimmedDescription)
         )

@@ -62,7 +62,7 @@ public struct ClassDiagram: Sendable {
         // so an already-enriched artifact (e.g. from AnalysisService) is unaffected.
         let base = artifact.enriched(using: options.languages)
 
-        let flatTypes = Self.flattenTypes(base.types)
+        let flatTypes = TypeTree(types: base.types).flattened
         var relationships = base.relationships
 
         if !options.inferCompositionFromProperties {
@@ -97,38 +97,33 @@ public struct ClassDiagram: Sendable {
         self.init(
             types: resultTypes,
             relationships: relationships,
-            externalTypes: Self.identifyExternalTypes(
-                relationships: relationships, knownIds: resultKnownIds,
-                language: options.languages.defaultConfiguration
+            externalTypes: relationships.externalTypes(
+                knownIds: resultKnownIds, language: options.languages.defaultConfiguration
             ),
-            directoryGroups: Self.buildDirectoryGroups(resultTypes)
+            directoryGroups: resultTypes.idsByDirectory
         )
     }
+}
 
-    // MARK: - Flatten Nested Types
+private struct TypeTree {
+    let types: [TypeDeclaration]
+    var parent: TypeDeclaration?
 
-    private static func flattenTypes(
-        _ types: [TypeDeclaration],
-        parentDisplayName: String? = nil,
-        parent: (id: String, unqualifiedID: String)? = nil
-    ) -> [TypeDeclaration] {
+    /// Every type, parents first, nested ones named and identified under their parent.
+    var flattened: [TypeDeclaration] {
         var result: [TypeDeclaration] = []
         for var type in types {
-            if let parent = parentDisplayName {
-                type.name = "\(parent).\(type.name)"
+            if let parent {
+                type.name = "\(parent.name).\(type.name)"
+
+                // A type nested in another module's extension is already scoped to that module.
+                if !type.id.hasPrefix(parent.id), !type.unqualifiedID.hasPrefix(parent.unqualifiedID) {
+                    type.id = "\(parent.id).\(type.id.components(separatedBy: ".").last ?? type.id)"
+                    type.qualifiedName = type.id
+                }
             }
 
-            // A type nested in another module's extension is already scoped to that module.
-            if let parent, !type.id.hasPrefix(parent.id), !type.unqualifiedID.hasPrefix(parent.unqualifiedID) {
-                type.id = "\(parent.id).\(type.id.components(separatedBy: ".").last ?? type.id)"
-                type.qualifiedName = type.id
-            }
-
-            let nested = flattenTypes(
-                type.nestedTypes,
-                parentDisplayName: type.name,
-                parent: (type.id, type.unqualifiedID)
-            )
+            let nested = TypeTree(types: type.nestedTypes, parent: type).flattened
             type.nestedTypes = []
 
             result.append(type)
@@ -136,23 +131,12 @@ public struct ClassDiagram: Sendable {
         }
         return result
     }
+}
 
-    // MARK: - External Types
-
-    private static func identifyExternalTypes(
-        relationships: [Relationship],
-        knownIds: Set<String>,
-        language: LanguageConfiguration
-    ) -> [TypeDeclaration] {
-        var externalIds = Set<String>()
-        for rel in relationships {
-            if !knownIds.contains(rel.source) && !language.isPrimitive(rel.source) {
-                externalIds.insert(rel.source)
-            }
-            if !knownIds.contains(rel.target) && !language.isPrimitive(rel.target) {
-                externalIds.insert(rel.target)
-            }
-        }
+private extension [Relationship] {
+    func externalTypes(knownIds: Set<String>, language: LanguageConfiguration) -> [TypeDeclaration] {
+        let externalIds = Set(flatMap { [$0.source, $0.target] })
+            .filter { !knownIds.contains($0) && !language.isPrimitive($0) }
 
         return externalIds.sorted().map { id in
             let name = id.components(separatedBy: ".").last ?? id
@@ -163,19 +147,14 @@ public struct ClassDiagram: Sendable {
             )
         }
     }
+}
 
-    // MARK: - Directory Groups
-
-    private static func buildDirectoryGroups(_ types: [TypeDeclaration]) -> [String: [String]] {
+private extension [TypeDeclaration] {
+    var idsByDirectory: [String: [String]] {
         var groups: [String: [String]] = [:]
-        for type in types {
+        for type in self {
             guard let filePath = type.location?.filePath else { continue }
-            let directory: String
-            if let lastSlash = filePath.lastIndex(of: "/") {
-                directory = String(filePath[filePath.startIndex..<lastSlash])
-            } else {
-                directory = ""
-            }
+            let directory = filePath.lastIndex(of: "/").map { String(filePath[..<$0]) } ?? ""
             groups[directory, default: []].append(type.id)
         }
         return groups

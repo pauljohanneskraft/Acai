@@ -4,51 +4,22 @@ import AcaiDiff
 import AcaiLibrary
 import AcaiRender
 
-enum ClassDiagramSidebarTab {
-    case settings, inspector
-}
-
 struct ClassDiagramSidebar: View {
     @ObservedObject var viewModel: ClassDiagramViewModel
     @EnvironmentObject private var model: ProjectBrowserViewModel
     let diagram: GeneratedDiagram
     let artifact: CodeArtifact
-    @Binding var tab: ClassDiagramSidebarTab
+    @Binding var tab: DiagramSidebarTab
     /// The canvas state (scale/offset) these actions need is owned by `ClassDiagramView`.
     let onRelayout: () -> Void
     let onSaveAsFreeform: () -> Void
     let onExportImage: () -> Void
 
     var body: some View {
-        content
-    }
-
-    private var content: some View {
-        VStack(spacing: .zero) {
-            Picker("", selection: $tab) {
-                Text(.app("View.ClassDiagramSidebar.Settings")).tag(ClassDiagramSidebarTab.settings)
-                Text(.app("View.ClassDiagramSidebar.Inspector")).tag(ClassDiagramSidebarTab.inspector)
-            }
-            .pickerStyle(.segmented)
-            .padding(.spacingS)
-
-            Divider()
-
-            switch tab {
-            case .settings:
-                configurationInspector
-                    .accessibilityIdentifier("diagram.sidebarContent.settings")
-            case .inspector:
-                selectionInspector
-                    .accessibilityIdentifier("diagram.sidebarContent.inspector")
-            }
-        }
-        .background {
-            #if os(macOS)
-            Color(nsColor: .controlBackgroundColor)
-            #else
-            Color(uiColor: .secondarySystemBackground)
-            #endif
+        DiagramSidebar(tab: $tab) {
+            configurationInspector
+        } inspector: {
+            selectionInspector
         }
     }
 
@@ -140,18 +111,7 @@ struct ClassDiagramSidebar: View {
                 }
             }
 
-            Section(.app("View.ClassDiagramSidebar.Export")) {
-                Button(action: onSaveAsFreeform) {
-                    Label(.app("View.ClassDiagramSidebar.SaveFreeform"), systemImage: "document.on.document")
-                }
-                .help(.app("View.ClassDiagramSidebar.SaveCopyEditableFreeform"))
-                .accessibilityIdentifier("diagram.saveAsFreeformButton")
-                Button(action: onExportImage) {
-                    Label(.app("View.ClassDiagramSidebar.ExportImage"), systemImage: "photo")
-                }
-                .help(.app("View.ClassDiagramSidebar.ExportDiagramImage"))
-                .accessibilityIdentifier("diagram.exportImageButton")
-            }
+            DiagramExportSection(onSaveAsFreeform: onSaveAsFreeform, onExportImage: onExportImage)
         }
         .formStyle(.grouped)
     }

@@ -31,7 +31,7 @@ public struct CallGraphLayoutModel: Sendable {
 
     public init(graph: CallGraph, positionOverrides: [String: CGPoint] = [:]) {
         let placement = DirectedGraphPlacement(
-            nodeSizes: graph.nodes.map { ($0.id, Self.estimatedSize(for: $0)) },
+            nodeSizes: graph.nodes.map { ($0.id, $0.estimatedSize) },
             edges: graph.edges.map { ($0.from, $0.to) }
         )
         self.init(graph: graph, placement: placement, positionOverrides: positionOverrides)
@@ -57,9 +57,11 @@ public struct CallGraphLayoutModel: Sendable {
     public func frame(for id: String) -> CGRect? {
         framesByID[id]
     }
+}
 
-    public static func estimatedSize(for node: CallGraph.Node) -> CGSize {
-        let width = max(120, CGFloat(node.label.count) * 7 + 32)
+extension CallGraph.Node {
+    public var estimatedSize: CGSize {
+        let width = max(120, CGFloat(label.count) * 7 + 32)
         return CGSize(width: min(width, 320), height: 52)
     }
 }

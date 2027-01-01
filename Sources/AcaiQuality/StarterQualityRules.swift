@@ -7,7 +7,7 @@ import AcaiCore
 ///
 /// Language-agnostic: it reads only the graph's metrics and provenance-aware module cycles, naming no
 /// language or framework. Output is authored as heavily-commented YAML; the active sections re-parse
-/// via `QualityRules.load`.
+/// as `QualityRules`.
 public struct StarterQualityRules {
     private let graph: GraphView
     private let moduleCycles: [CycleFinder.Cycle]

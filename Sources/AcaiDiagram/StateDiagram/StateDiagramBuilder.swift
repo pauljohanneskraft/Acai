@@ -38,7 +38,7 @@ private struct StateAnalysis {
     init(artifact: CodeArtifact, configuration: StateDiagramConfiguration) throws {
         self.configuration = configuration
         if let typeName = configuration.typeName {
-            guard let type = Self.findType(named: typeName, in: artifact.types),
+            guard let type = artifact.types.firstInTree(named: typeName),
                   let property = type.members.first(where: {
                       $0.kind == .property && !$0.isComputed && $0.name == configuration.variableName
                   })
@@ -48,8 +48,8 @@ private struct StateAnalysis {
                 )
             }
             variable = property
-            mutatingMembers = Self.collectFromType(
-                type, freeFunctions: artifact.freestandingFunctions, configuration: configuration
+            mutatingMembers = configuration.members(
+                assigningPropertyOf: type, freeFunctions: artifact.freestandingFunctions
             )
         } else {
             guard let global = artifact.globalVariables.first(where: { $0.name == configuration.variableName })
@@ -59,80 +59,8 @@ private struct StateAnalysis {
                 )
             }
             variable = global
-            mutatingMembers = Self.collectGlobal(artifact, configuration: configuration)
+            mutatingMembers = configuration.members(assigningGlobalIn: artifact)
         }
-    }
-
-    // MARK: - Collection
-
-    private static func findType(named name: String, in types: [TypeDeclaration]) -> TypeDeclaration? {
-        for type in types {
-            if type.name == name || type.qualifiedName == name || type.unqualifiedID == name { return type }
-            if let nested = findType(named: name, in: type.nestedTypes) { return nested }
-        }
-        return nil
-    }
-
-    /// Assignments to a property: bare/`self`-qualified and `Type.variable` static writes from the
-    /// type's own members, plus free functions that mutate the type by reference (e.g. C's
-    /// `void run(Download *d) { d->state = …; }`). Keyed on the receiver *type*, so this stays
-    /// language-agnostic.
-    private static func collectFromType(
-        _ type: TypeDeclaration,
-        freeFunctions: [Member],
-        configuration: StateDiagramConfiguration
-    ) -> [(String, [VariableAssignment])] {
-        var result: [(String, [VariableAssignment])] = type.members.compactMap { member in
-            let relevant = member.assignments.filter {
-                $0.targetName == configuration.variableName
-                    && ($0.targetReceiver == nil || $0.targetReceiver == type.name)
-            }
-            return relevant.isEmpty ? nil : (member.name, relevant)
-        }
-        for function in freeFunctions {
-            let relevant = function.assignments.filter {
-                $0.targetName == configuration.variableName && $0.targetReceiver == type.name
-            }
-            if !relevant.isEmpty { result.append((function.name, relevant)) }
-        }
-        return result
-    }
-
-    /// Assignments to a global: scanned across free functions and all type
-    /// members, skipping types that declare their own property of the same name
-    /// (those writes target the property, not the global).
-    private static func collectGlobal(
-        _ artifact: CodeArtifact,
-        configuration: StateDiagramConfiguration
-    ) -> [(String, [VariableAssignment])] {
-        var result: [(String, [VariableAssignment])] = []
-        func relevant(_ member: Member) -> [VariableAssignment] {
-            member.assignments.filter {
-                $0.targetName == configuration.variableName && $0.targetReceiver == nil
-            }
-        }
-        for function in artifact.freestandingFunctions {
-            let assignments = relevant(function)
-            if !assignments.isEmpty { result.append((function.name, assignments)) }
-        }
-        func walk(_ types: [TypeDeclaration]) {
-            for type in types {
-                let shadowed = type.members.contains {
-                    $0.kind == .property && $0.name == configuration.variableName
-                }
-                if !shadowed {
-                    for member in type.members {
-                        let assignments = relevant(member)
-                        if !assignments.isEmpty {
-                            result.append(("\(type.name).\(member.name)", assignments))
-                        }
-                    }
-                }
-                walk(type.nestedTypes)
-            }
-        }
-        walk(artifact.types)
-        return result
     }
 
     // MARK: - Diagram Assembly
@@ -141,7 +69,7 @@ private struct StateAnalysis {
         try validateBounded()
 
         let initialKey = (variable.initialValue?.kind).flatMap { kind in
-            kind == .expression ? nil : variable.initialValue.map(Self.stateKey)
+            kind == .expression ? nil : variable.initialValue?.text
         }
 
         var stateKeys: [String] = []
@@ -150,7 +78,7 @@ private struct StateAnalysis {
         }
         if let initialKey { register(initialKey) }
         for (_, assignments) in mutatingMembers {
-            for assignment in assignments { register(Self.stateKey(assignment.value)) }
+            for assignment in assignments { register(assignment.value.text) }
         }
 
         guard !stateKeys.isEmpty else {
@@ -164,9 +92,7 @@ private struct StateAnalysis {
 
         let initialId = "__initial"
         var states = [StateDiagram.State(id: initialId, name: "", kind: .initial)]
-        states += stateKeys.map {
-            StateDiagram.State(id: Self.stateId(for: $0), name: $0, kind: .normal)
-        }
+        states += stateKeys.map(StateDiagram.State.init(value:))
 
         var transitions: [StateDiagram.Transition] = []
         var seen = Set<String>()
@@ -177,11 +103,11 @@ private struct StateAnalysis {
         }
 
         if let initialKey {
-            addTransition(from: initialId, to: Self.stateId(for: initialKey), event: nil)
+            addTransition(from: initialId, to: StateDiagram.State(value: initialKey).id, event: nil)
         }
         for (memberName, assignments) in mutatingMembers {
             let event = "\(memberName)()"
-            let ids = assignments.map { Self.stateId(for: Self.stateKey($0.value)) }
+            let ids = assignments.map { StateDiagram.State(value: $0.value.text).id }
             guard let first = ids.first else { continue }
             addTransition(from: initialId, to: first, event: event)
             for (from, to) in zip(ids, ids.dropFirst()) {
@@ -224,15 +150,75 @@ private struct StateAnalysis {
         }
         return "\(configuration.variableName) (global)"
     }
+}
 
-    /// Normalizes a value to its display/state key: enum-case receivers are
-    /// stripped so `.loading` and `State.loading` collapse into one state.
-    private static func stateKey(_ value: VariableAssignment.Value) -> String {
-        value.text
+private extension StateDiagram.State {
+    init(value: String) {
+        let safe = value.map { ($0.isLetter || $0.isNumber) ? String($0) : "_" }.joined()
+        self.init(id: "state_\(safe)", name: value, kind: .normal)
+    }
+}
+
+private extension [TypeDeclaration] {
+    func firstInTree(named name: String) -> TypeDeclaration? {
+        for type in self {
+            if type.name == name || type.qualifiedName == name || type.unqualifiedID == name { return type }
+            if let nested = type.nestedTypes.firstInTree(named: name) { return nested }
+        }
+        return nil
+    }
+}
+
+private extension StateDiagramConfiguration {
+    typealias AssigningMember = (memberName: String, assignments: [VariableAssignment])
+
+    /// Includes free functions that write through a receiver of the type, as C's `d->state = …` does.
+    func members(assigningPropertyOf type: TypeDeclaration, freeFunctions: [Member]) -> [AssigningMember] {
+        var result: [AssigningMember] = type.members.compactMap { member in
+            let relevant = member.assignments.filter {
+                $0.targetName == variableName
+                    && ($0.targetReceiver == nil || $0.targetReceiver == type.name)
+            }
+            return relevant.isEmpty ? nil : (member.name, relevant)
+        }
+        for function in freeFunctions {
+            let relevant = function.assignments.filter {
+                $0.targetName == variableName && $0.targetReceiver == type.name
+            }
+            if !relevant.isEmpty { result.append((function.name, relevant)) }
+        }
+        return result
     }
 
-    private static func stateId(for key: String) -> String {
-        let safe = key.map { ($0.isLetter || $0.isNumber) ? String($0) : "_" }.joined()
-        return "state_\(safe)"
+    /// Skips types that declare a property of the same name: their writes target that property.
+    func members(assigningGlobalIn artifact: CodeArtifact) -> [AssigningMember] {
+        var result: [AssigningMember] = []
+        func relevant(_ member: Member) -> [VariableAssignment] {
+            member.assignments.filter {
+                $0.targetName == variableName && $0.targetReceiver == nil
+            }
+        }
+        for function in artifact.freestandingFunctions {
+            let assignments = relevant(function)
+            if !assignments.isEmpty { result.append((function.name, assignments)) }
+        }
+        func walk(_ types: [TypeDeclaration]) {
+            for type in types {
+                let shadowed = type.members.contains {
+                    $0.kind == .property && $0.name == variableName
+                }
+                if !shadowed {
+                    for member in type.members {
+                        let assignments = relevant(member)
+                        if !assignments.isEmpty {
+                            result.append(("\(type.name).\(member.name)", assignments))
+                        }
+                    }
+                }
+                walk(type.nestedTypes)
+            }
+        }
+        walk(artifact.types)
+        return result
     }
 }

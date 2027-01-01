@@ -31,9 +31,16 @@ public struct GitRepository: Sendable {
     }
 
     /// Equal for every spelling of one remote (`…/repo` and `…/repo.git`, any host case, with or
-    /// without credentials).
+    /// without credentials), and hashed so that no embedded token is readable on disk.
     public var identity: String {
-        Self.storeKey(for: remoteURL)
+        var normalized = URLComponents()
+        normalized.scheme = remoteURL.scheme
+        normalized.host = remoteURL.host?.lowercased()
+        normalized.port = remoteURL.port
+        normalized.path = remoteURL.path.hasSuffix(".git") ? String(remoteURL.path.dropLast(4)) : remoteURL.path
+
+        let digest = SHA256.hash(data: Data((normalized.string ?? remoteURL.absoluteString).utf8))
+        return digest.map { String(format: "%02x", $0) }.joined()
     }
 
     /// This moves the shared clone's own working directory — callers that want an independent
@@ -120,20 +127,6 @@ public struct GitRepository: Sendable {
         rangesByFile: [String: Set<ClosedRange<Int>>], ref: String
     ) throws -> [String: [ClosedRange<Int>: GitBlame.Line]] {
         try GitBlame(directory: localPath).lastTouched(inRangesByFile: rangesByFile, source: .revision(ref))
-    }
-
-    /// Normalizes away userinfo, host case, and a trailing `.git`, then hashes the result so
-    /// nothing from the original URL (including any embedded token) is recoverable from the path
-    /// on disk.
-    private static func storeKey(for remoteURL: URL) -> String {
-        var normalized = URLComponents()
-        normalized.scheme = remoteURL.scheme
-        normalized.host = remoteURL.host?.lowercased()
-        normalized.port = remoteURL.port
-        normalized.path = remoteURL.path.hasSuffix(".git") ? String(remoteURL.path.dropLast(4)) : remoteURL.path
-
-        let digest = SHA256.hash(data: Data((normalized.string ?? remoteURL.absoluteString).utf8))
-        return digest.map { String(format: "%02x", $0) }.joined()
     }
 }
 

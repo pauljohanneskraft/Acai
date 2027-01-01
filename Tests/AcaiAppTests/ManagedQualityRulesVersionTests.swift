@@ -24,13 +24,25 @@ struct ManagedQualityRulesVersionTests {
         }
     }
 
-    @Test("A saved file reloads at the version it declares")
-    func savedRulesRoundTripTheVersion() throws {
+    @Test("A saved file reloads unchanged")
+    func savedRulesRoundTrip() throws {
         try withTempStoreDir { dir in
             let store = ProjectStore(baseDir: dir)
             let codebaseID = UUID()
-            try store.saveManagedRules(QualityRules(), forCodebase: codebaseID)
-            #expect(store.loadManagedRules(forCodebase: codebaseID)?.version == QualityRules.currentVersion)
+            let rules = QualityRules(includeGenerated: true)
+            try store.saveManagedRules(rules, forCodebase: codebaseID)
+            #expect(store.loadManagedRules(forCodebase: codebaseID) == rules)
+        }
+    }
+
+    @Test("A saved file with a key the schema doesn't know is dropped")
+    func savedRulesWithAnUnknownKeyAreDropped() throws {
+        try withTempStoreDir { dir in
+            let store = ProjectStore(baseDir: dir)
+            let codebaseID = UUID()
+            let url = try store.saveManagedRules(QualityRules(), forCodebase: codebaseID)
+            try "includeGeneratedTypes: true\n".write(to: url, atomically: true, encoding: .utf8)
+            #expect(store.loadManagedRules(forCodebase: codebaseID) == nil)
         }
     }
 

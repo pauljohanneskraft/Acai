@@ -1,3 +1,4 @@
+import ArgumentParser
 import AcaiCore
 import AcaiLibrary
 
@@ -8,9 +9,20 @@ struct DiffSide: Sendable {
     let language: [LanguageOption]
     let generated: GeneratedScope
 
+    func validate(named name: String) throws {
+        if ref == nil && source == nil {
+            throw ValidationError("Specify the \(name) side: a positional artifact or --source-\(name).")
+        }
+        if ref != nil && source != nil {
+            throw ValidationError(
+                "For the \(name) side, give either a positional artifact or --source-\(name), not both.")
+        }
+    }
+
     func artifact(sharing parses: SharedParses) async throws -> CodeArtifact {
-        let artifact = try await ArtifactSource.resolve(
-            from: ref, source: source, language: language, service: AnalysisService.standard.sharing(parses))
+        let artifact = try await ArtifactRequest(
+            from: ref, source: source, language: language, service: AnalysisService.standard.sharing(parses)
+        ).resolve()
         return generated.applied(to: artifact)
     }
 }

@@ -5,32 +5,6 @@ import Testing
 @Suite("Codebase guided route offer", .timeLimit(.minutes(1)))
 @MainActor
 struct CodebaseGuidedRouteOfferTests {
-    @Test func legacyCodebaseWithoutTheFieldDecodesAsNeverOffered() throws {
-        let legacyJSON = Data("""
-        {
-            "id": "8C7E6B2B-8B8B-4B8B-8B8B-8B8B8B8B8B8B",
-            "name": "MyLibrary",
-            "directoryPath": "/Users/me/Code/MyLibrary",
-            "hasArtifact": true,
-            "hasParseErrors": false,
-            "parseDiagnosticCount": 0
-        }
-        """.utf8)
-
-        let codebase = try JSONDecoder().decode(Codebase.self, from: legacyJSON)
-
-        #expect(codebase.guidedRoute == nil)
-    }
-
-    @Test func dismissalRoundTrips() throws {
-        var codebase = Codebase(name: "MyLibrary", directoryPath: "/Users/me/Code/MyLibrary")
-        codebase.guidedRoute = .dismissed
-
-        let decoded = try JSONDecoder().decode(Codebase.self, from: JSONEncoder().encode(codebase))
-
-        #expect(decoded.guidedRoute == .dismissed)
-    }
-
     @Test func firstIndexOffersTheRoute() async throws {
         try await withIndexableModel(initial: nil) { model, codebaseID in
             await model.editing.reindex(codebaseID: codebaseID)

@@ -1,5 +1,6 @@
 import Foundation
 import AcaiQuality
+import AcaiDiagram
 import AcaiRender
 
 // Split out of `ProjectBrowserDiagramEditors.swift` purely to keep that file under SwiftLint's

@@ -23,7 +23,7 @@ struct ClassDiagramView: View {
     @State private var canvasAutoPanController = EdgeAutoPanController()
     @State private var activeResizeState: DiagramResizeState?
     @State var showSidebar = false
-    @State var sidebarTab: ClassDiagramSidebarTab = .settings
+    @State var sidebarTab: DiagramSidebarTab = .settings
     @State private var hasCenteredAfterMeasurement = false
     @Environment(\.diagramHasBeenFitted) private var hostHasBeenFitted
     /// `.zero` until the canvas reports its real size, so `FitToView` declines to fit against a placeholder.
@@ -31,19 +31,8 @@ struct ClassDiagramView: View {
     @State var isSearchBarVisible = false
     @Namespace private var rotorNamespace
     @FocusState var isSearchFieldFocused: Bool
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
     @Environment(\.compareChangedFileSelection) var changedFileSelection
     @Environment(\.comparisonIdentity) private var comparisonIdentity
-
-    private var isCompactWidth: Bool {
-        #if os(iOS)
-        horizontalSizeClass == .compact
-        #else
-        false
-        #endif
-    }
 
     init(
         diagram: GeneratedDiagram, artifact: CodeArtifact, codebase: Codebase,
@@ -125,45 +114,10 @@ struct ClassDiagramView: View {
             }
     }
 
-    /// On compact width (iPhone), `.inspector` collapses to a sheet-like presentation with no
-    /// navigation-bar chrome — a nested `NavigationStack` + `.toolbar` close button never renders
-    /// there. A real `.sheet(isPresented:)` sidesteps this (same pattern as `CompareOverlayButton`'s
-    /// iOS sheet). Regular width (iPad/macOS) uses the native `.inspector` sidebar.
-    @ViewBuilder
     private var sidebarPresentedCanvas: some View {
-        #if os(iOS)
-        if isCompactWidth {
-            canvasContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .sheet(isPresented: $showSidebar) {
-                    NavigationStack {
-                        sidebar
-                            .navigationTitle(diagram.name)
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button(.app("View.ClassDiagramView.Done")) { showSidebar = false }
-                                        .accessibilityIdentifier("diagram.sidebarDoneButton")
-                                }
-                            }
-                    }
-                }
-        } else {
-            canvasContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .inspector(isPresented: $showSidebar) {
-                    sidebar
-                        .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-                }
-        }
-        #else
         canvasContent
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .inspector(isPresented: $showSidebar) {
-                sidebar
-                    .inspectorColumnWidth(min: 240, ideal: 300, max: 380)
-            }
-        #endif
+            .diagramInspector(isPresented: $showSidebar, title: Text(verbatim: diagram.name)) { sidebar }
     }
 
     private var sidebar: ClassDiagramSidebar {

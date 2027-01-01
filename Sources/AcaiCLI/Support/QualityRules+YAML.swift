@@ -7,9 +7,9 @@ import Yams
 extension QualityRules {
     /// Decodes a rules file, wrapping decode errors in a `ValidationError` so the CLI surfaces a
     /// clean message rather than a raw dump.
-    static func load(yaml: String) throws -> QualityRules {
+    init(yaml: String) throws {
         do {
-            return try YAMLDecoder().decode(QualityRules.self, from: yaml)
+            self = try YAMLDecoder().decode(QualityRules.self, from: yaml)
         } catch {
             if let refusal = UnsupportedRulesVersion(unwrapping: error) {
                 throw ValidationError(refusal.description)
@@ -21,8 +21,7 @@ extension QualityRules {
         }
     }
 
-    static func load(contentsOf path: String) throws -> QualityRules {
-        let yaml = try String(contentsOf: URL(fileURLWithPath: path), encoding: .utf8)
-        return try load(yaml: yaml)
+    init(contentsOf path: String) throws {
+        try self.init(yaml: String(contentsOf: URL(fileURLWithPath: path), encoding: .utf8))
     }
 }

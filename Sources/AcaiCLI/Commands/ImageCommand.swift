@@ -66,8 +66,8 @@ extension AcaiCommand {
 
         private func resolveOldArtifact() async throws -> CodeArtifact? {
             guard fromOld != nil || sourceOld != nil else { return nil }
-            return try await generatedScope.applied(to: ArtifactSource.resolve(
-                from: fromOld, source: sourceOld, language: artifactSource.language))
+            return try await generatedScope.applied(to: ArtifactRequest(
+                from: fromOld, source: sourceOld, language: artifactSource.language).resolve())
         }
 
         mutating func run() async throws {

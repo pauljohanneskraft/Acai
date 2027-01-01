@@ -1,5 +1,6 @@
 import SwiftUI
 import AcaiCore
+import AcaiDiagram
 import AcaiRender
 
 /// Edits the configuration of a generated class diagram and applies changes live.

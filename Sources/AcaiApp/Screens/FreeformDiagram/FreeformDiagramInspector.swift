@@ -166,7 +166,7 @@ extension FreeformDiagramInspector {
             )) {
                 ForEach(FreeformDiagramNodeKind.CatalogGroup.allCases, id: \.rawValue) { group in
                     Section(group.title) {
-                        ForEach(FreeformDiagramNodeKind.cases(in: group)) { elementKind in
+                        ForEach(group.kinds) { elementKind in
                             Text(localized: elementKind.title).tag(elementKind)
                         }
                     }

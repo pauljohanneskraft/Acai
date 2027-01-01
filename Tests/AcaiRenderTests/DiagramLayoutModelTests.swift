@@ -2,6 +2,7 @@ import Testing
 import CoreGraphics
 @testable import AcaiRender
 @testable import AcaiCore
+import AcaiDiagram
 import AcaiQuality
 
 @Suite("Diagram Layout Model Tests")
@@ -45,7 +46,7 @@ struct DiagramLayoutModelTests {
     @Test func layoutAssignsAPositionToEveryNode() {
         let model = DiagramLayoutModel(artifact: sampleArtifact(), configuration: .init())
         let sizes = Dictionary(
-            uniqueKeysWithValues: model.nodes.map { ($0.id, DiagramLayoutModel.estimateSize(for: $0)) }
+            uniqueKeysWithValues: model.nodes.map { ($0.id, $0.estimatedSize) }
         )
         let positions = model.performLayout(sizes: sizes)
         #expect(positions.count == model.nodes.count)
@@ -54,10 +55,10 @@ struct DiagramLayoutModelTests {
         }
     }
 
-    @Test func estimateSizeIsPositive() {
+    @Test func estimatedSizeIsPositive() {
         let model = DiagramLayoutModel(artifact: sampleArtifact(), configuration: .init())
         for node in model.nodes {
-            let size = DiagramLayoutModel.estimateSize(for: node)
+            let size = node.estimatedSize
             #expect(size.width > 0)
             #expect(size.height > 0)
         }
@@ -68,7 +69,7 @@ struct DiagramLayoutModelTests {
         config.grouping = .directory
         let model = DiagramLayoutModel(artifact: sampleArtifact(), configuration: config)
         let sizes = Dictionary(
-            uniqueKeysWithValues: model.nodes.map { ($0.id, DiagramLayoutModel.estimateSize(for: $0)) }
+            uniqueKeysWithValues: model.nodes.map { ($0.id, $0.estimatedSize) }
         )
         let positions = model.performLayout(sizes: sizes)
         let boxes = model.groupingBoxes(positions: positions, sizes: sizes)
@@ -83,7 +84,7 @@ struct DiagramLayoutModelTests {
         config.grouping = .directory
         let model = DiagramLayoutModel(artifact: sampleArtifact(), configuration: config)
         let sizes = Dictionary(
-            uniqueKeysWithValues: model.nodes.map { ($0.id, DiagramLayoutModel.estimateSize(for: $0)) }
+            uniqueKeysWithValues: model.nodes.map { ($0.id, $0.estimatedSize) }
         )
         let positions = model.performLayout(sizes: sizes)
 

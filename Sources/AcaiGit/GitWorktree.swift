@@ -45,13 +45,13 @@ public struct GitWorktree {
         return try withRepositoryPointer { repositoryPointer in
             var addOptions = git_worktree_add_options()
             guard git_worktree_add_options_init(&addOptions, UInt32(GIT_WORKTREE_ADD_OPTIONS_VERSION)) == 0 else {
-                throw Failure.libgit2(Self.lastErrorMessage("Couldn't initialize worktree options"))
+                throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't initialize worktree options"))
             }
 
             var worktreePointer: OpaquePointer?
             let status = git_worktree_add(&worktreePointer, repositoryPointer, name, path.path, &addOptions)
             guard status == 0, let worktreePointer else {
-                throw Failure.libgit2(Self.lastErrorMessage("Couldn't add worktree \"\(name)\""))
+                throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't add worktree \"\(name)\""))
             }
             git_worktree_free(worktreePointer)
 
@@ -63,7 +63,7 @@ public struct GitWorktree {
         try withRepositoryPointer { repositoryPointer in
             var names = git_strarray()
             guard git_worktree_list(&names, repositoryPointer) == 0 else {
-                throw Failure.libgit2(Self.lastErrorMessage("Couldn't list worktrees"))
+                throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't list worktrees"))
             }
             defer { git_strarray_free(&names) }
 
@@ -88,12 +88,12 @@ public struct GitWorktree {
             var pruneOptions = git_worktree_prune_options()
             guard git_worktree_prune_options_init(&pruneOptions, UInt32(GIT_WORKTREE_PRUNE_OPTIONS_VERSION)) == 0
             else {
-                throw Failure.libgit2(Self.lastErrorMessage("Couldn't initialize prune options"))
+                throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't initialize prune options"))
             }
             pruneOptions.flags = GIT_WORKTREE_PRUNE_VALID.rawValue | GIT_WORKTREE_PRUNE_WORKING_TREE.rawValue
 
             guard git_worktree_prune(worktreePointer, &pruneOptions) == 0 else {
-                throw Failure.libgit2(Self.lastErrorMessage("Couldn't remove worktree \"\(name)\""))
+                throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't remove worktree \"\(name)\""))
             }
         }
     }
@@ -115,17 +115,10 @@ public struct GitWorktree {
         var repositoryPointer: OpaquePointer?
         guard git_repository_open(&repositoryPointer, repositoryDirectory.path) == 0,
             let repositoryPointer else {
-            throw Failure.libgit2(Self.lastErrorMessage("Couldn't open \"\(repositoryDirectory.path)\""))
+            throw Failure.libgit2(LastLibgit2Error().message(for: "Couldn't open \"\(repositoryDirectory.path)\""))
         }
         defer { git_repository_free(repositoryPointer) }
 
         return try body(repositoryPointer)
-    }
-
-    private static func lastErrorMessage(_ context: String) -> String {
-        if let error = git_error_last(), let message = error.pointee.message {
-            return "\(context): \(String(cString: message))"
-        }
-        return context
     }
 }

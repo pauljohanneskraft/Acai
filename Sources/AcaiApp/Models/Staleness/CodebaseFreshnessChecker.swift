@@ -1,6 +1,7 @@
 import Foundation
 import AcaiCore
 import AcaiGit
+import AcaiLibrary
 
 /// Does file I/O — call off the main actor.
 struct CodebaseFreshnessChecker {
@@ -20,6 +21,6 @@ struct CodebaseFreshnessChecker {
            let isDirty = try? checkout.hasUncommittedChanges {
             return .git(headCommitSHA: headCommitSHA, isDirty: isDirty)
         }
-        return SourceTreeFingerprint(directory: directory).compute()
+        return AnalysisService.standard.sourceTreeFingerprint(of: directory, allowedLanguages: [])
     }
 }
