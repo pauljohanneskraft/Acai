@@ -25,13 +25,23 @@ struct FreeformDiagramNodeKindMetadataTests {
         }
     }
 
-    @Test("Every catalog entry belongs to the group it's filed under")
+    @Test("Each group lists exactly the catalog entries filed under it")
     func catalogGroupRoundTrips() {
-        for group in FreeformDiagramNodeKind.CatalogGroup.allCases {
-            for kind in group.kinds {
-                #expect(kind.catalogGroup == group)
-            }
+        for kind in FreeformDiagramNodeKind.allCases {
+            let listing = FreeformDiagramNodeKind.CatalogGroup.allCases.filter { $0.kinds.contains(kind) }
+            #expect(listing == [kind.catalogGroup])
         }
+    }
+
+    @Test("The default content of a kind is of that kind", arguments: FreeformDiagramNodeKind.allCases)
+    func defaultContentRoundTrips(kind: FreeformDiagramNodeKind) {
+        #expect(FreeformDiagram.Node.Content(defaultFor: kind).kind == kind)
+    }
+
+    @Test("A type node shows its kind's stereotype unless it has its own")
+    func typeStereotype() {
+        #expect(FreeformDiagram.Node.Content.type(.init(typeKind: .enum)).stereotype == "enumeration")
+        #expect(FreeformDiagram.Node.Content.type(.init(typeKind: .enum, stereotype: "entity")).stereotype == "entity")
     }
 
     @Test("Package/boundary/subsystem are resizable free nodes")
