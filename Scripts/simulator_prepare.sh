@@ -38,11 +38,15 @@ xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b
 
 # On a VM apsd gets no device identity and reconnects to APNs several times a second, waking every push client.
-# CI only: `disable` outlives the boot, and a developer's simulator may need push.
+# PosterBoard renders every wallpaper some minutes after boot, which stalls a 7 GB runner past a test's allowance.
+# CI only: `disable` outlives the boot, and a developer's simulator may need push and a wallpaper.
+UNWANTED_SERVICES=()
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
-    APSD="user/$(id -u)/com.apple.apsd"
-    xcrun simctl spawn "$UDID" launchctl disable "$APSD" || true
-    xcrun simctl spawn "$UDID" launchctl bootout "$APSD" || true
+    UNWANTED_SERVICES=("user/$(id -u)/com.apple.apsd" "user/$(id -u)/com.apple.PosterBoard")
+    for SERVICE in "${UNWANTED_SERVICES[@]}"; do
+        xcrun simctl spawn "$UDID" launchctl disable "$SERVICE" || true
+        xcrun simctl spawn "$UDID" launchctl bootout "$SERVICE" || true
+    done
 fi
 
 # The keyboard's one-time "Slide to Type" overlay only renders the first time any keyboard appears,
@@ -64,10 +68,12 @@ if [ -n "$APP_PATH" ]; then
 fi
 
 # Checked last: `bootout` can return before the service is gone.
-if [ -n "${GITHUB_ACTIONS:-}" ] && xcrun simctl spawn "$UDID" launchctl print "$APSD" > /dev/null 2>&1; then
-    echo "✗ apsd is still loaded in the simulator" >&2
-    exit 1
-fi
+for SERVICE in ${UNWANTED_SERVICES[@]+"${UNWANTED_SERVICES[@]}"}; do
+    if xcrun simctl spawn "$UDID" launchctl print "$SERVICE" > /dev/null 2>&1; then
+        echo "✗ $SERVICE is still loaded in the simulator" >&2
+        exit 1
+    fi
+done
 
 if [ -n "${GITHUB_ENV:-}" ]; then
     echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
