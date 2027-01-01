@@ -20,14 +20,15 @@ struct FreeformCollaboratorTests {
         var selectedEdgeID: String?
         var selectionOrder: [String] = []
         private(set) var undoCheckpoints = 0
-        private(set) var saves = 0
+        private(set) var saveTimings: [DiagramSaveTiming] = []
+        var saves: Int { saveTimings.count }
         private(set) var lastCoalescingKey: AnyHashable?
 
         func recordUndo(coalescingKey: AnyHashable?) {
             undoCheckpoints += 1
             lastCoalescingKey = coalescingKey
         }
-        func save() { saves += 1 }
+        func save(_ timing: DiagramSaveTiming) { saveTimings.append(timing) }
         func removeNodes(_ ids: Set<String>) {
             nodes.removeAll { ids.contains($0.id) }
             edges.removeAll { ids.contains($0.sourceNodeID) || ids.contains($0.targetNodeID) }
@@ -153,6 +154,8 @@ struct FreeformCollaboratorTests {
         clipboard.cutSelection()
         #expect(ctx.nodes.map(\.id) == ["B"])
         #expect(ctx.edges.isEmpty)
+        #expect(ctx.saveTimings == [.immediate])
+        #expect(dest.saveTimings == [.immediate])
     }
     #endif
 
@@ -288,5 +291,41 @@ struct FreeformCollaboratorTests {
         editor.updateNodeName("T", name: "AB")
         #expect(ctx.nodes[0].name == "AB")
         #expect(ctx.undoCheckpoints == 2)
+    }
+
+    // MARK: - Save timing
+
+    @Test func typingIsDebouncedAndAPickOrStructuralEditIsNot() {
+        let ctx = StubContext()
+        let fragment = FreeformDiagram.Node(
+            id: "F", name: "F", content: .fragment(.init()), positionX: 0, positionY: 0)
+        let note = FreeformDiagram.Node(id: "N", name: "N", content: .note(text: ""), positionX: 0, positionY: 0)
+        ctx.nodes = [lifeline("A", x: 0), lifeline("B", x: 100), typeNode("T"), note, fragment]
+        let sequence = SequenceEditor(context: ctx)
+        let state = StateMachineEditor(context: ctx)
+        let members = TypeMemberEditor(context: ctx)
+        sequence.addMessage(from: "A", to: "B", kind: .synchronous)
+        state.addTransition(from: "S", to: "S")
+        #expect(ctx.saveTimings == [.immediate, .immediate])
+
+        let typing: [() -> Void] = [
+            { members.updateNodeName("T", name: "Typed") },
+            { members.updateNoteText("N", text: "Typed") },
+            { sequence.updateMessageEdge(ctx.edges[0].id, label: "Typed") },
+            { sequence.updateFragment("F", operands: [], coalescingKey: "guard") },
+            { state.updateTransitionEdge(ctx.edges[1].id, event: "Typed") },
+            { ctx.updateTypeContent("T", coalescingKey: "field") { $0.properties = [] } }
+        ]
+        for edit in typing { edit() }
+        #expect(Array(ctx.saveTimings.dropFirst(2)) == Array(repeating: .debounced, count: typing.count))
+
+        let picks: [() -> Void] = [
+            { sequence.updateMessageEdge(ctx.edges[0].id, messageKind: .return) },
+            { sequence.updateFragment("F", kind: .loop) },
+            { members.addMethod(to: "T", draft: .init(name: "run", type: "")) }
+        ]
+        for edit in picks { edit() }
+        #expect(Array(ctx.saveTimings.suffix(picks.count)) == Array(repeating: .immediate, count: picks.count))
+        #expect(ctx.saves == 2 + typing.count + picks.count)
     }
 }

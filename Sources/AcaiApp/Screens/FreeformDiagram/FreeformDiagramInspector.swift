@@ -213,7 +213,7 @@ extension FreeformDiagramInspector {
             set: { newValue in
                 viewModel.recordUndo(coalescingKey: PositionField.x(node.id))
                 viewModel.moveNode(node.id, to: CGPoint(x: CGFloat(newValue), y: CGFloat(node.positionY)))
-                viewModel.save()
+                viewModel.save(.debounced)
             }
         )
     }
@@ -224,7 +224,7 @@ extension FreeformDiagramInspector {
             set: { newValue in
                 viewModel.recordUndo(coalescingKey: PositionField.y(node.id))
                 viewModel.moveNode(node.id, to: CGPoint(x: CGFloat(node.positionX), y: CGFloat(newValue)))
-                viewModel.save()
+                viewModel.save(.debounced)
             }
         )
     }
@@ -239,7 +239,7 @@ extension FreeformDiagramInspector {
                 let currentHeight = viewModel.nodeSize(node.id).height
                 viewModel.recordUndo(coalescingKey: PositionField.width(node.id))
                 viewModel.resizeNode(node.id, width: CGFloat(newValue), height: currentHeight)
-                viewModel.save()
+                viewModel.save(.debounced)
             }
         )
     }
@@ -251,7 +251,7 @@ extension FreeformDiagramInspector {
                 let currentWidth = viewModel.nodeSize(node.id).width
                 viewModel.recordUndo(coalescingKey: PositionField.height(node.id))
                 viewModel.resizeNode(node.id, width: currentWidth, height: CGFloat(newValue))
-                viewModel.save()
+                viewModel.save(.debounced)
             }
         )
     }

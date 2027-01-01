@@ -1,0 +1,179 @@
+import CoreGraphics
+import Foundation
+import Testing
+import AcaiCore
+import AcaiTestSupport
+@testable import AcaiApp
+
+private struct CountingFreeformWriter: StoreWriting {
+    struct Write {
+        let diagram: FreeformDiagram
+        let wasOnMainThread: Bool
+    }
+
+    let writes = Locked<[Write]>([])
+    let isDiskFull = Locked(false)
+
+    func write(_ value: some Encodable, to url: URL) throws {
+        if let diagram = value as? FreeformDiagram {
+            let write = Write(diagram: diagram, wasOnMainThread: Thread.isMainThread)
+            writes.withValue { $0.append(write) }
+        }
+        if isDiskFull.value { throw CocoaError(.fileWriteOutOfSpace) }
+        try DiskStoreWriter().write(value, to: url)
+    }
+
+    func write(
+        _ artifact: CodeArtifact, sourcePath: String, fingerprint: CodeStateFingerprint, in store: AnalysisStore
+    ) throws {
+        try DiskStoreWriter().write(artifact, sourcePath: sourcePath, fingerprint: fingerprint, in: store)
+    }
+}
+
+@Suite("How freeform edits reach the disk", .timeLimit(.minutes(1)))
+@MainActor
+struct FreeformDiagramSaveTests {
+    /// Long enough that only a write that skips the debounce happens during a test.
+    private static let never = Duration.seconds(600)
+
+    @Test func aBurstOfFieldEditsIsOneWriteOffTheMainActor() async throws {
+        let fixture = try Fixture(saveDebounce: .milliseconds(50))
+        defer { fixture.cleanUp() }
+
+        for count in 1...20 { fixture.canvas.members.updateNodeName("A", name: "Name \(count)") }
+        #expect(fixture.writes.isEmpty)
+        await fixture.store.freeformDiagramWriter.flush()
+
+        #expect(fixture.writes.count == 1)
+        #expect(fixture.writes.filter(\.wasOnMainThread).isEmpty)
+        #expect(try fixture.storedDiagram().nodes.map(\.name) == ["Name 20", "B"])
+    }
+
+    @Test(arguments: [
+        Edit("add a node") { $0.canvas.addNode(kind: .actor, name: "C", at: .zero) },
+        Edit("delete a node") { $0.canvas.removeNode("A") },
+        Edit("add an edge") { $0.canvas.addEdge(from: "A", to: "B", kind: .association) },
+        Edit("save a checkpoint") { $0.canvas.saveCheckpoint(named: "Draft") },
+        Edit("rename the diagram") { $0.model.freeforms.rename($0.diagramID, name: "Renamed") }
+    ])
+    func aStructuralEditIsWrittenAtOnceOffTheMainActor(_ edit: Edit) async throws {
+        let fixture = try Fixture(saveDebounce: Self.never)
+        defer { fixture.cleanUp() }
+
+        edit.apply(fixture)
+        try await Eventually().waitUntil("the edit is written") { !fixture.writes.isEmpty }
+
+        #expect(fixture.writes.map(\.diagram) == [fixture.store.freeformDiagrams[fixture.diagramID]])
+        #expect(fixture.writes.filter(\.wasOnMainThread).isEmpty)
+    }
+
+    @Test func undoAndRedoAreWrittenAtOnceOffTheMainActor() async throws {
+        let fixture = try Fixture(saveDebounce: Self.never)
+        defer { fixture.cleanUp() }
+        fixture.canvas.members.updateNodeName("A", name: "Renamed")
+
+        fixture.canvas.undo()
+        try await Eventually().waitUntil("the undo is written") { fixture.writes.count == 1 }
+        fixture.canvas.redo()
+        try await Eventually().waitUntil("the redo is written") { fixture.writes.count == 2 }
+
+        #expect(fixture.writes.map(\.diagram.nodes[0].name) == ["A", "Renamed"])
+        #expect(fixture.writes.filter(\.wasOnMainThread).isEmpty)
+    }
+
+    @Test func typingDoesNotDelayAStructuralEdit() async throws {
+        let fixture = try Fixture(saveDebounce: Self.never)
+        defer { fixture.cleanUp() }
+
+        fixture.canvas.removeNode("B")
+        fixture.canvas.members.updateNodeName("A", name: "Renamed")
+
+        try await Eventually().waitUntil("the deletion is written") { !fixture.writes.isEmpty }
+        #expect(fixture.writes.map { $0.diagram.nodes.map(\.name) } == [["Renamed"]])
+    }
+
+    @Test func typingAfterAFailedStructuralEditWaitsForItsPauseAgain() async throws {
+        let fixture = try Fixture(saveDebounce: Self.never)
+        defer { fixture.cleanUp() }
+        fixture.writer.isDiskFull.value = true
+        fixture.canvas.removeNode("B")
+        try await Eventually().waitUntil("the failure is reported") { fixture.store.lastError != nil }
+
+        fixture.canvas.members.updateNodeName("A", name: "Renamed")
+        try await Task.sleep(for: .milliseconds(200))
+
+        #expect(fixture.writes.count == 1)
+    }
+
+    @Test func aWaitingEditIsSavedWhenTheAppStops() throws {
+        let fixture = try Fixture(saveDebounce: Self.never)
+        defer { fixture.cleanUp() }
+        fixture.canvas.members.updateNodeName("A", name: "Renamed")
+
+        fixture.store.saveWaitingDiagrams()
+
+        #expect(try fixture.storedDiagram().nodes.map(\.name) == ["Renamed", "B"])
+    }
+
+    @Test func aDeletedDiagramIsNotWrittenBack() throws {
+        let fixture = try Fixture(saveDebounce: Self.never)
+        defer { fixture.cleanUp() }
+        fixture.canvas.members.updateNodeName("A", name: "Renamed")
+
+        fixture.model.freeforms.remove(fixture.diagramID)
+        fixture.store.saveWaitingDiagrams()
+
+        #expect(fixture.writes.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: fixture.fileURL.path))
+    }
+
+    struct Edit: Sendable, CustomTestStringConvertible {
+        let testDescription: String
+        let apply: @MainActor @Sendable (Fixture) -> Void
+
+        init(_ description: String, apply: @escaping @MainActor @Sendable (Fixture) -> Void) {
+            testDescription = description
+            self.apply = apply
+        }
+    }
+
+    /// An open freeform diagram with the nodes `A` and `B`, already on disk.
+    @MainActor
+    struct Fixture {
+        let baseDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("acai-freeform-save-tests-\(UUID().uuidString)", isDirectory: true)
+        fileprivate let writer = CountingFreeformWriter()
+        let store: ProjectStore
+        let model: ProjectBrowserViewModel
+        let canvas = FreeformDiagramViewModel()
+        let diagramID: UUID
+
+        init(saveDebounce: Duration) throws {
+            store = ProjectStore(baseDir: baseDir, writer: writer, saveDebounce: saveDebounce)
+            model = ProjectBrowserViewModel(store: store)
+            let project = Project(title: "Demo", subtitle: "")
+            store.projects = [project]
+            diagramID = try #require(model.freeforms.add(to: project.id, name: "Sketch"))
+            var diagram = try #require(store.freeformDiagrams[diagramID])
+            diagram.nodes = ["A", "B"].map {
+                FreeformDiagram.Node(
+                    id: $0, name: $0, content: .type(.init(typeKind: .class)), positionX: 0, positionY: 0)
+            }
+            store.saveFreeformDiagram(diagram)
+            canvas.configure(diagramID: diagramID, browserModel: model)
+            writer.writes.value = []
+        }
+
+        fileprivate var writes: [CountingFreeformWriter.Write] { writer.writes.value }
+
+        var fileURL: URL { store.freeformDiagramURL(diagramID) }
+
+        func storedDiagram() throws -> FreeformDiagram {
+            try JSONDecoder().decode(FreeformDiagram.self, from: Data(contentsOf: fileURL))
+        }
+
+        func cleanUp() {
+            try? FileManager.default.removeItem(at: baseDir)
+        }
+    }
+}

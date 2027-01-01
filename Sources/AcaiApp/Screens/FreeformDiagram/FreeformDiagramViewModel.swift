@@ -377,11 +377,11 @@ final class FreeformDiagramViewModel: ObservableObject, DiagramHistoryHosting, C
 
     // MARK: - Persistence
 
-    func save() {
+    func save(_ timing: DiagramSaveTiming) {
         guard let diagramID, var diagram = browserModel?.freeformDiagram(for: diagramID) else { return }
         diagram.nodes = nodes
         diagram.edges = edges
-        browserModel?.freeforms.update(diagramID: diagramID, diagram: diagram)
+        browserModel?.freeforms.update(diagramID: diagramID, diagram: diagram, timing: timing)
     }
 
     func saveCanvasState(scale: CGFloat, offset: CGPoint) {

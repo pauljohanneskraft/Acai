@@ -16,6 +16,6 @@ final class FreeformDiagramExportContext: FreeformEditingContext {
     }
 
     func recordUndo(coalescingKey: AnyHashable?) {}
-    func save() {}
+    func save(_ timing: DiagramSaveTiming) {}
     func removeNodes(_ ids: Set<String>) {}
 }

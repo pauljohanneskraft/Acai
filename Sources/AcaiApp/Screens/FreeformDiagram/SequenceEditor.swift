@@ -131,11 +131,12 @@ final class SequenceEditor {
         messageOrder: Int? = nil
     ) {
         guard let idx = context.edges.firstIndex(where: { $0.id == edgeID }) else { return }
-        context.recordUndo(coalescingKey: label != nil ? "messageEdgeLabel-\(edgeID)" : nil)
+        let coalescingKey: AnyHashable? = label != nil ? "messageEdgeLabel-\(edgeID)" : nil
+        context.recordUndo(coalescingKey: coalescingKey)
         if let label { context.edges[idx].label = label.isEmpty ? nil : label }
         if let messageKind { context.edges[idx].messageKind = messageKind }
         if let messageOrder { context.edges[idx].messageOrder = messageOrder }
-        context.save()
+        context.save(coalescingKey: coalescingKey)
     }
 
     func updateFragment(
@@ -150,7 +151,7 @@ final class SequenceEditor {
         if let kind { content.kind = kind }
         if let operands { content.operands = operands }
         context.nodes[idx].content = .fragment(content)
-        context.save()
+        context.save(coalescingKey: coalescingKey)
     }
 
     func updateLifelineKind(_ nodeID: String, kind: SequenceDiagram.Participant.Kind) {

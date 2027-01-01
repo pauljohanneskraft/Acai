@@ -50,6 +50,7 @@ struct FreeformDiagramViewModelCheckpointTests {
 
             #expect(viewModel.checkpoints.map(\.name) == ["Checkpoint 1"])
             #expect(browserModel.store === store)
+            store.saveWaitingDiagrams()
 
             let reloaded = ProjectStore(baseDir: dir)
             #expect(reloaded.freeformDiagrams[diagram.id]?.checkpoints.map(\.name) == ["Checkpoint 1"])

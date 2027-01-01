@@ -18,12 +18,21 @@ protocol FreeformEditingContext: AnyObject {
     func indexOfNode(_ id: String) -> Int?
 
     func recordUndo(coalescingKey: AnyHashable?)
-    func save()
+    func save(_ timing: DiagramSaveTiming)
     /// Remove the given nodes and any edges touching them, dropping them from the selection.
     func removeNodes(_ ids: Set<String>)
 }
 
 extension FreeformEditingContext {
+    func save() {
+        save(.immediate)
+    }
+
+    /// Edits that coalesce into one undo step also coalesce into one write.
+    func save(coalescingKey: AnyHashable?) {
+        save(coalescingKey == nil ? .immediate : .debounced)
+    }
+
     func node(_ id: String) -> FreeformDiagram.Node? {
         guard let index = indexOfNode(id) else { return nil }
         return nodes[index]
@@ -44,6 +53,6 @@ extension FreeformEditingContext {
         recordUndo(coalescingKey: coalescingKey)
         mutate(&content)
         nodes[idx].content = .type(content)
-        save()
+        save(coalescingKey: coalescingKey)
     }
 }
