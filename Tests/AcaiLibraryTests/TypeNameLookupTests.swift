@@ -85,6 +85,14 @@ struct TypeNameLookupTests {
         #expect(targets(of: "App.User", in: artifact) == ["App.Kind"])
     }
 
+    @Test("A nested type hides the type around it that has the same name")
+    func aNestedTypeHidesItsNamesake() async throws {
+        let artifact = try await analyze([
+            "Sources/App/Node.swift": "struct Node { enum Node {}; var child: Node }"
+        ])
+        #expect(targets(of: "App.Node", in: artifact) == ["App.Node.Node"])
+    }
+
     @Test("A supertype is looked up outside the type's own body")
     func supertypesIgnoreOwnNestedTypes() async throws {
         let artifact = try await analyze([
