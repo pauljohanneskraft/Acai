@@ -98,8 +98,7 @@ struct BodyWalkerTests {
         _ = TreeWalkCounters.$current.withValue(counters) {
             walker(in: fixture.context).facts(in: body, scope: scope)
         }
-        #expect(counters.nodeVisits.count == subtree.nodeVisits.count)
-        #expect(counters.childArrays.count == 0)
+        #expect([counters.nodeVisits.count, counters.childArrays.count] == [subtree.nodeVisits.count, 0])
     }
 
     @Test func aDeeplyNestedBodyFitsASmallStack() async throws {
