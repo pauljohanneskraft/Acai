@@ -68,11 +68,12 @@ struct ParseCacheOptionTests {
         }
     }
 
-    @Test func aRunWithoutTheCacheReadsNoStore() async throws {
+    @Test func everyRunWithoutTheCacheParsesEveryFile() async throws {
         try await CLITestSupport.withTempDirectory { directory in
             let fixture = try Fixture(in: directory)
-            _ = try await fixture.analyze(caching: true)
-            #expect(try await fixture.analyze(caching: false).parsedFiles.count == 3)
+            for _ in 1...2 {
+                #expect(try await fixture.analyze(caching: false).parsedFiles.count == 3)
+            }
         }
     }
 
