@@ -4,6 +4,9 @@ import AcaiTreeSitter
 struct JSAssignmentSyntax: AssignmentSyntax {
 
     let context: SourceFileContext
+    let assignmentNodeTypes: Set<String> = [
+        "assignment_expression", "augmented_assignment_expression", "update_expression"
+    ]
     private let literals: LiteralClassifier
 
     /// JS literal node types. A `template_string` with a `template_substitution` child (`x${y}`) is

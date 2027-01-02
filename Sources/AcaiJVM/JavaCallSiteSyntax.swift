@@ -4,6 +4,8 @@ import AcaiTreeSitter
 struct JavaCallSiteSyntax: CallSiteSyntax {
 
     let context: SourceFileContext
+    let callNodeTypes: Set<String>? = ["method_invocation", "object_creation_expression"]
+    let localBindingNodeTypes: Set<String> = ["local_variable_declaration"]
 
     private static let memberCallGrammar = MemberCallGrammar(
         selfNodeType: "this", memberAccessType: "field_access", memberField: "field"
@@ -42,28 +44,26 @@ struct JavaCallSiteSyntax: CallSiteSyntax {
     /// Provable local-variable types: an explicit annotation (`Foo x = …`), a `new Foo()` construction
     /// (`var x = new Foo()`), or a same-type method call with an unambiguous return type (`var x =
     /// compute()`, via `scope.knownMethodReturnTypes`), so `x.method()` resolves to `Foo`.
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String] {
-        collectLocalBindings(in: body) { node in
-            guard node.nodeType == "local_variable_declaration",
-                  let declarator = node.child(byFieldName: "declarator"),
-                  let nameNode = declarator.child(byFieldName: "name")
-            else { return nil }
-            let name = nameNode.text(in: context)
-            if let typeNode = node.child(byFieldName: "type"),
-               typeNode.nodeType == "type_identifier", typeNode.text(in: context) != "var" {
-                return (name, typeNode.text(in: context))
-            }
-            guard let value = declarator.child(byFieldName: "value") else { return nil }
-            if value.nodeType == "object_creation_expression",
-               let typeNode = value.child(byFieldName: "type") {
-                return (name, typeNode.text(in: context))
-            }
-            if value.nodeType == "method_invocation", value.child(byFieldName: "object") == nil,
-               let methodName = value.child(byFieldName: "name").map({ $0.text(in: context) }),
-               let returnType = scope.knownMethodReturnTypes[methodName] {
-                return (name, returnType)
-            }
-            return nil
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)? {
+        guard node.nodeType == "local_variable_declaration",
+              let declarator = node.child(byFieldName: "declarator"),
+              let nameNode = declarator.child(byFieldName: "name")
+        else { return nil }
+        let name = nameNode.text(in: context)
+        if let typeNode = node.child(byFieldName: "type"),
+           typeNode.nodeType == "type_identifier", typeNode.text(in: context) != "var" {
+            return (name, typeNode.text(in: context))
         }
+        guard let value = declarator.child(byFieldName: "value") else { return nil }
+        if value.nodeType == "object_creation_expression",
+           let typeNode = value.child(byFieldName: "type") {
+            return (name, typeNode.text(in: context))
+        }
+        if value.nodeType == "method_invocation", value.child(byFieldName: "object") == nil,
+           let methodName = value.child(byFieldName: "name").map({ $0.text(in: context) }),
+           let returnType = scope.knownMethodReturnTypes[methodName] {
+            return (name, returnType)
+        }
+        return nil
     }
 }

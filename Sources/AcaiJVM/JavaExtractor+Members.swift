@@ -310,20 +310,11 @@ extension JavaExtractor {
         let generics = typeReferences.extractTypeParameters(from: node)
         let parameters = node.child(byFieldName: "parameters").map { parameterExtractor.parameters($0) } ?? []
 
-        let mergedScope = scope.merging(parameters: parameters)
-
         return memberExtractor.methodDeclaration(
             node,
             signature: .init(
                 modifierInfo: modifierInfo, generics: generics, parameters: parameters, returnType: returnType),
-            references: .init(
-                callSites: callSites.callSites(in: body, scope: mergedScope),
-                assignments: assignments.assignments(in: body),
-                fieldReads: fieldReads.reads(in: body, scope: scope),
-                referencedTypeNames: body?.referencedTypeNames(in: context) ?? [],
-                cyclomaticComplexity: body?.cyclomaticComplexity(
-                    branchKinds: Self.branchNodeKinds, fallbackMarkers: Self.complexityFallbackMarkers)
-            )
+            references: bodies.facts(in: body, scope: scope.merging(parameters: parameters))
         )
     }
 
@@ -338,19 +329,11 @@ extension JavaExtractor {
         let parameters = node.child(byFieldName: "parameters").map { parameterExtractor.parameters($0) } ?? []
 
         let body = node.child(byFieldName: "body")
-        let mergedScope = scope.merging(parameters: parameters)
 
         return memberExtractor.constructorDeclaration(
             node,
             signature: .init(modifierInfo: modifierInfo, generics: generics, parameters: parameters),
-            references: .init(
-                callSites: callSites.callSites(in: body, scope: mergedScope),
-                assignments: assignments.assignments(in: body),
-                fieldReads: fieldReads.reads(in: body, scope: scope),
-                referencedTypeNames: body?.referencedTypeNames(in: context) ?? [],
-                cyclomaticComplexity: body?.cyclomaticComplexity(
-                    branchKinds: Self.branchNodeKinds, fallbackMarkers: Self.complexityFallbackMarkers)
-            )
+            references: bodies.facts(in: body, scope: scope.merging(parameters: parameters))
         )
     }
 
@@ -383,10 +366,11 @@ extension JavaExtractor {
         for declarator: Node, scope: CallSiteScope
     ) -> JavaMemberExtractor.ValueReferences {
         let value = declarator.child(byFieldName: "value")
+        let facts = bodies.facts(in: value, scope: scope)
         return .init(
-            callSites: callSites.callSites(in: value, scope: scope),
+            callSites: facts.callSites,
             initialValue: value.map { assignmentSyntax.classifyValue($0) },
-            referencedTypeNames: value?.referencedTypeNames(in: context) ?? []
+            referencedTypeNames: facts.referencedTypeNames
         )
     }
 }

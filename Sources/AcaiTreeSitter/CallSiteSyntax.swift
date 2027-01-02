@@ -5,7 +5,7 @@ import AcaiCore
 /// One language's answer to "is this node a call, and what does it call?".
 ///
 /// A conformer classifies a single node and holds no mutable state, so a plugin's own collaborator
-/// types can hold one — the recursion and scope merging live in ``CallSiteResolver``.
+/// types can hold one — the walk and scope merging live in ``CallSiteResolver`` and ``BodyWalker``.
 public protocol CallSiteSyntax {
 
     var context: SourceFileContext { get }
@@ -15,34 +15,25 @@ public protocol CallSiteSyntax {
     /// One entry per argument, holding its label if spelled. Default: the `arguments` field, unlabelled.
     func callArguments(of node: Node) -> [String?]?
 
-    /// Local-variable name → provably-declared type, so calls on locals resolve
-    /// (`var x = Foo(); x.method()`). Default: no locals. A language overrides this to recognise its
-    /// typed/constructed local declarations, emitting only provable types.
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String]
+    /// The node types ``resolveCallSite(_:scope:)`` can answer for; `nil` asks it about every named node.
+    var callNodeTypes: Set<String>? { get }
+
+    /// The node types ``localBinding(at:scope:)`` can answer for.
+    var localBindingNodeTypes: Set<String> { get }
+
+    /// The name and provably-declared type of the local this node declares, so calls on locals resolve
+    /// (`var x = Foo(); x.method()`). A later binding for the same name wins. Default: no locals.
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)?
 }
 
 extension CallSiteSyntax {
 
-    public func localBindings(in body: Node, scope: CallSiteScope) -> [String: String] { [:] }
+    public var localBindingNodeTypes: Set<String> { [] }
+
+    public func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)? { nil }
 
     public func callArguments(of node: Node) -> [String?]? {
-        node.child(byFieldName: "arguments").map { list in
-            list.namedChildren().map { _ in nil }
-        }
-    }
-
-    /// Lets a language's ``localBindings(in:scope:)`` write only a per-node recogniser. A later
-    /// binding for the same name wins.
-    public func collectLocalBindings(
-        in body: Node, binding: (Node) -> (name: String, type: String)?
-    ) -> [String: String] {
-        var map: [String: String] = [:]
-        body.walkNamedPreorder { node in
-            if let found = binding(node), !found.name.isEmpty, !found.type.isEmpty {
-                map[found.name] = found.type
-            }
-        }
-        return map
+        node.child(byFieldName: "arguments").map { Array(repeating: nil, count: $0.namedChildCount) }
     }
 }
 
@@ -52,25 +43,21 @@ extension CallSiteSyntax {
 public struct CallSiteResolver {
 
     private let syntax: any CallSiteSyntax
+    private let table: NodeRoleTable
 
     public init(syntax: any CallSiteSyntax) {
         self.syntax = syntax
+        table = NodeRoleTable(NodeRoleTypes(
+            calls: syntax.callNodeTypes, localBindings: syntax.localBindingNodeTypes))
     }
 
     /// Worth walking even when no properties are known, since `this`/`self` and `TypeName.method()`
-    /// calls are still resolvable. The body's local bindings are folded into the scope first, which
-    /// is why this is two passes.
+    /// calls are still resolvable.
     public func callSites(in body: Node?, scope: CallSiteScope) -> [CallSite] {
         guard let body else { return [] }
-        let merged = scope.merging(locals: syntax.localBindings(in: body, scope: scope))
-        var sites: [CallSite] = []
-        body.walkNamedPreorder { node in
-            if var site = syntax.resolveCallSite(node, scope: merged) {
-                site.arguments = syntax.callArguments(of: node)
-                sites.append(site)
-            }
-        }
-        return sites
+        var collector = CallSiteCollector(syntax: syntax, scope: scope)
+        body.collect(with: table) { collector.visit($0) }
+        return collector.callSites()
     }
 }
 

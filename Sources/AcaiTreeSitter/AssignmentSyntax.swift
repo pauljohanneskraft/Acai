@@ -11,6 +11,9 @@ public protocol AssignmentSyntax {
 
     var context: SourceFileContext { get }
 
+    /// The node types ``resolveAssignment(_:)`` can answer for.
+    var assignmentNodeTypes: Set<String> { get }
+
     func resolveAssignment(_ node: Node) -> VariableAssignment?
 }
 
@@ -20,20 +23,18 @@ public protocol AssignmentSyntax {
 public struct AssignmentResolver {
 
     private let syntax: any AssignmentSyntax
+    private let table: NodeRoleTable
 
     public init(syntax: any AssignmentSyntax) {
         self.syntax = syntax
+        table = NodeRoleTable(NodeRoleTypes(assignments: syntax.assignmentNodeTypes))
     }
 
     public func assignments(in body: Node?) -> [VariableAssignment] {
         guard let body else { return [] }
-        var assignments: [VariableAssignment] = []
-        body.walkNamedPreorder { node in
-            if let assignment = syntax.resolveAssignment(node) {
-                assignments.append(assignment)
-            }
-        }
-        return assignments
+        var collector = AssignmentCollector(syntax: syntax)
+        body.collect(with: table) { collector.visit($0) }
+        return collector.assignments
     }
 }
 

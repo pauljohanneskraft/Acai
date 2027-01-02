@@ -4,6 +4,7 @@ import AcaiTreeSitter
 struct KotlinAssignmentSyntax: AssignmentSyntax {
 
     let context: SourceFileContext
+    let assignmentNodeTypes: Set<String> = ["assignment", "prefix_expression", "postfix_expression"]
     private let literals: LiteralClassifier
 
     /// Kotlin literal node types. A `string_literal` with an interpolated child (`"$x"`/`"${expr}"`)

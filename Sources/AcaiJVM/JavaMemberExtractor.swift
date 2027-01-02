@@ -20,15 +20,6 @@ struct JavaMemberExtractor {
         var returnType: TypeReference?
     }
 
-    /// Fully resolved pieces a method/constructor body contributes to its `Member`.
-    struct References {
-        var callSites: [CallSite] = []
-        var assignments: [VariableAssignment] = []
-        var fieldReads: [FieldAccess] = []
-        var referencedTypeNames: [String] = []
-        var cyclomaticComplexity: Int?
-    }
-
     /// The pieces a field's initializer contributes.
     struct ValueReferences {
         var callSites: [CallSite] = []
@@ -38,7 +29,7 @@ struct JavaMemberExtractor {
 
     // MARK: - Method Declaration
 
-    func methodDeclaration(_ node: Node, signature: Signature, references: References) -> Member? {
+    func methodDeclaration(_ node: Node, signature: Signature, references: BodyFacts) -> Member? {
         guard let nameNode = node.child(byFieldName: "name") else { return nil }
         let name = nameNode.text(in: context)
         guard !name.isEmpty else { return nil }
@@ -58,7 +49,7 @@ struct JavaMemberExtractor {
 
     // MARK: - Constructor Declaration
 
-    func constructorDeclaration(_ node: Node, signature: Signature, references: References) -> Member {
+    func constructorDeclaration(_ node: Node, signature: Signature, references: BodyFacts) -> Member {
         let name = node.child(byFieldName: "name").map { $0.text(in: context) } ?? ""
 
         return Member(

@@ -4,6 +4,7 @@ import AcaiTreeSitter
 struct PythonAssignmentSyntax: AssignmentSyntax {
 
     let context: SourceFileContext
+    let assignmentNodeTypes: Set<String> = ["assignment", "augmented_assignment"]
     private let literals: LiteralClassifier
 
     init(context: SourceFileContext) {

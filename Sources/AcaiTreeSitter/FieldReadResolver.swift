@@ -11,7 +11,7 @@ import AcaiCore
 /// [VariableAssignment](/documentation/acaicore/variableassignment).
 public struct FieldReadResolver {
     private let context: SourceFileContext
-    private let identifierTypes: Set<String>
+    private let table: NodeRoleTable
 
     /// - Parameter context: the file being parsed, used to read node text and source locations.
     /// - Parameter identifierTypes: the grammar's node types that denote a readable identifier or
@@ -19,7 +19,7 @@ public struct FieldReadResolver {
     ///   Over-inclusion is harmless — the text is filtered against the known-property set.
     public init(context: SourceFileContext, identifierTypes: Set<String>) {
         self.context = context
-        self.identifierTypes = identifierTypes
+        table = NodeRoleTable(NodeRoleTypes(fieldNames: identifierTypes))
     }
 
     public func reads(in body: Node?, scope: CallSiteScope) -> [FieldAccess] {
@@ -28,35 +28,8 @@ public struct FieldReadResolver {
 
     public func reads(in body: Node?, knownProperties: Set<String>) -> [FieldAccess] {
         guard let body, !knownProperties.isEmpty else { return [] }
-        var reads: [FieldAccess] = []
-        var receiver = ReceiverWindow()
-        body.walkPreorder { node in
-            if let nodeType = node.nodeType, identifierTypes.contains(nodeType) {
-                let name = node.text(in: context)
-                if knownProperties.contains(name), receiver.isOwn {
-                    reads.append(FieldAccess(name: name, receiver: nil, location: node.location(in: context)))
-                }
-            }
-            // Every token feeds the window; a name is classified before its own tokens, as it need not be a leaf.
-            if node.childCount == 0 { receiver.push(node.text(in: context)) }
-        }
-        return reads
-    }
-}
-
-/// The two tokens before a name: it is an own-field read unless an access operator follows a non-`self` receiver.
-private struct ReceiverWindow {
-    private let accessOperators: Set<String> = [".", "?.", "!.", "->", "::"]
-    private let selfNames: Set<String> = ["self", "this"]
-    private var previous = ""
-    private var beforePrevious = ""
-
-    var isOwn: Bool {
-        !accessOperators.contains(previous) || selfNames.contains(beforePrevious)
-    }
-
-    mutating func push(_ token: String) {
-        beforePrevious = previous
-        previous = token
+        var collector = FieldReadCollector(context: context, knownProperties: knownProperties)
+        body.collect(with: table, readingNamesFrom: context) { collector.visit($0) }
+        return collector.reads
     }
 }

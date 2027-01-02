@@ -5,6 +5,8 @@ import Testing
 private struct JavaCallSyntax: CallSiteSyntax {
 
     let context: SourceFileContext
+    let callNodeTypes: Set<String>? = ["method_invocation"]
+    let localBindingNodeTypes: Set<String> = ["local_variable_declaration"]
     private let members: MemberCallResolver
 
     init(context: SourceFileContext) {
@@ -27,15 +29,12 @@ private struct JavaCallSyntax: CallSiteSyntax {
             receiver: receiver, methodName: methodName, scope: scope, location: location)
     }
 
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String] {
-        collectLocalBindings(in: body) { node in
-            guard node.nodeType == "local_variable_declaration",
-                  let type = node.child(byFieldName: "type")?.text(in: self.context),
-                  let name = node.firstChild(withType: "variable_declarator")?
-                      .child(byFieldName: "name")?.text(in: self.context)
-            else { return nil }
-            return (name, type)
-        }
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)? {
+        guard let type = node.child(byFieldName: "type")?.text(in: context),
+              let name = node.firstChild(withType: "variable_declarator")?
+                  .child(byFieldName: "name")?.text(in: context)
+        else { return nil }
+        return (name, type)
     }
 }
 

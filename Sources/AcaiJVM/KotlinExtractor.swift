@@ -29,15 +29,15 @@ struct KotlinExtractor {
         parameterExtractor = KotlinParameterExtractor(
             context: context, typeReferences: typeReferences, modifiers: modifiers)
         let assignmentSyntax = KotlinAssignmentSyntax(context: context)
+        let callSiteSyntax = KotlinCallSiteSyntax(context: context, declaredTypeNames: declaredTypeNames)
         memberExtractor = KotlinMemberExtractor(
             context: context, typeReferences: typeReferences, modifiers: modifiers,
             parameterExtractor: parameterExtractor, assignmentSyntax: assignmentSyntax,
-            callSites: CallSiteResolver(
-                syntax: KotlinCallSiteSyntax(context: context, declaredTypeNames: declaredTypeNames)
-            ),
-            assignments: AssignmentResolver(syntax: assignmentSyntax),
+            callSites: CallSiteResolver(syntax: callSiteSyntax),
             // Bare references and `this.<prop>` navigation members are both `simple_identifier` nodes.
-            fieldReads: FieldReadResolver(context: context, identifierTypes: ["simple_identifier"]),
+            bodies: BodyWalker(
+                context: context, callSites: callSiteSyntax, assignments: assignmentSyntax,
+                identifierTypes: ["simple_identifier"], branches: KotlinMemberExtractor.branches),
             declaredTypeNames: declaredTypeNames
         )
 
@@ -114,7 +114,7 @@ extension KotlinExtractor {
         case .functionDeclaration:
             appendTopLevelFunction(node)
         case .propertyDeclaration:
-            declarations.globalVariables.append(memberExtractor.propertyDeclaration(node))
+            declarations.globalVariables.append(memberExtractor.propertyDeclaration(node, scope: CallSiteScope()))
         case .typeAlias:
             if let typeDecl = extractTypeAlias(node) {
                 declarations.types.append(typeDecl)

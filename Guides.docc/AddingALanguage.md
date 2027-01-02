@@ -72,13 +72,17 @@ every id with its build module afterwards, so two modules' same-named types neve
 ```swift
 protocol CallSiteSyntax {
     var context: SourceFileContext { get }
+    // The node types `resolveCallSite` can answer for; `nil` asks it about every named node.
+    var callNodeTypes: Set<String>? { get }
     func resolveCallSite(_ node: Node, scope: CallSiteScope) -> CallSite?
-    // Has a default (no locals); override to recognise typed/constructed local declarations.
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String]
+    // Have defaults (no locals); override both to recognise typed/constructed local declarations.
+    var localBindingNodeTypes: Set<String> { get }
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)?
 }
 
 protocol AssignmentSyntax {
     var context: SourceFileContext { get }
+    var assignmentNodeTypes: Set<String> { get }
     func resolveAssignment(_ node: Node) -> VariableAssignment?
 }
 ```

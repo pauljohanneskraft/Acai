@@ -1,5 +1,3 @@
-import SwiftTreeSitter
-
 /// Collects the simple names of every type declared in a file, before any body is extracted, so
 /// call-site resolution sees types declared after the body that refers to them.
 ///
@@ -15,11 +13,10 @@ public struct TypeNamePrepass {
 
     /// Declarations whose name can't be read are skipped.
     public func names(in root: Node, name: (Node) -> String?) -> Set<String> {
+        let table = NodeRoleTable(NodeRoleTypes(declarations: declarationNodeTypes))
         var names: Set<String> = []
         root.walkPreorder { node in
-            if let type = node.nodeType, declarationNodeTypes.contains(type), let typeName = name(node) {
-                names.insert(typeName)
-            }
+            if table.roles(of: node).contains(.declaration), let typeName = name(node) { names.insert(typeName) }
         }
         return names
     }

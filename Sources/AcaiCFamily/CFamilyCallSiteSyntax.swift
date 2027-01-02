@@ -4,6 +4,8 @@ import AcaiTreeSitter
 struct CFamilyCallSiteSyntax: CallSiteSyntax {
 
     let context: SourceFileContext
+    let callNodeTypes: Set<String>? = ["call_expression", "new_expression", "declaration"]
+    let localBindingNodeTypes: Set<String> = ["declaration"]
     let typeReferences: CFamilyTypeReferenceResolver
 
     /// Construction resolution is C++-only: C has no constructors, so a `struct Thing t;` there has
@@ -139,29 +141,27 @@ struct CFamilyCallSiteSyntax: CallSiteSyntax {
     /// `auto p = new Foo()` construction, or a same-type method call with an unambiguous return type
     /// (`auto x = compute();`, via `scope.knownMethodReturnTypes`), so `x.method()` / `p->method()`
     /// resolves to `Foo`.
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String] {
-        collectLocalBindings(in: body) { node in
-            guard node.nodeType == "declaration",
-                  let declarator = node.child(byFieldName: "declarator"),
-                  let name = declaratorIdentifier(declarator)
-            else { return nil }
-            if let typeNode = node.child(byFieldName: "type"), typeNode.nodeType == "type_identifier" {
-                return (name, typeNode.text(in: context))
-            }
-            guard declarator.nodeType == "init_declarator",
-                  let value = declarator.child(byFieldName: "value")
-            else { return nil }
-            if value.nodeType == "new_expression",
-               let typeNode = value.child(byFieldName: "type"), typeNode.nodeType == "type_identifier" {
-                return (name, typeNode.text(in: context))
-            }
-            if value.nodeType == "call_expression",
-               let function = value.child(byFieldName: "function"), function.nodeType == "identifier",
-               let returnType = scope.knownMethodReturnTypes[function.text(in: context)] {
-                return (name, returnType)
-            }
-            return nil
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)? {
+        guard node.nodeType == "declaration",
+              let declarator = node.child(byFieldName: "declarator"),
+              let name = declaratorIdentifier(declarator)
+        else { return nil }
+        if let typeNode = node.child(byFieldName: "type"), typeNode.nodeType == "type_identifier" {
+            return (name, typeNode.text(in: context))
         }
+        guard declarator.nodeType == "init_declarator",
+              let value = declarator.child(byFieldName: "value")
+        else { return nil }
+        if value.nodeType == "new_expression",
+           let typeNode = value.child(byFieldName: "type"), typeNode.nodeType == "type_identifier" {
+            return (name, typeNode.text(in: context))
+        }
+        if value.nodeType == "call_expression",
+           let function = value.child(byFieldName: "function"), function.nodeType == "identifier",
+           let returnType = scope.knownMethodReturnTypes[function.text(in: context)] {
+            return (name, returnType)
+        }
+        return nil
     }
 
     /// Digs through `init_declarator`/`pointer_declarator`/`reference_declarator` wrappers to the
