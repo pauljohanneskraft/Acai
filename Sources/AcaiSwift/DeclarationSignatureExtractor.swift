@@ -10,14 +10,8 @@ struct DeclarationSignatureExtractor {
 
     // MARK: - Access Level
 
-    /// Access level of a Swift declaration; defaults to `internal` when no explicit modifier is
-    /// present (language-specific — e.g. Kotlin defaults to `public` — hence living in `AcaiSwift`).
-    func extractAccessLevel(from modifiers: DeclModifierListSyntax) -> AccessLevel {
-        explicitAccessLevel(in: modifiers) ?? .internal
-    }
-
-    /// A type without an access modifier takes that of the extension it is declared directly in.
-    func extractTypeAccessLevel(from node: some WithModifiersSyntax) -> AccessLevel {
+    /// A declaration without an access modifier takes that of the extension it is declared directly in.
+    func extractAccessLevel(from node: some WithModifiersSyntax) -> AccessLevel {
         if let explicit = explicitAccessLevel(in: node.modifiers) { return explicit }
         let enclosing = sequence(first: Syntax(node), next: \.parent).dropFirst()
             .first { $0.asProtocol(DeclGroupSyntax.self) != nil }
@@ -170,14 +164,15 @@ struct DeclarationSignatureExtractor {
         }
     }
 
+    /// A subscript's parameter is unlabelled unless it has two names (`index index:`).
+    func extractSubscriptParameter(from param: FunctionParameterSyntax) -> Parameter {
+        var parameter = extractParameter(from: param)
+        if param.secondName == nil { parameter.externalName = nil }
+        return parameter
+    }
+
     func extractParameter(from param: FunctionParameterSyntax) -> Parameter {
-        let externalName: String? = {
-            if let firstName = param.firstName.tokenKind == .wildcard ? nil : param.firstName.text,
-               firstName != param.secondName?.text {
-                return firstName
-            }
-            return param.firstName.tokenKind == .wildcard ? nil : param.firstName.text
-        }()
+        let externalName = param.firstName.tokenKind == .wildcard ? nil : param.firstName.text
 
         let internalName = param.secondName?.text ?? param.firstName.text
 

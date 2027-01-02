@@ -59,4 +59,15 @@ struct SwiftSubscriptCallSiteTests {
         """, method: "run")
         #expect(sites.allSatisfy { $0.methodName != "subscript" })
     }
+
+    @Test(arguments: [
+        ("index: Int", nil), ("index index: Int", "index"), ("at index: Int", "at"), ("_ index: Int", nil)
+    ])
+    func aSubscriptParameterIsLabelledOnlyByASecondName(parameter: String, label: String?) {
+        let artifact = SwiftCodeParser().parse(
+            source: "struct Ledger { subscript(\(parameter)) -> Int { 0 } }", fileName: "Ledger.swift")
+        let declared = artifact.types.first?.members.first?.parameters.first
+        #expect(declared?.externalName == label)
+        #expect(declared?.internalName == "index")
+    }
 }

@@ -118,7 +118,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "internal",

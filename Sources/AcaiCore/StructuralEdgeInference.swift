@@ -68,8 +68,8 @@ struct StructuralEdgeInference {
         return edges
     }
 
-    /// Type names referenced by a `TypeReference` (incl. generic args), excluding names the language's
-    /// `configuration` classifies as primitives, collection containers or ownership wrappers.
+    /// Type names referenced by a `TypeReference` (incl. generic args and a compound's components), excluding
+    /// names the language's `configuration` classifies as primitives, collection containers or ownership wrappers.
     func referencedTypeNames(from ref: TypeReference) -> [String] {
         heldTypeNames(from: ref).map(\.name)
     }
@@ -79,11 +79,12 @@ struct StructuralEdgeInference {
     ) -> [(name: String, ownership: ReferenceOwnership)] {
         let held = outer.holding(configuration.ownership(of: ref))
         var names: [(name: String, ownership: ReferenceOwnership)] = []
-        if !configuration.isPrimitive(ref.name) && !configuration.isCollectionType(ref.name)
+        if ref.componentTypes.isEmpty
+            && !configuration.isPrimitive(ref.name) && !configuration.isCollectionType(ref.name)
             && configuration.ownership(wrapping: ref.name) == nil {
             names.append((ref.name, held))
         }
-        for arg in ref.genericArguments {
+        for arg in ref.genericArguments + ref.componentTypes {
             names.append(contentsOf: heldTypeNames(from: arg, through: held))
         }
         return names

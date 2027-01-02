@@ -51,6 +51,27 @@ struct SwiftTypeTests {
         ])
     }
 
+    @Test(arguments: [("public", AccessLevel.public), ("private", .private), ("", .internal)])
+    func aMemberDeclaredDirectlyInAnExtensionTakesItsAccess(modifier: String, expected: AccessLevel) {
+        let host = SwiftCodeParser().parse(source: """
+        \(modifier) extension Host {
+            func method() {}
+            var property: Int { 1 }
+            init(value: Int) {}
+            subscript(index: Int) -> Int { 1 }
+            fileprivate func explicit() {}
+            struct Nested { func deeper() {} }
+        }
+        """, fileName: "Host+Members.swift").types.first
+        let access = host.map { Dictionary(uniqueKeysWithValues: $0.members.map { ($0.name, $0.accessLevel) }) }
+
+        #expect(access == [
+            "method": expected, "property": expected, "init": expected, "subscript": expected,
+            "explicit": .filePrivate
+        ])
+        #expect(host?.nestedTypes.first?.members.map(\.accessLevel) == [.internal])
+    }
+
     @Test func implicitTypeAccessDefaultsToInternal() {
         let source = """
         class Implicit {}
@@ -276,11 +297,7 @@ struct SwiftTypeTests {
         let typeRef = valueMember?.type
         #expect(typeRef?.genericArguments.count == 2)
         #expect(typeRef?.genericArguments[0].name == "String & CustomStringConvertible")
-        // The composition's components are stored as nested genericArguments so the enricher can
-        // discover them for relationship inference.
-        #expect(typeRef?.genericArguments[0].genericArguments.count == 2)
-        #expect(typeRef?.genericArguments[0].genericArguments[0].name == "String")
-        #expect(typeRef?.genericArguments[0].genericArguments[1].name == "CustomStringConvertible")
+        #expect(typeRef?.genericArguments[0].componentTypes.map(\.name) == ["String", "CustomStringConvertible"])
         #expect(typeRef?.genericArguments[1].name == "Int")
     }
 

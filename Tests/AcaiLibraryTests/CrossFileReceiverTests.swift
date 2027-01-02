@@ -65,6 +65,7 @@ struct CrossFileReceiverTests {
         var aliased: Aliased
         var marker: Marker
         func converted<Item>() -> [Item] { [] }
+        func convertedPair<Item>() -> (Item, Int) { fatalError() }
     }
     extension Worker {
         var ownItems: [Item] { [] }
@@ -137,6 +138,7 @@ struct CrossFileReceiverTests {
         "store.missing().forEach { $0.describe() }",
         "store.boxed().contents.forEach { $0.describe() }",
         "store.converted().forEach { $0.describe() }",
+        "let (item, _) = store.convertedPair(); item.describe()",
         "store.feeder().feed().forEach { $0.describe() }",
         "store.refeeder().refeed().forEach { $0.describe() }",
         "store.boxed().slot.kept.forEach { $0.describe() }",

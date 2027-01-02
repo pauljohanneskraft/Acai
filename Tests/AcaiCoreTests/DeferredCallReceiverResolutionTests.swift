@@ -100,7 +100,7 @@ struct DeferredCallReceiverResolutionTests {
     @Test(arguments: [(0, "Item"), (1, nil), (2, nil)])
     func tupleElementCarriesItsOwnType(position: Int, expected: String?) {
         let pair = TypeReference(
-            name: "(Item, External)", genericArguments: [TypeReference(name: "Item"), TypeReference(name: "External")])
+            name: "(Item, External)", componentTypes: [TypeReference(name: "Item"), TypeReference(name: "External")])
         let chain = MemberChain(steps: [.property("pair"), .tupleElement(position)])
         #expect(receiver(of: chain, ownerMembers: [member("pair", .property, returning: pair)])
             == expected.map(CallReceiver.type) ?? .memberChain(chain))

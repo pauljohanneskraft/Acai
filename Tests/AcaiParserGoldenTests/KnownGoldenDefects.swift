@@ -16,19 +16,7 @@ struct KnownGoldenDefects {
         let name: String
     }
 
-    let entries = swift + java + kotlin + javaScript + cFamily + dart + python
-
-    private static let swift: [Entry] = [
-        .init(fileName: "Members.swift", defect: "a setter's writes are dropped", issue: 668) {
-            try $0.member("available", of: "Ledger").writes("balance")
-        },
-        .init(fileName: "Members.swift", defect: "a read of a property without a written type is dropped", issue: 668) {
-            try $0.member("deposit", of: "Ledger").reads("journal")
-        },
-        .init(fileName: "Members.swift", defect: "a subscript parameter gets an argument label", issue: 668) {
-            try $0.member("subscript", of: "Ledger").parameter("index").externalName == nil
-        }
-    ]
+    let entries = java + kotlin + javaScript + cFamily + dart + python
 
     private static let java: [Entry] = [
         .init(fileName: "Members.java", defect: "a varargs parameter loses its type", issue: 669) {

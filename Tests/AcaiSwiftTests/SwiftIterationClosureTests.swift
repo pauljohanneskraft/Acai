@@ -263,4 +263,17 @@ struct SwiftIterationClosureTests {
         """, of: "run")
         #expect(sites.contains { $0.methodName == "run" && $0.receiver == .type("Item") })
     }
+
+    @Test func aClosureParameterIsNoReferenceToTheMethodOfTheSameName() {
+        let artifact = SwiftCodeParser().parse(source: """
+        class Ledger {
+            var balance = 0
+            var totals: [Int] = []
+            func settle() { totals.forEach { total in balance += total } }
+            func total(of ledger: Ledger) -> Int { 0 }
+        }
+        """, fileName: "Ledger.swift")
+        let settle = artifact.types.first?.members.first { $0.name == "settle" }
+        #expect(settle?.callSites.map(\.methodName) == ["forEach"])
+    }
 }
