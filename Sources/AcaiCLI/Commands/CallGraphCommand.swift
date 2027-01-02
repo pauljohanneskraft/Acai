@@ -51,8 +51,15 @@ extension AcaiCommand {
         @Flag(name: .long, help: "In cycles mode, exit 0 even when call cycles are found (don't fail CI).")
         var noFail = false
 
+        @Flag(name: .long, help: ArgumentHelp(
+            "In deadcode mode, exit non-zero when any dead-code candidate is found. Requires --mode deadcode."))
+        var failOnFindings = false
+
         mutating func validate() throws {
             try artifactSource.validate()
+            if failOnFindings && mode != .deadcode {
+                throw ValidationError("--fail-on-findings requires --mode deadcode.")
+            }
             // Convert a malformed --scope into a usage error (exit 64) instead of letting it crash later.
             do {
                 _ = try CallGraphScopeOption(raw: scope).resolved()
@@ -146,6 +153,7 @@ extension AcaiCommand {
                 rendered = .text(deadCodeHuman(report))
             }
             try rendered.writeOutput(to: output, label: "dead code")
+            if failOnFindings && !report.candidates.isEmpty { throw ExitCode.failure }
         }
 
         private func deadCodeHuman(_ report: DeadCodeScan.Report) -> String {

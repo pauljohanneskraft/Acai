@@ -23,7 +23,8 @@ struct OptionSurfaceParityTests {
 
     /// A tool answers in its response, so these are process-shaped things a server never does.
     private let flagsNoToolTakes: Set<String> = [
-        "--version", "--format", "--output", "--cache", "--no-fail", "--pretty"
+        "--version", "--format", "--output", "--cache", "--no-fail", "--fail-on-findings", "--fail-on-changes",
+        "--pretty"
     ]
 
     /// Every tool reuses one parse per path, which no command has to be told.
@@ -116,7 +117,7 @@ struct OptionSurfaceParityTests {
         for pair in pairs {
             let arguments = try arguments(ofToolNamed: pair.tool)
             let missing = try flags(ofCommandNamed: pair.command)
-                .filter { !flagsNoToolTakes.contains($0) && !$0.hasPrefix("--fail-on-") }
+                .filter { !flagsNoToolTakes.contains($0) }
                 .filter { !pair.cliOnly.contains($0) }
                 .filter { !arguments.contains(argumentName(for: $0, folded: pair.folded)) }
                 .sorted()

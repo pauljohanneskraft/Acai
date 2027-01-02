@@ -414,8 +414,8 @@ The tools mirror CLI commands closely, but not exactly. Where they diverge:
 | `acai_analyze` | Returns a compact summary, not the full model. `health: true` does mirror `acai analyze --health`. |
 | `acai_quality` | Never exits non-zero — it can't gate CI. `baseline: <dir>` analyzes that directory's *current* contents, so it must be a different checkout or a `.json` written before the edit; `--baseline <dir>` instead reads that directory's *stored* analysis, and also accepts a stored analysis name. |
 | `acai_metrics` | No `--sort` — `top` ranks by `fanOut`; rank client-side for any other order. JSON only. |
-| `acai_callgraph` | No `--no-fail` — it never exits non-zero. JSON only. |
-| `acai_diff` | Both sides must be filesystem paths. No delta-diagram rendering. |
+| `acai_callgraph` | No `--no-fail` or `--fail-on-findings` — it never exits non-zero. JSON only. |
+| `acai_diff` | Both sides must be filesystem paths. No delta-diagram rendering. No `--fail-on-changes` — it never exits non-zero. |
 | `acai_diagram` | Exposes none of the class-diagram flags, no theme, no config file, no focus direction/relationship control. |
 | `acai_image` | No `--grouping`, `--hide-members`, `--min-access`, or delta-image inputs. |
 | `acai_atlas` | At parity with `acai atlas`, including its `scale`/`maxNodes` limits. Unrendered diagrams are listed in `unrenderedDiagrams` where the CLI warns on stderr. |

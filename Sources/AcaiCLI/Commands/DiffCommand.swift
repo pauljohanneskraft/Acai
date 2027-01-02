@@ -83,6 +83,13 @@ extension AcaiCommand {
         @Option(name: .long, help: "Scope the call-graph delta (\"type:Name\" or \"module:Name\").")
         var callGraphScope: String?
 
+        @Flag(name: .long, help: ArgumentHelp(
+            "Exit non-zero when the two sides differ in anything the report lists, metric movement included."
+            + " With --diagram the report still decides: a change only the diagram shows, such as a different call in a"
+            + " method body, doesn't count."
+        ))
+        var failOnChanges = false
+
         @Option(name: .long, help: "Output file path. Prints to stdout if omitted.")
         var output: String?
 
@@ -114,18 +121,28 @@ extension AcaiCommand {
                 new: side(ref: new, source: sourceNew)
             ).resolved()
 
-            let rendered: RenderedReport
             if diagram {
-                rendered = .text(try deltaDiagram(old: oldArtifact, new: newArtifact))
+                let rendered = RenderedReport.text(try deltaDiagram(old: oldArtifact, new: newArtifact))
+                try rendered.writeOutput(to: output, label: "diff")
+                guard failOnChanges else { return }
+                try failIfChanged(await structuralDiff(old: oldArtifact, new: newArtifact))
             } else {
-                async let oldRevision = DiffRevision(oldArtifact)
-                async let newRevision = DiffRevision(newArtifact)
-                let diff = await ArtifactDiffer().diff(old: oldRevision, new: newRevision)
+                let diff = await structuralDiff(old: oldArtifact, new: newArtifact)
                 let health = HealthCheck(artifact: oldArtifact).summary
                     .combined(with: HealthCheck(artifact: newArtifact).summary)
-                rendered = report(for: diff, health: health)
+                try report(for: diff, health: health).writeOutput(to: output, label: "diff")
+                try failIfChanged(diff)
             }
-            try rendered.writeOutput(to: output, label: "diff")
+        }
+
+        private func structuralDiff(old: CodeArtifact, new: CodeArtifact) async -> ArtifactDiff {
+            async let oldRevision = DiffRevision(old)
+            async let newRevision = DiffRevision(new)
+            return await ArtifactDiffer().diff(old: oldRevision, new: newRevision)
+        }
+
+        private func failIfChanged(_ diff: ArtifactDiff) throws {
+            if failOnChanges && !diff.isEmpty { throw ExitCode.failure }
         }
 
         private func side(ref: String?, source: String?) -> DiffSide {
