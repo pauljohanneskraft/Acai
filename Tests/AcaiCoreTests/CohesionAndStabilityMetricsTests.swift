@@ -39,6 +39,19 @@ struct CohesionAndStabilityMetricsTests {
         #expect(analysis.components == [["close", "open"], ["connect", "disconnect"]])
     }
 
+    @Test func clustersStartingWithTheSameNameAreOrderedByTheirOtherNames() {
+        let suffixes = ["H", "C", "F", "A", "G", "B", "E", "D"]
+        let members = suffixes.flatMap { suffix in
+            [
+                Member(name: "field\(suffix)", kind: .property, accessLevel: .internal),
+                method("visit", writes: "field\(suffix)"),
+                method("walk\(suffix)", reads: "field\(suffix)")
+            ]
+        }
+        let declared = type("Visitor", module: "App", members: members)
+        #expect(LcomAnalysis(type: declared).components == suffixes.sorted().map { ["visit", "walk\($0)"] })
+    }
+
     @Test func aCallLinksEveryOverloadOfTheCalledName() {
         let declared = type("Store", module: "App", members: [
             Member(name: "items", kind: .property, accessLevel: .internal),
