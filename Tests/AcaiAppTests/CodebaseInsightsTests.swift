@@ -10,8 +10,12 @@ import AcaiQuality
 struct CodebaseInsightsTests {
     private let codebaseID = UUID()
 
+    private func makeStore() throws -> ProjectStore {
+        try makeStore(artifact: artifact())
+    }
+
     private func makeStore(
-        artifact: CodeArtifact? = Self.artifact(), rules: QualityRules? = nil
+        artifact: CodeArtifact?, rules: QualityRules? = nil
     ) throws -> ProjectStore {
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("acai-codebase-insights-tests-\(UUID().uuidString)", isDirectory: true)
@@ -31,7 +35,7 @@ struct CodebaseInsightsTests {
     }
 
     /// `Driver` depends on `Engine`, `Wheel` on nothing, and `Left` and `Right` on each other.
-    private static func artifact(diagnostics: [ParseDiagnostic] = []) -> CodeArtifact {
+    private func artifact(diagnostics: [ParseDiagnostic] = []) -> CodeArtifact {
         let names = ["Engine", "Driver", "Wheel", "Left", "Right"]
         return CodeArtifact(
             metadata: .init(
@@ -99,7 +103,7 @@ struct CodebaseInsightsTests {
                 location: SourceLocation(filePath: "Wheel.swift", line: 3, column: 1), kind: .missing, message: "y")
         ]
         let store = try makeStore(
-            artifact: Self.artifact(diagnostics: diagnostics), rules: QualityRules(cycles: CycleRule(scope: .types)))
+            artifact: artifact(diagnostics: diagnostics), rules: QualityRules(cycles: CycleRule(scope: .types)))
         let result = try await RunQualityCheckIntent(codebase: entity).answer(in: store)
 
         #expect(!result.isPassing)

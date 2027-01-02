@@ -195,11 +195,10 @@ public struct SugiyamaLayoutEngine: Sendable {
         // and sort each bucket by id: this seeds crossing minimization deterministically, so
         // the final horizontal arrangement (and image width) is reproducible run-to-run.
         var layerBuckets: [Int: [String]] = [:]
-        for nodeID in layerMap.keys.sorted() {
-            layerBuckets[layerMap[nodeID]!, default: []].append(nodeID)
+        for (nodeID, layer) in layerMap.sorted(by: { $0.key < $1.key }) {
+            layerBuckets[layer, default: []].append(nodeID)
         }
-        let sortedLayerIndices = layerBuckets.keys.sorted()
-        var layers = sortedLayerIndices.map { layerBuckets[$0]!.sorted() }
+        var layers = layerBuckets.sorted { $0.key < $1.key }.map { $0.value.sorted() }
 
         let componentAdj: [String: Set<String>] = adjacency.compactMapValues { neighbors in
             let filtered = neighbors.filter { Set(nodeIDs).contains($0) }

@@ -234,10 +234,10 @@ public struct DiagramPalette: Sendable {
 
     // MARK: - Bundled themes
 
-    public static let light = make(isDark: false)
-    public static let dark = make(isDark: true)
+    public static let light = DiagramPalette(isDark: false)
+    public static let dark = DiagramPalette(isDark: true)
 
-    public static func forScheme(_ scheme: ColorScheme) -> DiagramPalette {
-        scheme == .dark ? .dark : .light
+    public init(scheme: ColorScheme) {
+        self = scheme == .dark ? .dark : .light
     }
 }

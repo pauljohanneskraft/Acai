@@ -52,9 +52,9 @@ struct HotspotsToolTests {
     }
 
     @Test func rankedListMatchesTheCLIReportsStructure() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try buildRepository(in: dir)
-            let value = try await MCPTestSupport.call("acai_hotspots", on: MCPTestSupport.testRegistry, path: dir)
+            let value = try await MCPHarness().call("acai_hotspots", path: dir)
             let object = try #require(value.objectValue)
 
             #expect(object["commitWindow"]?.intValue == 50)
@@ -73,20 +73,20 @@ struct HotspotsToolTests {
     }
 
     @Test func aDirectoryOutsideAGitCheckoutIsRejected() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             await #expect(throws: MCPError.self) {
-                try await MCPTestSupport.call("acai_hotspots", on: MCPTestSupport.testRegistry, path: dir)
+                try await MCPHarness().call("acai_hotspots", path: dir)
             }
         }
     }
 
     @Test func anUnknownLanguageIsRejectedAsSuchRatherThanAsMissingHistory() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             let error = await #expect(throws: MCPError.self) {
-                try await MCPTestSupport.call(
-                    "acai_hotspots", on: MCPTestSupport.testRegistry, path: dir,
+                try await MCPHarness().call(
+                    "acai_hotspots", path: dir,
                     ["languages": .array([.string("swfit")])])
             }
             guard case .invalidParams(let detail) = error else {
@@ -100,11 +100,11 @@ struct HotspotsToolTests {
     }
 
     @Test func aNonPositiveCommitWindowIsRejected() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try buildRepository(in: dir)
             await #expect(throws: MCPError.self) {
-                try await MCPTestSupport.call(
-                    "acai_hotspots", on: MCPTestSupport.testRegistry, path: dir, ["commits": .int(0)])
+                try await MCPHarness().call(
+                    "acai_hotspots", path: dir, ["commits": .int(0)])
             }
         }
     }

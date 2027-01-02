@@ -27,7 +27,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func addingAGenericRemoteClonesItWithoutAnAccount() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let editor = makeEditor(store: store)
         let projectID = editor.addProject(title: "Demo", subtitle: "")
@@ -47,13 +47,13 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func backgroundingBetweenTheCloneAndItsIndexKeepsTheTime() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let assertion = BackgroundAssertionSpy()
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"), backgroundTask: assertion)
         let editor = makeEditor(store: store)
         let projectID = editor.addProject(title: "Demo", subtitle: "")
-        var indexedAtRelease: Bool?
-        assertion.onEnd = { indexedAtRelease = store.projects.first?.codebases.first?.lastIndexed != nil }
+        var indexedAtRelease: [Bool] = []
+        assertion.onEnd = { indexedAtRelease.append(store.projects.first?.codebases.first?.lastIndexed != nil) }
         let backgrounding = store.repositoryChanges.sink { _ in store.activityCenter.continueInBackground() }
         defer { backgrounding.cancel() }
 
@@ -61,7 +61,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
             to: projectID, name: "widgets", remoteURL: remote.directory, ref: "feature", refKind: .branch)
 
         #expect(assertion.beginCount == 1)
-        #expect(indexedAtRelease == true)
+        #expect(indexedAtRelease == [true])
         #expect(!assertion.isHeld)
     }
 
@@ -87,7 +87,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func aCloneInterruptedByTerminationIsOfferedAfterRelaunchAndRetryingItAddsTheCodebase() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let (store, interrupted) = try relaunchAfterAnInterruptedClone(of: remote.directory, in: root)
 
         let outcome = await makeEditor(store: store).retryClone(interrupted)
@@ -116,7 +116,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func aCancelledCloneRetryKeepsTheInterruption() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let (store, interrupted) = try relaunchAfterAnInterruptedClone(of: remote.directory, in: root)
         let mayStart = AsyncGate()
         let editor = makeEditor(store: store, remoteService: GatedCloneRemoteService(mayStart: mayStart))
@@ -134,7 +134,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func switchingRefMovesTheWorktreeAndRecordsTheNewRef() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let editor = makeEditor(store: store)
         let projectID = editor.addProject(title: "Demo", subtitle: "")
@@ -153,7 +153,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func pullPicksUpNewCommitsOnTheRemote() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let editor = makeEditor(store: store)
         let projectID = editor.addProject(title: "Demo", subtitle: "")
@@ -172,7 +172,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func aFailedSwitchLeavesTheCodebaseOnItsPreviousRef() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let editor = makeEditor(store: store)
         let projectID = editor.addProject(title: "Demo", subtitle: "")
@@ -190,7 +190,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func twoCodebasesOfOneRemoteShareACloneAndDeletingTheLastRemovesIt() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let editor = makeEditor(store: store)
         let projectID = editor.addProject(title: "Demo", subtitle: "")
@@ -224,7 +224,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func aLatestSnapshotCloneIsShallowUntilFullHistoryIsFetched() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let service = FixtureGitRemoteService(fixtureRemoteURL: nil)
         let editor = makeEditor(store: store, remoteService: service)
@@ -257,7 +257,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func aCloneFinishingAfterItsProjectIsDeletedIsDiscardedRatherThanMisfiled() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let service = GatedCloneRemoteService()
         let editor = makeEditor(store: store, remoteService: service)
@@ -289,7 +289,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func cancellingACloneLeavesNoCodebaseAndNothingOnDisk() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let mayStart = AsyncGate()
         let editor = makeEditor(store: store, remoteService: GatedCloneRemoteService(mayStart: mayStart))
@@ -316,7 +316,7 @@ struct ProjectCodebaseEditorRemoteSyncTests {
     @Test func cancellingACloneAfterItsWorktreeLandedLeavesNothingOnDisk() async throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         let store = ProjectStore(baseDir: root.appendingPathComponent("store"))
         let service = GatedCloneRemoteService()
         let editor = makeEditor(store: store, remoteService: service)

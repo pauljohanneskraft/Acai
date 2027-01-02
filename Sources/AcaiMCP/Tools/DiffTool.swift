@@ -36,7 +36,7 @@ struct DiffTool: AnalysisTool {
 
     func run(arguments: ToolArguments, cache: AnalysisSnapshotCache) async throws -> ToolOutput {
         let languages = try LanguageListArgument.diffLanguages.values(in: arguments)
-        let refresh = try arguments.bool("refresh") ?? false
+        let refresh = try arguments.bool("refresh")
         let oldPath = try arguments.requiredString("pathOld")
         let newPath = try arguments.requiredString("pathNew")
         let old = try generatedScoped(

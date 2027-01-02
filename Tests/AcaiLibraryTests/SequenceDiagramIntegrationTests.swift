@@ -27,8 +27,8 @@ struct SequenceDiagramIntegrationTests {
         return try await AnalysisService.standard.analyzeProject(at: fixture, allowedLanguages: [])
     }
 
-    private static func artifact() async throws -> CodeArtifact {
-        try await analysisTask.value
+    private func artifact() async throws -> CodeArtifact {
+        try await Self.analysisTask.value
     }
 
     @Test("A known concrete-receiver call appears as a cross-participant message")
@@ -37,7 +37,7 @@ struct SequenceDiagramIntegrationTests {
         // `store: DocumentStore` property.
         let diagram = try await SequenceDiagramBuilder(
             entryPoint: ("ScreenModel", "persistChanges")
-        ).build(from: Self.artifact())
+        ).build(from: artifact())
 
         #expect(diagram.participants.map(\.name).contains("DocumentStore"))
         #expect(diagram.messages.contains {
@@ -49,7 +49,7 @@ struct SequenceDiagramIntegrationTests {
 
     @Test("typeMapping resolves an existential receiver to a concrete detector")
     func typeMappingResolvesExistentialReceiver() async throws {
-        let artifact = try await Self.artifact()
+        let artifact = try await artifact()
         // `SpecDiscovery.discoverSpecs` dispatches through `any SpecDetector`; mapping it to the
         // concrete `FallbackSpecDetector` must redirect the lifeline and follow the concrete
         // implementation's body.
@@ -76,7 +76,7 @@ struct SequenceDiagramIntegrationTests {
 
     @Test("Every unambiguous concrete-receiver call site is traceable from its owning method")
     func allUnambiguousCallSitesProduceCrossParticipantMessages() async throws {
-        let artifact = try await Self.artifact()
+        let artifact = try await artifact()
         let types = artifact.types
         // Only uniquely-named types: the generator keys lookups by simple name (first wins),
         // so duplicated names would make the assertion ambiguous rather than wrong.

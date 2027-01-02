@@ -8,7 +8,7 @@ struct AtomicOutputFileTests {
     private struct Interrupted: Error {}
 
     @Test func replacesTheFileWithEveryChunk() async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             let file = directory.appendingPathComponent("report.json")
             try Data("a much longer earlier report".utf8).write(to: file)
             let large = Data((0..<3_000_000).map { UInt8(truncatingIfNeeded: $0 / 7) })
@@ -23,7 +23,7 @@ struct AtomicOutputFileTests {
 
     @Test(arguments: [0o600, 0o640, 0o755])
     func keepsThePermissionsOfTheEarlierFile(permissions: Int) async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             let file = directory.appendingPathComponent("report.json")
             try Data("earlier".utf8).write(to: file)
             try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: file.path)
@@ -35,7 +35,7 @@ struct AtomicOutputFileTests {
     }
 
     @Test func aNewFileHasTheUsualPermissions() async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             let file = directory.appendingPathComponent("report.json")
             try AtomicOutputFile(path: file.path).write { try $0.write("text") }
             let usual = directory.appendingPathComponent("usual")
@@ -48,7 +48,7 @@ struct AtomicOutputFileTests {
     }
 
     @Test func aFailedWriteLeavesTheEarlierFileAlone() async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             let file = directory.appendingPathComponent("report.json")
             try Data("earlier".utf8).write(to: file)
             #expect(throws: Interrupted.self) {
@@ -63,7 +63,7 @@ struct AtomicOutputFileTests {
     }
 
     @Test func noPartialFileIsVisibleWhileWriting() async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             try AtomicOutputFile(path: directory.appendingPathComponent("report.json").path).write { sink in
                 try sink.write("partial")
                 #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
@@ -72,7 +72,7 @@ struct AtomicOutputFileTests {
     }
 
     @Test func aFailedWriteNamesTheOutput() async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             let file = directory.appendingPathComponent("report.json")
             try Data().write(to: file)
             let readOnly = try FileHandle(forReadingFrom: file)
@@ -85,7 +85,7 @@ struct AtomicOutputFileTests {
     }
 
     @Test func anUnwritablePathIsNamed() async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             let missing = directory.appendingPathComponent("missing/report.json").path
             let error = #expect(throws: OutputFileError.self) {
                 try AtomicOutputFile(path: missing).write { try $0.write("text") }

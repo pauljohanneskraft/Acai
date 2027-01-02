@@ -31,7 +31,7 @@ struct TopBoundTests {
 
     @Test("acai_metrics bounds its types to the top N, ranked worst-first")
     func metricsBoundsItsTypes() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try writeFiveTypes(in: dir)
             let all = try await metricTypeNames(in: dir, top: nil)
             let bounded = try await metricTypeNames(in: dir, top: 2)
@@ -42,8 +42,8 @@ struct TopBoundTests {
 
     @Test("acai_callgraph bounds its nodes to the top N while still reporting the graph's size")
     func callGraphBoundsItsNodes() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             let unbounded = try await callGraph(in: dir, top: nil)
             let bounded = try await callGraph(in: dir, top: 1)
 
@@ -56,8 +56,8 @@ struct TopBoundTests {
     private func metricTypeNames(in dir: URL, top: Int?) async throws -> [String] {
         var extra: [String: Value] = [:]
         if let top { extra["top"] = .int(top) }
-        let value = try await MCPTestSupport.call(
-            "acai_metrics", on: MCPTestSupport.testRegistry, path: dir, extra)
+        let value = try await MCPHarness().call(
+            "acai_metrics", path: dir, extra)
         let metrics = try #require(value.objectValue?["metrics"]?.objectValue)
         return (metrics["types"]?.arrayValue ?? []).compactMap { $0.objectValue?["name"]?.stringValue }
     }
@@ -65,8 +65,8 @@ struct TopBoundTests {
     private func callGraph(in dir: URL, top: Int?) async throws -> [String: Value] {
         var extra: [String: Value] = [:]
         if let top { extra["top"] = .int(top) }
-        let value = try await MCPTestSupport.call(
-            "acai_callgraph", on: MCPTestSupport.testRegistry, path: dir, extra)
+        let value = try await MCPHarness().call(
+            "acai_callgraph", path: dir, extra)
         return try #require(value.objectValue?["callGraph"]?.objectValue)
     }
 }

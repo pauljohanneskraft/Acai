@@ -5,7 +5,6 @@ import AcaiAppModel
 @Suite("Codebase repository reference persistence")
 struct CodebaseRepositoryReferenceTests {
     @Test func decodingLegacyJSONWithoutRepositoryDefaultsToNil() throws {
-        // Real legacy shape, from before this field existed: no "repository" key at all.
         let legacyJSON = Data("""
         {
             "id": "8C7E6B2B-8B8B-4B8B-8B8B-8B8B8B8B8B8B",

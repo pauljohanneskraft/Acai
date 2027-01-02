@@ -7,11 +7,11 @@ import AcaiQuality
 struct RulesCommandTests {
 
     @Test func generatesADraftThatReloadsViaTheChecker() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("quality.yml")
 
-            var cmd = try CLITestSupport.parseRules(
+            var cmd = try CLIRunner().parseRules(
                 ["--source", dir.path, "--language", "swift", "--output", output.path])
             try await cmd.run()
 

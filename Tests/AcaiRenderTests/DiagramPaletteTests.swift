@@ -18,9 +18,9 @@ struct DiagramPaletteTests {
         #expect(DiagramPalette.light.canvasInk.background != DiagramPalette.dark.canvasInk.background)
     }
 
-    @Test func forSchemeSelectsBundledTheme() {
-        #expect(DiagramPalette.forScheme(.dark).canvasInk.background == DiagramPalette.dark.canvasInk.background)
-        #expect(DiagramPalette.forScheme(.light).canvasInk.background == DiagramPalette.light.canvasInk.background)
+    @Test func aSchemeSelectsBundledTheme() {
+        #expect(DiagramPalette(scheme: .dark).canvasInk.background == DiagramPalette.dark.canvasInk.background)
+        #expect(DiagramPalette(scheme: .light).canvasInk.background == DiagramPalette.light.canvasInk.background)
     }
 
     @Test func paletteIsConsumerExtensible() {

@@ -42,7 +42,7 @@ enum DiagramThemeSelection: String, CaseIterable, Identifiable {
     func palette(systemScheme: ColorScheme) -> DiagramPalette {
         switch self {
         case .system:
-            .forScheme(systemScheme)
+            DiagramPalette(scheme: systemScheme)
         case .light:
             .light
         case .dark:

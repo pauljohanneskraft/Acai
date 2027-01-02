@@ -39,8 +39,8 @@ struct ReindexOutcomeTests {
             to: source.appendingPathComponent("Widget.swift"), atomically: true, encoding: .utf8)
         let assertion = BackgroundAssertionSpy()
         let (model, codebaseID) = modelWithCodebase(at: source, baseDir: dir, backgroundTask: assertion)
-        var savedAtRelease: Bool?
-        assertion.onEnd = { savedAtRelease = model.codebase(for: codebaseID)?.lastIndexed != nil }
+        var savedAtRelease: [Bool] = []
+        assertion.onEnd = { savedAtRelease.append(model.codebase(for: codebaseID)?.lastIndexed != nil) }
         let center = model.store.activityCenter
         withObservationTracking { _ = center.operations } onChange: {
             MainActor.assumeIsolated { center.continueInBackground() }
@@ -48,7 +48,7 @@ struct ReindexOutcomeTests {
 
         #expect(await model.editing.reindex(codebaseID: codebaseID) == .completed)
         #expect(assertion.beginCount == 1)
-        #expect(savedAtRelease == true)
+        #expect(savedAtRelease == [true])
     }
 
     @Test func reindexingAFolderWithoutSourcesFailsWithTheAppsOwnWording() async throws {

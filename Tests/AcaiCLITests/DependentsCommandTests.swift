@@ -8,18 +8,18 @@ struct DependentsCommandTests {
 
     @Test func requiresFromOrSource() throws {
         #expect {
-            _ = try CLITestSupport.parseDependents(["SomeType"])
+            _ = try CLIRunner().parseDependents(["SomeType"])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Either --from or --source")
+            CLIRunner().message(for: error).contains("Either --from or --source")
         }
     }
 
     @Test func reportsDependentsForKnownType() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             // Service depends on Repository, so Repository's blast radius includes Service.
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
-            var cmd = try CLITestSupport.parseDependents(
+            var cmd = try CLIRunner().parseDependents(
                 ["Repository", "--source", dir.path, "--language", "swift",
                  "--format", "json", "--output", output.path])
             try await cmd.run()
@@ -31,10 +31,10 @@ struct DependentsCommandTests {
     }
 
     @Test func healthFieldIsPerfectOnCleanParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
-            var cmd = try CLITestSupport.parseDependents(
+            var cmd = try CLIRunner().parseDependents(
                 ["Repository", "--source", dir.path, "--language", "swift",
                  "--format", "json", "--output", output.path])
             try await cmd.run()
@@ -46,10 +46,10 @@ struct DependentsCommandTests {
     }
 
     @Test func healthFieldReflectsLowTrustParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeLowTrustSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("dependents.json")
-            var cmd = try CLITestSupport.parseDependents(
+            var cmd = try CLIRunner().parseDependents(
                 ["Broken", "--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)

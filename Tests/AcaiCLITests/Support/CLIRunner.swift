@@ -10,89 +10,89 @@ import Testing
 /// as they would on the real command line. `run()` paths are reached by casting the parsed root to
 /// the concrete subcommand. Filesystem fixtures live under a unique temp directory and are cleaned
 /// up by the caller; tests never touch the user's own store.
-enum CLITestSupport {
+struct CLIRunner {
 
     // MARK: - Parsing
 
-    static func parseDiagram(_ arguments: [String]) throws -> AcaiCommand.Diagram {
+    func parseDiagram(_ arguments: [String]) throws -> AcaiCommand.Diagram {
         let root = try AcaiCommand.parseAsRoot(["diagram"] + arguments)
         return try #require(root as? AcaiCommand.Diagram)
     }
 
-    static func parseAnalyze(_ arguments: [String]) throws -> AcaiCommand.Analyze {
+    func parseAnalyze(_ arguments: [String]) throws -> AcaiCommand.Analyze {
         let root = try AcaiCommand.parseAsRoot(["analyze"] + arguments)
         return try #require(root as? AcaiCommand.Analyze)
     }
 
-    static func parseMetrics(_ arguments: [String]) throws -> AcaiCommand.Metrics {
+    func parseMetrics(_ arguments: [String]) throws -> AcaiCommand.Metrics {
         let root = try AcaiCommand.parseAsRoot(["metrics"] + arguments)
         return try #require(root as? AcaiCommand.Metrics)
     }
 
     #if os(macOS)
     /// macOS-only: the `image` subcommand needs SwiftUI's `ImageRenderer`, so it is not compiled on Linux.
-    static func parseImage(_ arguments: [String]) throws -> AcaiCommand.Image {
+    func parseImage(_ arguments: [String]) throws -> AcaiCommand.Image {
         let root = try AcaiCommand.parseAsRoot(["image"] + arguments)
         return try #require(root as? AcaiCommand.Image)
     }
 
     /// macOS-only for the same reason as `image`: the Atlas embeds rendered diagrams.
-    static func parseAtlas(_ arguments: [String]) throws -> AcaiCommand.Atlas {
+    func parseAtlas(_ arguments: [String]) throws -> AcaiCommand.Atlas {
         let root = try AcaiCommand.parseAsRoot(["atlas"] + arguments)
         return try #require(root as? AcaiCommand.Atlas)
     }
 
     /// macOS-only: the `hotspots` subcommand needs `AcaiGit`'s libgit2 history walk.
-    static func parseHotspots(_ arguments: [String]) throws -> AcaiCommand.Hotspots {
+    func parseHotspots(_ arguments: [String]) throws -> AcaiCommand.Hotspots {
         let root = try AcaiCommand.parseAsRoot(["hotspots"] + arguments)
         return try #require(root as? AcaiCommand.Hotspots)
     }
     #endif
 
-    static func parseRules(_ arguments: [String]) throws -> AcaiCommand.Rules {
+    func parseRules(_ arguments: [String]) throws -> AcaiCommand.Rules {
         let root = try AcaiCommand.parseAsRoot(["rules"] + arguments)
         return try #require(root as? AcaiCommand.Rules)
     }
 
-    static func parseInspect(_ arguments: [String]) throws -> AcaiCommand.Inspect {
+    func parseInspect(_ arguments: [String]) throws -> AcaiCommand.Inspect {
         let root = try AcaiCommand.parseAsRoot(["inspect"] + arguments)
         return try #require(root as? AcaiCommand.Inspect)
     }
 
-    static func parseQuality(_ arguments: [String]) throws -> AcaiCommand.Quality {
+    func parseQuality(_ arguments: [String]) throws -> AcaiCommand.Quality {
         let root = try AcaiCommand.parseAsRoot(["quality"] + arguments)
         return try #require(root as? AcaiCommand.Quality)
     }
 
-    static func parseCallGraph(_ arguments: [String]) throws -> AcaiCommand.CallGraph {
+    func parseCallGraph(_ arguments: [String]) throws -> AcaiCommand.CallGraph {
         let root = try AcaiCommand.parseAsRoot(["callgraph"] + arguments)
         return try #require(root as? AcaiCommand.CallGraph)
     }
 
-    static func parseDependents(_ arguments: [String]) throws -> AcaiCommand.Dependents {
+    func parseDependents(_ arguments: [String]) throws -> AcaiCommand.Dependents {
         let root = try AcaiCommand.parseAsRoot(["dependents"] + arguments)
         return try #require(root as? AcaiCommand.Dependents)
     }
 
-    static func message(for error: Error) -> String {
+    func message(for error: Error) -> String {
         AcaiCommand.message(for: error)
     }
 
-    static func exitCode(for error: Error) -> ExitCode {
+    func exitCode(for error: Error) -> ExitCode {
         AcaiCommand.exitCode(for: error)
     }
 
     // MARK: - Filesystem fixtures
 
     /// The caller is responsible for removing the directory (see `withTempDirectory`).
-    static func makeTempDirectory() throws -> URL {
+    func makeTempDirectory() throws -> URL {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("AcaiCLITests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
 
-    static func withTempDirectory<T>(_ body: (URL) async throws -> T) async throws -> T {
+    func withTempDirectory<T>(_ body: (URL) async throws -> T) async throws -> T {
         let dir = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }
         return try await body(dir)
@@ -100,7 +100,7 @@ enum CLITestSupport {
 
     /// Produces a codebase that yields non-trivial class/sequence/call-graph diagrams.
     @discardableResult
-    static func writeSampleSwiftSource(in directory: URL) throws -> URL {
+    func writeSampleSwiftSource(in directory: URL) throws -> URL {
         let source = """
         class Service {
             let repository: Repository = Repository()
@@ -120,7 +120,7 @@ enum CLITestSupport {
 
     /// Documented declarations beside undocumented ones.
     @discardableResult
-    static func writeDocumentedSwiftSource(in directory: URL) throws -> URL {
+    func writeDocumentedSwiftSource(in directory: URL) throws -> URL {
         let source = """
         /// Stores and retrieves orders.
         class Repository {
@@ -148,14 +148,14 @@ enum CLITestSupport {
     /// A source with a real parse diagnostic (an unclosed brace), driving `HealthCheck` below
     /// `HealthCheck.trustThreshold` so a low-trust `health` field/warning is exercised.
     @discardableResult
-    static func writeLowTrustSwiftSource(in directory: URL) throws -> URL {
+    func writeLowTrustSwiftSource(in directory: URL) throws -> URL {
         let source = "struct Broken { func m( {"
         let fileURL = directory.appendingPathComponent("Broken.swift")
         try source.write(to: fileURL, atomically: true, encoding: .utf8)
         return fileURL
     }
 
-    static func nonexistentPath() -> String {
+    func nonexistentPath() -> String {
         FileManager.default.temporaryDirectory
             .appendingPathComponent("AcaiCLITests-missing-\(UUID().uuidString)")
             .path

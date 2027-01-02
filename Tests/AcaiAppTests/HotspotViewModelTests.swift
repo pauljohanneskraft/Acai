@@ -82,7 +82,7 @@ struct HotspotViewModelTests {
     @Test func aShallowCloneSaysHistoryIsNotFetchedInsteadOfChartingOneCommit() async throws {
         let root = try makeTempDirectory("shallow")
         defer { try? FileManager.default.removeItem(at: root) }
-        let remote = try GitTestRepository.make(in: root)
+        let remote = try GitTestRepository(in: root)
         try remote.commit("Foo.swift", "class Foo {}\n", message: "foo")
         let hubStore = root.appendingPathComponent("hubs", isDirectory: true)
         let hub = GitRepository(remoteURL: remote.directory, storeDirectory: hubStore)

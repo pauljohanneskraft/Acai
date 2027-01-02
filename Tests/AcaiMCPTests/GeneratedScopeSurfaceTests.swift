@@ -34,15 +34,15 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("acai_diagram drops generated types by default and keeps them when opted in")
     func diagramHonoursTheArgument() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
-            let excluded = MCPTestSupport.firstText(try await MCPTestSupport.callResult(
-                "acai_diagram", on: MCPTestSupport.testRegistry, path: dir,
+            let excluded = MCPHarness().firstText(try await MCPHarness().callResult(
+                "acai_diagram", path: dir,
                 ["languages": .array([.string("dart")])]))
             #expect(!excluded.contains("GeneratedModel"))
 
-            let included = MCPTestSupport.firstText(try await MCPTestSupport.callResult(
-                "acai_diagram", on: MCPTestSupport.testRegistry, path: dir,
+            let included = MCPHarness().firstText(try await MCPHarness().callResult(
+                "acai_diagram", path: dir,
                 ["languages": .array([.string("dart")]), "includeGenerated": .bool(true)]))
             #expect(included.contains("GeneratedModel"))
         }
@@ -50,7 +50,7 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("acai_quality ORs the argument with a rules file that excludes generated types")
     func qualityArgumentWidensTheRulesKey() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
             let rules = dir.appendingPathComponent("quality.yml")
             try """
@@ -60,20 +60,20 @@ struct GeneratedScopeSurfaceTests {
                 max: 0
             """.write(to: rules, atomically: true, encoding: .utf8)
 
-            #expect(try await qualitySubjects(in: dir, rules: rules, includeGenerated: nil) == ["root.Model"])
+            #expect(try await qualitySubjects(in: dir, rules: rules) == ["root.Model"])
             #expect(
-                try await qualitySubjects(in: dir, rules: rules, includeGenerated: true)
+                try await qualitySubjects(in: dir, rules: rules, ["includeGenerated": .bool(true)])
                     == ["root.GeneratedModel", "root.Model"])
         }
     }
 
-    private func qualitySubjects(in dir: URL, rules: URL, includeGenerated: Bool?) async throws -> [String] {
+    private func qualitySubjects(in dir: URL, rules: URL, _ scope: [String: Value] = [:]) async throws -> [String] {
         var extra: [String: Value] = [
             "rules": .string(rules.path), "languages": .array([.string("dart")])
         ]
-        if let includeGenerated { extra["includeGenerated"] = .bool(includeGenerated) }
-        let value = try await MCPTestSupport.call(
-            "acai_quality", on: MCPTestSupport.testRegistry, path: dir, extra)
+        extra.merge(scope) { $1 }
+        let value = try await MCPHarness().call(
+            "acai_quality", path: dir, extra)
         let quality = try #require(value.objectValue?["quality"]?.objectValue)
         return (quality["violations"]?.arrayValue ?? [])
             .compactMap { $0.objectValue?["subject"]?.stringValue }
@@ -83,19 +83,19 @@ struct GeneratedScopeSurfaceTests {
     #if os(macOS)
     @Test("acai_image draws generated types only when opted in")
     func imageHonoursTheArgument() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
-            #expect(try await !imageExceedsOneNode(in: dir, includeGenerated: nil))
-            #expect(try await imageExceedsOneNode(in: dir, includeGenerated: true))
+            #expect(try await !imageExceedsOneNode(in: dir))
+            #expect(try await imageExceedsOneNode(in: dir, ["includeGenerated": .bool(true)]))
         }
     }
 
-    private func imageExceedsOneNode(in dir: URL, includeGenerated: Bool?) async throws -> Bool {
+    private func imageExceedsOneNode(in dir: URL, _ scope: [String: Value] = [:]) async throws -> Bool {
         var extra: [String: Value] = ["languages": .array([.string("dart")]), "maxNodes": .int(1)]
-        if let includeGenerated { extra["includeGenerated"] = .bool(includeGenerated) }
+        extra.merge(scope) { $1 }
         do {
-            _ = try await MCPTestSupport.callResult(
-                "acai_image", on: MCPTestSupport.testRegistry, path: dir, extra)
+            _ = try await MCPHarness().callResult(
+                "acai_image", path: dir, extra)
             return false
         } catch {
             return GeneratedDartFixture(directory: dir).breachesOneNodeLimit("\(error)")
@@ -104,22 +104,22 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("acai_atlas draws generated types on every diagram page only when opted in")
     func atlasHonoursTheArgument() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
-            #expect(try await atlasPagesOverOneNode(in: dir, includeGenerated: nil).isEmpty)
+            #expect(try await atlasPagesOverOneNode(in: dir).isEmpty)
             #expect(
-                try await atlasPagesOverOneNode(in: dir, includeGenerated: true)
+                try await atlasPagesOverOneNode(in: dir, ["includeGenerated": .bool(true)])
                     == ["Call Graph", "Class Diagram"])
         }
     }
 
-    private func atlasPagesOverOneNode(in dir: URL, includeGenerated: Bool?) async throws -> [String] {
+    private func atlasPagesOverOneNode(in dir: URL, _ scope: [String: Value] = [:]) async throws -> [String] {
         var extra: [String: Value] = [
             "languages": .array([.string("dart")]), "maxNodes": .int(1),
             "output": .string(dir.appendingPathComponent("atlas.pdf").path)
         ]
-        if let includeGenerated { extra["includeGenerated"] = .bool(includeGenerated) }
-        let value = try await MCPTestSupport.call("acai_atlas", on: MCPTestSupport.testRegistry, path: dir, extra)
+        extra.merge(scope) { $1 }
+        let value = try await MCPHarness().call("acai_atlas", path: dir, extra)
         return (value.objectValue?["unrenderedDiagrams"]?.arrayValue ?? [])
             .compactMap(\.stringValue)
             .filter(GeneratedDartFixture(directory: dir).breachesOneNodeLimit)
@@ -129,16 +129,16 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("acai_hotspots ranks generated files only when opted in")
     func hotspotsHonoursTheArgument() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).commitChurned()
 
             let languages: [String: Value] = ["languages": .array([.string("dart")])]
-            let excluded = try await MCPTestSupport.call(
-                "acai_hotspots", on: MCPTestSupport.testRegistry, path: dir, languages)
+            let excluded = try await MCPHarness().call(
+                "acai_hotspots", path: dir, languages)
             #expect(hotspotPaths(excluded).isEmpty)
 
-            let included = try await MCPTestSupport.call(
-                "acai_hotspots", on: MCPTestSupport.testRegistry, path: dir,
+            let included = try await MCPHarness().call(
+                "acai_hotspots", path: dir,
                 languages.merging(["includeGenerated": .bool(true)]) { $1 })
             #expect(hotspotPaths(included) == ["model.g.dart"])
         }
@@ -151,13 +151,13 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("A rules file with an unrecognised key names it")
     func anUnrecognisedRulesKeyIsNamed() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
             let rules = dir.appendingPathComponent("quality.yml")
             try "includeGeneratedTypes: true\n".write(to: rules, atomically: true, encoding: .utf8)
             let error = await #expect(throws: MCPError.self) {
-                try await MCPTestSupport.call(
-                    "acai_quality", on: MCPTestSupport.testRegistry, path: dir, ["rules": .string(rules.path)])
+                try await MCPHarness().call(
+                    "acai_quality", path: dir, ["rules": .string(rules.path)])
             }
             #expect("\(String(describing: error))".contains("'includeGeneratedTypes'"))
         }

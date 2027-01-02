@@ -14,8 +14,10 @@ struct SnapshotPlatform {
         name = "macOS"
         #else
         switch UIDevice.current.userInterfaceIdiom {
-        case .pad: name = "iPad"
-        default: name = "iPhone"
+        case .pad:
+            name = "iPad"
+        default:
+            name = "iPhone"
         }
         #endif
     }

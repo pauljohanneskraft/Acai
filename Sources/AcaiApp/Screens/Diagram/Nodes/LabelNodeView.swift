@@ -15,14 +15,6 @@ struct LabelNodeView: View {
         }
     }
 
-    static func actor(name: String, isSelected: Bool) -> LabelNodeView {
-        .init(name: name, role: .actor, isSelected: isSelected)
-    }
-
-    static func database(name: String, isSelected: Bool) -> LabelNodeView {
-        .init(name: name, role: .database, isSelected: isSelected)
-    }
-
     let name: String
     let role: Role
     let isSelected: Bool

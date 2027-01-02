@@ -1,6 +1,8 @@
 import ArgumentParser
 import Foundation
 import Testing
+import AcaiCore
+import AcaiDiagram
 @testable import AcaiCLI
 
 /// Drives `AcaiCommand.Diagram.run()` for the error and success paths that only surface after
@@ -9,24 +11,24 @@ import Testing
 struct DiagramCommandRunTests {
 
     private func expectRunError(_ arguments: [String], contains expected: String) async throws {
-        var cmd = try CLITestSupport.parseDiagram(arguments)
+        var cmd = try CLIRunner().parseDiagram(arguments)
         await #expect {
             try await cmd.run()
         } throws: { error in
-            CLITestSupport.message(for: error).contains(expected)
+            CLIRunner().message(for: error).contains(expected)
         }
     }
 
     @Test func nonexistentSourceThrows() async throws {
         try await expectRunError(
-            ["--source", CLITestSupport.nonexistentPath()],
+            ["--source", CLIRunner().nonexistentPath()],
             contains: "Source directory does not exist:"
         )
     }
 
     @Test func malformedSequenceEntryPointThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             // A leading/trailing dot is malformed; a bare name (no dot) denotes a top-level
             // function entry point.
             for bad in [".method", "Type."] {
@@ -39,8 +41,8 @@ struct DiagramCommandRunTests {
     }
 
     @Test func malformedMapThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             try await expectRunError(
                 ["--source", dir.path, "--sequence-from", "Service.run", "--map", "NoEquals"],
                 contains: "type mapping must be in the form"
@@ -49,8 +51,8 @@ struct DiagramCommandRunTests {
     }
 
     @Test func malformedCallGraphScopeThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             try await expectRunError(
                 ["--source", dir.path, "--call-graph", "--call-graph-scope", "bogus:X"],
                 contains: "scope must start with"
@@ -63,8 +65,8 @@ struct DiagramCommandRunTests {
     }
 
     @Test func malformedYAMLConfigThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             // A YAML sequence (list) instead of a top-level mapping.
             let configURL = dir.appendingPathComponent("config.yml")
             try "- a\n- b\n".write(to: configURL, atomically: true, encoding: .utf8)
@@ -75,6 +77,19 @@ struct DiagramCommandRunTests {
         }
     }
 
+    @Test(arguments: [
+        ("[inheritance, bogus]", Set([Relationship.Kind.inheritance])),
+        ("[]", Set(Relationship.Kind.allCases)),
+        ("[bogus]", Set(Relationship.Kind.allCases))
+    ])
+    func aConfiguredFocusFollowsItsRelationshipsOrElseEveryKind(
+        listed: String, expected: Set<Relationship.Kind>
+    ) throws {
+        var options = ClassDiagramOptions(languages: LanguageConfigurationResolver(single: LanguageConfiguration()))
+        try options.applyYAMLConfig("focus: { root: Service, relationships: \(listed) }")
+        #expect(options.focus?.includedRelationshipKinds == expected)
+    }
+
     @Test func unknownStoredAnalysisThrows() async throws {
         try await expectRunError(
             ["--from", "definitely-not-a-stored-analysis-\(UUID().uuidString)"],
@@ -83,10 +98,10 @@ struct DiagramCommandRunTests {
     }
 
     @Test func writesDotToOutputFile() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("diagram.dot")
-            var cmd = try CLITestSupport.parseDiagram(
+            var cmd = try CLIRunner().parseDiagram(
                 ["--source", dir.path, "--language", "swift", "--notation", "dot", "--output", output.path]
             )
             try await cmd.run()
@@ -97,7 +112,7 @@ struct DiagramCommandRunTests {
     }
 
     @Test func minAccessHidesLowerVisibilityMembers() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let source = """
             public class Widget {
                 public func show() {}
@@ -106,7 +121,7 @@ struct DiagramCommandRunTests {
             """
             try source.write(to: dir.appendingPathComponent("Widget.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("diagram.dot")
-            var cmd = try CLITestSupport.parseDiagram(
+            var cmd = try CLIRunner().parseDiagram(
                 ["--source", dir.path, "--language", "swift", "--notation", "dot",
                  "--min-access", "public", "--output", output.path]
             )
@@ -118,7 +133,7 @@ struct DiagramCommandRunTests {
     }
 
     @Test func minAccessFiltersMiddleTiers() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             // `package` outranks `internal`, so `--min-access packagePrivate` keeps the package
             // member and drops the internal one.
             let source = """
@@ -130,7 +145,7 @@ struct DiagramCommandRunTests {
             """
             try source.write(to: dir.appendingPathComponent("Widget.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("diagram.dot")
-            var cmd = try CLITestSupport.parseDiagram(
+            var cmd = try CLIRunner().parseDiagram(
                 ["--source", dir.path, "--language", "swift", "--notation", "dot",
                  "--min-access", "packagePrivate", "--output", output.path]
             )
@@ -143,10 +158,10 @@ struct DiagramCommandRunTests {
     }
 
     @Test func writesMermaidToOutputFile() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("diagram.mmd")
-            var cmd = try CLITestSupport.parseDiagram(
+            var cmd = try CLIRunner().parseDiagram(
                 ["--source", dir.path, "--language", "swift", "--notation", "mermaid", "--output", output.path]
             )
             try await cmd.run()
@@ -156,8 +171,8 @@ struct DiagramCommandRunTests {
     }
 
     @Test func untraceableSequenceEntryPointThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             try await expectRunError(
                 ["--source", dir.path, "--sequence-from", "Service.missing"],
                 contains: "No calls could be traced"
@@ -166,7 +181,7 @@ struct DiagramCommandRunTests {
     }
 
     @Test func exceedingMaxNodesThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let source = """
             class A {}
             class B {}
@@ -181,10 +196,10 @@ struct DiagramCommandRunTests {
     }
 
     @Test func withinMaxNodesSucceeds() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("diagram.dot")
-            var cmd = try CLITestSupport.parseDiagram(
+            var cmd = try CLIRunner().parseDiagram(
                 ["--source", dir.path, "--language", "swift", "--notation", "dot",
                  "--max-nodes", "1000", "--output", output.path]
             )
@@ -195,7 +210,7 @@ struct DiagramCommandRunTests {
     }
 
     @Test func callGraphWithNoResolvableCallsThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             // A lone type with no call sites yields a call graph with no edges.
             try "class Lonely { func idle() {} }".write(
                 to: dir.appendingPathComponent("Lonely.swift"), atomically: true, encoding: .utf8
@@ -234,11 +249,11 @@ struct DiagramCommandRunTests {
     }
 
     @Test func colorByColorsAndAnnotatesNodesFromTheMetricsOwnBudget() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeMaxParametersSource(in: dir)
             let rulesURL = try writeMaxParametersRules(in: dir)
             let output = dir.appendingPathComponent("diagram.dot")
-            var cmd = try CLITestSupport.parseDiagram([
+            var cmd = try CLIRunner().parseDiagram([
                 "--source", dir.path, "--language", "swift", "--notation", "dot",
                 "--color-by", "maxParameters", "--rules", rulesURL.path,
                 "--output", output.path
@@ -253,12 +268,12 @@ struct DiagramCommandRunTests {
     }
 
     @Test func colorByUsesTheBuiltInDefaultBudgetsWhenNoRulesFileIsGiven() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeMaxParametersSource(in: dir)
             let output = dir.appendingPathComponent("diagram.dot")
             // `maxParameters` is one of `MetricBudget.defaultSmellBudgets` (max 5), so `--color-by`
             // works without `--rules` — the same budget that gates a build without one also colours it.
-            var cmd = try CLITestSupport.parseDiagram([
+            var cmd = try CLIRunner().parseDiagram([
                 "--source", dir.path, "--language", "swift", "--notation", "dot",
                 "--color-by", "maxParameters", "--output", output.path
             ])
@@ -270,7 +285,7 @@ struct DiagramCommandRunTests {
     }
 
     @Test func colorByWithoutAMatchingBudgetThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeMaxParametersSource(in: dir)
             // `fanOut` has no entry in the built-in default budgets.
             try await expectRunError(
@@ -281,7 +296,7 @@ struct DiagramCommandRunTests {
     }
 
     @Test func colorByWithABudgetThatHasNoMaxThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeMaxParametersSource(in: dir)
             let rulesURL = dir.appendingPathComponent("quality.yml")
             let yaml = """
@@ -299,7 +314,7 @@ struct DiagramCommandRunTests {
     }
 
     @Test func colorByWithAModuleScopedMetricThrows() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeMaxParametersSource(in: dir)
             try await expectRunError(
                 ["--source", dir.path, "--language", "swift", "--color-by", "instability"],

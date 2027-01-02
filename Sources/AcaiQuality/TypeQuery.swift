@@ -9,32 +9,32 @@ public struct MemberFilter: Equatable, Sendable {
     /// Minimum parameter count — finds wide signatures.
     public var minParameters: Int?
     /// Only publicly-settable stored properties (the `mutablePublicState` shape).
-    public var isPublicVar: Bool?
-    public var isOverride: Bool?
+    public var publicVarsOnly: Bool
+    public var overridesOnly: Bool
 
     public init(
         kind: MemberKind? = nil,
         minParameters: Int? = nil,
-        isPublicVar: Bool? = nil,
-        isOverride: Bool? = nil
+        publicVarsOnly: Bool = false,
+        overridesOnly: Bool = false
     ) {
         self.kind = kind
         self.minParameters = minParameters
-        self.isPublicVar = isPublicVar
-        self.isOverride = isOverride
+        self.publicVarsOnly = publicVarsOnly
+        self.overridesOnly = overridesOnly
     }
 
     public func matches(_ member: Member) -> Bool {
         if let kind, member.kind != kind { return false }
         if let minParameters, member.parameters.count < minParameters { return false }
-        if let isPublicVar, member.isPubliclySettable != isPublicVar { return false }
-        if let isOverride, member.modifiers.contains(.override) != isOverride { return false }
+        if publicVarsOnly && !member.isPubliclySettable { return false }
+        if overridesOnly && !member.modifiers.contains(.override) { return false }
         return true
     }
 
     /// Whether any facet is set — when none is, the query keeps every member of a matched type.
     var isActive: Bool {
-        kind != nil || minParameters != nil || isPublicVar != nil || isOverride != nil
+        kind != nil || minParameters != nil || publicVarsOnly || overridesOnly
     }
 }
 

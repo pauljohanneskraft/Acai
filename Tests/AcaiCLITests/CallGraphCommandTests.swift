@@ -8,27 +8,27 @@ struct CallGraphCommandTests {
 
     @Test func callgraphRequiresFromOrSource() throws {
         #expect {
-            _ = try CLITestSupport.parseCallGraph([])
+            _ = try CLIRunner().parseCallGraph([])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Either --from or --source")
+            CLIRunner().message(for: error).contains("Either --from or --source")
         }
     }
 
     @Test func rejectsMalformedScope() throws {
         #expect {
-            _ = try CLITestSupport.parseCallGraph(
-                ["--source", CLITestSupport.nonexistentPath(), "--mode", "cycles", "--scope", "bogus"])
+            _ = try CLIRunner().parseCallGraph(
+                ["--source", CLIRunner().nonexistentPath(), "--mode", "cycles", "--scope", "bogus"])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("type:Name")
+            CLIRunner().message(for: error).contains("type:Name")
         }
     }
 
     @Test func metricsModeEmitsMetricsJSON() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("callgraph.json")
             // metrics is the default mode.
-            var cmd = try CLITestSupport.parseCallGraph(
+            var cmd = try CLIRunner().parseCallGraph(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -39,10 +39,10 @@ struct CallGraphCommandTests {
     }
 
     @Test func cyclesModeReportsNoneForAcyclicSource() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("cycles.json")
-            var cmd = try CLITestSupport.parseCallGraph(
+            var cmd = try CLIRunner().parseCallGraph(
                 ["--source", dir.path, "--language", "swift", "--mode", "cycles",
                  "--format", "json", "--output", output.path])
             // Sample source (Service → Repository) has no call cycle, so no failure exit.
@@ -54,7 +54,7 @@ struct CallGraphCommandTests {
     }
 
     @Test func deadcodeModeReportsCandidatesAndCoverage() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             // `helper()` is private and never called → a dead-code candidate.
             let source = """
             public class Service {
@@ -64,7 +64,7 @@ struct CallGraphCommandTests {
             try source.write(
                 to: dir.appendingPathComponent("Service.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("deadcode.json")
-            var cmd = try CLITestSupport.parseCallGraph(
+            var cmd = try CLIRunner().parseCallGraph(
                 ["--source", dir.path, "--language", "swift", "--mode", "deadcode",
                  "--format", "json", "--output", output.path])
             try await cmd.run()
@@ -79,11 +79,11 @@ struct CallGraphCommandTests {
     }
 
     @Test func deadcodeHumanHeaderNamesTheScannedKinds() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try "public class Service {}".write(
                 to: dir.appendingPathComponent("Service.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("deadcode.txt")
-            var cmd = try CLITestSupport.parseCallGraph([
+            var cmd = try CLIRunner().parseCallGraph([
                 "--source", dir.path, "--language", "swift", "--mode", "deadcode", "--format", "human",
                 "--output", output.path
             ])
@@ -94,7 +94,7 @@ struct CallGraphCommandTests {
     }
 
     @Test func deadcodeModeReportsUncalledStaticCFunction() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             // `unused` has internal linkage (`static`) and is never called → a dead-code candidate.
             let source = """
             static int unused(int a) {
@@ -107,7 +107,7 @@ struct CallGraphCommandTests {
             """
             try source.write(to: dir.appendingPathComponent("linkage.c"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("deadcode.json")
-            var cmd = try CLITestSupport.parseCallGraph(
+            var cmd = try CLIRunner().parseCallGraph(
                 ["--source", dir.path, "--language", "c", "--mode", "deadcode",
                  "--format", "json", "--output", output.path])
             try await cmd.run()
@@ -118,7 +118,7 @@ struct CallGraphCommandTests {
     }
 
     @Test func deadcodeModeReportsNothingWhenStaticCFunctionIsCalled() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let source = """
             static int helper(int a) {
                 return a * 2;
@@ -130,7 +130,7 @@ struct CallGraphCommandTests {
             """
             try source.write(to: dir.appendingPathComponent("linkage.c"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("deadcode.json")
-            var cmd = try CLITestSupport.parseCallGraph(
+            var cmd = try CLIRunner().parseCallGraph(
                 ["--source", dir.path, "--language", "c", "--mode", "deadcode",
                  "--format", "json", "--output", output.path])
             try await cmd.run()
@@ -140,10 +140,10 @@ struct CallGraphCommandTests {
     }
 
     @Test func healthFieldIsPerfectOnCleanParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("callgraph.json")
-            var cmd = try CLITestSupport.parseCallGraph(
+            var cmd = try CLIRunner().parseCallGraph(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -154,10 +154,10 @@ struct CallGraphCommandTests {
     }
 
     @Test func healthFieldReflectsLowTrustParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeLowTrustSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("callgraph.json")
-            var cmd = try CLITestSupport.parseCallGraph(
+            var cmd = try CLIRunner().parseCallGraph(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)

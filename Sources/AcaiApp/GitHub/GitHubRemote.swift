@@ -9,24 +9,24 @@ struct GitHubRemote {
 
     /// `https://x-access-token:{PAT}@github.com/{owner}/{repo}.git` — GitHub accepts any
     /// non-empty username paired with a valid token over HTTPS Basic auth.
-    var authenticatedURL: URL {
+    var authenticatedURL: URL? {
         var components = URLComponents()
         components.scheme = "https"
         components.user = "x-access-token"
         components.password = credential.token
         components.host = "github.com"
         components.path = "/\(owner)/\(repo).git"
-        return components.url!
+        return components.url
     }
 
     /// `https://github.com/{owner}/{repo}.git`, with no embedded credential — what's safe to persist
     /// in `CodebaseRepositoryReference.remoteURL`, unlike `authenticatedURL`, which must never be
     /// written to disk.
-    var plainURL: URL {
+    var plainURL: URL? {
         var components = URLComponents()
         components.scheme = "https"
         components.host = "github.com"
         components.path = "/\(owner)/\(repo).git"
-        return components.url!
+        return components.url
     }
 }

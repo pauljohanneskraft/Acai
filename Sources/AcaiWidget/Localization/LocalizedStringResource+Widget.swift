@@ -2,7 +2,9 @@ import SwiftUI
 
 extension LocalizedStringResource {
     /// Binds `Bundle.module`, as `AcaiApp`'s `.app(_:)` does; a bare key would look in the extension's own bundle.
-    static func widget(_ key: String.LocalizationValue) -> LocalizedStringResource {
+    static func widget( // swiftlint:disable:this static_function
+        _ key: String.LocalizationValue
+    ) -> LocalizedStringResource {
         LocalizedStringResource(key, table: "Localizable", bundle: .atURL(Bundle.module.bundleURL))
     }
 }

@@ -12,13 +12,13 @@ import AcaiRender
 @Suite("Parity Tools")
 struct ParityToolsTests {
     @Test func diffReportsAddedTypes() async throws {
-        try await MCPTestSupport.withTempDirectory { old in
-            try await MCPTestSupport.withTempDirectory { new in
-                try MCPTestSupport.writeSampleSwiftSource(in: old)
-                try MCPTestSupport.writeSampleSwiftSource(in: new)
+        try await MCPHarness().withTempDirectory { old in
+            try await MCPHarness().withTempDirectory { new in
+                try MCPHarness().writeSampleSwiftSource(in: old)
+                try MCPHarness().writeSampleSwiftSource(in: new)
                 try "class Added {}".write(
                     to: new.appendingPathComponent("Added.swift"), atomically: true, encoding: .utf8)
-                let result = try await MCPTestSupport.testRegistry.call(
+                let result = try await MCPHarness().registry.call(
                     name: "acai_diff",
                     arguments: ["pathOld": .string(old.path), "pathNew": .string(new.path)])
                 let object = try #require(result.structuredContent?.objectValue)
@@ -32,13 +32,13 @@ struct ParityToolsTests {
     }
 
     @Test func diffAcceptsAJSONBaseline() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             let artifact = try await AnalysisService.standard.analyzeProject(at: dir, allowedLanguages: [])
             let encoder = JSONEncoder()
             let baseline = dir.appendingPathComponent("baseline.json")
             try encoder.encode(artifact).write(to: baseline)
-            let result = try await MCPTestSupport.testRegistry.call(
+            let result = try await MCPHarness().registry.call(
                 name: "acai_diff",
                 arguments: ["pathOld": .string(baseline.path), "pathNew": .string(dir.path)])
             #expect(result.structuredContent?.objectValue != nil)
@@ -54,18 +54,16 @@ struct ParityToolsTests {
             to: directory.appendingPathComponent("model.g.dart"), atomically: true, encoding: .utf8)
     }
 
-    private func diffedTypeIDs(includeGenerated: Bool?) async throws -> (added: [String], removed: [String]) {
-        try await MCPTestSupport.withTempDirectory { old in
-            try await MCPTestSupport.withTempDirectory { new in
+    private func diffedTypeIDs(_ scope: [String: Value] = [:]) async throws -> (added: [String], removed: [String]) {
+        try await MCPHarness().withTempDirectory { old in
+            try await MCPHarness().withTempDirectory { new in
                 try writeDartSide(in: old, generatedTypes: ["ModelAdapter"])
                 try writeDartSide(in: new, generatedTypes: ["ModelAdapter", "ExtraAdapter"])
                 var arguments: [String: Value] = [
                     "pathOld": .string(old.path), "pathNew": .string(new.path)
                 ]
-                if let includeGenerated {
-                    arguments["includeGenerated"] = .bool(includeGenerated)
-                }
-                let result = try await MCPTestSupport.testRegistry.call(name: "acai_diff", arguments: arguments)
+                arguments.merge(scope) { $1 }
+                let result = try await MCPHarness().registry.call(name: "acai_diff", arguments: arguments)
                 let diff = try #require(result.structuredContent?.objectValue?["diff"]?.objectValue)
                 func ids(_ key: String) -> [String] {
                     (diff[key]?.arrayValue ?? [])
@@ -77,14 +75,14 @@ struct ParityToolsTests {
     }
 
     @Test func diffExcludesGeneratedTypesByDefault() async throws {
-        let (added, removed) = try await diffedTypeIDs(includeGenerated: nil)
+        let (added, removed) = try await diffedTypeIDs()
         #expect(!added.contains { $0.contains("ExtraAdapter") })
         #expect(!added.contains { $0.contains("ModelAdapter") })
         #expect(!removed.contains { $0.contains("ModelAdapter") })
     }
 
     @Test func diffIncludesGeneratedTypesWhenOptedIn() async throws {
-        let (added, _) = try await diffedTypeIDs(includeGenerated: true)
+        let (added, _) = try await diffedTypeIDs(["includeGenerated": .bool(true)])
         #expect(added.contains { $0.contains("ExtraAdapter") })
     }
 
@@ -95,10 +93,10 @@ struct ParityToolsTests {
     }
 
     @Test func callGraphCyclesModeReturnsAnArray() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let value = try await MCPTestSupport.call(
-                "acai_callgraph", on: MCPTestSupport.testRegistry, path: dir, ["mode": .string("cycles")])
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let value = try await MCPHarness().call(
+                "acai_callgraph", path: dir, ["mode": .string("cycles")])
             // no method cycles in the fixture, but a well-formed list alongside `health`
             #expect(value.objectValue?["cycles"]?.arrayValue != nil)
             #expect(value.objectValue?["health"] != nil)
@@ -106,11 +104,11 @@ struct ParityToolsTests {
     }
 
     @Test func inspectEnumsModeListsCasesWithLocation() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try "enum Direction { case north, south }".write(
                 to: dir.appendingPathComponent("Direction.swift"), atomically: true, encoding: .utf8)
-            let value = try await MCPTestSupport.call(
-                "acai_inspect", on: MCPTestSupport.testRegistry, path: dir, ["enums": .bool(true)])
+            let value = try await MCPHarness().call(
+                "acai_inspect", path: dir, ["enums": .bool(true)])
             let entries = try #require(value.objectValue?["enums"]?.arrayValue)
             let direction = try #require(entries.first { $0.objectValue?["type"]?.stringValue == "root.Direction" })
             let cases = try #require(direction.objectValue?["cases"]?.arrayValue)
@@ -120,26 +118,26 @@ struct ParityToolsTests {
     }
 
     @Test func diagramRendersMermaidAndDot() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let registry = MCPTestSupport.testRegistry
-            let mermaid = try await MCPTestSupport.callResult(
-                "acai_diagram", on: registry, path: dir, ["kind": .string("class"), "notation": .string("mermaid")])
-            #expect(MCPTestSupport.firstText(mermaid).contains("classDiagram"))
-            let dot = try await MCPTestSupport.callResult(
-                "acai_diagram", on: registry, path: dir, ["kind": .string("class"), "notation": .string("dot")])
-            #expect(MCPTestSupport.firstText(dot).contains("digraph"))
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let harness = MCPHarness()
+            let mermaid = try await harness.callResult(
+                "acai_diagram", path: dir, ["kind": .string("class"), "notation": .string("mermaid")])
+            #expect(MCPHarness().firstText(mermaid).contains("classDiagram"))
+            let dot = try await harness.callResult(
+                "acai_diagram", path: dir, ["kind": .string("class"), "notation": .string("dot")])
+            #expect(MCPHarness().firstText(dot).contains("digraph"))
         }
     }
 
     @Test func diagramAddsLowTrustNoticeBeforeDiagramText() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeLowTrustSwiftSource(in: dir)
-            let result = try await MCPTestSupport.callResult(
-                "acai_diagram", on: MCPTestSupport.testRegistry, path: dir,
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeLowTrustSwiftSource(in: dir)
+            let result = try await MCPHarness().callResult(
+                "acai_diagram", path: dir,
                 ["kind": .string("class"), "notation": .string("dot")])
             #expect(result.content.count == 2)
-            #expect(MCPTestSupport.firstText(result).contains("Parse health"))
+            #expect(MCPHarness().firstText(result).contains("Parse health"))
             guard case let .text(diagram, _, _) = result.content.last else {
                 Issue.record("expected diagram text as the last content item")
                 return
@@ -149,12 +147,12 @@ struct ParityToolsTests {
     }
 
     @Test func qualityRejectsMovementsWithoutABaseline() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             let rules = try movementRules(in: dir)
             let error = await #expect(throws: MCPError.self) {
-                _ = try await MCPTestSupport.call(
-                    "acai_quality", on: MCPTestSupport.testRegistry, path: dir, ["rules": .string(rules.path)])
+                _ = try await MCPHarness().call(
+                    "acai_quality", path: dir, ["rules": .string(rules.path)])
             }
             // An unreadable rules file also throws `invalidParams`.
             #expect("\(try #require(error))".contains("'baseline'"))
@@ -162,10 +160,10 @@ struct ParityToolsTests {
     }
 
     @Test func qualityWithoutABaselineOmitsDrift() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let value = try await MCPTestSupport.call(
-                "acai_quality", on: MCPTestSupport.testRegistry, path: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let value = try await MCPHarness().call(
+                "acai_quality", path: dir)
             let object = try #require(value.objectValue)
             #expect(object["quality"] != nil)
             #expect(object["drift"] == nil)
@@ -173,14 +171,14 @@ struct ParityToolsTests {
     }
 
     @Test func qualityWithABaselineReportsAMovementInTheWrongDirection() async throws {
-        try await MCPTestSupport.withTempDirectory { baseline in
-            try await MCPTestSupport.withTempDirectory { head in
-                try MCPTestSupport.writeSampleSwiftSource(in: baseline)
-                try MCPTestSupport.writeSampleSwiftSource(in: head)
+        try await MCPHarness().withTempDirectory { baseline in
+            try await MCPHarness().withTempDirectory { head in
+                try MCPHarness().writeSampleSwiftSource(in: baseline)
+                try MCPHarness().writeSampleSwiftSource(in: head)
                 try addCollaborator(to: head)
                 let rules = try movementRules(in: head)
-                let value = try await MCPTestSupport.call(
-                    "acai_quality", on: MCPTestSupport.testRegistry, path: head,
+                let value = try await MCPHarness().call(
+                    "acai_quality", path: head,
                     ["rules": .string(rules.path), "baseline": .string(baseline.path)])
                 let object = try #require(value.objectValue)
                 #expect(object["drift"]?.objectValue != nil)
@@ -200,12 +198,12 @@ struct ParityToolsTests {
     }
 
     @Test func qualityRejectsTheAnalyzedPathAsItsOwnBaseline() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             let rules = try movementRules(in: dir)
             let error = await #expect(throws: MCPError.self) {
-                _ = try await MCPTestSupport.call(
-                    "acai_quality", on: MCPTestSupport.testRegistry, path: dir,
+                _ = try await MCPHarness().call(
+                    "acai_quality", path: dir,
                     ["rules": .string(rules.path), "baseline": .string(dir.path + "/.")])
             }
             #expect("\(try #require(error))".contains("the analyzed path itself"))
@@ -213,15 +211,15 @@ struct ParityToolsTests {
     }
 
     @Test func qualityAcceptsAJSONArtifactAsTheBaseline() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             let artifact = try await AnalysisService.standard.analyzeProject(at: dir, allowedLanguages: [])
             let baseline = dir.appendingPathComponent("baseline.json")
             try JSONEncoder().encode(artifact).write(to: baseline)
             try addCollaborator(to: dir)
             let rules = try movementRules(in: dir)
-            let value = try await MCPTestSupport.call(
-                "acai_quality", on: MCPTestSupport.testRegistry, path: dir,
+            let value = try await MCPHarness().call(
+                "acai_quality", path: dir,
                 ["rules": .string(rules.path), "baseline": .string(baseline.path)])
             let object = try #require(value.objectValue)
             #expect(object["drift"]?.objectValue != nil)
@@ -257,10 +255,10 @@ struct ParityToolsTests {
 
     #if os(macOS)
     @Test func imageRendersNonEmptyPNG() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let result = try await MCPTestSupport.callResult(
-                "acai_image", on: MCPTestSupport.testRegistry, path: dir, ["kind": .string("class")])
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let result = try await MCPHarness().callResult(
+                "acai_image", path: dir, ["kind": .string("class")])
             let content = try #require(result.content.first)
             guard case let .image(data, mimeType, _, _) = content else {
                 Issue.record("expected image content")
@@ -272,11 +270,11 @@ struct ParityToolsTests {
     }
 
     @Test func atlasWritesAVersionedPDF() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("atlas.pdf")
-            let value = try await MCPTestSupport.call(
-                "acai_atlas", on: MCPTestSupport.testRegistry, path: dir, ["output": .string(output.path)])
+            let value = try await MCPHarness().call(
+                "acai_atlas", path: dir, ["output": .string(output.path)])
             let object = try #require(value.objectValue)
             #expect(object["path"]?.stringValue == output.standardizedFileURL.path)
             #expect(object["formatVersion"]?.intValue == AtlasDocument.formatVersion)
@@ -309,11 +307,11 @@ struct ParityToolsTests {
     }
 
     private func expectAtlasInvalidParams(_ arguments: [String: Value]) async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("atlas.pdf")
             let error = await #expect(throws: MCPError.self) {
-                _ = try await MCPTestSupport.testRegistry.call(
+                _ = try await MCPHarness().registry.call(
                     name: "acai_atlas",
                     arguments: ["path": .string(dir.path), "output": .string(output.path)]
                         .merging(arguments) { _, new in new })

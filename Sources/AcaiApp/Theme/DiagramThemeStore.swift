@@ -13,9 +13,7 @@ struct DiagramThemeStore {
     }
 
     var defaults: UserDefaults {
-        guard let suiteName else { return .standard }
-        return UserDefaults(suiteName: suiteName)
-            ?? UserDefaults(suiteName: "de.kraftsoftware.Acai.uitest.fallback")!
+        suiteName.flatMap { UserDefaults(suiteName: $0) } ?? .standard
     }
 
     var selection: DiagramThemeSelection {

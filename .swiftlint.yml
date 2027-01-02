@@ -1,6 +1,7 @@
 included:
   - Sources
   - Tests
+  - App
 
 # Parser input, not code: these `.swift` files are read as text and fed to `SwiftCodeParser`, so they
 # are written to exercise the extractor rather than to satisfy the style rules.
@@ -17,20 +18,28 @@ analyzer_rules:
   - unused_declaration
 
 opt_in_rules:
+  - contains_over_filter_count
+  - discouraged_optional_boolean
   - empty_count
   - empty_string
   - explicit_init
+  - fatal_error_message
   - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - last_where
   - modifier_order
   - redundant_nil_coalescing
   - sorted_first_last
   - switch_case_on_newline
+  - toggle_bool
+  - unowned_variable_capture
 
 # `no longer` stays out: it reads correctly in present-tense prose.
 custom_rules:
   historical_comment:
     name: "Historical comment"
-    regex: '(?i)(carved out|used to be|formerly|(before|after) #\d+)'
+    regex: '(?i)(carved out|used to be|formerly|legacy shape|(before|after) #\d+)'
     match_kinds:
       - comment
       - doccomment
@@ -45,6 +54,16 @@ custom_rules:
       - comment
       - doccomment
     message: "A comment in Sources/ names no issue number and describes the current code, not what it previously did."
+    severity: error
+  # Operators and the named protocol requirements are allowed; a factory returning `Self` carries a waiver.
+  static_function:
+    name: "Static function"
+    regex: '(?<!override (?:(?:public|open|package) )?)\b(?:static|class)(?:\s+@?\w+(?:\(\w+\))?)*?\s+func\s+(?!(?:reduce|dismantleNSView|dismantleUIView)\b)[\w`]'
+    excluded_match_kinds:
+      - comment
+      - doccomment
+      - string
+    message: "Put the behaviour on a value: an instance method, a computed property or an initializer."
     severity: error
 
 # Rule settings

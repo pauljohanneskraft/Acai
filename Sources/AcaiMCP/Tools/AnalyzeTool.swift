@@ -27,7 +27,7 @@ struct AnalyzeTool: AnalysisTool {
     func run(arguments: ToolArguments, cache: AnalysisSnapshotCache) async throws -> ToolOutput {
         let artifact = try await analysisArtifact(arguments, cache)
         let health = HealthCheck(artifact: artifact).report
-        if try arguments.bool("health") ?? false {
+        if try arguments.bool("health") {
             return .json(try Value(encoding: health))
         }
         let snapshot = Snapshot(

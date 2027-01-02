@@ -17,6 +17,7 @@ struct RemoteEndpoint: Sendable, Hashable {
             return
         }
         transportURL = GitHubRemote(credential: gitHubCredential, owner: owner, repo: repo).authenticatedURL
+            ?? remoteURL
     }
 
     /// Reads the stored GitHub account, only for a GitHub remote.

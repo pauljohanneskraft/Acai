@@ -37,7 +37,7 @@ struct DiagramNotationResolutionTests {
 
     private func render(_ arguments: [String], in dir: URL, to fileName: String) async throws -> String {
         let output = dir.appendingPathComponent(fileName)
-        var cmd = try CLITestSupport.parseDiagram(
+        var cmd = try CLIRunner().parseDiagram(
             ["--source", dir.path, "--language", "swift", "--output", output.path] + arguments
         )
         try await cmd.run()
@@ -46,7 +46,7 @@ struct DiagramNotationResolutionTests {
 
     @Test(arguments: shapes)
     func omittingTheNotationRendersMermaidForEveryShape(_ shape: [String]) async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeSource(in: dir)
             let inferred = try await render(shape, in: dir, to: "diagram.txt")
             let mermaid = try await render(shape + ["--notation", "mermaid"], in: dir, to: "explicit.txt")
@@ -57,7 +57,7 @@ struct DiagramNotationResolutionTests {
 
     @Test(arguments: ["diagram.dot", "diagram.gv", "DIAGRAM.DOT"])
     func aGraphvizExtensionInfersDOT(_ fileName: String) async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeSource(in: dir)
             #expect(try await render([], in: dir, to: fileName).contains("digraph"))
         }
@@ -65,7 +65,7 @@ struct DiagramNotationResolutionTests {
 
     @Test(arguments: ["diagram.mmd", "diagram.md", "diagram.mermaid"])
     func aMermaidExtensionInfersMermaid(_ fileName: String) async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeSource(in: dir)
             let contents = try await render([], in: dir, to: fileName)
             #expect(contents.contains("classDiagram"))
@@ -74,7 +74,7 @@ struct DiagramNotationResolutionTests {
     }
 
     @Test func anExplicitNotationWinsOverTheExtension() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeSource(in: dir)
             let contents = try await render(["--notation", "mermaid"], in: dir, to: "diagram.dot")
             #expect(contents.contains("classDiagram"))

@@ -54,7 +54,8 @@ public struct Member: Codable, Equatable, Hashable, Sendable {
     public var documentation: String?
     /// Called by its own name (`Db._internal()`); a bare construction never reaches it.
     public var isNamedConstructor: Bool { namedConstructor == true }
-    private var namedConstructor: Bool?
+    /// `nil` rather than `false`, so that the JSON names only the members it is true of.
+    private var namedConstructor: Bool? // swiftlint:disable:this discouraged_optional_boolean
 
     public init(
         name: String,

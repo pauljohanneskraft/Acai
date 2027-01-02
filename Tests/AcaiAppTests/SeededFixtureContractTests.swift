@@ -42,7 +42,7 @@ struct SeededFixtureContractTests {
 
         let publiclySettable = TypeQuery(
             artifact: artifact,
-            members: MemberFilter(isPublicVar: true),
+            members: MemberFilter(publicVarsOnly: true),
             languageResolver: artifact.standardLanguageResolver
         ).rows
         #expect(publiclySettable.map(\.qualifiedName) == ["SampleSwiftPackage.Base"])

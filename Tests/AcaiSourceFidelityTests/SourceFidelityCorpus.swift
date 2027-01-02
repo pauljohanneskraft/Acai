@@ -65,11 +65,11 @@ struct SourceFidelityCorpus {
     }
 
     private func files(in directory: URL) -> [URL] {
-        contents(of: directory).filter { $0.isDirectoryResource == false }
+        contents(of: directory).filter { !$0.isDirectoryResource }
     }
 
     private func directories(in directory: URL) -> [URL] {
-        contents(of: directory).filter { $0.isDirectoryResource == true }
+        contents(of: directory).filter { $0.isDirectoryResource }
     }
 
     private func contents(of directory: URL) -> [URL] {
@@ -81,7 +81,7 @@ struct SourceFidelityCorpus {
 }
 
 extension URL {
-    fileprivate var isDirectoryResource: Bool? {
-        try? resourceValues(forKeys: [.isDirectoryKey]).isDirectory
+    fileprivate var isDirectoryResource: Bool {
+        (try? resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
     }
 }

@@ -51,17 +51,21 @@ public struct StronglyConnectedComponents: Sendable {
                         didDescend = true
                         break
                     } else if onStack.contains(next) {
-                        lowlinks[frame.node] = min(lowlinks[frame.node]!, indices[next]!)
+                        lowerLowlink(of: frame.node, to: indices[next])
                     }
                 }
                 if didDescend { continue }
 
                 finishComponent(for: frame.node)
-                if let parentIndex = frames.indices.last {
-                    let parent = frames[parentIndex].node
-                    lowlinks[parent] = min(lowlinks[parent]!, lowlinks[frame.node]!)
+                if let parent = frames.last {
+                    lowerLowlink(of: parent.node, to: lowlinks[frame.node])
                 }
             }
+        }
+
+        private mutating func lowerLowlink(of node: String, to candidate: Int?) {
+            guard let candidate, let current = lowlinks[node], candidate < current else { return }
+            lowlinks[node] = candidate
         }
 
         private mutating func makeFrame(for node: String) -> SearchFrame {

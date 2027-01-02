@@ -13,20 +13,20 @@ struct ReportFormatDefaultTests {
     }
 
     @Test func everyReportCommandDefaultsToHuman() throws {
-        #expect(try CLITestSupport.parseAnalyze(["--from", "x.json"]).format == .human)
-        #expect(try CLITestSupport.parseMetrics(["--from", "x.json"]).format == .human)
-        #expect(try CLITestSupport.parseInspect(["--from", "x.json"]).format == .human)
-        #expect(try CLITestSupport.parseCallGraph(["--from", "x.json"]).format == .human)
-        #expect(try CLITestSupport.parseDependents(["T", "--from", "x.json"]).format == .human)
-        #expect(try CLITestSupport.parseQuality(["--from", "x.json"]).format == .human)
+        #expect(try CLIRunner().parseAnalyze(["--from", "x.json"]).format == .human)
+        #expect(try CLIRunner().parseMetrics(["--from", "x.json"]).format == .human)
+        #expect(try CLIRunner().parseInspect(["--from", "x.json"]).format == .human)
+        #expect(try CLIRunner().parseCallGraph(["--from", "x.json"]).format == .human)
+        #expect(try CLIRunner().parseDependents(["T", "--from", "x.json"]).format == .human)
+        #expect(try CLIRunner().parseQuality(["--from", "x.json"]).format == .human)
         #expect(try parseDiff(["a", "b"]).format == .human)
     }
 
     @Test func metricsWithoutAFormatPrintsTheHumanTable() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.txt")
-            var cmd = try CLITestSupport.parseMetrics(
+            var cmd = try CLIRunner().parseMetrics(
                 ["--source", dir.path, "--language", "swift", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -37,11 +37,11 @@ struct ReportFormatDefaultTests {
 
     /// The artifact is the `--from` input rather than a report, so only `--health` reads `--format`.
     @Test func analyzeWithoutHealthWritesTheArtifactJSONWhateverTheFormat() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             for format in ["human", "json"] {
                 let output = dir.appendingPathComponent("artifact-\(format).json")
-                var cmd = try CLITestSupport.parseAnalyze(
+                var cmd = try CLIRunner().parseAnalyze(
                     ["--source", dir.path, "--language", "swift", "--format", format,
                      "--output", output.path])
                 try await cmd.run()
@@ -53,10 +53,10 @@ struct ReportFormatDefaultTests {
     }
 
     @Test func analyzeHealthWithoutAFormatPrintsTheHumanReport() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("health.txt")
-            var cmd = try CLITestSupport.parseAnalyze(
+            var cmd = try CLIRunner().parseAnalyze(
                 ["--source", dir.path, "--language", "swift", "--health", "--output", output.path])
             try await cmd.run()
             #expect((try String(contentsOf: output, encoding: .utf8)).hasPrefix("Parse health:"))

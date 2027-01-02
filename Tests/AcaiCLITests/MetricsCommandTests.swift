@@ -8,34 +8,34 @@ struct MetricsCommandTests {
 
     @Test func requiresFromOrSource() throws {
         #expect {
-            _ = try CLITestSupport.parseMetrics([])
+            _ = try CLIRunner().parseMetrics([])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Either --from or --source")
+            CLIRunner().message(for: error).contains("Either --from or --source")
         }
     }
 
     @Test func rejectsBothFromAndSource() throws {
         #expect {
-            _ = try CLITestSupport.parseMetrics(["--from", "a", "--source", "b"])
+            _ = try CLIRunner().parseMetrics(["--from", "a", "--source", "b"])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("not both")
+            CLIRunner().message(for: error).contains("not both")
         }
     }
 
     @Test func nonexistentSourceThrows() async throws {
-        var cmd = try CLITestSupport.parseMetrics(["--source", CLITestSupport.nonexistentPath()])
+        var cmd = try CLIRunner().parseMetrics(["--source", CLIRunner().nonexistentPath()])
         await #expect {
             try await cmd.run()
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Source directory does not exist:")
+            CLIRunner().message(for: error).contains("Source directory does not exist:")
         }
     }
 
     @Test func writesMetricsJSONToOutputFile() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.json")
-            var cmd = try CLITestSupport.parseMetrics(
+            var cmd = try CLIRunner().parseMetrics(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path]
             )
             try await cmd.run()
@@ -47,10 +47,10 @@ struct MetricsCommandTests {
     }
 
     @Test func healthFieldIsPerfectOnCleanParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.json")
-            var cmd = try CLITestSupport.parseMetrics(
+            var cmd = try CLIRunner().parseMetrics(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -61,10 +61,10 @@ struct MetricsCommandTests {
     }
 
     @Test func healthFieldReflectsLowTrustParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeLowTrustSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.json")
-            var cmd = try CLITestSupport.parseMetrics(
+            var cmd = try CLIRunner().parseMetrics(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -76,10 +76,10 @@ struct MetricsCommandTests {
     /// `Sample.swift` declares `Service` on lines 1–6 and `Repository` on lines 8–10, with a blank
     /// line 7 between them — so the pinned codebase total is 9, not the file's 10 lines (#330).
     @Test func jsonCarriesLinesOfCodeAtEveryScope() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.json")
-            var cmd = try CLITestSupport.parseMetrics(
+            var cmd = try CLIRunner().parseMetrics(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let root = try JSONSerialization.jsonObject(
@@ -95,10 +95,10 @@ struct MetricsCommandTests {
     }
 
     @Test func humanReportPrintsTheLinesColumnAndTotal() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("metrics.txt")
-            var cmd = try CLITestSupport.parseMetrics(
+            var cmd = try CLIRunner().parseMetrics(
                 ["--source", dir.path, "--language", "swift", "--format", "human",
                  "--sort", "linesOfCode", "--output", output.path])
             try await cmd.run()

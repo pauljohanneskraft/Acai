@@ -30,7 +30,7 @@ struct LocalRevisionAnalysisTests {
 
     /// Main checked out, with a modified tracked file, a staged new file and an untracked file.
     private func makeDirtyCheckout(in root: URL) throws -> GitTestRepository {
-        let repository = try GitTestRepository.make(in: root, named: "checkout")
+        let repository = try GitTestRepository(in: root, named: "checkout")
         try "edited, not committed".write(
             to: repository.directory.appendingPathComponent("README.md"), atomically: true, encoding: .utf8)
         try "struct Staged {}".write(
@@ -116,7 +116,7 @@ struct LocalRevisionAnalysisTests {
     @Test func aDetectedOriginNeverKeepsItsCredentials() throws {
         let root = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let repository = try GitTestRepository.make(in: root, named: "checkout")
+        let repository = try GitTestRepository(in: root, named: "checkout")
         try repository.git("remote", "add", "origin", "https://user:secret@example.test/owner/repo.git")
 
         let reference = LocalGitRepositoryDetector(directory: repository.directory).detect()

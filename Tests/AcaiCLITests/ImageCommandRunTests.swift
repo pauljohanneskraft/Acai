@@ -8,12 +8,12 @@ import Testing
 struct ImageCommandRunTests {
 
     @Test func writesPngFileEndToEnd() async throws {
-        let dir = try CLITestSupport.makeTempDirectory()
+        let dir = try CLIRunner().makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }
-        try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try CLIRunner().writeSampleSwiftSource(in: dir)
 
         let output = dir.appendingPathComponent("diagram.png")
-        var cmd = try CLITestSupport.parseImage(
+        var cmd = try CLIRunner().parseImage(
             ["--source", dir.path, "--language", "swift", "--output", output.path]
         )
         do {
@@ -34,8 +34,8 @@ struct ImageCommandRunTests {
     }
 
     @Test func nonexistentSourceThrows() async throws {
-        var cmd = try CLITestSupport.parseImage(
-            ["--source", CLITestSupport.nonexistentPath(), "--output", "/tmp/x.png"]
+        var cmd = try CLIRunner().parseImage(
+            ["--source", CLIRunner().nonexistentPath(), "--output", "/tmp/x.png"]
         )
         await #expect(throws: (any Error).self) {
             try await cmd.run()

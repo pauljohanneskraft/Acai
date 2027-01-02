@@ -28,11 +28,11 @@ struct InspectTool: AnalysisTool {
         let members = MemberFilter(
             kind: try EnumArgument<MemberKind>.memberKind.value(in: arguments),
             minParameters: try arguments.int("minParameters"),
-            isPublicVar: (try arguments.bool("publicVars") ?? false) ? true : nil,
-            isOverride: (try arguments.bool("overrides") ?? false) ? true : nil)
+            publicVarsOnly: try arguments.bool("publicVars"),
+            overridesOnly: try arguments.bool("overrides"))
         let artifact = try await analysisArtifact(arguments, cache)
         let health = HealthCheck(artifact: artifact).summary
-        if try arguments.bool("enums") ?? false {
+        if try arguments.bool("enums") {
             let entries = EnumInventory(artifact: artifact).entries
             return .json(try Value(encoding: EnumInventoryPayload(enums: entries, health: health)))
         }

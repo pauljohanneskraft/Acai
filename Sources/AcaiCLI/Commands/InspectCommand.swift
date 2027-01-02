@@ -53,8 +53,8 @@ extension AcaiCommand {
                 members: MemberFilter(
                     kind: memberKind,
                     minParameters: minParameters,
-                    isPublicVar: publicVars ? true : nil,
-                    isOverride: overrides ? true : nil),
+                    publicVarsOnly: publicVars,
+                    overridesOnly: overrides),
                 languageResolver: artifact.standardLanguageResolver
             ).rows
 

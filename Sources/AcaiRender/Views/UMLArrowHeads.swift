@@ -1,8 +1,13 @@
 import SwiftUI
 import AcaiCore
 
-extension Path {
-    static func emptyTriangle(at point: CGPoint, angle: CGFloat, size: CGFloat = 12) -> Path {
+/// The marks at the end of an edge that reaches `point` at `angle`.
+struct UMLArrowHead {
+    let point: CGPoint
+    let angle: CGFloat
+    let size: CGFloat
+
+    var emptyTriangle: Path {
         Path { path in
             let p1 = point
             let p2 = CGPoint(
@@ -20,7 +25,7 @@ extension Path {
         }
     }
 
-    static func openArrow(at point: CGPoint, angle: CGFloat, size: CGFloat = 10) -> Path {
+    var openArrow: Path {
         Path { path in
             let p1 = CGPoint(
                 x: point.x - size * cos(angle - .pi / 6),
@@ -36,7 +41,7 @@ extension Path {
         }
     }
 
-    static func filledDiamond(at point: CGPoint, angle: CGFloat, size: CGFloat = 10) -> Path {
+    var filledDiamond: Path {
         Path { path in
             let tip = point
             let back = CGPoint(

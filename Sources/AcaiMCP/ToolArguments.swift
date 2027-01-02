@@ -27,10 +27,9 @@ struct ToolArguments: Sendable {
         throw MCPError.invalidParams("Argument '\(key)' must be a number.")
     }
 
-    /// A present non-boolean (e.g. the string `"true"`) throws `invalidParams` rather than reading as
-    /// `nil` — a mistyped `refresh` argument should be rejected, not silently ignored.
-    func bool(_ key: String) throws -> Bool? {
-        try typed(key, as: "a boolean", \.boolValue)
+    /// Absent means `false`; a present non-boolean (e.g. the string `"true"`) throws `invalidParams`.
+    func bool(_ key: String) throws -> Bool {
+        try typed(key, as: "a boolean", \.boolValue) ?? false
     }
 
     private func typed<T>(_ key: String, as expected: String, _ project: (Value) -> T?) throws -> T? {
