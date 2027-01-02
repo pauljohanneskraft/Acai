@@ -4,6 +4,8 @@ import AcaiTreeSitter
 struct KotlinCallSiteSyntax: CallSiteSyntax {
 
     let context: SourceFileContext
+    let callNodeTypes: Set<String>? = ["call_expression"]
+    let localBindingNodeTypes: Set<String> = ["property_declaration"]
 
     /// From the pre-pass: constructing one of these is what makes a local's type provable.
     let declaredTypeNames: Set<String>
@@ -72,30 +74,28 @@ struct KotlinCallSiteSyntax: CallSiteSyntax {
     /// Provable local-variable types: an explicit annotation (`val x: Foo`), a `Foo()` construction of
     /// a declared type (`val x = Foo()`), or a same-type method call with an unambiguous return type
     /// (`val x = compute()`, via `scope.knownMethodReturnTypes`), so `x.method()` resolves to `Foo`.
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String] {
-        collectLocalBindings(in: body) { node in
-            guard node.nodeType == "property_declaration",
-                  let varDecl = node.firstChild(withType: "variable_declaration"),
-                  let nameNode = varDecl.firstChild(withType: "simple_identifier")
-            else { return nil }
-            let name = nameNode.text(in: context)
-            if let userType = varDecl.firstChild(withType: "user_type"),
-               let typeId = userType.firstChild(withType: "type_identifier") {
-                return (name, typeId.text(in: context))
-            }
-            guard let call = node.firstChild(withType: "call_expression"),
-                  call.firstChild(withType: "navigation_expression") == nil,
-                  let callee = call.firstChild(withType: "simple_identifier")
-            else { return nil }
-            let calleeText = callee.text(in: context)
-            if declaredTypeNames.contains(calleeText) {
-                return (name, calleeText)
-            }
-            if let returnType = scope.knownMethodReturnTypes[calleeText] {
-                return (name, returnType)
-            }
-            return nil
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)? {
+        guard node.nodeType == "property_declaration",
+              let varDecl = node.firstChild(withType: "variable_declaration"),
+              let nameNode = varDecl.firstChild(withType: "simple_identifier")
+        else { return nil }
+        let name = nameNode.text(in: context)
+        if let userType = varDecl.firstChild(withType: "user_type"),
+           let typeId = userType.firstChild(withType: "type_identifier") {
+            return (name, typeId.text(in: context))
         }
+        guard let call = node.firstChild(withType: "call_expression"),
+              call.firstChild(withType: "navigation_expression") == nil,
+              let callee = call.firstChild(withType: "simple_identifier")
+        else { return nil }
+        let calleeText = callee.text(in: context)
+        if declaredTypeNames.contains(calleeText) {
+            return (name, calleeText)
+        }
+        if let returnType = scope.knownMethodReturnTypes[calleeText] {
+            return (name, returnType)
+        }
+        return nil
     }
 }
 

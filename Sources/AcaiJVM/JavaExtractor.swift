@@ -6,13 +6,12 @@ import AcaiTreeSitter
 struct JavaExtractor {
 
     /// Java structural decision-point node types for cyclomatic complexity.
-    static let branchNodeKinds: Set<String> = [
-        "if_statement", "for_statement", "enhanced_for_statement", "while_statement", "do_statement",
-        "catch_clause", "switch_label"
-    ]
-
-    /// A `switch_label` carrying a `default` keyword is the fallback arm, not a decision.
-    static let complexityFallbackMarkers: [String: Set<String>] = ["switch_label": ["default"]]
+    private static let branches = BranchNodeTypes(
+        decisions: [
+            "if_statement", "for_statement", "enhanced_for_statement", "while_statement", "do_statement",
+            "catch_clause", "switch_label"
+        ],
+        fallbackMarkers: ["switch_label": ["default"]])
 
     let context: SourceFileContext
     let modifiers: JavaModifiers
@@ -21,8 +20,7 @@ struct JavaExtractor {
     let memberExtractor: JavaMemberExtractor
     let assignmentSyntax: JavaAssignmentSyntax
     let callSites: CallSiteResolver
-    let assignments: AssignmentResolver
-    let fieldReads: FieldReadResolver
+    let bodies: BodyWalker
     let documentation = DocumentationReader(
         convention: DocumentationComment(blockOpenings: ["/**"], blockClosing: "*/", continuationMarker: "*"),
         commentNodeTypes: ["block_comment", "line_comment", "comment"]
@@ -39,12 +37,8 @@ struct JavaExtractor {
             "record_declaration", "annotation_type_declaration"
         ]).names(in: root) { $0.child(byFieldName: "name").map { $0.text(in: context) } }
 
-        var declaredEnumConstants: Set<String> = []
-        root.walkPreorder { node in
-            if node.nodeType == "enum_constant", let nameNode = node.child(byFieldName: "name") {
-                declaredEnumConstants.insert(nameNode.text(in: context))
-            }
-        }
+        let declaredEnumConstants = TypeNamePrepass(declarationNodeTypes: ["enum_constant"])
+            .names(in: root) { $0.child(byFieldName: "name").map { $0.text(in: context) } }
 
         self.context = context
         modifiers = JavaModifiers(context: context)
@@ -54,10 +48,12 @@ struct JavaExtractor {
             context: context, typeReferences: typeReferences, modifiers: modifiers)
         memberExtractor = JavaMemberExtractor(context: context)
         assignmentSyntax = JavaAssignmentSyntax(context: context, declaredEnumConstants: declaredEnumConstants)
-        callSites = CallSiteResolver(syntax: JavaCallSiteSyntax(context: context))
-        assignments = AssignmentResolver(syntax: assignmentSyntax)
+        let callSiteSyntax = JavaCallSiteSyntax(context: context)
+        callSites = CallSiteResolver(syntax: callSiteSyntax)
         // Bare identifiers, and the `field` of a `this.<field>` access, are both `identifier` nodes.
-        fieldReads = FieldReadResolver(context: context, identifierTypes: ["identifier"])
+        bodies = BodyWalker(
+            context: context, callSites: callSiteSyntax, assignments: assignmentSyntax,
+            identifierTypes: ["identifier"], branches: Self.branches)
 
         declarations.declaredTypeNames = declaredTypeNames
     }

@@ -5,6 +5,8 @@ import Testing
 private struct DeepCallSiteSyntax: CallSiteSyntax {
 
     let context: SourceFileContext
+    let callNodeTypes: Set<String>? = ["method_invocation"]
+    let localBindingNodeTypes: Set<String> = ["local_variable_declaration"]
 
     func resolveCallSite(_ node: Node, scope: CallSiteScope) -> CallSite? {
         guard node.nodeType == "method_invocation",
@@ -14,21 +16,19 @@ private struct DeepCallSiteSyntax: CallSiteSyntax {
             receiver: .free, methodName: name.text(in: context), location: node.location(in: context))
     }
 
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String] {
-        collectLocalBindings(in: body) { node in
-            guard node.nodeType == "local_variable_declaration",
-                  let type = node.child(byFieldName: "type"),
-                  let declarator = node.firstChild(withType: "variable_declarator"),
-                  let name = declarator.child(byFieldName: "name")
-            else { return nil }
-            return (name.text(in: context), type.text(in: context))
-        }
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)? {
+        guard let type = node.child(byFieldName: "type"),
+              let declarator = node.firstChild(withType: "variable_declarator"),
+              let name = declarator.child(byFieldName: "name")
+        else { return nil }
+        return (name.text(in: context), type.text(in: context))
     }
 }
 
 private struct DeepAssignmentSyntax: AssignmentSyntax {
 
     let context: SourceFileContext
+    let assignmentNodeTypes: Set<String> = ["assignment_expression"]
 
     func resolveAssignment(_ node: Node) -> VariableAssignment? {
         guard node.nodeType == "assignment_expression",

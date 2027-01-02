@@ -1,12 +1,12 @@
 public extension Node {
 
-    /// Iterative, so a tree nested thousands of levels deep cannot overflow the stack.
+    /// Moves one cursor, so a tree nested thousands of levels deep cannot overflow the stack.
     func walkPreorder(_ visit: (Node) -> Void) {
-        walk(children: { $0.children() }, visit: visit)
+        walk(descendingInto: { _ in true }, visit: visit)
     }
 
     func walkNamedPreorder(_ visit: (Node) -> Void) {
-        walk(children: { $0.namedChildren() }, visit: visit)
+        walk(descendingInto: \.isNamed, visit: visit)
     }
 
     /// Searches the whole subtree's named nodes in pre-order, stopping at the first match.
@@ -19,12 +19,24 @@ public extension Node {
         return nil
     }
 
-    /// Children are pushed in reverse so the left-most is popped first.
-    private func walk(children: (Node) -> [Node], visit: (Node) -> Void) {
-        var stack: [Node] = [self]
-        while let node = stack.popLast() {
-            visit(node)
-            stack.append(contentsOf: children(node).reversed())
+    /// A descendant that `descendingInto` rejects is skipped with its subtree.
+    private func walk(descendingInto isIncluded: (Node) -> Bool, visit: (Node) -> Void) {
+        let visits = TreeWalkCounters.current?.nodeVisits
+        let cursor = treeCursor
+        var depth = 0
+        while true {
+            if let node = cursor.currentNode, depth == 0 || isIncluded(node) {
+                visits?.record()
+                visit(node)
+                if cursor.goToFirstChild() {
+                    depth += 1
+                    continue
+                }
+            }
+            while depth == 0 || !cursor.gotoNextSibling() {
+                guard depth > 0, cursor.gotoParent() else { return }
+                depth -= 1
+            }
         }
     }
 }

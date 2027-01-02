@@ -4,6 +4,7 @@ import AcaiTreeSitter
 struct CFamilyAssignmentSyntax: AssignmentSyntax {
 
     let context: SourceFileContext
+    let assignmentNodeTypes: Set<String> = ["assignment_expression", "update_expression"]
     private let literals: LiteralClassifier
 
     /// Names of every enum constant in the file, so an unscoped enum constant assigned to a variable

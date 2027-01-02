@@ -13,20 +13,18 @@ struct KotlinMemberExtractor {
     let parameterExtractor: KotlinParameterExtractor
     let assignmentSyntax: KotlinAssignmentSyntax
     let callSites: CallSiteResolver
-    let assignments: AssignmentResolver
-    let fieldReads: FieldReadResolver
+    let bodies: BodyWalker
     /// From the pre-pass: a property initialised by constructing one of these gets that type.
     let declaredTypeNames: Set<String>
 
     /// Kotlin structural decision-point node types for cyclomatic complexity (`when` entries, `if`/
     /// loops, `catch`).
-    static let branchNodeKinds: Set<String> = [
-        "if_expression", "for_statement", "while_statement", "do_while_statement",
-        "when_entry", "catch_block"
-    ]
-
-    /// A `when_entry` carrying an `else` keyword is the fallback arm, not a decision.
-    static let complexityFallbackMarkers: [String: Set<String>] = ["when_entry": ["else"]]
+    static let branches = BranchNodeTypes(
+        decisions: [
+            "if_expression", "for_statement", "while_statement", "do_while_statement",
+            "when_entry", "catch_block"
+        ],
+        fallbackMarkers: ["when_entry": ["else"]])
 
     // MARK: - Enum Entry
 
@@ -54,7 +52,8 @@ struct KotlinMemberExtractor {
             return ref.name == "Unit" ? nil : ref
         }()
 
-        let body = node.firstChild(withType: "function_body")
+        let facts = bodies.facts(
+            in: node.firstChild(withType: "function_body"), scope: scope.merging(parameters: params))
 
         return Member(
             name: name, kind: .method,
@@ -62,12 +61,11 @@ struct KotlinMemberExtractor {
             type: returnType, parameters: params,
             genericParameters: generics, annotations: modifierInfo.annotations,
             location: node.location(in: context),
-            callSites: callSites.callSites(in: body, scope: scope.merging(parameters: params)),
-            assignments: assignments.assignments(in: body),
-            fieldReads: fieldReads.reads(in: body, scope: scope),
-            referencedTypeNames: body?.referencedTypeNames(in: context) ?? [],
-            cyclomaticComplexity: body?.cyclomaticComplexity(
-                branchKinds: Self.branchNodeKinds, fallbackMarkers: Self.complexityFallbackMarkers)
+            callSites: facts.callSites,
+            assignments: facts.assignments,
+            fieldReads: facts.fieldReads,
+            referencedTypeNames: facts.referencedTypeNames,
+            cyclomaticComplexity: facts.cyclomaticComplexity
         )
     }
 
@@ -132,11 +130,8 @@ struct KotlinMemberExtractor {
 
     // MARK: - Property Declaration
 
-    func propertyDeclaration(
-        _ node: Node,
-        isComputed: Bool = false,
-        scope: CallSiteScope = CallSiteScope()
-    ) -> Member {
+    /// Without a `scope`, only what the declaration itself says is read, not its initializer or accessors.
+    func propertyDeclaration(_ node: Node, isComputed: Bool = false, scope: CallSiteScope?) -> Member {
         let modifierInfo = modifiers.info(fromParentOf: node)
         let isVal = modifiers.bindingKind(of: node) == "val"
         var memberModifiers = modifierInfo.modifiers
@@ -163,9 +158,10 @@ struct KotlinMemberExtractor {
         // A custom accessor (`get()`/`set()`) nests as a child; walk each so accessor-only calls
         // aren't lost, and treat the property as computed.
         let accessors = node.namedChildren().filter { $0.nodeType == "getter" || $0.nodeType == "setter" }
-        var propertyCallSites = callSites.callSites(in: initializerNode(of: node), scope: scope)
+        let initializer = scope.map { bodies.facts(in: initializerNode(of: node), scope: $0) } ?? BodyFacts()
+        var propertyCallSites = initializer.callSites
         for accessor in accessors {
-            propertyCallSites += callSites.callSites(in: accessor, scope: scope)
+            propertyCallSites += scope.map { callSites.callSites(in: accessor, scope: $0) } ?? []
         }
 
         return Member(
@@ -176,7 +172,7 @@ struct KotlinMemberExtractor {
             annotations: modifierInfo.annotations, location: node.location(in: context),
             callSites: propertyCallSites,
             initialValue: initializerValue(of: node),
-            referencedTypeNames: initializerNode(of: node)?.referencedTypeNames(in: context) ?? []
+            referencedTypeNames: initializer.referencedTypeNames
         )
     }
 
@@ -220,13 +216,14 @@ struct KotlinMemberExtractor {
         // The constructor body has no `block` wrapper; statements sit inline under this node.
         let body = node.firstChild(withType: "block")
             ?? node.firstChild(withType: "statements")
+        let facts = bodies.facts(in: body, scope: scope.merging(parameters: params))
         return Member(
             name: "init", kind: .initializer,
             accessLevel: modifierInfo.accessLevel,
             parameters: params, location: node.location(in: context),
-            callSites: callSites.callSites(in: body, scope: scope.merging(parameters: params)),
-            assignments: assignments.assignments(in: body),
-            fieldReads: fieldReads.reads(in: body, scope: scope)
+            callSites: facts.callSites,
+            assignments: facts.assignments,
+            fieldReads: facts.fieldReads
         )
     }
 }

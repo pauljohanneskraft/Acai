@@ -15,6 +15,7 @@ extension LiteralNodeTypes {
 private struct JavaAssignmentSyntax: AssignmentSyntax {
 
     let context: SourceFileContext
+    let assignmentNodeTypes: Set<String> = ["assignment_expression"]
     private let literals: LiteralClassifier
 
     init(context: SourceFileContext) {

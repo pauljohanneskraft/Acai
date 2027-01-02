@@ -4,6 +4,8 @@ import AcaiTreeSitter
 struct JSCallSiteSyntax: CallSiteSyntax {
 
     let context: SourceFileContext
+    let callNodeTypes: Set<String>? = ["call_expression", "new_expression"]
+    let localBindingNodeTypes: Set<String> = ["variable_declarator"]
 
     private static let memberCallGrammar = MemberCallGrammar(
         selfNodeType: "this", memberAccessType: "member_expression", memberField: "property"
@@ -49,27 +51,25 @@ struct JSCallSiteSyntax: CallSiteSyntax {
     /// Provable local-variable types: a TypeScript annotation (`const x: Foo`), a `new Foo()`
     /// construction, or a same-type method call with an unambiguous return type (`const x =
     /// compute()`, via `scope.knownMethodReturnTypes`), so `x.method()` resolves to `Foo`.
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String] {
-        collectLocalBindings(in: body) { node in
-            guard node.nodeType == "variable_declarator",
-                  let nameNode = node.child(byFieldName: "name"), nameNode.nodeType == "identifier"
-            else { return nil }
-            let name = nameNode.text(in: context)
-            if let typeAnnotation = node.child(byFieldName: "type"),
-               let typeId = typeAnnotation.firstChild(withType: "type_identifier") {
-                return (name, typeId.text(in: context))
-            }
-            guard let value = node.child(byFieldName: "value") else { return nil }
-            if value.nodeType == "new_expression",
-               let ctor = value.child(byFieldName: "constructor"), ctor.nodeType == "identifier" {
-                return (name, ctor.text(in: context))
-            }
-            if value.nodeType == "call_expression",
-               let callee = value.child(byFieldName: "function"), callee.nodeType == "identifier",
-               let returnType = scope.knownMethodReturnTypes[callee.text(in: context)] {
-                return (name, returnType)
-            }
-            return nil
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)? {
+        guard node.nodeType == "variable_declarator",
+              let nameNode = node.child(byFieldName: "name"), nameNode.nodeType == "identifier"
+        else { return nil }
+        let name = nameNode.text(in: context)
+        if let typeAnnotation = node.child(byFieldName: "type"),
+           let typeId = typeAnnotation.firstChild(withType: "type_identifier") {
+            return (name, typeId.text(in: context))
         }
+        guard let value = node.child(byFieldName: "value") else { return nil }
+        if value.nodeType == "new_expression",
+           let ctor = value.child(byFieldName: "constructor"), ctor.nodeType == "identifier" {
+            return (name, ctor.text(in: context))
+        }
+        if value.nodeType == "call_expression",
+           let callee = value.child(byFieldName: "function"), callee.nodeType == "identifier",
+           let returnType = scope.knownMethodReturnTypes[callee.text(in: context)] {
+            return (name, returnType)
+        }
+        return nil
     }
 }

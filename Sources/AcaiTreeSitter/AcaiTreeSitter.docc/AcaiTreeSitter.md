@@ -17,7 +17,8 @@ recurring call-site / assignment extraction passes. It re-exports `SwiftTreeSitt
 Extraction splits in two, along the line where per-language variation actually lives.
 
 **The algorithms are shared and live here**, each as a value you construct once and keep: the
-recursive body walks (``CallSiteResolver``, ``AssignmentResolver``, ``FieldReadResolver``), the
+body walks (``BodyWalker``, which gathers a body's ``BodyFacts`` in one pass, and the single-fact
+``CallSiteResolver``, ``AssignmentResolver`` and ``FieldReadResolver``), the
 receiver decision tree (``MemberCallResolver``), literal classification (``LiteralClassifier``), the
 declared-type pre-pass (``TypeNamePrepass``) and error reporting
 (``ParseDiagnosticsCollector``). ``TreeSitterGrammar`` holds the loaded grammar and runs the parse
@@ -30,7 +31,7 @@ can use them as well.
 ``CallSiteSyntax`` (classify one node as a call; recognise one local binding) and
 ``AssignmentSyntax`` (classify one node as an assignment), plus the small data tables —
 ``LiteralNodeTypes``, ``MemberCallGrammar``, ``ModifierClassifier``'s keyword lookup, and the
-branch-node set for `Node.cyclomaticComplexity(branchKinds:)`.
+branch-node types (``BranchNodeTypes``, or the set `Node.cyclomaticComplexity(branchKinds:)` takes).
 
 ``MemberCallResolver`` is parameterised one step further, by ``MemberReceiverSyntax``: a grammar
 answers what shape a receiver expression has (``MemberReceiver``) and the decision tree stays one
@@ -51,6 +52,7 @@ instance of each resolver, and conforms to nothing.
 - ``AssignmentSyntax``
 - ``SourceFileContext``
 - ``LiteralNodeTypes``
+- ``BranchNodeTypes``
 - ``MemberCallGrammar``
 - ``MemberReceiverSyntax``
 - ``MemberReceiver``
@@ -58,6 +60,8 @@ instance of each resolver, and conforms to nothing.
 ### Shared extraction algorithms
 
 - ``TreeSitterGrammar``
+- ``BodyWalker``
+- ``BodyFacts``
 - ``CallSiteResolver``
 - ``AssignmentResolver``
 - ``FieldReadResolver``
@@ -68,3 +72,4 @@ instance of each resolver, and conforms to nothing.
 - ``ModifierClassifier``
 - ``CallSiteScope``
 - ``ModifierInfo``
+- ``TreeWalkCounters``

@@ -19,7 +19,7 @@ extension KotlinExtractor {
 
         let properties = node.namedChildren()
             .filter { $0.nodeType == "property_declaration" }
-            .map { memberExtractor.propertyDeclaration($0) }
+            .map { memberExtractor.propertyDeclaration($0, scope: nil) }
             .filter { !$0.modifiers.contains(.static) }
         var scope = TypeBodyContext(members: typeDecl.members + properties)
             .callSiteScope(knownTypeNames: declarations.declaredTypeNames)

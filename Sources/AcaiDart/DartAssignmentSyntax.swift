@@ -4,6 +4,7 @@ import AcaiTreeSitter
 struct DartAssignmentSyntax: AssignmentSyntax {
 
     let context: SourceFileContext
+    let assignmentNodeTypes: Set<String> = ["assignment_expression", "postfix_expression", "unary_expression"]
     private let literals: LiteralClassifier
 
     init(context: SourceFileContext) {

@@ -4,6 +4,9 @@ import AcaiTreeSitter
 struct DartCallSiteSyntax: CallSiteSyntax {
 
     let context: SourceFileContext
+    /// A call is a shape of siblings here, which any node can hold.
+    let callNodeTypes: Set<String>? = nil
+    let localBindingNodeTypes: Set<String> = ["initialized_variable_definition"]
 
     /// From the pre-pass: constructing one of these is what makes a local's type provable.
     let declaredTypeNames: Set<String>
@@ -96,31 +99,28 @@ struct DartCallSiteSyntax: CallSiteSyntax {
     /// construction (`var h = Helper()`) of a declared type, or a same-type method call with an
     /// unambiguous return type (`var h = compute()`, via `scope.knownMethodReturnTypes`), so
     /// `h.method()` resolves to `Helper`.
-    func localBindings(in body: Node, scope: CallSiteScope) -> [String: String] {
-        collectLocalBindings(in: body) { node in
-            guard node.nodeType == "initialized_variable_definition",
-                  let nameNode = node.child(byFieldName: "name")
-            else { return nil }
-            let name = nameNode.text(in: context)
-            if let typeId = node.firstChild(withType: "type_identifier") {
-                return (name, typeId.text(in: context))
-            }
-            // Inferred `var h = Helper()` / `var h = compute()`: a `value` identifier followed by a
-            // `selector` argument part.
-            guard let value = node.child(byFieldName: "value"), value.nodeType == "identifier",
-                  node.namedChildren().contains(where: {
-                      $0.nodeType == "selector" && $0.firstChild(withType: "argument_part") != nil
-                  })
-            else { return nil }
-            let valueText = value.text(in: context)
-            if declaredTypeNames.contains(valueText) {
-                return (name, valueText)
-            }
-            if let returnType = scope.knownMethodReturnTypes[valueText] {
-                return (name, returnType)
-            }
-            return nil
+    func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)? {
+        guard node.nodeType == "initialized_variable_definition",
+              let nameNode = node.child(byFieldName: "name")
+        else { return nil }
+        let name = nameNode.text(in: context)
+        if let typeId = node.firstChild(withType: "type_identifier") {
+            return (name, typeId.text(in: context))
         }
+        // `var h = Helper()` is an identifier as `value`, followed by a `selector` holding the arguments.
+        guard let value = node.child(byFieldName: "value"), value.nodeType == "identifier",
+              node.namedChildren().contains(where: {
+                  $0.nodeType == "selector" && $0.firstChild(withType: "argument_part") != nil
+              })
+        else { return nil }
+        let valueText = value.text(in: context)
+        if declaredTypeNames.contains(valueText) {
+            return (name, valueText)
+        }
+        if let returnType = scope.knownMethodReturnTypes[valueText] {
+            return (name, returnType)
+        }
+        return nil
     }
 }
 

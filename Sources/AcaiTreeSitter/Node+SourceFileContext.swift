@@ -5,16 +5,14 @@ import AcaiCore
 
 extension Node {
 
-    /// The source text covered by this node.
-    ///
-    /// Uses `node.range` (an `NSRange` in UTF-16 code units) with `NSString` bridging,
-    /// which matches how swift-tree-sitter stores the source internally.
+    /// The source text covered by this node, whose range counts UTF-16 units; empty if it lies outside the source.
     public func text(in context: SourceFileContext) -> String {
-        let nsStr = context.source as NSString
-        let nsRange = range
-        guard nsRange.location != NSNotFound,
-              nsRange.location + nsRange.length <= nsStr.length else { return "" }
-        return nsStr.substring(with: nsRange)
+        let units = context.source.utf16
+        let nodeRange = range
+        guard let start = units.index(units.startIndex, offsetBy: nodeRange.location, limitedBy: units.endIndex),
+              let end = units.index(start, offsetBy: nodeRange.length, limitedBy: units.endIndex)
+        else { return "" }
+        return String(context.source[start..<end])
     }
 
     public func location(in context: SourceFileContext) -> SourceLocation {
@@ -49,20 +47,13 @@ extension Node {
         return arguments.isEmpty ? nil : arguments
     }
 
-    /// Every identifier-like name in this subtree. Walks iteratively (explicit stack) so a deeply
-    /// nested body can't overflow the stack. Over-captures every identifier by design; the engine
-    /// keeps only names that resolve to a known type.
-    ///
-    /// Sorted, not in `Set` order: `CodeArtifact` is `Equatable`/`Hashable`/`Codable`, so an
-    /// unordered result makes two parses of the same file compare unequal.
+    /// Every identifier-like name in this subtree, sorted; the engine keeps only those of known types.
     public func referencedTypeNames(in context: SourceFileContext) -> [String] {
-        var names: Set<String> = []
-        walkPreorder { node in
-            if node.nodeType?.hasSuffix("identifier") == true {
-                names.insert(node.text(in: context))
-            }
+        var collector = TypeNameCollector()
+        collect(with: NodeRoleTable(NodeRoleTypes(includesTypeNames: true)), readingNamesFrom: context) {
+            collector.visit($0)
         }
-        return names.sorted()
+        return collector.sortedNames
     }
 }
 
