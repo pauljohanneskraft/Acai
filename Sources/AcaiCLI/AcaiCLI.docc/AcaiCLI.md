@@ -172,6 +172,20 @@ copying it in place.
 | `--notation` | `dot`, `mermaid` | Which notation a diagram is written in — `diagram` and `diff --diagram`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); **`mermaid`** for any other extension or stdout. |
 | `--include-generated` | flag | Machine-generated types are **excluded by default**; this includes them. |
 
+### Exit codes and CI gates
+
+Three commands can exit non-zero because of what they found. Each writes its report first, so a failing
+job still shows the reason.
+
+| Gate | Fails when | Default | Flag |
+| --- | --- | --- | --- |
+| [`quality`](#quality) | a rule is violated | on | `--explore` turns it off |
+| [`callgraph --mode cycles`](#callgraph) | a call cycle is found | on | `--no-fail` turns it off |
+| [`callgraph --mode deadcode`](#callgraph) | a dead-code candidate is found | off | `--fail-on-findings` turns it on |
+| [`diff`](#diff) | the two sides differ, metric movement included | off | `--fail-on-changes` turns it on |
+
+A failed gate exits with `1`; a wrong flag or argument exits with `64`.
+
 ### Selector facets
 
 `inspect` (and quality rules) filter types by these, all optional and AND-combined. A selector with no facets matches everything.
@@ -648,12 +662,14 @@ necessarily all of them.
 | `--pretty` | Indent JSON output, which is compact by default. |
 | `--top <n>` | `--mode metrics`: report only the top N hottest methods, in human and JSON output alike. `nodeCount`/`edgeCount` still describe the whole graph. |
 | `--no-fail` | In `cycles` mode, exit 0 even when cycles are found. |
+| `--fail-on-findings` | In `deadcode` mode, exit non-zero when any candidate is found. Requires `--mode deadcode`. |
 | `--output` | file or stdout |
 
 ```sh
 acai callgraph --from myproj --mode metrics --format human --top 15
 acai callgraph --from myproj --mode cycles              # non-zero exit on cycles
 acai callgraph --from myproj --mode deadcode
+acai callgraph --from myproj --mode deadcode --fail-on-findings   # non-zero exit on candidates
 ```
 
 > **Read the coverage figure in `deadcode` output.** It's the false-positive floor: methods reachable only through dynamic dispatch or reflection look uncalled to a static analyser. Treat the result as a candidate list, not a verdict.
@@ -705,6 +721,7 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 | `--sequence-from`, `--state-from`, `--package`, `--module-coupling`, `--call-graph`, `--call-graph-scope` | Pick the diagram family for `--diagram`. |
 | `--max-depth <n>` | Sequence call depth (default `5`). |
 | `--max-states <n>` | Fail beyond this many distinct states (default `20`). |
+| `--fail-on-changes` | Exit non-zero when the two sides differ in anything the report lists, metric movement included. With `--diagram` this covers the whole report, not only what the chosen diagram shows. |
 | `--include-generated` | Include machine-generated types in the analysis (default: they are excluded). Applied to **both** sides before diffing, so a generated type is never reported as added or removed by the filtering itself. |
 | `--output` | file or stdout |
 
@@ -712,6 +729,7 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 acai diff main-baseline --source-new ./                    # drift since a baseline
 acai diff --source-old ./before --source-new ./after
 acai diff old.json new.json --format json
+acai diff main-baseline --source-new ./ --fail-on-changes  # non-zero exit on any change
 acai diff --source-old ./before --source-new ./after --diagram --notation dot --output delta.dot
 ```
 
