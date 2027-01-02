@@ -37,6 +37,8 @@ extension AcaiCommand {
         ))
         var language: [LanguageOption] = []
 
+        @OptionGroup var parseCache: ParseCacheOption
+
         @Flag(name: .long, help: ArgumentHelp(
             "Report parse health (a trust score over parse diagnostics) instead of the code model."
             + " A low score means an audit built on this artifact is untrustworthy — run it first."))
@@ -62,7 +64,8 @@ extension AcaiCommand {
                 throw ValidationError("Specify either --from or --source, not both.")
             }
             let artifact = try await generatedScope.applied(
-                to: ArtifactRequest(from: from, source: source, language: language).resolve())
+                to: ArtifactRequest(
+                    from: from, source: source, language: language, store: parseCache.store).resolve())
             if health {
                 try healthReport(artifact).writeOutput(to: output, label: "health report")
             } else {

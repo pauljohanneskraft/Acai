@@ -75,7 +75,7 @@ Every analysis command needs **one artifact**, supplied one of two ways:
 - `--from <name-or-path>` — reuse a stored analysis, by name, by a `.json` artifact's path, or by the
   path of a source directory that already has one stored.
 
-They're mutually exclusive, and one is required. Parsing a large repo repeatedly is wasteful, so the usual pattern is: **store once, query many times.**
+They're mutually exclusive, and one is required. Parsing a large repo repeatedly is wasteful, so the usual pattern is: **store once, query many times.** To follow a tree as it changes instead, pass `--source` with [`--cache`](#Artifact-source).
 
 ```sh
 acai store myproj ./MyProject        # parse once
@@ -119,6 +119,7 @@ every analysed artifact carries as its `metadata.toolVersion`.
 | `--from <from>` | Name of a stored analysis, or path to a `.json` file or a source directory. |
 | `--source <source>` | Path to a source directory to analyze on the fly. |
 | `--language <language>` | Restrict analysis to one or more languages. Repeatable. |
+| `--cache` | With a source directory: reuse unchanged files' parses from the shared store, and add new ones to it. |
 
 `--language` accepts, case-insensitively: `swift`, `kotlin`, `java`, `typescript`, `javascript`, `dart`, `python`, `c`, `cpp`. Repeat for several: `--language kotlin --language java`. Unknown values are rejected at parse time.
 
@@ -127,6 +128,12 @@ shared store by its resolved path (this is how the CLI picks up an analysis the 
 session already produced for that directory, with no name needed); otherwise, or if that directory has
 no complete analysis stored, it's looked up as a name under the store. A directory gives the latest analysis that covered all of it: one limited with
 `--language` or by the app's file filter is only reachable by its name.
+
+**`--cache` makes a repeated `--source` run parse only what changed.** It gives the same result as a run
+without it. It reads and writes the store the app and the MCP server use, described under
+[`store`](#store), and each executable reuses only what its own build parsed. An analysis of a whole
+directory can then also be read back with `--from <dir>`. Without `--cache`, a `--source` run reads and
+writes nothing there, so it leaves no trace on a CI machine. It has no effect on a side given with `--from`.
 
 A `.json` path that doesn't load says which of three things went wrong, rather than failing obscurely:
 
@@ -251,7 +258,7 @@ looking at without guessing from a decode failure; a file written before this fi
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--health` | Report parse health instead of the model. |
 | `--format` | `human` (default), `json` — applies to `--health`. Without `--health` the artifact JSON is written. |
 | `--pretty` | Indent JSON output, which is compact by default. |
@@ -333,7 +340,7 @@ The text-output workhorse. Renders a **class** diagram by default; one flag swit
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | |
 | `--notation` | `dot`, `mermaid`. If omitted, inferred from `--output`'s extension (`.dot`/`.gv`: `dot`; `.mmd`/`.md`/`.mermaid`: `mermaid`); `mermaid` for any other extension or stdout. |
 | `--theme` | `light`, `dark` |
@@ -384,7 +391,7 @@ Same diagram families as `diagram`, rendered natively through SwiftUI instead of
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | Applied to both sides of a delta image. |
 | `--output <path>` | **Required.** |
 | `--grouping` | `none`, `directory`, `product` (default `product`) — note this differs from `diagram`'s `--group-by`. |
@@ -409,7 +416,7 @@ The same document format as the app's Codebase Atlas export: a title page, one p
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | ORed with the rules file's own `includeGenerated`; the result governs every section, diagram pages included. |
 | `--output <output>` | **Required.** Output PDF file path. |
 | `--name <name>` | Name for the title page. Defaults to the analyzed directory's name. |
@@ -431,7 +438,7 @@ The PDF carries a format marker (`Acai Codebase Atlas — Format 1`) on the titl
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | |
 | `--format` | `human` (default), `json` |
 | `--pretty` | Indent JSON output, which is compact by default. |
@@ -463,6 +470,7 @@ walk, so `--source` must point inside a git checkout — a plain folder is an er
 | --- | --- |
 | `--source <path>` | **Required.** A directory inside a git checkout; may be a subdirectory of the repository root. |
 | `--language <lang>` | Repeatable, as elsewhere. |
+| `--cache` | As in [Artifact source](#Artifact-source). |
 | `--include-generated` | |
 | `--commits <n>` | How many commits of history to walk for churn. Default `50`. |
 | `--top <n>` | Limit the ranked list. |
@@ -489,7 +497,7 @@ acai hotspots --source . --commits 200 --format json --output hotspots.json
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | ORed with the rules file's own `includeGenerated`: it widens a rules file that excludes generated types, never narrows one that opted in. |
 | `--rules <yaml>` | Rules file. Defaults to the built-in smell budgets. |
 | `--explore` | Report findings but **always exit 0**, and additionally list dependency cycles. |
@@ -578,7 +586,7 @@ Seeds budgets from your current worst-case metrics, so adopting `quality` is "re
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | Seeds the budgets from generated types too, and writes `includeGenerated: true` so `quality` judges the same types. |
 | `--output` | file or stdout |
 
@@ -598,7 +606,7 @@ Takes all [selector facets](#Selector-facets) — `--module`, `--type`, `--kind`
 
 | Flag | Meaning |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | |
 | `--member-kind` | `property`, `method`, `initializer`, `deinitializer`, `subscript` |
 | `--min-parameters <n>` | Members with at least *n* parameters. |
@@ -640,7 +648,7 @@ necessarily all of them.
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | |
 | `--mode` | `metrics` (default), `cycles`, `deadcode` |
 | `--scope` | `type:Name` or `module:Name` — metrics/cycles only. |
@@ -672,7 +680,7 @@ acai dependents [options] <type>
 
 | Flag | Notes |
 | --- | --- |
-| `--from`, `--source`, `--language` | artifact source |
+| `--from`, `--source`, `--language`, `--cache` | artifact source |
 | `--include-generated` | |
 | `--depth <n>` | Limit reverse reachability to *n* hops. Unlimited if omitted. |
 | `--format` | `human` (default), `json` |
@@ -698,6 +706,7 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 | --- | --- |
 | `--source-old` / `--source-new` | Analyze a directory as that side. |
 | `--language` | Restrict analysis to one or more languages. Repeatable. Applied to **both** sides analysed on the fly. |
+| `--cache` | As in [Artifact source](#Artifact-source), for **both** sides analysed on the fly. |
 | `--format` | `human` (default), `json` |
 | `--pretty` | Indent JSON output, which is compact by default. |
 | `--diagram` | Render a colour-coded delta diagram instead of a report. Its notation comes from `--notation`. |

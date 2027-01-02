@@ -23,6 +23,8 @@ extension AcaiCommand {
         ))
         var language: [LanguageOption] = []
 
+        @OptionGroup var parseCache: ParseCacheOption
+
         @OptionGroup var generatedScope: GeneratedScopeOption
 
         @Option(name: .long, help: "How many commits of history to walk for churn.")
@@ -57,7 +59,7 @@ extension AcaiCommand {
             }
             let churn = try churnByFile(at: url)
             let artifact = try await generatedScope.applied(
-                to: ArtifactRequest(source: source, language: language).resolve())
+                to: ArtifactRequest(source: source, language: language, store: parseCache.store).resolve())
             let report = AcaiQuality.Hotspots.Report(
                 hotspots: AcaiQuality.Hotspots(artifact: artifact, churnByFile: churn),
                 commitWindow: commits, top: top)
