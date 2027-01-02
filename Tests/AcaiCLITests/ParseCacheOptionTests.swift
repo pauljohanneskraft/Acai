@@ -3,9 +3,6 @@ import Foundation
 import Testing
 import AcaiCore
 import AcaiLibrary
-#if os(macOS)
-import AcaiRender
-#endif
 import AcaiTestSupport
 @testable import AcaiCLI
 
@@ -155,7 +152,7 @@ struct ParseCacheOptionTests {
             for (flags, expected) in [([], false), (["--cache"], true)] {
                 do {
                     try await run(arguments + flags)
-                } catch is DiagramImageRenderError {
+                } catch where ["renderingFailed", "encodingFailed"].contains("\(error)") {
                     // A machine without a window server can't render, but both sides are analyzed before that.
                 }
                 #expect(sources.map(standardStoreHolds) == [expected, expected])
