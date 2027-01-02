@@ -1,6 +1,8 @@
 import ArgumentParser
 import Foundation
 import Testing
+import AcaiCore
+import AcaiDiagram
 @testable import AcaiCLI
 
 /// Drives `AcaiCommand.Diagram.run()` for the error and success paths that only surface after
@@ -73,6 +75,19 @@ struct DiagramCommandRunTests {
                 contains: "Invalid YAML configuration"
             )
         }
+    }
+
+    @Test(arguments: [
+        ("[inheritance, bogus]", Set([Relationship.Kind.inheritance])),
+        ("[]", Set(Relationship.Kind.allCases)),
+        ("[bogus]", Set(Relationship.Kind.allCases))
+    ])
+    func aConfiguredFocusFollowsItsRelationshipsOrElseEveryKind(
+        listed: String, expected: Set<Relationship.Kind>
+    ) throws {
+        var options = ClassDiagramOptions(languages: LanguageConfigurationResolver(single: LanguageConfiguration()))
+        try options.applyYAMLConfig("focus: { root: Service, relationships: \(listed) }")
+        #expect(options.focus?.includedRelationshipKinds == expected)
     }
 
     @Test func unknownStoredAnalysisThrows() async throws {
