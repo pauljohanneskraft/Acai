@@ -4,8 +4,7 @@ public struct CodeArtifact: Codable, Equatable, Hashable, Sendable {
     public static let currentSchemaVersion = 6
 
     /// Which shape this artifact follows — not `metadata.toolVersion`, which says which binary wrote
-    /// it: two tool versions can share a schema. Missing on disk (written before this field existed)
-    /// decodes as `0`, which every reader accepts.
+    /// it: two tool versions can share a schema. Missing on disk decodes as `0`.
     public var schemaVersion: Int
     public var metadata: Metadata
     public var types: [TypeDeclaration]
