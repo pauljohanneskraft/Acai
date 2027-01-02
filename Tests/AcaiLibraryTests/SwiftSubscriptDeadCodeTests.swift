@@ -30,7 +30,7 @@ struct SwiftSubscriptDeadCodeTests {
         let report = DeadCodeScan(
             artifact: artifact, languages: artifact.standardLanguageResolver).report
         #expect(report.candidates.map(\.id).sorted()
-            == ["Thing.init(unused:Int)", "Thing.subscript(i:Int)", "Thing.unusedMethod()"])
+            == ["Thing.init(unused:Int)", "Thing.subscript(Int)", "Thing.unusedMethod()"])
     }
 
     @Test func aCalledSwiftSubscriptIsNotReportedWhileAnUncalledOneIs() {
@@ -44,7 +44,7 @@ struct SwiftSubscriptDeadCodeTests {
         """, fileName: "Thing.swift")
         let report = DeadCodeScan(
             artifact: artifact, languages: artifact.standardLanguageResolver).report
-        #expect(report.candidates.map(\.id) == ["Uncalled.subscript(i:Int)"])
+        #expect(report.candidates.map(\.id) == ["Uncalled.subscript(Int)"])
     }
 
     @Test func aSwiftSubscriptCalledOnlyFromAnotherFileIsNotReported() {
