@@ -12,6 +12,9 @@
     "filePaths" : [
       "Edges.java"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -44,7 +47,7 @@
       "target" : "com.example.graph.Shape"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "packagePrivate",

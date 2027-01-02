@@ -86,6 +86,14 @@ struct ArtifactSourceTests {
         }
     }
 
+    @Test func anArtifactOfAnEarlierSchemaIsAVersionMismatch() async throws {
+        try await withTempFile(Data(#"{"schemaVersion":5,"metadata":{"sourceLanguage":"swift"}}"#.utf8)) { url in
+            let message = await thrownMessage(loading: url.path)
+            #expect(message.contains(
+                "has schema version 5 and this build reads \(CodeArtifact.currentSchemaVersion)"))
+        }
+    }
+
     @Test func artifactInAnUnknownLanguageIsRefusedByName() async throws {
         let artifact = CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "cobol")))
         try await withTempFile(JSONEncoder().encode(artifact)) { url in

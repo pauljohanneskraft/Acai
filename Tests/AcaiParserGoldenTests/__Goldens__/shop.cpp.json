@@ -85,6 +85,9 @@
     "filePaths" : [
       "shop.cpp"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -102,7 +105,7 @@
       "target" : "shop.Item"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "public",

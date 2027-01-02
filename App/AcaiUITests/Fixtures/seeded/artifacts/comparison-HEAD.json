@@ -25,6 +25,9 @@
       "Sources\/SampleSwiftPackage\/Helper.swift",
       "Sources\/SampleSwiftPackage\/Worker.swift"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -56,7 +59,7 @@
       "targetLabel" : "1"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "public",

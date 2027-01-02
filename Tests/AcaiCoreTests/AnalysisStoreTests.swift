@@ -66,6 +66,20 @@ struct AnalysisStoreTests {
         #expect(store.lookup(named: "nope") == .absent)
     }
 
+    @Test func anEntryOfAnEarlierSchemaIsAbsent() throws {
+        let (store, directory) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = try store.write(makeArtifact(), sourcePath: "/tmp/proj", fingerprint: fingerprint, named: "old")
+        let written = try String(contentsOf: url, encoding: .utf8)
+        let earlier = written.replacingOccurrences(of: #""imports":{},"#, with: "")
+            .replacingOccurrences(of: #","imports":{}"#, with: "")
+        try #require(earlier != written)
+        try earlier.write(to: url, atomically: true, encoding: .utf8)
+
+        #expect(store.lookup(named: "old") == .absent)
+        #expect(store.lookup(forResolvedPath: "/tmp/proj") == .absent)
+    }
+
     // MARK: - Convergence
 
     @Test func aLaterNamedWriteSupersedesAnEarlierUnnamedOne() throws {

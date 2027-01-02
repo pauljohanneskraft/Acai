@@ -134,6 +134,9 @@
     "filePaths" : [
       "shop.js"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -146,7 +149,7 @@
       "target" : "Item"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "internal",

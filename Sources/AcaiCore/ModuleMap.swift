@@ -55,12 +55,15 @@ public struct ModuleMap: Sendable {
     private var modulesByFilePath: [String: String]
     private let sourceDirs: ProjectRoots
     private var sourceDirsByFilePath: [String: String]
+    private let importsByFilePath: [String: [CodeArtifact.Import]]
+    private var knownModules: Set<String> = []
 
     public init(artifact: CodeArtifact, resolver: ModuleResolver = .standard) {
         self.init(
             roots: artifact.metadata.discoveredRoots.map(\.path),
             filePaths: artifact.metadata.filePaths,
             sourceDirs: artifact.metadata.discoveredRoots.filter { !$0.isFallback }.flatMap(\.sourceDirs),
+            imports: artifact.metadata.imports,
             resolver: resolver
         )
     }
@@ -68,8 +71,10 @@ public struct ModuleMap: Sendable {
     /// - Parameters:
     ///   - filePaths: the paths to resolve up front; any other path is resolved on demand.
     ///   - sourceDirs: the source directories the build systems declare.
+    ///   - imports: what each file imports; a file without an entry may import every module.
     public init(
-        roots: [String], filePaths: [String], sourceDirs: [String] = [], resolver: ModuleResolver = .standard
+        roots: [String], filePaths: [String], sourceDirs: [String] = [],
+        imports: [String: [CodeArtifact.Import]] = [:], resolver: ModuleResolver = .standard
     ) {
         self.resolver = resolver
         self.roots = ProjectRoots(roots)
@@ -78,6 +83,7 @@ public struct ModuleMap: Sendable {
         self.modulesByFilePath = [:]
         self.sourceDirs = ProjectRoots(sourceDirs)
         self.sourceDirsByFilePath = [:]
+        self.importsByFilePath = imports
         var modules: [String: String] = [:]
         modules.reserveCapacity(filePaths.count)
         for filePath in filePaths where modules[filePath] == nil {
@@ -85,6 +91,7 @@ public struct ModuleMap: Sendable {
             sourceDirsByFilePath[filePath] = self.sourceDirs.enclosing(filePath)
         }
         self.modulesByFilePath = modules
+        self.knownModules = Set(modules.values)
     }
 
     public func module(forFilePath filePath: String) -> String {
@@ -102,6 +109,21 @@ public struct ModuleMap: Sendable {
         }
         return !isRootQualified && !resolver.namesModule(ofFilePath: filePath)
             && !resolver.namesModule(ofFilePath: otherFilePath)
+    }
+
+    /// Whether the file at `site` can name what `declaration`, in another module, offers it.
+    func canName(_ declaration: TypeIDScope, from site: TypeIDScope) -> Bool {
+        guard let imports = importsByFilePath[site.filePath] else { return true }
+        return imports.contains { means($0, declaration.module, in: site.module) }
+            || mayShareModule(declaration.filePath, site.filePath)
+    }
+
+    /// An import means the importing project's own module where that has one of the name.
+    private func means(_ imported: CodeArtifact.Import, _ module: String, in importingModule: String) -> Bool {
+        guard module.split(separator: "/").last.map(String.init) == imported.module else { return false }
+        guard let project = project(ofModule: importingModule) else { return true }
+        let own = "\(project)/\(imported.module)"
+        return module == own || !knownModules.contains(own)
     }
 
     private func sourceDir(ofFilePath filePath: String) -> String? {

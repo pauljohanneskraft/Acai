@@ -116,6 +116,9 @@
     "filePaths" : [
       "shop.ts"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -133,7 +136,7 @@
       "target" : "Item"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "public",

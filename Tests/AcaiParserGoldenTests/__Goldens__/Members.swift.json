@@ -12,6 +12,9 @@
     "filePaths" : [
       "Members.swift"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -24,7 +27,7 @@
       "target" : "Error"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "internal",
