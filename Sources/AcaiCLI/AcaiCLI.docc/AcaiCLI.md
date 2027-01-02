@@ -182,7 +182,7 @@ job still shows the reason.
 | [`quality`](#quality) | a rule is violated | on | `--explore` turns it off |
 | [`callgraph --mode cycles`](#callgraph) | a call cycle is found | on | `--no-fail` turns it off |
 | [`callgraph --mode deadcode`](#callgraph) | a dead-code candidate is found | off | `--fail-on-findings` turns it on |
-| [`diff`](#diff) | the two sides differ, metric movement included | off | `--fail-on-changes` turns it on |
+| [`diff`](#diff) | the report lists a change, metric movement included | off | `--fail-on-changes` turns it on |
 
 A failed gate exits with `1`; a wrong flag or argument exits with `64`.
 
@@ -721,7 +721,7 @@ Each side is a positional stored-analysis name or `.json` path, **or** a directo
 | `--sequence-from`, `--state-from`, `--package`, `--module-coupling`, `--call-graph`, `--call-graph-scope` | Pick the diagram family for `--diagram`. |
 | `--max-depth <n>` | Sequence call depth (default `5`). |
 | `--max-states <n>` | Fail beyond this many distinct states (default `20`). |
-| `--fail-on-changes` | Exit non-zero when the two sides differ in anything the report lists, metric movement included. With `--diagram` this covers the whole report, not only what the chosen diagram shows. |
+| `--fail-on-changes` | Exit non-zero when the two sides differ in anything the report lists, metric movement included. With `--diagram` the report still decides: a change only the diagram shows, such as a different call in a method body, doesn't count. |
 | `--include-generated` | Include machine-generated types in the analysis (default: they are excluded). Applied to **both** sides before diffing, so a generated type is never reported as added or removed by the filtering itself. |
 | `--output` | file or stdout |
 

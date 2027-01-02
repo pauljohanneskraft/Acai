@@ -85,7 +85,8 @@ extension AcaiCommand {
 
         @Flag(name: .long, help: ArgumentHelp(
             "Exit non-zero when the two sides differ in anything the report lists, metric movement included."
-            + " With --diagram this covers the whole report, not only what the chosen diagram shows."
+            + " With --diagram the report still decides: a change only the diagram shows, such as a different call in a"
+            + " method body, doesn't count."
         ))
         var failOnChanges = false
 
