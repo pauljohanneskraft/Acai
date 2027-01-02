@@ -24,7 +24,7 @@
       "target" : "Error"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "internal",
@@ -182,7 +182,15 @@
           ],
           "cyclomaticComplexity" : 1,
           "fieldReads" : [
-
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 10,
+                "filePath" : "Members.swift",
+                "line" : 10
+              },
+              "name" : "entries"
+            }
           ],
           "genericParameters" : [
 
@@ -794,7 +802,15 @@
             }
           ],
           "fieldReads" : [
-
+            {
+              "location" : {
+                "column" : 18,
+                "endLine" : 32,
+                "filePath" : "Members.swift",
+                "line" : 32
+              },
+              "name" : "journal"
+            }
           ],
           "genericParameters" : [
 
@@ -843,13 +859,61 @@
 
           ],
           "assignments" : [
-
+            {
+              "location" : {
+                "column" : 15,
+                "endLine" : 37,
+                "filePath" : "Members.swift",
+                "line" : 37
+              },
+              "op" : "assign",
+              "targetName" : "balance",
+              "value" : {
+                "kind" : "expression",
+                "text" : "newValue + reserve"
+              }
+            }
           ],
           "callSites" : [
 
           ],
           "fieldReads" : [
-
+            {
+              "location" : {
+                "column" : 15,
+                "endLine" : 36,
+                "filePath" : "Members.swift",
+                "line" : 36
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 25,
+                "endLine" : 36,
+                "filePath" : "Members.swift",
+                "line" : 36
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 15,
+                "endLine" : 37,
+                "filePath" : "Members.swift",
+                "line" : 37
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 36,
+                "endLine" : 37,
+                "filePath" : "Members.swift",
+                "line" : 37
+              },
+              "name" : "reserve"
+            }
           ],
           "genericParameters" : [
 
@@ -922,7 +986,15 @@
           ],
           "cyclomaticComplexity" : 1,
           "fieldReads" : [
-
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 41,
+                "filePath" : "Members.swift",
+                "line" : 41
+              },
+              "name" : "balance"
+            }
           ],
           "genericParameters" : [
 
@@ -1058,7 +1130,15 @@
           ],
           "cyclomaticComplexity" : 2,
           "fieldReads" : [
-
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 51,
+                "filePath" : "Members.swift",
+                "line" : 51
+              },
+              "name" : "balance"
+            }
           ],
           "genericParameters" : [
 
@@ -1164,7 +1244,6 @@
           "name" : "subscript",
           "parameters" : [
             {
-              "externalName" : "index",
               "internalName" : "index",
               "isVariadic" : false,
               "modifiers" : [
@@ -1251,7 +1330,42 @@
           ],
           "cyclomaticComplexity" : 2,
           "fieldReads" : [
-
+            {
+              "location" : {
+                "column" : 16,
+                "endLine" : 64,
+                "filePath" : "Members.swift",
+                "line" : 64
+              },
+              "name" : "locked"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 65,
+                "filePath" : "Members.swift",
+                "line" : 65
+              },
+              "name" : "balance"
+            },
+            {
+              "location" : {
+                "column" : 14,
+                "endLine" : 66,
+                "filePath" : "Members.swift",
+                "line" : 66
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 68,
+                "filePath" : "Members.swift",
+                "line" : 68
+              },
+              "name" : "journal"
+            }
           ],
           "genericParameters" : [
 
@@ -1478,6 +1592,51 @@
           "fieldReads" : [
             {
               "location" : {
+                "column" : 13,
+                "endLine" : 73,
+                "filePath" : "Members.swift",
+                "line" : 73
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
+                "column" : 15,
+                "endLine" : 75,
+                "filePath" : "Members.swift",
+                "line" : 75
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 76,
+                "filePath" : "Members.swift",
+                "line" : 76
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 13,
+                "endLine" : 79,
+                "filePath" : "Members.swift",
+                "line" : 79
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 80,
+                "filePath" : "Members.swift",
+                "line" : 80
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
                 "column" : 16,
                 "endLine" : 81,
                 "filePath" : "Members.swift",
@@ -1505,6 +1664,15 @@
             },
             {
               "location" : {
+                "column" : 25,
+                "endLine" : 86,
+                "filePath" : "Members.swift",
+                "line" : 86
+              },
+              "name" : "reserve"
+            },
+            {
+              "location" : {
                 "column" : 40,
                 "endLine" : 86,
                 "filePath" : "Members.swift",
@@ -1514,12 +1682,39 @@
             },
             {
               "location" : {
+                "column" : 13,
+                "endLine" : 88,
+                "filePath" : "Members.swift",
+                "line" : 88
+              },
+              "name" : "locked"
+            },
+            {
+              "location" : {
+                "column" : 17,
+                "endLine" : 90,
+                "filePath" : "Members.swift",
+                "line" : 90
+              },
+              "name" : "journal"
+            },
+            {
+              "location" : {
                 "column" : 9,
                 "endLine" : 91,
                 "filePath" : "Members.swift",
                 "line" : 91
               },
               "name" : "totals"
+            },
+            {
+              "location" : {
+                "column" : 40,
+                "endLine" : 91,
+                "filePath" : "Members.swift",
+                "line" : 91
+              },
+              "name" : "balance"
             }
           ],
           "genericParameters" : [
@@ -1575,7 +1770,15 @@
           ],
           "cyclomaticComplexity" : 1,
           "fieldReads" : [
-
+            {
+              "location" : {
+                "column" : 9,
+                "endLine" : 96,
+                "filePath" : "Members.swift",
+                "line" : 96
+              },
+              "name" : "locked"
+            }
           ],
           "genericParameters" : [
 

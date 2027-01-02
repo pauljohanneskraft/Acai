@@ -190,7 +190,7 @@
       "target" : "graph::model::Named"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "public",

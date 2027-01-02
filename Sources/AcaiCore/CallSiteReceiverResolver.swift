@@ -31,8 +31,8 @@ struct CallSiteReceiverResolver {
         case (.call(let name), _):
             return memberType(.method, named: name, at: position).map(Position.value)
         case (.tupleElement(let offset), .value(let type)):
-            guard type.name.hasPrefix("("), type.genericArguments.indices.contains(offset) else { return nil }
-            return .value(type.genericArguments[offset])
+            guard type.componentTypes.indices.contains(offset) else { return nil }
+            return .value(type.componentTypes[offset])
         case (.element, .value(let type)):
             guard type.isArray, !type.isOptional else { return nil }
             return type.genericArguments.first.map(Position.value)
@@ -126,6 +126,7 @@ private extension TypeReference {
         var copy = self
         copy.name = isErased(name) ? "" : name
         copy.genericArguments = genericArguments.map { $0.erasingNames(where: isErased) }
+        copy.componentTypes = componentTypes.map { $0.erasingNames(where: isErased) }
         return copy
     }
 }

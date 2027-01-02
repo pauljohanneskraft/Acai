@@ -26,7 +26,7 @@ struct MemberExtractor {
         fieldReads: [FieldAccess] = []
     ) -> Member {
         let modifiers = signatures.extractModifiers(from: node.modifiers)
-        let accessLevel = signatures.extractAccessLevel(from: node.modifiers)
+        let accessLevel = signatures.extractAccessLevel(from: node)
         let annotations = signatures.extractAttributes(from: node.attributes)
         let genericParams = signatures.extractGenericParameters(
             from: node.genericParameterClause, whereClause: node.genericWhereClause)
@@ -61,7 +61,7 @@ struct MemberExtractor {
 
     func extractVariable(from node: VariableDeclSyntax) -> [Member] {
         let attributes = PropertyAttributes(
-            accessLevel: signatures.extractAccessLevel(from: node.modifiers),
+            accessLevel: signatures.extractAccessLevel(from: node),
             setAccessLevel: signatures.extractSetAccessLevel(from: node.modifiers),
             modifiers: signatures.extractModifiers(from: node.modifiers),
             annotations: signatures.extractAttributes(from: node.attributes),
@@ -183,7 +183,7 @@ struct MemberExtractor {
         assignments: [VariableAssignment] = [],
         fieldReads: [FieldAccess] = []
     ) -> Member {
-        let accessLevel = signatures.extractAccessLevel(from: node.modifiers)
+        let accessLevel = signatures.extractAccessLevel(from: node)
         var modifiers = signatures.extractModifiers(from: node.modifiers)
         let annotations = signatures.extractAttributes(from: node.attributes)
         let genericParams = signatures.extractGenericParameters(
@@ -215,7 +215,7 @@ struct MemberExtractor {
     }
 
     func extractDeinitializer(from node: DeinitializerDeclSyntax) -> Member {
-        let accessLevel = signatures.extractAccessLevel(from: node.modifiers)
+        let accessLevel = signatures.extractAccessLevel(from: node)
         let modifiers = signatures.extractModifiers(from: node.modifiers)
 
         return Member(
@@ -229,14 +229,14 @@ struct MemberExtractor {
     }
 
     func extractSubscript(from node: SubscriptDeclSyntax) -> Member {
-        let accessLevel = signatures.extractAccessLevel(from: node.modifiers)
+        let accessLevel = signatures.extractAccessLevel(from: node)
         let modifiers = signatures.extractModifiers(from: node.modifiers)
         let annotations = signatures.extractAttributes(from: node.attributes)
         let genericParams = signatures.extractGenericParameters(
             from: node.genericParameterClause, whereClause: node.genericWhereClause)
 
         let parameters = node.parameterClause.parameters.map { param in
-            signatures.extractParameter(from: param)
+            signatures.extractSubscriptParameter(from: param)
         }
 
         let returnType = typeReferences.extractTypeReference(from: node.returnClause.type)

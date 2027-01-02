@@ -1,13 +1,14 @@
 import SwiftSyntax
 import AcaiCore
 
-/// Collects call sites inside a computed property's accessor bodies (`var body: some View { … }`).
+/// Collects call sites, writes and field reads inside a property's accessor bodies (`var body: some View { … }`).
 /// Runs as a dedicated walk rather than having `DeclarationVisitor` descend into the accessor, so
 /// member extraction for a `var` stays a single `.skipChildren` step.
 final class AccessorCallSiteWalker: LexicalScopeVisitor {
     var analysis: PropertyBodyAnalysis {
         PropertyBodyAnalysis(
             callSites: scope.callSiteState.pendingCallSites,
+            assignments: scope.callSiteState.pendingAssignments,
             fieldReads: scope.callSiteState.pendingFieldReads,
             deferredFieldReads: scope.callSiteState.pendingDeferredFieldReads)
     }
@@ -37,6 +38,11 @@ final class AccessorCallSiteWalker: LexicalScopeVisitor {
 
     override func visit(_ node: SubscriptCallExprSyntax) -> SyntaxVisitorContinueKind {
         scope.recordSubscriptCallSite(from: node, scope: .functionBody, topLevelGlobalPropertyMap: [:])
+        return .visitChildren
+    }
+
+    override func visit(_ node: SequenceExprSyntax) -> SyntaxVisitorContinueKind {
+        scope.recordAssignment(from: node)
         return .visitChildren
     }
 

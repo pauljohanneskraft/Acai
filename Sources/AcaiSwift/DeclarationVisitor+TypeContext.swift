@@ -13,7 +13,8 @@ extension DeclarationVisitor {
 
     func pushType(_ type: TypeDeclaration, memberBlock: MemberBlockSyntax) {
         typeStack.append(type)
-        scope.pushTypeScope(memberBlock: memberBlock)
+        scope.pushTypeScope(
+            memberBlock: memberBlock, inheritedPropertyNames: Set(extendedProtocolRequirements(of: type).keys))
     }
 
     func popType() {
@@ -32,11 +33,13 @@ extension DeclarationVisitor {
     func buildPropertyMap() -> [String: String] {
         guard let currentType = typeStack.last else { return [:] }
         var map = MemberIndex(members: currentType.members).propertyTypes
-        if currentType.kind == .extension, let extendedProtocol = currentType.extensionOf,
-           let requirements = protocolProperties[extendedProtocol] {
-            map.merge(requirements) { existing, _ in existing }
-        }
+        map.merge(extendedProtocolRequirements(of: currentType)) { existing, _ in existing }
         return map
+    }
+
+    private func extendedProtocolRequirements(of type: TypeDeclaration) -> [String: String] {
+        guard type.kind == .extension, let extendedProtocol = type.extensionOf else { return [:] }
+        return protocolProperties[extendedProtocol] ?? [:]
     }
 
     func buildArrayElementPropertyMap() -> [String: ArrayElementType] {
@@ -78,7 +81,7 @@ extension DeclarationVisitor {
     }
 
     /// Call sites from `node`'s computed-accessor bodies and stored-property initializer expression,
-    /// plus the accessors' field reads; empty outside a type body — a top-level global's initializer
+    /// plus the accessors' writes and field reads; empty outside a type body — a top-level global's initializer
     /// is walked separately by the visitor's own top-level `FunctionCallExprSyntax` handling.
     func analysingPropertyBodies(of node: VariableDeclSyntax) -> PropertyBodyAnalysis {
         guard let currentType = typeStack.last else { return PropertyBodyAnalysis() }
@@ -93,7 +96,6 @@ extension DeclarationVisitor {
 
     /// The field-read scope of a function or initializer declared in the innermost type.
     func fieldReadScope(of node: some SyntaxProtocol) -> FieldReadScope {
-        scope.fieldReadScope(
-            propertyMap: buildPropertyMap(), declaredIn: node, isExtension: typeStack.last?.kind == .extension)
+        scope.fieldReadScope(declaredIn: node, isExtension: typeStack.last?.kind == .extension)
     }
 }

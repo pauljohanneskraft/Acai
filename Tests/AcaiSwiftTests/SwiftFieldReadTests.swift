@@ -61,4 +61,37 @@ struct SwiftFieldReadTests {
         #expect(calls.contains { $0.methodName == "helper" && $0.receiver == .selfDispatch })
         #expect(calls.contains { $0.methodName == "other" && $0.receiver == .selfDispatch })
     }
+
+    @Test(arguments: ["let journal = Journal.open()", "let (journal, count) = Journal.openCounted()"])
+    func aPropertyWithoutAWrittenTypeIsRead(property: String) {
+        let reads = member("deposit", in: "class Ledger { \(property); func deposit() { journal.append() } }")
+        #expect(reads?.fieldReads.map(\.name) == ["journal"])
+    }
+
+    @Test(arguments: [
+        "var journal: Journal",
+        """
+        #if DEBUG
+        var journal: Journal
+        #endif
+        """
+    ])
+    func aPropertyDeclaredBelowItsReaderIsRead(property: String) {
+        let reads = member("deposit", in: """
+        class Ledger {
+            func deposit() { journal.append() }
+            \(property)
+        }
+        """)
+        #expect(reads?.fieldReads.map(\.name) == ["journal"])
+    }
+
+    @Test func aProtocolExtensionReadsTheProtocolsRequirement() {
+        let artifact = parser.parse(source: """
+        protocol Ledger { var journal: Journal { get } }
+        extension Ledger { func deposit() { journal.append() } }
+        """, fileName: "Ledger.swift")
+        let deposit = artifact.types.last?.members.first { $0.name == "deposit" }
+        #expect(deposit?.fieldReads.map(\.name) == ["journal"])
+    }
 }

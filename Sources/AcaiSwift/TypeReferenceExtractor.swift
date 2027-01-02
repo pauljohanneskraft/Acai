@@ -46,11 +46,7 @@ struct TypeReferenceExtractor {
         }
 
         if let functionType = typeSyntax.as(FunctionTypeSyntax.self) {
-            let paramTypes = functionType.parameters.map { extractTypeReference(from: $0.type) }
-            let returnType = extractTypeReference(from: functionType.returnClause.type)
-            let paramString = paramTypes.map(\.name).joined(separator: ", ")
-            let name = "(\(paramString)) -> \(returnType.name)"
-            return TypeReference(name: name)
+            return TypeReference(name: functionType.singleLineSpelling)
         }
 
         if typeSyntax.as(MissingTypeSyntax.self) != nil {
@@ -104,9 +100,9 @@ struct TypeReferenceExtractor {
         }
 
         if let someOrAnyType = typeSyntax.as(SomeOrAnyTypeSyntax.self) {
-            let inner = extractTypeReference(from: someOrAnyType.constraint)
-            let keyword = someOrAnyType.someOrAnySpecifier.text
-            return TypeReference(name: "\(keyword) \(inner.name)")
+            var ref = extractTypeReference(from: someOrAnyType.constraint)
+            ref.name = "\(someOrAnyType.someOrAnySpecifier.text) \(ref.name)"
+            return ref
         }
 
         if let classRestriction = typeSyntax.as(ClassRestrictionTypeSyntax.self) {
@@ -136,15 +132,17 @@ struct TypeReferenceExtractor {
         }
 
         if let tupleType = typeSyntax.as(TupleTypeSyntax.self) {
-            let elements = tupleType.elements.map { extractTypeReference(from: $0.type) }
-            let name = "(" + elements.map(\.name).joined(separator: ", ") + ")"
-            return TypeReference(name: name, genericArguments: elements)
+            return TypeReference(
+                name: tupleType.singleLineSpelling,
+                componentTypes: tupleType.elements.map { extractTypeReference(from: $0.type) }
+            )
         }
 
         if let compositionType = typeSyntax.as(CompositionTypeSyntax.self) {
-            let elements = compositionType.elements.map { extractTypeReference(from: $0.type) }
-            let name = elements.map(\.name).joined(separator: " & ")
-            return TypeReference(name: name, genericArguments: elements)
+            return TypeReference(
+                name: compositionType.singleLineSpelling,
+                componentTypes: compositionType.elements.map { extractTypeReference(from: $0.type) }
+            )
         }
 
         return nil

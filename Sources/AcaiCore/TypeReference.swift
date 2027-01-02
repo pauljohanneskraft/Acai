@@ -12,6 +12,8 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
     /// Recursive (`Dictionary<String, Foo>` → `[String, Foo]`). Only the top-level ``name`` is
     /// classified; arguments carry their own references.
     public var genericArguments: [TypeReference]
+    /// The types a compound such as a tuple or composition is made of, all spelled in ``name`` already.
+    public var componentTypes: [TypeReference]
     /// Whether the reference is optional/nullable (`Foo?`) — surfaces as `0..1` multiplicity.
     public var isOptional: Bool
     /// Whether the reference is an array/collection of ``name`` (`[Foo]`) — surfaces as `*` multiplicity.
@@ -24,6 +26,7 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
     public init(
         name: String,
         genericArguments: [TypeReference] = [],
+        componentTypes: [TypeReference] = [],
         isOptional: Bool = false,
         isArray: Bool = false,
         pointerDepth: Int = 0,
@@ -31,6 +34,7 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
     ) {
         self.name = name
         self.genericArguments = genericArguments
+        self.componentTypes = componentTypes
         self.isOptional = isOptional
         self.isArray = isArray
         self.pointerDepth = pointerDepth
@@ -38,24 +42,26 @@ public struct TypeReference: Codable, Equatable, Hashable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, genericArguments, isOptional, isArray, pointerDepth, arrayExtents
+        case name, genericArguments, componentTypes, isOptional, isArray, pointerDepth, arrayExtents
     }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         name = try container.decode(String.self, forKey: .name)
         genericArguments = try container.decode([TypeReference].self, forKey: .genericArguments)
+        componentTypes = try container.decodeIfPresent([TypeReference].self, forKey: .componentTypes) ?? []
         isOptional = try container.decode(Bool.self, forKey: .isOptional)
         isArray = try container.decode(Bool.self, forKey: .isArray)
         pointerDepth = try container.decodeIfPresent(Int.self, forKey: .pointerDepth) ?? 0
         arrayExtents = try container.decodeIfPresent([Int?].self, forKey: .arrayExtents) ?? []
     }
 
-    /// Indirection is written only when non-default, so a language without pointers never carries it.
+    /// Components and indirection are written only when non-default, so most references never carry them.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(name, forKey: .name)
         try container.encode(genericArguments, forKey: .genericArguments)
+        if !componentTypes.isEmpty { try container.encode(componentTypes, forKey: .componentTypes) }
         try container.encode(isOptional, forKey: .isOptional)
         try container.encode(isArray, forKey: .isArray)
         if pointerDepth != 0 { try container.encode(pointerDepth, forKey: .pointerDepth) }

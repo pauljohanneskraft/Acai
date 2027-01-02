@@ -21,6 +21,7 @@ final class CallSiteTracker {
 
     private var methodReturnsStack: [OwnMethodReturns] = []
     private var methodNameMapStack: [Set<String>] = []
+    private var propertyNamesStack: [Set<String>] = []
 
     let callSites: CallSiteCollector
     let signatures = DeclarationSignatureExtractor()
@@ -38,26 +39,41 @@ final class CallSiteTracker {
         sourceLocations = enclosing.sourceLocations
         methodReturnsStack = [enclosing.currentMethodReturns]
         methodNameMapStack = [enclosing.currentMethodNames]
+        propertyNamesStack = [enclosing.currentPropertyNames]
         callSiteState = context
     }
 
     var currentMethodReturns: OwnMethodReturns { methodReturnsStack.last ?? OwnMethodReturns() }
     var currentMethodNames: Set<String> { methodNameMapStack.last ?? [] }
+    private var currentPropertyNames: Set<String> { propertyNamesStack.last ?? [] }
 
     // MARK: - Type scope, driven by `DeclarationVisitor.pushType`/`popType`
 
-    func pushTypeScope(memberBlock: MemberBlockSyntax) {
+    func pushTypeScope(memberBlock: MemberBlockSyntax, inheritedPropertyNames: Set<String>) {
         methodReturnsStack.append(OwnMethodReturns(memberBlock: memberBlock, collector: callSites))
         methodNameMapStack.append(methodNames(from: memberBlock))
+        propertyNamesStack.append(propertyNames(in: memberBlock.members).union(inheritedPropertyNames))
     }
 
     func popTypeScope() {
         methodReturnsStack.removeLast()
         methodNameMapStack.removeLast()
+        propertyNamesStack.removeLast()
     }
 
     private func methodNames(from memberBlock: MemberBlockSyntax) -> Set<String> {
         Set(memberBlock.members.compactMap { $0.decl.as(FunctionDeclSyntax.self)?.name.text })
+    }
+
+    private func propertyNames(in members: MemberBlockItemListSyntax) -> Set<String> {
+        members.reduce(into: []) { names, member in
+            if let property = member.decl.as(VariableDeclSyntax.self) {
+                for binding in property.bindings { names.formUnion(DeclaredNames(in: binding.pattern).names) }
+            } else if let active = member.decl.as(IfConfigDeclSyntax.self)?.clauses.first,
+                      case .decls(let nested) = active.elements {
+                names.formUnion(propertyNames(in: nested))
+            }
+        }
     }
 
     // MARK: - Function-body state
@@ -77,11 +93,9 @@ final class CallSiteTracker {
     }
 
     /// The field-read scope of a member declared in the innermost type, over the names `node` declares.
-    func fieldReadScope(
-        propertyMap: [String: String], declaredIn node: some SyntaxProtocol, isExtension: Bool
-    ) -> FieldReadScope {
+    func fieldReadScope(declaredIn node: some SyntaxProtocol, isExtension: Bool) -> FieldReadScope {
         FieldReadScope(
-            propertyMap: propertyMap, declaredNames: DeclaredNames(in: node).names,
+            propertyNames: currentPropertyNames, declaredNames: DeclaredNames(in: node).names,
             methodNames: currentMethodNames, defersUnknownNames: isExtension)
     }
 
@@ -150,7 +164,7 @@ final class CallSiteTracker {
 
     // MARK: - Property-accessor / initializer call sites
 
-    /// Call sites and field reads gathered from every accessor body of a type-level `var`/`let`
+    /// Call sites, writes and field reads gathered from every accessor body of a type-level `var`/`let`
     /// declaration, so a method reached only from a computed property (a SwiftUI `body`, a derived
     /// value) is not mistaken for dead code, and the property joins its fields' cohesion cluster.
     func accessorAnalysis(
@@ -160,10 +174,10 @@ final class CallSiteTracker {
         for binding in node.bindings {
             guard let accessor = binding.accessorBlock else { continue }
             var context = context
-            context.fieldReadScope = fieldReadScope(
-                propertyMap: context.propertyMap, declaredIn: accessor, isExtension: isExtension)
+            context.fieldReadScope = fieldReadScope(declaredIn: accessor, isExtension: isExtension)
             let body = bodyAnalysis(of: accessor, in: context)
             analysis.callSites.append(contentsOf: body.callSites)
+            analysis.assignments.append(contentsOf: body.assignments)
             analysis.fieldReads.append(contentsOf: body.fieldReads)
             analysis.deferredFieldReads.append(contentsOf: body.deferredFieldReads)
         }

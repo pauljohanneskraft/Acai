@@ -3,7 +3,7 @@ import AcaiCore
 
 /// What a member body's identifiers are checked against to tell an own-field read from anything else.
 struct FieldReadScope {
-    var propertyMap: [String: String] = [:]
+    var propertyNames: Set<String> = []
     /// Every parameter and local the body declares; a bare use of one is never a field read.
     var declaredNames: Set<String> = []
     var methodNames: Set<String> = []
@@ -11,7 +11,7 @@ struct FieldReadScope {
     var defersUnknownNames = false
 }
 
-/// A field read the parser resolved against `propertyMap`, or one left for the merged type to resolve.
+/// A field read the parser resolved against `propertyNames`, or one left for the merged type to resolve.
 enum FieldRead {
     case resolved(FieldAccess)
     case deferred(FieldAccess)
@@ -20,12 +20,14 @@ enum FieldRead {
 /// The bodies of a property's accessors, folded into its `Member`.
 struct PropertyBodyAnalysis {
     var callSites: [CallSite] = []
+    var assignments: [VariableAssignment] = []
     var fieldReads: [FieldAccess] = []
     var deferredFieldReads: [FieldAccess] = []
 
     func applied(to member: Member) -> Member {
         var copy = member
         if !callSites.isEmpty { copy.callSites = callSites }
+        if !assignments.isEmpty { copy.assignments = assignments }
         if !fieldReads.isEmpty { copy.fieldReads = fieldReads }
         copy.deferredFieldReads = deferredFieldReads.nonEmpty
         return copy
@@ -45,7 +47,7 @@ extension CallSiteCollector {
         let name = node.baseName.text
         if qualification == .bare, scope.declaredNames.contains(name) { return nil }
         let access = FieldAccess(name: name, receiver: nil, location: sourceLocations.sourceLocation(of: node))
-        if scope.propertyMap[name] != nil { return .resolved(access) }
+        if scope.propertyNames.contains(name) { return .resolved(access) }
         let expression = qualification == .bare ? Syntax(node) : node.parent
         if let expression, expression.parent?.as(FunctionCallExprSyntax.self)?.calledExpression.id == expression.id {
             return nil
@@ -58,7 +60,7 @@ extension CallSiteCollector {
         guard node.initializer == nil, let pattern = node.pattern.as(IdentifierPatternSyntax.self) else { return nil }
         let name = pattern.identifier.text
         let access = FieldAccess(name: name, receiver: nil, location: sourceLocations.sourceLocation(of: pattern))
-        return scope.propertyMap[name] != nil ? .resolved(access) : candidate(access, in: scope)
+        return scope.propertyNames.contains(name) ? .resolved(access) : candidate(access, in: scope)
     }
 
     private func candidate(_ access: FieldAccess, in scope: FieldReadScope) -> FieldRead? {
