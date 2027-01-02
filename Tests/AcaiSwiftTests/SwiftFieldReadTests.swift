@@ -86,6 +86,18 @@ struct SwiftFieldReadTests {
         #expect(reads?.fieldReads.map(\.name) == ["journal"])
     }
 
+    @Test(arguments: ["get { 0 } set(amount)", "willSet(amount)", "didSet(amount)"])
+    func anAccessorsParameterIsNoReadOfThePropertyOfTheSameName(accessor: String) {
+        let limit = member("limit", in: """
+        class Ledger {
+            var balance = 0
+            var amount = 1
+            var limit: Int { \(accessor) { balance = amount } }
+        }
+        """)
+        #expect(limit?.fieldReads.map(\.name) == ["balance"])
+    }
+
     @Test func aProtocolExtensionReadsTheProtocolsRequirement() {
         let artifact = parser.parse(source: """
         protocol Ledger { var journal: Journal { get } }

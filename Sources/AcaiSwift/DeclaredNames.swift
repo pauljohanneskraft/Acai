@@ -1,6 +1,6 @@
 import SwiftSyntax
 
-/// Every parameter, closure parameter and pattern binding declared anywhere inside a syntax node.
+/// Every function, closure or accessor parameter and pattern binding declared anywhere inside a syntax node.
 final class DeclaredNames: SyntaxVisitor {
     private(set) var names: Set<String> = []
 
@@ -25,6 +25,11 @@ final class DeclaredNames: SyntaxVisitor {
     }
 
     override func visit(_ node: ClosureShorthandParameterSyntax) -> SyntaxVisitorContinueKind {
+        names.insert(node.name.text)
+        return .visitChildren
+    }
+
+    override func visit(_ node: AccessorParametersSyntax) -> SyntaxVisitorContinueKind {
         names.insert(node.name.text)
         return .visitChildren
     }

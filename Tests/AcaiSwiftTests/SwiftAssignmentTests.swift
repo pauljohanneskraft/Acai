@@ -191,15 +191,18 @@ struct SwiftAssignmentTests {
         #expect(assignments.first?.value.kind == .expression)
     }
 
-    @Test(arguments: ["set { balance = newValue + reserve }", "didSet { balance = available }"])
+    @Test(arguments: [
+        "set { balance = newValue + reserve; reserve = 0 }", "didSet { balance = available; reserve = 0 }"
+    ])
     func anAccessorsWritesAreCaptured(accessor: String) {
         let getter = accessor.hasPrefix("set") ? "get { balance }" : ""
         let assignments = member("available", in: """
         class Ledger {
             var balance = 0
+            var reserve = 0
             var available: Int { \(getter) \(accessor) }
         }
         """)?.assignments
-        #expect(assignments?.map(\.targetName) == ["balance"])
+        #expect(assignments?.map(\.targetName) == ["balance", "reserve"])
     }
 }
