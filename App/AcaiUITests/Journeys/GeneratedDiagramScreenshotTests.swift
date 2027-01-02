@@ -2,7 +2,8 @@ import XCTest
 
 /// Golden screenshots for the four generated diagram types not already covered by
 /// `SeededProjectWalkthroughJourneyTests`/`CompareGitRevisionTests` (Class Diagram): Sequence, State, Package, and
-/// Call Graph — each also filtered to nothing and back through the empty-scope overlay. The seeded fixture's `Base`/`Derived`/`Helper`/`Worker` types are patterned directly
+/// Call Graph — each also filtered to nothing and back through the empty-scope overlay. The seeded fixture's
+/// `Base`/`Derived`/`Helper`/`Worker` types are patterned directly
 /// on `Examples/CallGraph/Swift`, `Examples/SequenceDiagram/Swift`, and
 /// `Examples/StateDiagram/Swift/Download.swift` so this fixture doesn't invent a fifth shape of demo
 /// content.

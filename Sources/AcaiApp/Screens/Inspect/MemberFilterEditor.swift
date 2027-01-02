@@ -25,10 +25,10 @@ struct MemberFilterEditor: View {
             .accessibilityIdentifier("inspect.memberFilter.minParametersField")
             // `.toggleStyle(.button)`: a native `Switch` isn't reliably tappable by identifier
             // across platforms, matching `FindingsView.showSuppressedToggle`.
-            Toggle(.app("View.MemberFilterEditor.MutablePublicStateOnly"), isOn: $filter.isPublicVar.or(default: false))
+            Toggle(.app("View.MemberFilterEditor.MutablePublicStateOnly"), isOn: $filter.publicVarsOnly)
                 .toggleStyle(.button)
                 .accessibilityIdentifier("inspect.memberFilter.mutablePublicStateToggle")
-            Toggle(.app("View.MemberFilterEditor.OverridesOnly"), isOn: $filter.isOverride.or(default: false))
+            Toggle(.app("View.MemberFilterEditor.OverridesOnly"), isOn: $filter.overridesOnly)
                 .toggleStyle(.button)
                 .accessibilityIdentifier("inspect.memberFilter.overridesToggle")
         }

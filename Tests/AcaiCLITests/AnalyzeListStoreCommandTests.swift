@@ -12,19 +12,19 @@ struct AnalyzeListStoreCommandTests {
     // MARK: - analyze
 
     @Test func analyzeNonexistentSourceThrows() async throws {
-        var cmd = try CLITestSupport.parseAnalyze(["--source", CLITestSupport.nonexistentPath()])
+        var cmd = try CLIRunner().parseAnalyze(["--source", CLIRunner().nonexistentPath()])
         await #expect {
             try await cmd.run()
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Source directory does not exist:")
+            CLIRunner().message(for: error).contains("Source directory does not exist:")
         }
     }
 
     @Test func analyzeWritesDecodableArtifactToOutput() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("artifact.json")
-            var cmd = try CLITestSupport.parseAnalyze(
+            var cmd = try CLIRunner().parseAnalyze(
                 ["--source", dir.path, "--language", "swift", "--output", output.path]
             )
             try await cmd.run()
@@ -39,11 +39,11 @@ struct AnalyzeListStoreCommandTests {
     @Test func analyzeRequiresSourceArgument() async throws {
         // A source is required, but it may come from --source or --from, so the requirement is
         // enforced at run time rather than by ArgumentParser.
-        var cmd = try CLITestSupport.parseAnalyze([])
+        var cmd = try CLIRunner().parseAnalyze([])
         await #expect {
             try await cmd.run()
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Either --from or --source")
+            CLIRunner().message(for: error).contains("Either --from or --source")
         }
     }
 
@@ -60,18 +60,18 @@ struct AnalyzeListStoreCommandTests {
         #expect {
             _ = try AcaiCommand.parseAsRoot(["store", "only-name"])
         } throws: { error in
-            CLITestSupport.exitCode(for: error) == ExitCode.validationFailure
+            CLIRunner().exitCode(for: error) == ExitCode.validationFailure
         }
     }
 
     @Test func storeNonexistentSourceThrowsBeforeWriting() async throws {
         // The source-dir guard runs before any write to the store.
-        let root = try AcaiCommand.parseAsRoot(["store", "name", CLITestSupport.nonexistentPath()])
+        let root = try AcaiCommand.parseAsRoot(["store", "name", CLIRunner().nonexistentPath()])
         var cmd = try #require(root as? AcaiCommand.Store)
         await #expect {
             try await cmd.run()
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Source directory does not exist:")
+            CLIRunner().message(for: error).contains("Source directory does not exist:")
         }
     }
 
@@ -86,7 +86,7 @@ struct AnalyzeListStoreCommandTests {
         #expect {
             _ = try AcaiCommand.parseAsRoot(["list", "unexpected"])
         } throws: { error in
-            CLITestSupport.exitCode(for: error) == ExitCode.validationFailure
+            CLIRunner().exitCode(for: error) == ExitCode.validationFailure
         }
     }
 }

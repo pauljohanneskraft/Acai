@@ -75,7 +75,7 @@ extension ClassDiagramOptions {
 
         let kinds = (focusYaml["relationships"] as? [Any])?
             .compactMap { ($0 as? String).flatMap { Relationship.Kind(rawValue: $0.lowercased()) } }
-        let includedKinds = (kinds?.isEmpty == false) ? Set(kinds!) : Set(Relationship.Kind.allCases)
+        let includedKinds = Set(kinds.flatMap { $0.isEmpty ? nil : $0 } ?? Relationship.Kind.allCases)
 
         self.focus = FocusConfiguration(
             rootTypeName: root,

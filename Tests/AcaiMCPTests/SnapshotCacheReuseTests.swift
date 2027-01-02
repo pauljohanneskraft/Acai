@@ -9,7 +9,7 @@ import Testing
 struct SnapshotCacheReuseTests {
 
     private func withProject(_ body: (URL) async throws -> Void) async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
+        try await MCPHarness().withTempDirectory { directory in
             try write("A", in: directory)
             try await body(directory)
         }
@@ -23,7 +23,7 @@ struct SnapshotCacheReuseTests {
         analyzer: any ProjectAnalyzer = AnalysisService(parsers: [CountingFixtureParser()]),
         capacity: Int = 8
     ) -> AnalysisSnapshotCache {
-        AnalysisSnapshotCache(service: analyzer, store: MCPTestSupport.freshStore(), capacity: capacity)
+        AnalysisSnapshotCache(service: analyzer, store: MCPHarness().store, capacity: capacity)
     }
 
     private func waitForCallers(_ count: Int, of cache: AnalysisSnapshotCache) async throws {
@@ -163,7 +163,7 @@ struct SnapshotCacheReuseTests {
     @Test func eightSnapshotsAreKeptByDefault() async throws {
         try await withProject { root in
             let cache = AnalysisSnapshotCache(
-                service: AnalysisService(parsers: [CountingFixtureParser()]), store: MCPTestSupport.freshStore())
+                service: AnalysisService(parsers: [CountingFixtureParser()]), store: MCPHarness().store)
             for index in 0..<10 {
                 let project = root.appendingPathComponent("\(index)", isDirectory: true)
                 try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)

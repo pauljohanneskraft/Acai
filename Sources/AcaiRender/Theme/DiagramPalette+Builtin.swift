@@ -8,9 +8,9 @@ import AcaiDiagram
 /// `DiagramPalette` directly.
 extension DiagramPalette {
 
-    static func make(isDark: Bool) -> DiagramPalette {
+    init(isDark: Bool) {
         let tones = Tones(isDark: isDark)
-        return DiagramPalette(
+        self.init(
             canvasInk: CanvasInkColors(
                 background: isDark ? Color(white: 0.12) : .white,
                 primaryInk: isDark ? Color(white: 0.92) : Color(white: 0.10),

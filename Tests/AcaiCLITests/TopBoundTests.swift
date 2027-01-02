@@ -19,7 +19,7 @@ struct TopBoundTests {
 
     private func metricsJSON(_ extra: [String], in dir: URL, named name: String) async throws -> [String: Any] {
         let output = dir.appendingPathComponent(name)
-        var cmd = try CLITestSupport.parseMetrics(
+        var cmd = try CLIRunner().parseMetrics(
             ["--source", dir.path, "--language", "swift", "--format", "json",
              "--output", output.path] + extra)
         try await cmd.run()
@@ -28,7 +28,7 @@ struct TopBoundTests {
     }
 
     @Test func metricsJSONIsBoundedAndRankedByTop() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeFiveTypes(in: dir)
             let unbounded = try await metricsJSON([], in: dir, named: "all.json")
             let bounded = try await metricsJSON(["--top", "2"], in: dir, named: "top2.json")
@@ -43,7 +43,7 @@ struct TopBoundTests {
 
     /// Fan-out and fan-in have different winners here, so a bounded report has to honour `--sort`.
     @Test func metricsJSONRespectsTheSortKeyItIsBoundedBy() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try writeFiveTypes(in: dir)
             let byFanOut = try await metricsJSON(["--top", "1"], in: dir, named: "byFanOut.json")
             let byFanIn = try await metricsJSON(
@@ -61,8 +61,8 @@ struct TopBoundTests {
     }
 
     @Test func callGraphJSONIsBoundedByTop() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let all = try await callGraphNodes([], in: dir, named: "all.json")
             let bounded = try await callGraphNodes(["--top", "1"], in: dir, named: "top1.json")
             #expect(all.count > 1)
@@ -73,7 +73,7 @@ struct TopBoundTests {
 
     private func callGraphNodes(_ extra: [String], in dir: URL, named name: String) async throws -> [String] {
         let output = dir.appendingPathComponent(name)
-        var cmd = try CLITestSupport.parseCallGraph(
+        var cmd = try CLIRunner().parseCallGraph(
             ["--source", dir.path, "--language", "swift", "--format", "json",
              "--output", output.path] + extra)
         try await cmd.run()
@@ -84,10 +84,10 @@ struct TopBoundTests {
     }
 
     @Test func aBoundedCallGraphStillReportsTheWholeGraphsSize() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("top1.json")
-            var cmd = try CLITestSupport.parseCallGraph(
+            var cmd = try CLIRunner().parseCallGraph(
                 ["--source", dir.path, "--language", "swift", "--format", "json",
                  "--top", "1", "--output", output.path])
             try await cmd.run()

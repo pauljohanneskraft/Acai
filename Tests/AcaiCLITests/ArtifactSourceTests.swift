@@ -42,7 +42,7 @@ struct ArtifactSourceTests {
     }
 
     @Test func aMissingFileIsReportedAsNotFound() async {
-        let message = await thrownMessage(loading: CLITestSupport.nonexistentPath() + "/missing.json")
+        let message = await thrownMessage(loading: CLIRunner().nonexistentPath() + "/missing.json")
         #expect(message.contains("Could not find analysis"))
         #expect(!message.contains("is not an Açaí analysis"))
         #expect(!message.contains("schema version"))

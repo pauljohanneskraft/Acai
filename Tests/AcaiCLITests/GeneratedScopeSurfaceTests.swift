@@ -38,16 +38,16 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("diagram drops generated types by default and keeps them with the flag")
     func diagramHonoursTheFlag() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
             let bare = dir.appendingPathComponent("bare.dot")
-            var excluded = try CLITestSupport.parseDiagram(
+            var excluded = try CLIRunner().parseDiagram(
                 ["--source", dir.path, "--language", "dart", "--output", bare.path])
             try await excluded.run()
             #expect(!(try String(contentsOf: bare, encoding: .utf8)).contains("GeneratedModel"))
 
             let wide = dir.appendingPathComponent("wide.dot")
-            var included = try CLITestSupport.parseDiagram(
+            var included = try CLIRunner().parseDiagram(
                 ["--source", dir.path, "--language", "dart", "--include-generated", "--output", wide.path])
             try await included.run()
             #expect((try String(contentsOf: wide, encoding: .utf8)).contains("GeneratedModel"))
@@ -56,7 +56,7 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("quality ORs the flag with a rules file that excludes generated types")
     func qualityFlagWidensTheRulesKey() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
             let rules = dir.appendingPathComponent("quality.yml")
             try """
@@ -75,7 +75,7 @@ struct GeneratedScopeSurfaceTests {
 
     private func qualitySubjects(in dir: URL, rules: URL, flags: [String]) async throws -> [String] {
         let output = dir.appendingPathComponent("quality-\(flags.count).json")
-        var command = try CLITestSupport.parseQuality(
+        var command = try CLIRunner().parseQuality(
             ["--source", dir.path, "--language", "dart", "--rules", rules.path,
              "--format", "json", "--output", output.path] + flags)
         try? await command.run()
@@ -88,7 +88,7 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("rules seeds its budgets from the same types quality judges")
     func rulesHonoursTheFlag() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
             let excluded = try await starterRules(in: dir, flags: [])
             #expect(excluded.contains("metric: weightedMethods\n    max: 1\n"))
@@ -102,7 +102,7 @@ struct GeneratedScopeSurfaceTests {
 
     private func starterRules(in dir: URL, flags: [String]) async throws -> String {
         let output = dir.appendingPathComponent("rules-\(flags.count).yml")
-        var command = try CLITestSupport.parseRules(
+        var command = try CLIRunner().parseRules(
             ["--source", dir.path, "--language", "dart", "--output", output.path] + flags)
         try await command.run()
         return try String(contentsOf: output, encoding: .utf8)
@@ -111,7 +111,7 @@ struct GeneratedScopeSurfaceTests {
     #if os(macOS)
     @Test("image draws generated types only with the flag")
     func imageHonoursTheFlag() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
             #expect(try await !imageExceedsOneNode(in: dir, flags: []))
             #expect(try await imageExceedsOneNode(in: dir, flags: ["--include-generated"]))
@@ -119,7 +119,7 @@ struct GeneratedScopeSurfaceTests {
     }
 
     private func imageExceedsOneNode(in dir: URL, flags: [String]) async throws -> Bool {
-        var command = try CLITestSupport.parseImage(
+        var command = try CLIRunner().parseImage(
             ["--source", dir.path, "--language", "dart", "--max-nodes", "1",
              "--output", dir.appendingPathComponent("image.png").path] + flags)
         do {
@@ -132,7 +132,7 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("atlas draws generated types on every diagram page only with the flag")
     func atlasHonoursTheFlag() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).write()
             #expect(try await atlasPagesOverOneNode(in: dir, flags: []).isEmpty)
             #expect(
@@ -142,7 +142,7 @@ struct GeneratedScopeSurfaceTests {
     }
 
     private func atlasPagesOverOneNode(in dir: URL, flags: [String]) async throws -> [String] {
-        let command = try CLITestSupport.parseAtlas(
+        let command = try CLIRunner().parseAtlas(
             ["--source", dir.path, "--language", "dart", "--max-nodes", "1",
              "--output", dir.appendingPathComponent("atlas.pdf").path] + flags)
         let artifact = try await command.artifactSource.resolve()
@@ -154,7 +154,7 @@ struct GeneratedScopeSurfaceTests {
 
     @Test("hotspots ranks generated files only with the flag")
     func hotspotsHonoursTheFlag() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             try GeneratedDartFixture(directory: dir).commitChurned()
 
             #expect(try await hotspotPaths(in: dir, flags: []).isEmpty)
@@ -166,7 +166,7 @@ struct GeneratedScopeSurfaceTests {
         let output = FileManager.default.temporaryDirectory
             .appendingPathComponent("hotspots-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: output) }
-        var command = try CLITestSupport.parseHotspots(
+        var command = try CLIRunner().parseHotspots(
             ["--source", dir.path, "--language", "dart", "--format", "json", "--output", output.path] + flags)
         try await command.run()
         let report = try JSONSerialization.jsonObject(with: Data(contentsOf: output)) as? [String: Any]

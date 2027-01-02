@@ -3,10 +3,10 @@ import Testing
 @testable import AcaiApp
 
 extension GitHubNetworkingTests {
-    @Test func authenticatedRemoteURLEmbedsTokenAndPath() {
+    @Test func authenticatedRemoteURLEmbedsTokenAndPath() throws {
         let remote = GitHubRemote(credential: .personalAccessToken("secret-token"), owner: "acme", repo: "widgets")
 
-        let url = remote.authenticatedURL
+        let url = try #require(remote.authenticatedURL)
 
         #expect(url.scheme == "https")
         #expect(url.host == "github.com")
@@ -20,12 +20,12 @@ extension GitHubNetworkingTests {
             credential: .gitHubApp(accessToken: "app-token", expiresAt: nil, refreshToken: nil),
             owner: "acme", repo: "widgets")
 
-        #expect(remote.authenticatedURL.password == "app-token")
+        #expect(remote.authenticatedURL?.password == "app-token")
     }
 
     @Test func plainRemoteURLCarriesNoCredential() {
         let remote = GitHubRemote(credential: .personalAccessToken("secret-token"), owner: "acme", repo: "widgets")
 
-        #expect(remote.plainURL.absoluteString == "https://github.com/acme/widgets.git")
+        #expect(remote.plainURL?.absoluteString == "https://github.com/acme/widgets.git")
     }
 }

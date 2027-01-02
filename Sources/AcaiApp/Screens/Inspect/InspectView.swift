@@ -258,6 +258,6 @@ extension MemberFilter {
     /// Mirrors the internal `AcaiQuality.MemberFilter.isActive`; `TypeQuery` already drops types
     /// with no matching members once true, so `memberRows` is never called on an empty list.
     var hasActiveFacet: Bool {
-        kind != nil || minParameters != nil || isPublicVar != nil || isOverride != nil
+        kind != nil || minParameters != nil || publicVarsOnly || overridesOnly
     }
 }

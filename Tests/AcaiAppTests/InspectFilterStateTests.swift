@@ -8,7 +8,7 @@ struct InspectFilterStateTests {
         var filter = InspectFilterState()
         #expect(filter.isEmpty)
 
-        filter.members.isPublicVar = true
+        filter.members.publicVarsOnly = true
         #expect(!filter.isEmpty)
 
         filter.clear()
@@ -25,7 +25,7 @@ struct InspectFilterStateTests {
         #expect(filter.emptyStateReason(hasAnyType: false) == .codebaseHasNoTypes)
         #expect(filter.emptyStateReason(hasAnyType: true) == .codebaseHasNoTypes)
 
-        filter.members.isPublicVar = true
+        filter.members.publicVarsOnly = true
         #expect(filter.emptyStateReason(hasAnyType: true) == .nothingMatchedTheFilter)
         #expect(filter.emptyStateReason(hasAnyType: false) == .codebaseHasNoTypes)
     }

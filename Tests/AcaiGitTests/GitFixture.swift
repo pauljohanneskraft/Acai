@@ -57,38 +57,33 @@ struct GitFixture {
         let feature: String
     }
 
-    private static func copyTree(from source: URL, to destination: URL) throws {
+    private func copyTemplate(_ template: URL) throws {
         let fileManager = FileManager.default
-        if fileManager.fileExists(atPath: destination.path) {
-            try fileManager.removeItem(at: destination)
+        if fileManager.fileExists(atPath: directory.path) {
+            try fileManager.removeItem(at: directory)
         }
         try fileManager.createDirectory(
-            at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try fileManager.copyItem(at: source, to: destination)
-    }
-
-    private static func makeTemplateDirectory() -> URL {
-        FileManager.default.temporaryDirectory
-            .appendingPathComponent("AcaiGitFixture-template-\(UUID().uuidString)", isDirectory: true)
+            at: directory.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try fileManager.copyItem(at: template, to: directory)
     }
 
     // Built once per process, but the failure is carried rather than trapped: these are lazily
     // forced from whichever test touches them first, and a `try!` there would take down the entire
     // merged test process instead of failing the tests that actually need the fixture.
     private static let template: Result<(directory: URL, commits: Commits), Error> = Result {
-        let directory = makeTemplateDirectory()
-        return (directory, try GitFixture(directory: directory).buildTemplate())
+        let fixture = GitFixture()
+        return (fixture.directory, try fixture.buildTemplate())
     }
 
     private static let repeatedTouchesTemplate: Result<(directory: URL, headSHA: String), Error> = Result {
-        let directory = makeTemplateDirectory()
-        return (directory, try GitFixture(directory: directory).buildRepeatedTouchesTemplate())
+        let fixture = GitFixture()
+        return (fixture.directory, try fixture.buildRepeatedTouchesTemplate())
     }
 
     @discardableResult
     func make() throws -> Commits {
         let template = try Self.template.get()
-        try Self.copyTree(from: template.directory, to: directory)
+        try copyTemplate(template.directory)
         return template.commits
     }
 
@@ -97,7 +92,7 @@ struct GitFixture {
     @discardableResult
     func makeWithRepeatedTouches() throws -> String {
         let template = try Self.repeatedTouchesTemplate.get()
-        try Self.copyTree(from: template.directory, to: directory)
+        try copyTemplate(template.directory)
         return template.headSHA
     }
 
@@ -106,7 +101,7 @@ struct GitFixture {
     /// committed `.mailmap` names the one identity `Canonical Test`.
     func makeWithLayeredEdits() throws {
         let template = try Self.layeredEditsTemplate.get()
-        try Self.copyTree(from: template, to: directory)
+        try copyTemplate(template)
     }
 
     static let layeredOriginalDate = Date(timeIntervalSince1970: 1_577_836_800)
@@ -114,9 +109,9 @@ struct GitFixture {
     static let layeredCommitDate = Date(timeIntervalSince1970: 1_704_067_200)
 
     private static let layeredEditsTemplate: Result<URL, Error> = Result {
-        let directory = makeTemplateDirectory()
-        try GitFixture(directory: directory).buildLayeredEditsTemplate()
-        return directory
+        let fixture = GitFixture()
+        try fixture.buildLayeredEditsTemplate()
+        return fixture.directory
     }
 
     private func buildLayeredEditsTemplate() throws {
@@ -202,5 +197,13 @@ struct GitFixture {
         try run(["commit", "-m", "edit readme twice"])
 
         return try run(["rev-parse", "HEAD"]).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+extension GitFixture {
+    /// For a template, which lives in a temporary directory of its own.
+    private init() {
+        self.init(directory: FileManager.default.temporaryDirectory
+            .appendingPathComponent("AcaiGitFixture-template-\(UUID().uuidString)", isDirectory: true))
     }
 }

@@ -83,6 +83,22 @@ struct TypeQueryTests {
         #expect(rows[0].members.map(\.name) == ["f"])
     }
 
+    @Test func thePublicVarAndOverrideFacetsKeepOnlyTheirOwnMembers() {
+        let members = [
+            Member(name: "count", kind: .property, accessLevel: .public),
+            Member(name: "limit", kind: .property, accessLevel: .public, setAccessLevel: .private),
+            Member(name: "draw", kind: .method, accessLevel: .public, modifiers: [.override])
+        ]
+        func names(_ filter: MemberFilter) -> [[String]] {
+            TypeQuery(artifact: artifact([type("Shape", members: members), type("Bare")]), members: filter).rows
+                .map { $0.members.map(\.name) }
+        }
+
+        #expect(names(MemberFilter(publicVarsOnly: true)) == [["count"]])
+        #expect(names(MemberFilter(overridesOnly: true)) == [["draw"]])
+        #expect(names(MemberFilter()) == [[], ["count", "limit", "draw"]])
+    }
+
     @Test func emptyFilterKeepsEveryTypeAndMember() {
         let service = type("Service", members: [method("a", params: 0), method("b", params: 2)])
         let rows = TypeQuery(artifact: artifact([service])).rows

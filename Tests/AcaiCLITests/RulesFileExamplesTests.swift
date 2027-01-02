@@ -69,8 +69,8 @@ struct RulesFileExamplesTests {
 
     @Test("What `acai rules` generates decodes")
     func starterRulesDecode() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let artifact = try await AnalysisService.standard.analyzeProject(at: dir, allowedLanguages: [])
             let graph = GraphView(artifact: artifact, languageResolver: artifact.standardLanguageResolver)
             for includeGenerated in [false, true] {

@@ -5,6 +5,17 @@ import AcaiCore
 import AcaiLibrary
 @testable import AcaiMCP
 
+private struct PackageManifest {
+    let targetPath: String
+
+    var source: String {
+        """
+        import PackageDescription
+        let package = Package(name: "P", targets: [.target(name: "Core", path: "\(targetPath)")])
+        """
+    }
+}
+
 /// Covers the parse-once-per-task contract: a cache hit reuses the snapshot, an edit or `refresh`
 /// invalidates it, a missing path is rejected, and a fresh cache instance starts warm from the
 /// shared `FragmentStore` instead of re-parsing. Every cache here is built with its own temp-directory
@@ -13,9 +24,9 @@ import AcaiLibrary
 struct AnalysisSnapshotCacheTests {
 
     @Test func reusesSnapshotWhenTreeUnchanged() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             _ = try await cache.artifact(path: dir.path)
             _ = try await cache.artifact(path: dir.path)
             #expect(await cache.analysisCount == 1)
@@ -23,9 +34,9 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func refreshForcesReanalysis() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             _ = try await cache.artifact(path: dir.path)
             _ = try await cache.artifact(path: dir.path, refresh: true)
             #expect(await cache.analysisCount == 2)
@@ -35,7 +46,7 @@ struct AnalysisSnapshotCacheTests {
     /// `refresh` has to reach past the per-file cache too, or a "forced re-parse" would quietly
     /// replay the fragments that cache already holds and there would be no way to get a cold one.
     @Test func refreshReparsesFilesRatherThanReplayingCachedFragments() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             for (name, content) in [("A.fx", "one"), ("B.fx", "two")] {
                 let file = dir.appendingPathComponent(name)
                 try content.write(to: file, atomically: true, encoding: .utf8)
@@ -44,7 +55,7 @@ struct AnalysisSnapshotCacheTests {
             }
             let parser = CountingFixtureParser()
             let cache = AnalysisSnapshotCache(
-                service: AnalysisService(parsers: [parser]), store: MCPTestSupport.freshStore())
+                service: AnalysisService(parsers: [parser]), store: MCPHarness().store)
 
             _ = try await cache.artifact(path: dir.path)
             #expect(parser.parsedCount == 2)
@@ -55,9 +66,9 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func editInvalidatesSnapshot() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             let first = try await cache.artifact(path: dir.path)
             #expect(first.flattened().count == 2)
 
@@ -71,9 +82,9 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func renameInvalidatesSnapshotDespiteSameMtimeAndCount() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            let file = try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        try await MCPHarness().withTempDirectory { dir in
+            let file = try MCPHarness().writeSampleSwiftSource(in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             _ = try await cache.artifact(path: dir.path)
 
             // Rename the file, restoring its original mtime so `latestModification` and `fileCount`
@@ -89,9 +100,9 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func buildOutputAnyLanguageExcludesKeepsTheSnapshot() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             _ = try await cache.artifact(path: dir.path)
 
             let output = dir.appendingPathComponent("target", isDirectory: true)
@@ -105,13 +116,13 @@ struct AnalysisSnapshotCacheTests {
 
     @Test(arguments: ["out/Core", "target"])
     func anEditInATargetNamedLikeBuildOutputIsNoticed(targetPath: String) async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             let target = dir.appendingPathComponent(targetPath, isDirectory: true)
             try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
-            try write(Self.manifest(targetPath: targetPath), to: "Package.swift", in: dir)
+            try write(PackageManifest(targetPath: targetPath).source, to: "Package.swift", in: dir)
             try "class First {}".write(
                 to: target.appendingPathComponent("First.swift"), atomically: true, encoding: .utf8)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             _ = try await cache.artifact(path: dir.path)
 
             try "class Second {}".write(
@@ -121,12 +132,12 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func aGitignoredXcodeProjectThatAddsSourcesIsNoticed() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try write(Self.manifest(targetPath: "Core"), to: "Package.swift", in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try write(PackageManifest(targetPath: "Core").source, to: "Package.swift", in: dir)
             try write("class Core {}", to: "Core/Core.swift", in: dir)
             try write("class Screen {}", to: "App/Screen.swift", in: dir)
             try write("*.xcodeproj\n", to: ".gitignore", in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             #expect(try await cache.artifact(path: dir.path).types.map(\.name) == ["Core"])
 
             try write("generated", to: "App/App.xcodeproj/project.pbxproj", in: dir)
@@ -141,26 +152,19 @@ struct AnalysisSnapshotCacheTests {
         try contents.write(to: file, atomically: true, encoding: .utf8)
     }
 
-    private static func manifest(targetPath: String) -> String {
-        """
-        import PackageDescription
-        let package = Package(name: "P", targets: [.target(name: "Core", path: "\(targetPath)")])
-        """
-    }
-
     @Test(arguments: [
         ("src/native/out/Core/Second.swift", "class Second {}"),
-        ("src/native/Package.swift", manifest(targetPath: "Moved"))
+        ("src/native/Package.swift", PackageManifest(targetPath: "Moved").source)
     ])
     func aLanguageFilterNoticesAChangeInsideAnotherLanguagesSources(path: String, contents: String) async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try write("Package.swift\n", to: ".gitignore", in: dir)
             try write("{}", to: "package.json", in: dir)
             try write("export class Page {}", to: "src/page.ts", in: dir)
-            try write(Self.manifest(targetPath: "out/Core"), to: "src/native/Package.swift", in: dir)
+            try write(PackageManifest(targetPath: "out/Core").source, to: "src/native/Package.swift", in: dir)
             try write("class First {}", to: "src/native/out/Core/First.swift", in: dir)
             try write("class Second {}", to: "src/native/Moved/Second.swift", in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             let before = try await cache.artifact(path: dir.path, languageNames: ["swift"])
             #expect(before.types.map(\.name) == ["First"])
 
@@ -172,15 +176,15 @@ struct AnalysisSnapshotCacheTests {
 
     @Test(arguments: [("Sub", "Core/Sub/Inner.swift"), ("Inner.swift", "Core/Inner.swift")])
     func anEditBehindAnIgnoredLinkIntoATargetIsNoticed(linked: String, edited: String) async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try write("0links/\n", to: ".gitignore", in: dir)
-            try write(Self.manifest(targetPath: "Core"), to: "Package.swift", in: dir)
+            try write(PackageManifest(targetPath: "Core").source, to: "Package.swift", in: dir)
             try write("class First {}", to: edited, in: dir)
             let links = dir.appendingPathComponent("0links", isDirectory: true)
             try FileManager.default.createDirectory(at: links, withIntermediateDirectories: true)
             try FileManager.default.createSymbolicLink(
                 atPath: links.appendingPathComponent(linked).path, withDestinationPath: "../Core/\(linked)")
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             #expect(try await cache.artifact(path: dir.path).types.map(\.name) == ["First"])
 
             try write("class Renamed {}", to: edited, in: dir)
@@ -189,12 +193,12 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func snapshotsOfAnUnchangedTreeAreKeptForEveryFilter() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try write("{}", to: "package.json", in: dir)
             try write("export class Page {}", to: "src/page.ts", in: dir)
-            try write(Self.manifest(targetPath: "out/Core"), to: "src/native/Package.swift", in: dir)
+            try write(PackageManifest(targetPath: "out/Core").source, to: "src/native/Package.swift", in: dir)
             try write("class First {}", to: "src/native/out/Core/First.swift", in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             for languages in [[], ["swift"], [], ["swift"]] {
                 _ = try await cache.artifact(path: dir.path, languageNames: languages)
             }
@@ -203,7 +207,7 @@ struct AnalysisSnapshotCacheTests {
     }
 
     private func rejection(of path: String, languages: [String] = []) async -> String {
-        let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        let cache = AnalysisSnapshotCache(store: MCPHarness().store)
         let error = await #expect(throws: MCPError.self) {
             _ = try await cache.artifact(path: path, languageNames: languages)
         }
@@ -213,7 +217,7 @@ struct AnalysisSnapshotCacheTests {
 
     @Test(arguments: [([String](), "Point 'path'"), (["kotlin"], "Change 'languages'")])
     func aDirectoryWithoutSourcesIsExplainedInToolTerms(languages: [String], hint: String) async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             let message = await rejection(of: dir.path, languages: languages)
             #expect(message.contains(hint))
             #expect(!message.contains("--language"))
@@ -221,7 +225,7 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func jsonBaselineInAnUnknownLanguageIsRefusedByName() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             let file = dir.appendingPathComponent("baseline.json")
             try JSONEncoder().encode(CodeArtifact(metadata: .init(sourceLanguage: .init(rawValue: "cobol"))))
                 .write(to: file)
@@ -230,7 +234,7 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func missingPathThrows() async {
-        let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        let cache = AnalysisSnapshotCache(store: MCPHarness().store)
         await #expect(throws: (any Error).self) {
             _ = try await cache.artifact(path: "/no/such/path-\(UUID().uuidString)")
         }
@@ -249,7 +253,7 @@ struct AnalysisSnapshotCacheTests {
         try JSONSerialization.data(withJSONObject: json).write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        let cache = AnalysisSnapshotCache(store: MCPHarness().store)
         var thrown: Error?
         do {
             _ = try await cache.artifact(path: url.path)
@@ -267,7 +271,7 @@ struct AnalysisSnapshotCacheTests {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let file = try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        let file = try MCPHarness().writeSampleSwiftSource(in: dir)
         // Whole seconds survive being written back on every filesystem.
         let modified = Date(timeIntervalSince1970: 1_700_000_000)
         try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: file.path)
@@ -287,7 +291,7 @@ struct AnalysisSnapshotCacheTests {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try MCPHarness().writeSampleSwiftSource(in: dir)
         let before = AnalysisService.standard.sourceTreeFingerprint(of: dir, allowedLanguages: [])
         #expect(AnalysisService.standard.sourceTreeFingerprint(of: dir, allowedLanguages: []) == before)
 
@@ -299,9 +303,9 @@ struct AnalysisSnapshotCacheTests {
     // MARK: - Shared store
 
     @Test func aLaterSessionAssemblesWithoutParsing() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             try "one".write(to: dir.appendingPathComponent("A.fx"), atomically: true, encoding: .utf8)
-            let store = MCPTestSupport.freshStore()
+            let store = MCPHarness().store
             let parser = CountingFixtureParser()
             let service = AnalysisService(parsers: [parser])
 
@@ -318,7 +322,7 @@ struct AnalysisSnapshotCacheTests {
     /// Within one session and across two, in both orders.
     @Test(arguments: [true, false], [true, false])
     func eachLanguageFilterGetsItsOwnFiles(filteredFirst: Bool, sameSession: Bool) async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
+        try await MCPHarness().withTempDirectory { dir in
             for name in ["A.swift", "B.swift", "C.kt"] {
                 try "source".write(to: dir.appendingPathComponent(name), atomically: true, encoding: .utf8)
             }
@@ -326,7 +330,7 @@ struct AnalysisSnapshotCacheTests {
                 CountingFixtureParser(.swift, fileExtension: "swift"),
                 CountingFixtureParser(.kotlin, fileExtension: "kt")
             ])
-            let store = MCPTestSupport.freshStore()
+            let store = MCPHarness().store
             var cache = AnalysisSnapshotCache(service: service, store: store)
 
             for languages in filteredFirst ? [["swift"], []] : [[], ["swift"]] {
@@ -340,9 +344,9 @@ struct AnalysisSnapshotCacheTests {
     }
 
     @Test func anEditInvalidatesTheSnapshotOfEveryFilter() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let cache = AnalysisSnapshotCache(store: MCPTestSupport.freshStore())
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let cache = AnalysisSnapshotCache(store: MCPHarness().store)
             for languages in [[], ["swift"], ["Swift", "swift"]] {
                 _ = try await cache.artifact(path: dir.path, languageNames: languages)
             }

@@ -256,7 +256,9 @@ class DiagramScreenBase {
     }
 
     /// Chooses `name` in the already-open compare panel and waits for the comparison to load.
-    func compare(against name: String, timeout: TimeInterval = .uiWork, file: StaticString = #filePath, line: UInt = #line) {
+    func compare(
+        against name: String, timeout: TimeInterval = .uiWork, file: StaticString = #filePath, line: UInt = #line
+    ) {
         compareRefRow(name).tapWhenReady("compare ref row \(name)", file: file, line: line)
         compareOperation.waitUntilLoaded(
             "Comparing against \(name)", timeout: timeout,

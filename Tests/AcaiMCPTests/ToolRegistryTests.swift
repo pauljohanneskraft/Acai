@@ -51,16 +51,16 @@ struct ToolRegistryTests {
 
     @Test func unknownToolIsMethodNotFound() async {
         await #expect(throws: MCPError.self) {
-            _ = try await MCPTestSupport.testRegistry.call(name: "acai_nope", arguments: nil)
+            _ = try await MCPHarness().registry.call(name: "acai_nope", arguments: nil)
         }
     }
 
     @Test func missingRequiredArgumentIsInvalidParams() async throws {
         // `acai_dependents` requires `type`; omitting it must be rejected before any analysis runs.
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             await #expect(throws: MCPError.self) {
-                _ = try await MCPTestSupport.testRegistry.call(
+                _ = try await MCPHarness().registry.call(
                     name: "acai_dependents", arguments: ["path": .string(dir.path)])
             }
         }
@@ -76,12 +76,12 @@ struct ToolRegistryTests {
             ("acai_inspect", [:], "types"),
             ("acai_callgraph", ["mode": .string("cycles")], "cycles")
         ]
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             for call in listCalls {
                 var arguments: [String: Value] = ["path": .string(dir.path)]
                 arguments.merge(call.extra) { _, new in new }
-                let result = try await MCPTestSupport.testRegistry.call(name: call.name, arguments: arguments)
+                let result = try await MCPHarness().registry.call(name: call.name, arguments: arguments)
                 let structured = try #require(
                     result.structuredContent, "\(call.name) must attach structuredContent")
                 #expect(
@@ -96,9 +96,9 @@ struct ToolRegistryTests {
     }
 
     @Test func callReturnsBothTextAndStructuredContent() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
-            let result = try await MCPTestSupport.testRegistry.call(
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
+            let result = try await MCPHarness().registry.call(
                 name: "acai_analyze", arguments: ["path": .string(dir.path)])
             #expect(result.structuredContent != nil)
             let text = try #require(result.content.first)
@@ -111,8 +111,8 @@ struct ToolRegistryTests {
     }
 
     @Test func theProductionRegistryStoresUnderTheTemporaryHome() async throws {
-        try await MCPTestSupport.withTempDirectory { dir in
-            try MCPTestSupport.writeSampleSwiftSource(in: dir)
+        try await MCPHarness().withTempDirectory { dir in
+            try MCPHarness().writeSampleSwiftSource(in: dir)
             _ = try await ToolRegistry.standard.call(name: "acai_analyze", arguments: ["path": .string(dir.path)])
 
             let resolved = dir.standardizedFileURL.resolvingSymlinksInPath().path

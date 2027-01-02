@@ -9,7 +9,7 @@ import AcaiQuality
 struct QualityCommandTests {
 
     private func parseQuality(_ arguments: [String]) throws -> AcaiCommand.Quality {
-        try CLITestSupport.parseQuality(arguments)
+        try CLIRunner().parseQuality(arguments)
     }
 
     @Test func parsesRulesAndFlags() throws {
@@ -31,7 +31,7 @@ struct QualityCommandTests {
     }
 
     @Test func baselineDriftAppearsInReport() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let src = dir.appendingPathComponent("src", isDirectory: true)
             try FileManager.default.createDirectory(at: src, withIntermediateDirectories: true)
             try "class A {}\nclass B {}\nclass C { var a: A }\n"
@@ -66,7 +66,7 @@ struct QualityCommandTests {
     }
 
     @Test func defaultBudgetsFlagSmellsInExploreMode() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let source = """
             class Widget {
                 func configure(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) {}
@@ -140,7 +140,7 @@ struct QualityCommandTests {
     }
 
     @Test func failingCheckThrowsNonZeroExit() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let src = dir.appendingPathComponent("src", isDirectory: true)
             try FileManager.default.createDirectory(at: src, withIntermediateDirectories: true)
             try "class A { var b: B }\nclass B {}\n"
@@ -164,7 +164,7 @@ struct QualityCommandTests {
     // MARK: - Movements
 
     @Test func movementsWithoutBaselineIsRejected() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let src = dir.appendingPathComponent("src", isDirectory: true)
             try FileManager.default.createDirectory(at: src, withIntermediateDirectories: true)
             try "class A {}\n".write(to: src.appendingPathComponent("m.swift"), atomically: true, encoding: .utf8)
@@ -175,13 +175,13 @@ struct QualityCommandTests {
             await #expect {
                 try await cmd.run()
             } throws: { error in
-                CLITestSupport.message(for: error).contains("require --baseline")
+                CLIRunner().message(for: error).contains("require --baseline")
             }
         }
     }
 
     @Test func movementRegressionFailsBuild() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let src = dir.appendingPathComponent("src", isDirectory: true)
             try FileManager.default.createDirectory(at: src, withIntermediateDirectories: true)
             // Current: Hub depends on X and Y (fanOut 2) — worse than the baseline's 1.
@@ -217,7 +217,7 @@ struct QualityCommandTests {
     }
 
     @Test func exploreSuppressesExitCode() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let src = dir.appendingPathComponent("src", isDirectory: true)
             try FileManager.default.createDirectory(at: src, withIntermediateDirectories: true)
             try "class A { var b: B }\nclass B {}\n"
@@ -235,8 +235,8 @@ struct QualityCommandTests {
     }
 
     @Test func healthFieldReflectsLowTrustParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeLowTrustSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("quality.json")
             var cmd = try parseQuality(
                 ["--source", dir.path, "--language", "swift", "--explore", "--format", "json", "--output", output.path])
@@ -248,8 +248,8 @@ struct QualityCommandTests {
     }
 
     @Test func healthFieldIsPerfectOnCleanParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("quality.json")
             var cmd = try parseQuality(
                 ["--source", dir.path, "--language", "swift", "--explore", "--format", "json", "--output", output.path])

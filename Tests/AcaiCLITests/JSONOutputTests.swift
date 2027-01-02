@@ -25,7 +25,7 @@ struct JSONOutputTests {
     }
 
     private func withArtifact(_ body: (CodeArtifact) throws -> Void) async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             try """
             class First { let second = Second(); func run() { second.save() } }
             class Second { let third = Third(); func save() {} }
@@ -152,10 +152,10 @@ struct JSONOutputTests {
     }
 
     private func withSourceDirectory(_ body: (_ source: URL, _ outputs: URL) async throws -> Void) async throws {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             let source = directory.appendingPathComponent("source")
             try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
-            try CLITestSupport.writeSampleSwiftSource(in: source)
+            try CLIRunner().writeSampleSwiftSource(in: source)
             try await body(source, directory)
         }
     }

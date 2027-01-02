@@ -63,7 +63,7 @@ struct HotspotsCommandTests {
     }
 
     private func withFixtureRepository<T>(_ body: (URL) async throws -> T) async throws -> T {
-        try await CLITestSupport.withTempDirectory { directory in
+        try await CLIRunner().withTempDirectory { directory in
             try Fixture(directory: directory).build()
             return try await body(directory)
         }
@@ -73,7 +73,7 @@ struct HotspotsCommandTests {
     func ranksTheChurnedComplexFile() async throws {
         try await withFixtureRepository { directory in
             let output = directory.appendingPathComponent("hotspots.json")
-            var command = try CLITestSupport.parseHotspots(
+            var command = try CLIRunner().parseHotspots(
                 ["--source", directory.path, "--language", "swift", "--format", "json",
                  "--output", output.path])
             try await command.run()
@@ -95,7 +95,7 @@ struct HotspotsCommandTests {
     func humanReportNamesTheHotspot() async throws {
         try await withFixtureRepository { directory in
             let output = directory.appendingPathComponent("hotspots.txt")
-            var command = try CLITestSupport.parseHotspots(
+            var command = try CLIRunner().parseHotspots(
                 ["--source", directory.path, "--language", "swift", "--commits", "10",
                  "--output", output.path])
             try await command.run()
@@ -112,7 +112,7 @@ struct HotspotsCommandTests {
     func topLimitsTheList() async throws {
         try await withFixtureRepository { directory in
             let output = directory.appendingPathComponent("hotspots.json")
-            var command = try CLITestSupport.parseHotspots(
+            var command = try CLIRunner().parseHotspots(
                 ["--source", directory.path, "--language", "swift", "--format", "json",
                  "--top", "1", "--output", output.path])
             try await command.run()
@@ -125,16 +125,16 @@ struct HotspotsCommandTests {
 
     @Test("A directory outside a git checkout says churn needs history, rather than reporting nothing")
     func nonRepositoryDirectoryIsAnError() async throws {
-        try await CLITestSupport.withTempDirectory { directory in
-            try CLITestSupport.writeSampleSwiftSource(in: directory)
-            var command = try CLITestSupport.parseHotspots(
+        try await CLIRunner().withTempDirectory { directory in
+            try CLIRunner().writeSampleSwiftSource(in: directory)
+            var command = try CLIRunner().parseHotspots(
                 ["--source", directory.path, "--language", "swift"])
 
             do {
                 try await command.run()
                 Issue.record("Expected a failure naming the missing history.")
             } catch {
-                let message = CLITestSupport.message(for: error)
+                let message = CLIRunner().message(for: error)
                 #expect(message.contains("not inside a git checkout"))
                 #expect(message.contains("commit history"))
             }
@@ -143,21 +143,21 @@ struct HotspotsCommandTests {
 
     @Test("A missing source directory is rejected before any history walk")
     func missingSourceDirectoryIsRejected() async throws {
-        var command = try CLITestSupport.parseHotspots(["--source", CLITestSupport.nonexistentPath()])
+        var command = try CLIRunner().parseHotspots(["--source", CLIRunner().nonexistentPath()])
         await #expect(throws: (any Error).self) { try await command.run() }
     }
 
     @Test("--commits must be at least 1")
     func commitsMustBePositive() throws {
         #expect(throws: (any Error).self) {
-            try CLITestSupport.parseHotspots(["--source", "/tmp", "--commits", "0"])
+            try CLIRunner().parseHotspots(["--source", "/tmp", "--commits", "0"])
         }
     }
 
     @Test("--top must be at least 1")
     func topMustBePositive() throws {
         #expect(throws: (any Error).self) {
-            try CLITestSupport.parseHotspots(["--source", "/tmp", "--top", "0"])
+            try CLIRunner().parseHotspots(["--source", "/tmp", "--top", "0"])
         }
     }
 

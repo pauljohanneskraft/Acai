@@ -13,17 +13,17 @@ import AcaiTestSupport
 ///
 /// Cross-platform on purpose: this target avoids `AcaiRender`, so the DOT goldens are exercised
 /// on Linux too. The proof PNGs are validated separately (macOS-only) in `AcaiRenderTests`.
-enum ExampleExports {
+struct ExampleExports {
 
-    static func examples(_ components: String...) -> URL {
+    func examples(_ components: String...) -> URL {
         components.reduce(RepositoryPaths().examples) { $0.appendingPathComponent($1) }
     }
 
-    static func golden(_ url: URL) throws -> String {
+    func golden(_ url: URL) throws -> String {
         try String(contentsOf: url, encoding: .utf8)
     }
 
-    static func analyze(_ directory: URL, language: CodeArtifact.SourceLanguage) async throws -> CodeArtifact {
+    func analyze(_ directory: URL, language: CodeArtifact.SourceLanguage) async throws -> CodeArtifact {
         try await AnalysisService.standard.analyzeProject(at: directory, allowedLanguages: [language])
     }
 }
@@ -47,28 +47,28 @@ struct ClassDiagramExportTests {
 
     @Test("regenerated class DOT matches the checked-in golden", arguments: cases)
     func matchesGolden(stem: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("ClassDiagram"), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("ClassDiagram"), language: language
         )
         // Mirrors DiagramCommand.renderClassDOT with default options.
         let options = ClassDiagramOptions(languages: artifact.standardLanguageResolver)
         let generated = ClassDiagramDOTRenderer(options: options).generate(from: artifact)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("ClassDiagram", "Exports", "\(stem).dot")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("ClassDiagram", "Exports", "\(stem).dot")
         )
         #expect(generated == expected, "Class DOT for \(stem) drifted; regenerate per Examples/README.md")
     }
 
     @Test("regenerated class Mermaid matches the checked-in golden", arguments: cases)
     func matchesMermaidGolden(stem: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("ClassDiagram"), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("ClassDiagram"), language: language
         )
         // Mirrors DiagramCommand.renderClass with `--format mermaid` and default options.
         let options = ClassDiagramOptions(languages: artifact.standardLanguageResolver)
         let generated = ClassDiagramMermaidRenderer(options: options).generate(from: artifact)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("ClassDiagram", "Exports", "\(stem).mmd")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("ClassDiagram", "Exports", "\(stem).mmd")
         )
         #expect(generated == expected, "Class Mermaid for \(stem) drifted; regenerate per Examples/README.md")
     }
@@ -98,15 +98,15 @@ struct SequenceDiagramExportTests {
     func matchesGolden(
         stem: String, language: CodeArtifact.SourceLanguage, entry: (typeName: String, methodName: String)
     ) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("SequenceDiagram"), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("SequenceDiagram"), language: language
         )
         // Mirrors DiagramCommand.renderSequenceDOT for the language's entry point with defaults.
         let diagram = SequenceDiagramBuilder(entryPoint: entry, maxDepth: 5, typeMapping: [:]).build(from: artifact)
         #expect(!diagram.participants.isEmpty, "\(stem) sequence trace produced no participants")
         let generated = SequenceDiagramDOTRenderer().render(diagram)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("SequenceDiagram", "Exports", "\(stem).dot")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("SequenceDiagram", "Exports", "\(stem).dot")
         )
         #expect(generated == expected, "Sequence DOT for \(stem) drifted; regenerate per Examples/README.md")
     }
@@ -115,14 +115,14 @@ struct SequenceDiagramExportTests {
     func matchesMermaidGolden(
         stem: String, language: CodeArtifact.SourceLanguage, entry: (typeName: String, methodName: String)
     ) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("SequenceDiagram"), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("SequenceDiagram"), language: language
         )
         let diagram = SequenceDiagramBuilder(entryPoint: entry, maxDepth: 5, typeMapping: [:]).build(from: artifact)
         #expect(!diagram.participants.isEmpty, "\(stem) sequence trace produced no participants")
         let generated = SequenceDiagramMermaidRenderer().render(diagram)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("SequenceDiagram", "Exports", "\(stem).mmd")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("SequenceDiagram", "Exports", "\(stem).mmd")
         )
         #expect(generated == expected, "Sequence Mermaid for \(stem) drifted; regenerate per Examples/README.md")
     }
@@ -150,30 +150,30 @@ struct PackageDiagramExportTests {
 
     @Test("regenerated package DOT matches the checked-in golden", arguments: cases)
     func matchesGolden(stem: String, dir: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("PackageDiagram", dir), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("PackageDiagram", dir), language: language
         )
         // Mirrors DiagramCommand.renderPackage (enriched + default theme/font).
         let diagram = PackageDiagramBuilder().build(
             from: artifact.enriched(using: artifact.standardLanguageResolver))
         #expect(diagram.nodes.count == 2, "\(stem) package diagram should have Core + Banking modules")
         let generated = PackageDiagramDOTRenderer().render(diagram)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("PackageDiagram", "Exports", "\(stem).dot")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("PackageDiagram", "Exports", "\(stem).dot")
         )
         #expect(generated == expected, "Package DOT for \(stem) drifted; regenerate per Examples/README.md")
     }
 
     @Test("regenerated package Mermaid matches the checked-in golden", arguments: cases)
     func matchesMermaidGolden(stem: String, dir: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("PackageDiagram", dir), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("PackageDiagram", dir), language: language
         )
         let diagram = PackageDiagramBuilder().build(
             from: artifact.enriched(using: artifact.standardLanguageResolver))
         let generated = PackageDiagramMermaidRenderer().render(diagram)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("PackageDiagram", "Exports", "\(stem).mmd")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("PackageDiagram", "Exports", "\(stem).mmd")
         )
         #expect(generated == expected, "Package Mermaid for \(stem) drifted; regenerate per Examples/README.md")
     }
@@ -188,15 +188,15 @@ struct ModuleCouplingExportTests {
     @Test("regenerated coupling DOT matches the checked-in golden",
           arguments: PackageDiagramExportTests.cases)
     func matchesGolden(stem: String, dir: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("PackageDiagram", dir), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("PackageDiagram", dir), language: language
         )
         // Mirrors ModuleCouplingTextExporter (enriched + default theme/font), as DiagramCommand calls it.
         let diagram = PackageDiagramBuilder().build(
             from: artifact.enriched(using: artifact.standardLanguageResolver))
         let generated = ModuleCouplingDOTRenderer().render(diagram)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("PackageDiagram", "Exports", "\(stem).coupling.dot")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("PackageDiagram", "Exports", "\(stem).coupling.dot")
         )
         #expect(generated == expected, "Coupling DOT for \(stem) drifted; regenerate per Examples/README.md")
     }
@@ -204,14 +204,14 @@ struct ModuleCouplingExportTests {
     @Test("regenerated coupling Mermaid matches the checked-in golden",
           arguments: PackageDiagramExportTests.cases)
     func matchesMermaidGolden(stem: String, dir: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("PackageDiagram", dir), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("PackageDiagram", dir), language: language
         )
         let diagram = PackageDiagramBuilder().build(
             from: artifact.enriched(using: artifact.standardLanguageResolver))
         let generated = ModuleCouplingMermaidRenderer().render(diagram)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("PackageDiagram", "Exports", "\(stem).coupling.mmd")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("PackageDiagram", "Exports", "\(stem).coupling.mmd")
         )
         #expect(generated == expected, "Coupling Mermaid for \(stem) drifted; regenerate per Examples/README.md")
     }
@@ -237,28 +237,28 @@ struct CallGraphExportTests {
 
     @Test("regenerated call-graph DOT matches the checked-in golden", arguments: cases)
     func matchesGolden(stem: String, dir: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("CallGraph", dir), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("CallGraph", dir), language: language
         )
         // Mirrors DiagramCommand.callGraphExport (whole-codebase scope, default title/theme).
         let graph = CallGraphBuilder(scope: .wholeCodebase, title: "Call graph").build(from: artifact)
         #expect(!graph.edges.isEmpty, "\(stem) call graph produced no edges")
         let generated = CallGraphDOTRenderer().render(graph)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("CallGraph", "Exports", "\(stem).dot")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("CallGraph", "Exports", "\(stem).dot")
         )
         #expect(generated == expected, "Call-graph DOT for \(stem) drifted; regenerate per Examples/README.md")
     }
 
     @Test("regenerated call-graph Mermaid matches the checked-in golden", arguments: cases)
     func matchesMermaidGolden(stem: String, dir: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("CallGraph", dir), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("CallGraph", dir), language: language
         )
         let graph = CallGraphBuilder(scope: .wholeCodebase, title: "Call graph").build(from: artifact)
         let generated = CallGraphMermaidRenderer().render(graph)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("CallGraph", "Exports", "\(stem).mmd")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("CallGraph", "Exports", "\(stem).mmd")
         )
         #expect(generated == expected, "Call-graph Mermaid for \(stem) drifted; regenerate per Examples/README.md")
     }
@@ -285,29 +285,29 @@ struct StateDiagramExportTests {
 
     @Test("regenerated state DOT matches the checked-in golden", arguments: cases)
     func matchesGolden(stem: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("StateDiagram"), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("StateDiagram"), language: language
         )
         // Mirrors DiagramCommand.renderStateDOT (resolvingExtensions + default maxStates/theme).
         let configuration = StateDiagramConfiguration(typeName: "Download", variableName: "state")
         let diagram = try StateDiagramBuilder(configuration: configuration).build(from: artifact.resolvingExtensions())
         let generated = StateDiagramDOTRenderer().render(diagram)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("StateDiagram", "Exports", "\(stem).dot")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("StateDiagram", "Exports", "\(stem).dot")
         )
         #expect(generated == expected, "State DOT for \(stem) drifted; regenerate per Examples/README.md")
     }
 
     @Test("regenerated state Mermaid matches the checked-in golden", arguments: cases)
     func matchesMermaidGolden(stem: String, language: CodeArtifact.SourceLanguage) async throws {
-        let artifact = try await ExampleExports.analyze(
-            ExampleExports.examples("StateDiagram"), language: language
+        let artifact = try await ExampleExports().analyze(
+            ExampleExports().examples("StateDiagram"), language: language
         )
         let configuration = StateDiagramConfiguration(typeName: "Download", variableName: "state")
         let diagram = try StateDiagramBuilder(configuration: configuration).build(from: artifact.resolvingExtensions())
         let generated = StateDiagramMermaidRenderer().render(diagram)
-        let expected = try ExampleExports.golden(
-            ExampleExports.examples("StateDiagram", "Exports", "\(stem).mmd")
+        let expected = try ExampleExports().golden(
+            ExampleExports().examples("StateDiagram", "Exports", "\(stem).mmd")
         )
         #expect(generated == expected, "State Mermaid for \(stem) drifted; regenerate per Examples/README.md")
     }

@@ -49,9 +49,9 @@ struct EnumArgumentTests {
     }
 
     @Test func everyEnumValuedArgumentIsRejectedWhenUnrecognised() async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
-            try MCPTestSupport.writeSampleSwiftSource(in: directory)
-            let registry = MCPTestSupport.testRegistry
+        try await MCPHarness().withTempDirectory { directory in
+            try MCPHarness().writeSampleSwiftSource(in: directory)
+            let registry = MCPHarness().registry
             var checked: Set<String> = []
             for tool in registry.tools {
                 let properties = try #require(tool.inputSchema.objectValue?["properties"]?.objectValue)
@@ -85,32 +85,32 @@ struct EnumArgumentTests {
     }
 
     @Test func selectorFacetsAreRejectedRatherThanDroppedAndWidenedToEverything() async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
-            try MCPTestSupport.writeSampleSwiftSource(in: directory)
-            let registry = MCPTestSupport.testRegistry
+        try await MCPHarness().withTempDirectory { directory in
+            try MCPHarness().writeSampleSwiftSource(in: directory)
+            let harness = MCPHarness()
             for name in ["kind", "minAccess", "memberKind"] {
                 let message = try #require(
                     await rejection(
                         of: name, as: .string("no-such-value"), on: "acai_inspect",
-                        in: directory, registry: registry))
+                        in: directory, registry: harness.registry))
                 #expect(message.contains("must be one of"))
             }
-            let value = try await MCPTestSupport.call(
-                "acai_inspect", on: registry, path: directory, ["kind": .string("protocol")])
+            let value = try await harness.call(
+                "acai_inspect", path: directory, ["kind": .string("protocol")])
             #expect(value.objectValue?["types"]?.arrayValue?.isEmpty == true)
         }
     }
 
     @Test func recognisedValuesStillSelectTheirMode() async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
-            try MCPTestSupport.writeSampleSwiftSource(in: directory)
-            let registry = MCPTestSupport.testRegistry
-            let deadCode = try await MCPTestSupport.call(
-                "acai_callgraph", on: registry, path: directory, ["mode": .string("deadcode")])
+        try await MCPHarness().withTempDirectory { directory in
+            try MCPHarness().writeSampleSwiftSource(in: directory)
+            let harness = MCPHarness()
+            let deadCode = try await harness.call(
+                "acai_callgraph", path: directory, ["mode": .string("deadcode")])
             #expect(deadCode.objectValue?["deadCode"] != nil)
-            let result = try await MCPTestSupport.callResult(
-                "acai_diagram", on: registry, path: directory, ["notation": .string("dot")])
-            #expect(MCPTestSupport.firstText(result).contains("digraph"))
+            let result = try await harness.callResult(
+                "acai_diagram", path: directory, ["notation": .string("dot")])
+            #expect(MCPHarness().firstText(result).contains("digraph"))
         }
     }
 
@@ -124,9 +124,9 @@ struct EnumArgumentTests {
     }
 
     @Test func languagesTypoIsRejectedEvenAlongsideAKnownName() async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
-            try MCPTestSupport.writeSampleSwiftSource(in: directory)
-            let registry = MCPTestSupport.testRegistry
+        try await MCPHarness().withTempDirectory { directory in
+            try MCPHarness().writeSampleSwiftSource(in: directory)
+            let registry = MCPHarness().registry
             for languages: Value in [.array([.string("swfit")]), .array([.string("swift"), .string("swfit")])] {
                 let message = try #require(
                     await rejection(
@@ -143,10 +143,10 @@ struct EnumArgumentTests {
     }
 
     @Test func languagesAcceptsAKnownNameInAnyCase() async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
-            try MCPTestSupport.writeSampleSwiftSource(in: directory)
-            let value = try await MCPTestSupport.call(
-                "acai_inspect", on: MCPTestSupport.testRegistry, path: directory,
+        try await MCPHarness().withTempDirectory { directory in
+            try MCPHarness().writeSampleSwiftSource(in: directory)
+            let value = try await MCPHarness().call(
+                "acai_inspect", path: directory,
                 ["languages": .array([.string("Swift")])])
             #expect(value.objectValue?["types"]?.arrayValue?.isEmpty == false)
         }
@@ -154,7 +154,7 @@ struct EnumArgumentTests {
 
     @Test func theLanguagesSchemaListIsTheResolversNames() throws {
         let names = SourceLanguageResolver().names.map(Value.string)
-        for tool in MCPTestSupport.testRegistry.tools {
+        for tool in MCPHarness().registry.tools {
             let property = tool.inputSchema.objectValue?["properties"]?.objectValue?["languages"]
             let items = try #require(property?.objectValue?["items"]?.objectValue, "\(tool.name)")
             #expect(items["enum"]?.arrayValue == names, "\(tool.name)")
@@ -163,10 +163,10 @@ struct EnumArgumentTests {
 
     #if os(macOS)
     @Test func deprecatedDefaultThemeStillRenders() async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
-            try MCPTestSupport.writeSampleSwiftSource(in: directory)
-            let result = try await MCPTestSupport.callResult(
-                "acai_image", on: MCPTestSupport.testRegistry, path: directory,
+        try await MCPHarness().withTempDirectory { directory in
+            try MCPHarness().writeSampleSwiftSource(in: directory)
+            let result = try await MCPHarness().callResult(
+                "acai_image", path: directory,
                 ["kind": .string("class"), "theme": .string("default")])
             guard case let .image(data, mimeType, _, _) = try #require(result.content.first) else {
                 Issue.record("expected image content")

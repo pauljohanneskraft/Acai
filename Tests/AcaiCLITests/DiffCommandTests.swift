@@ -38,7 +38,7 @@ struct DiffCommandTests {
     }
 
     @Test func runReportsAddedAndRemovedEdges() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let before = dir.appendingPathComponent("before", isDirectory: true)
             let after = dir.appendingPathComponent("after", isDirectory: true)
             try FileManager.default.createDirectory(at: before, withIntermediateDirectories: true)
@@ -61,7 +61,7 @@ struct DiffCommandTests {
     }
 
     @Test func runReportsFreeFunctionChanges() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let before = dir.appendingPathComponent("before", isDirectory: true)
             let after = dir.appendingPathComponent("after", isDirectory: true)
             try FileManager.default.createDirectory(at: before, withIntermediateDirectories: true)
@@ -87,13 +87,13 @@ struct DiffCommandTests {
     }
 
     @Test func healthFieldIsPerfectOnCleanParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let before = dir.appendingPathComponent("before", isDirectory: true)
             let after = dir.appendingPathComponent("after", isDirectory: true)
             try FileManager.default.createDirectory(at: before, withIntermediateDirectories: true)
             try FileManager.default.createDirectory(at: after, withIntermediateDirectories: true)
-            try CLITestSupport.writeSampleSwiftSource(in: before)
-            try CLITestSupport.writeSampleSwiftSource(in: after)
+            try CLIRunner().writeSampleSwiftSource(in: before)
+            try CLIRunner().writeSampleSwiftSource(in: after)
 
             let outURL = dir.appendingPathComponent("out.json")
             var cmd = try parseDiff([
@@ -109,13 +109,13 @@ struct DiffCommandTests {
     }
 
     @Test func healthFieldReflectsLowTrustParseOnEitherSide() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let before = dir.appendingPathComponent("before", isDirectory: true)
             let after = dir.appendingPathComponent("after", isDirectory: true)
             try FileManager.default.createDirectory(at: before, withIntermediateDirectories: true)
             try FileManager.default.createDirectory(at: after, withIntermediateDirectories: true)
-            try CLITestSupport.writeSampleSwiftSource(in: before)
-            try CLITestSupport.writeLowTrustSwiftSource(in: after)
+            try CLIRunner().writeSampleSwiftSource(in: before)
+            try CLIRunner().writeLowTrustSwiftSource(in: after)
 
             let outURL = dir.appendingPathComponent("out.json")
             var cmd = try parseDiff([
@@ -136,8 +136,8 @@ struct DiffCommandTests {
         let after = dir.appendingPathComponent("after", isDirectory: true)
         try FileManager.default.createDirectory(at: before, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: after, withIntermediateDirectories: true)
-        try CLITestSupport.writeSampleSwiftSource(in: before)
-        try CLITestSupport.writeSampleSwiftSource(in: after)
+        try CLIRunner().writeSampleSwiftSource(in: before)
+        try CLIRunner().writeSampleSwiftSource(in: after)
         try "class Added {}\n".write(
             to: after.appendingPathComponent("Added.swift"), atomically: true, encoding: .utf8)
         return (before, after)
@@ -155,14 +155,14 @@ struct DiffCommandTests {
     }
 
     @Test func diagramIsAFlagAndTakesItsNotationFromNotation() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let dot = try await deltaDiagram(["--notation", "dot"], outputNamed: "delta.txt", in: dir)
             #expect(dot.contains("digraph"))
         }
     }
 
     @Test func aDeltaDiagramWithoutANotationInfersItFromTheOutputExtension() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let dot = try await deltaDiagram([], outputNamed: "delta.dot", in: dir)
             let mermaid = try await deltaDiagram([], outputNamed: "delta.mmd", in: dir)
             #expect(dot.contains("digraph"))
@@ -174,7 +174,7 @@ struct DiffCommandTests {
         #expect {
             _ = try parseDiff(["a", "b", "--package"])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("requires --diagram")
+            CLIRunner().message(for: error).contains("requires --diagram")
         }
     }
 
@@ -182,7 +182,7 @@ struct DiffCommandTests {
         #expect {
             _ = try parseDiff(["a", "b", "--notation", "dot"])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("--notation requires --diagram")
+            CLIRunner().message(for: error).contains("--notation requires --diagram")
         }
     }
 
@@ -213,7 +213,7 @@ struct DiffCommandTests {
     }
 
     @Test func generatedOnlyChangeIsInvisibleByDefault() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let (before, after) = try writeDartSides(in: dir, generatedTypeAddedInNew: "ExtraAdapter")
             let contents = try await diffJSON(
                 ["--source-old", before.path, "--source-new", after.path, "--language", "dart"], in: dir)
@@ -223,7 +223,7 @@ struct DiffCommandTests {
     }
 
     @Test func generatedOnlyChangeSurfacesWithIncludeGenerated() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let (before, after) = try writeDartSides(in: dir, generatedTypeAddedInNew: "ExtraAdapter")
             let contents = try await diffJSON(
                 ["--source-old", before.path, "--source-new", after.path,

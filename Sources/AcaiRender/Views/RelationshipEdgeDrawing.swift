@@ -29,13 +29,14 @@ struct RelationshipEdgeDrawing {
 
         switch edge.kind {
         case .inheritance, .conformance, .extension:
-            let triangle = Path.emptyTriangle(at: end, angle: angle)
+            let triangle = UMLArrowHead(point: end, angle: angle, size: 12).emptyTriangle
             marks.append(Mark(path: triangle, color: palette.edges.decorationFill))
             marks.append(Mark(path: triangle, color: color, stroke: outline))
         case .association, .dependency, .nesting:
-            marks.append(Mark(path: .openArrow(at: end, angle: angle), color: color, stroke: outline))
+            let arrow = UMLArrowHead(point: end, angle: angle, size: 10).openArrow
+            marks.append(Mark(path: arrow, color: color, stroke: outline))
         case .composition, .aggregation:
-            let diamond = Path.filledDiamond(at: start, angle: angle - .pi)
+            let diamond = UMLArrowHead(point: start, angle: angle - .pi, size: 10).filledDiamond
             let fill = edge.kind.isSourceDecorationFilled ? color : palette.edges.decorationFill
             marks.append(Mark(path: diamond, color: fill))
             marks.append(Mark(path: diamond, color: color, stroke: outline))

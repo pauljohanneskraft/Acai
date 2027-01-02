@@ -12,15 +12,18 @@ struct GitTestRepository {
         var description: String { "git \(arguments.joined(separator: " ")) failed: \(output)" }
     }
 
-    static func make(in parent: URL, named name: String = "remote") throws -> GitTestRepository {
-        let repository = GitTestRepository(directory: parent.appendingPathComponent(name, isDirectory: true))
-        try FileManager.default.createDirectory(at: repository.directory, withIntermediateDirectories: true)
-        try repository.git("init", "-q", "--initial-branch=main")
-        try repository.commit("README.md", "hello", message: "initial")
-        try repository.git("checkout", "-q", "-b", "feature")
-        try repository.commit("Feature.swift", "struct Feature {}", message: "feature work")
-        try repository.git("checkout", "-q", "main")
-        return repository
+    init(directory: URL) {
+        self.directory = directory
+    }
+
+    init(in parent: URL, named name: String = "remote") throws {
+        self.init(directory: parent.appendingPathComponent(name, isDirectory: true))
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try git("init", "-q", "--initial-branch=main")
+        try commit("README.md", "hello", message: "initial")
+        try git("checkout", "-q", "-b", "feature")
+        try commit("Feature.swift", "struct Feature {}", message: "feature work")
+        try git("checkout", "-q", "main")
     }
 
     func commit(_ path: String, _ content: String, message: String) throws {

@@ -11,7 +11,7 @@ struct DiagramCommandValidationTests {
         #expect {
             _ = try AcaiCommand.parseAsRoot(["diagram"] + arguments)
         } throws: { error in
-            CLITestSupport.message(for: error).contains(expected)
+            CLIRunner().message(for: error).contains(expected)
         }
     }
 
@@ -105,7 +105,7 @@ struct DiagramCommandValidationTests {
     }
 
     @Test func acceptsInRangeBounds() throws {
-        let cmd = try CLITestSupport.parseDiagram(
+        let cmd = try CLIRunner().parseDiagram(
             ["--source", "/tmp/x", "--max-depth", "100", "--max-states", "1000", "--max-nodes", "1"]
         )
         #expect(cmd.shape.maxDepth == 100)
@@ -114,7 +114,7 @@ struct DiagramCommandValidationTests {
     }
 
     @Test func maxNodesDefaultsTo2000() throws {
-        let cmd = try CLITestSupport.parseDiagram(["--source", "/tmp/x"])
+        let cmd = try CLIRunner().parseDiagram(["--source", "/tmp/x"])
         #expect(cmd.shape.maxNodes == 2000)
     }
 
@@ -123,7 +123,7 @@ struct DiagramCommandValidationTests {
             _ = try AcaiCommand.parseAsRoot(["diagram"])
             Issue.record("expected a validation error")
         } catch {
-            #expect(CLITestSupport.exitCode(for: error) == ExitCode.validationFailure)
+            #expect(CLIRunner().exitCode(for: error) == ExitCode.validationFailure)
         }
     }
 }

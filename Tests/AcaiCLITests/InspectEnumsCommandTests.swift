@@ -8,14 +8,14 @@ struct InspectEnumsCommandTests {
 
     @Test func requiresFromOrSource() throws {
         #expect {
-            _ = try CLITestSupport.parseInspect(["--enums"])
+            _ = try CLIRunner().parseInspect(["--enums"])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Either --from or --source")
+            CLIRunner().message(for: error).contains("Either --from or --source")
         }
     }
 
     @Test func listsCasesWithRawAndAssociatedValues() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
+        try await CLIRunner().withTempDirectory { dir in
             let source = """
             enum Suit: String {
                 case hearts = "H"
@@ -30,7 +30,7 @@ struct InspectEnumsCommandTests {
             try source.write(
                 to: dir.appendingPathComponent("Enums.swift"), atomically: true, encoding: .utf8)
             let output = dir.appendingPathComponent("enums.json")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--enums", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -43,10 +43,10 @@ struct InspectEnumsCommandTests {
     }
 
     @Test func humanInventoryCarriesDocumentationOnTheEnumAndItsCases() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeDocumentedSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeDocumentedSwiftSource(in: dir)
             let output = dir.appendingPathComponent("enums.txt")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--enums",
                  "--format", "human", "--output", output.path])
             try await cmd.run()
@@ -62,10 +62,10 @@ struct InspectEnumsCommandTests {
     }
 
     @Test func noEnumsProducesEmptyList() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("enums.json")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--enums", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -75,10 +75,10 @@ struct InspectEnumsCommandTests {
     }
 
     @Test func healthFieldIsPerfectOnCleanParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("enums.json")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--enums", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)

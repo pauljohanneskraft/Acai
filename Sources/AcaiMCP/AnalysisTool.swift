@@ -26,7 +26,7 @@ extension AnalysisTool {
         return try await cache.artifact(
             path: arguments.requiredString("path"),
             languageNames: languageNames,
-            refresh: try arguments.bool("refresh") ?? false)
+            refresh: try arguments.bool("refresh"))
     }
 
     /// `QualityTool` ORs the argument into its rules' `includeGenerated`, so it uses `resolveArtifact`.
@@ -39,14 +39,14 @@ extension AnalysisTool {
 
     /// Drops generated types unless the call passes `includeGenerated: true`, like `--include-generated`.
     func generatedScoped(_ artifact: CodeArtifact, _ arguments: ToolArguments) throws -> CodeArtifact {
-        let include = try arguments.bool("includeGenerated") ?? false
+        let include = try arguments.bool("includeGenerated")
         return include ? artifact : artifact.filteringGeneratedTypes(using: artifact.standardLanguageResolver)
     }
 
     /// Absent, the built-in curated smell budgets apply; `includeGenerated` only ever widens the rules' key.
     func qualityRules(_ arguments: ToolArguments) throws -> QualityRules {
         var rules = try loadedQualityRules(arguments)
-        rules.includeGenerated = try rules.includeGenerated || (arguments.bool("includeGenerated") ?? false)
+        rules.includeGenerated = try rules.includeGenerated || arguments.bool("includeGenerated")
         return rules
     }
 

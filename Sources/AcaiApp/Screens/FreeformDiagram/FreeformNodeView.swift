@@ -15,7 +15,7 @@ struct FreeformNodeView: View {
         case .note(let text):
             NoteNodeView(name: node.name, text: text, isSelected: isSelected)
         case .actor:
-            LabelNodeView.actor(name: node.name, isSelected: isSelected)
+            LabelNodeView(name: node.name, role: .actor, isSelected: isSelected)
         case .useCase:
             UseCaseNodeView(name: node.name, isSelected: isSelected)
         case .package:
@@ -34,7 +34,7 @@ struct FreeformNodeView: View {
                 style: .subsystem, isSelected: isSelected, size: size
             )
         case .database:
-            LabelNodeView.database(name: node.name, isSelected: isSelected)
+            LabelNodeView(name: node.name, role: .database, isSelected: isSelected)
         case .lifeline(let kind):
             ParticipantHeaderView(name: node.name, kind: kind, isSelected: isSelected)
         case .state(let kind):

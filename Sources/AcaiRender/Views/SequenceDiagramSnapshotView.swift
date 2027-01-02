@@ -327,9 +327,9 @@ public struct SequenceMessageView: View {
     private func arrowHead(at point: CGPoint, angle: CGFloat) -> some View {
         switch message.kind {
         case .synchronous, .create, .destroy:
-            Path.emptyTriangle(at: point, angle: angle, size: 10).fill(color)
+            UMLArrowHead(point: point, angle: angle, size: 10).emptyTriangle.fill(color)
         case .asynchronous, .return:
-            Path.openArrow(at: point, angle: angle, size: 9).stroke(color, lineWidth: 1.5)
+            UMLArrowHead(point: point, angle: angle, size: 9).openArrow.stroke(color, lineWidth: 1.5)
         }
     }
 

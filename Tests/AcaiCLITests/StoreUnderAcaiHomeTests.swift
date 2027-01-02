@@ -11,8 +11,8 @@ struct StoreUnderAcaiHomeTests {
     private let store = FragmentStore.standard
 
     private func withSource(_ body: (_ source: URL, _ name: String) async throws -> Void) async throws {
-        try await CLITestSupport.withTempDirectory { directory in
-            try CLITestSupport.writeSampleSwiftSource(in: directory)
+        try await CLIRunner().withTempDirectory { directory in
+            try CLIRunner().writeSampleSwiftSource(in: directory)
             let name = "acai-home-\(UUID().uuidString)"
             defer {
                 if let manifest = try? store.url(forName: name) { try? FileManager.default.removeItem(at: manifest) }
@@ -97,7 +97,7 @@ struct StoreUnderAcaiHomeTests {
 
             let other = "\(name)-folder"
             defer { try? FileManager.default.removeItem(at: store.url(forName: other)) }
-            try CLITestSupport.writeSampleSwiftSource(in: folder)
+            try CLIRunner().writeSampleSwiftSource(in: folder)
             try writeKotlinFile(in: folder)
             try await runStore([other, folder.path])
             #expect(try await StoredArtifactReference(value: name).load().metadata.filePaths.count == 2)

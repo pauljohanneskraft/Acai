@@ -8,17 +8,17 @@ struct InspectCommandTests {
 
     @Test func requiresFromOrSource() throws {
         #expect {
-            _ = try CLITestSupport.parseInspect([])
+            _ = try CLIRunner().parseInspect([])
         } throws: { error in
-            CLITestSupport.message(for: error).contains("Either --from or --source")
+            CLIRunner().message(for: error).contains("Either --from or --source")
         }
     }
 
     @Test func emitsTypesAndMembersWithLocations() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -31,10 +31,10 @@ struct InspectCommandTests {
     }
 
     @Test func humanReportCarriesDocumentationAsCommentLines() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeDocumentedSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeDocumentedSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.txt")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--format", "human", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -44,10 +44,10 @@ struct InspectCommandTests {
     }
 
     @Test func humanReportLeavesAnUndocumentedDeclarationWithoutAPlaceholder() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeDocumentedSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeDocumentedSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.txt")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--format", "human", "--output", output.path])
             try await cmd.run()
             let lines = try String(contentsOf: output, encoding: .utf8)
@@ -61,10 +61,10 @@ struct InspectCommandTests {
     }
 
     @Test func jsonReportCarriesDocumentationOnTypesAndMembers() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeDocumentedSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeDocumentedSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -75,11 +75,11 @@ struct InspectCommandTests {
     }
 
     @Test func memberFilterNarrowsToMatchingTypes() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
             // No member has 5+ parameters, so the active member filter drops every type.
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift",
                  "--member-kind", "method", "--min-parameters", "5", "--format", "json", "--output", output.path])
             try await cmd.run()
@@ -90,10 +90,10 @@ struct InspectCommandTests {
     }
 
     @Test func healthFieldIsPerfectOnCleanParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeSampleSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeSampleSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)
@@ -104,10 +104,10 @@ struct InspectCommandTests {
     }
 
     @Test func healthFieldReflectsLowTrustParse() async throws {
-        try await CLITestSupport.withTempDirectory { dir in
-            try CLITestSupport.writeLowTrustSwiftSource(in: dir)
+        try await CLIRunner().withTempDirectory { dir in
+            try CLIRunner().writeLowTrustSwiftSource(in: dir)
             let output = dir.appendingPathComponent("inspect.json")
-            var cmd = try CLITestSupport.parseInspect(
+            var cmd = try CLIRunner().parseInspect(
                 ["--source", dir.path, "--language", "swift", "--format", "json", "--output", output.path])
             try await cmd.run()
             let contents = try String(contentsOf: output, encoding: .utf8)

@@ -65,9 +65,9 @@ struct ToolErrorPathTests {
     private func sweep(
         _ body: (any AnalysisTool, ToolRegistry, URL) async throws -> Void
     ) async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
-            try MCPTestSupport.writeSampleSwiftSource(in: directory)
-            let registry = MCPTestSupport.testRegistry
+        try await MCPHarness().withTempDirectory { directory in
+            try MCPHarness().writeSampleSwiftSource(in: directory)
+            let registry = MCPHarness().registry
             // Guards the sweeps themselves: an empty registry would pass every one vacuously.
             #expect(registry.tools.count >= 8)
             for tool in registry.tools {
@@ -152,7 +152,7 @@ struct ToolErrorPathTests {
 
     @Test("An empty required argument is reported as empty rather than as absent")
     func emptyRequiredArgumentIsReportedAsEmpty() async throws {
-        let registry = MCPTestSupport.testRegistry
+        let registry = MCPHarness().registry
         let detail = try #require(
             await rejection(of: "acai_analyze", with: ["path": .string("")], on: registry))
         #expect(detail.contains("'path'"))
@@ -161,9 +161,9 @@ struct ToolErrorPathTests {
 
     @Test("A mistyped selector facet is rejected instead of widening the selection to everything")
     func mistypedSelectorFacetIsRejected() async throws {
-        try await MCPTestSupport.withTempDirectory { directory in
-            try MCPTestSupport.writeSampleSwiftSource(in: directory)
-            let registry = MCPTestSupport.testRegistry
+        try await MCPHarness().withTempDirectory { directory in
+            try MCPHarness().writeSampleSwiftSource(in: directory)
+            let registry = MCPHarness().registry
             for facet in ["module", "type", "stereotype", "annotation"] {
                 let detail = try #require(
                     await rejection(

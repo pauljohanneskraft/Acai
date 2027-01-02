@@ -261,10 +261,17 @@ extension FreeformDiagramNodeKind.CatalogGroup {
 }
 
 extension FreeformDiagram.Node.Content {
-    // swiftlint:disable cyclomatic_complexity
-    /// Lives on `Content`, which already depends on the kind, so that the two form no cycle.
     public init(defaultFor kind: FreeformDiagramNodeKind) {
-        self = switch kind {
+        self = DefaultNodeContent(kind: kind).content
+    }
+}
+
+/// A type of its own, so that the kind doesn't depend on the content, which already depends on it.
+private struct DefaultNodeContent {
+    let kind: FreeformDiagramNodeKind
+
+    var content: FreeformDiagram.Node.Content {
+        switch kind {
         case .type(let tk):
             .type(.init(typeKind: tk))
         case .actor:
@@ -299,5 +306,4 @@ extension FreeformDiagram.Node.Content {
             .state(sk)
         }
     }
-    // swiftlint:enable cyclomatic_complexity
 }

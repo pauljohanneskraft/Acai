@@ -46,7 +46,7 @@ struct QualityTool: AnalysisTool {
             languageResolver: artifact.standardLanguageResolver
         ).evaluate(artifact, baseline: baseline)
 
-        let explore = try arguments.bool("explore") ?? false
+        let explore = try arguments.bool("explore")
         if explore, ruleSet.cycles == nil {
             report.violations += cycleFindings(artifact, scope: scope)
         }
@@ -83,7 +83,7 @@ struct QualityTool: AnalysisTool {
         return try await cache.artifact(
             path: path,
             languageNames: try LanguageListArgument.languages.values(in: arguments),
-            refresh: try arguments.bool("refresh") ?? false)
+            refresh: try arguments.bool("refresh"))
     }
 
     private func cycleFindings(_ artifact: CodeArtifact, scope: CycleScope) -> [Violation] {

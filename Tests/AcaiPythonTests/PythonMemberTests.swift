@@ -136,15 +136,11 @@ struct PythonMemberTests {
             def shadowed(self): pass
         """
         let derived = type(named: "Derived", in: source)
-        func overrides(_ name: String) -> Bool? {
-            derived?.members.first { $0.name == name }?.modifiers.contains(.override)
-        }
-        #expect(overrides("bare") == true)
-        #expect(overrides("viaTyping") == true)
-        #expect(overrides("viaTypingExtensions") == true)
+        #expect(derived?.members.map(\.name) == ["bare", "viaTyping", "viaTypingExtensions", "shadowed"])
         // An undecorated method that shadows a base-class member is an inherent, documented gap:
         // Python has no `override` keyword, so this carries no `.override` modifier.
-        #expect(overrides("shadowed") == false)
+        let overrides = derived?.members.filter { $0.modifiers.contains(.override) }
+        #expect(overrides?.map(\.name) == ["bare", "viaTyping", "viaTypingExtensions"])
     }
 
     @Test func variadicParameters() {

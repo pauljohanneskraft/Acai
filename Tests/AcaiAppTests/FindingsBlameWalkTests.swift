@@ -21,7 +21,7 @@ struct FindingsBlameWalkTests {
     func localFolderIsBlamedAsItsWorkingTree() throws {
         let root = try scratchDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let repository = try GitTestRepository.make(in: root)
+        let repository = try GitTestRepository(in: root)
         try "inserted\nhello".write(
             to: repository.directory.appendingPathComponent("README.md"), atomically: true, encoding: .utf8)
         let codebase = Codebase(name: "Local", directoryPath: repository.directory.path)
@@ -39,7 +39,7 @@ struct FindingsBlameWalkTests {
     func shallowCloneIsReported() throws {
         let root = try scratchDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let repository = try GitTestRepository.make(in: root)
+        let repository = try GitTestRepository(in: root)
         try repository.commit("README.md", "hello again", message: "second")
         let shallow = root.appendingPathComponent("shallow", isDirectory: true)
         try GitTestRepository(directory: root).git(
@@ -70,7 +70,7 @@ struct FindingsBlameWalkTests {
     func cancelledWalkStops() async throws {
         let root = try scratchDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let repository = try GitTestRepository.make(in: root)
+        let repository = try GitTestRepository(in: root)
         let blameWalk = walk(
             Codebase(name: "Local", directoryPath: repository.directory.path),
             ranges: ["README.md": [1...1]], root: root)
