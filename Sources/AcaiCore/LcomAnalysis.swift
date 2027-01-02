@@ -45,7 +45,7 @@ public struct LcomAnalysis {
         var partition = partition(of: members)
         return partition.groups()
             .map { indices in indices.map { members[$0].name }.sorted() }
-            .sorted { ($0.first ?? "") < ($1.first ?? "") }
+            .sorted { $0.lexicographicallyPrecedes($1) }
     }
 
     /// The disjoint-set over member indices, linked by shared field access and mutual self-calls.
