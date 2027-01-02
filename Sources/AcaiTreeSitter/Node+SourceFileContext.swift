@@ -47,8 +47,7 @@ extension Node {
         return arguments.isEmpty ? nil : arguments
     }
 
-    /// Every identifier-like name in this subtree, sorted. Over-captures by design; the engine keeps
-    /// only names that resolve to a known type.
+    /// Every identifier-like name in this subtree, sorted; the engine keeps only those of known types.
     public func referencedTypeNames(in context: SourceFileContext) -> [String] {
         var collector = TypeNameCollector()
         collect(with: NodeRoleTable(NodeRoleTypes(includesTypeNames: true)), readingNamesFrom: context) {

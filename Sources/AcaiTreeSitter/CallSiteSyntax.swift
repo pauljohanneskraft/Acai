@@ -21,8 +21,7 @@ public protocol CallSiteSyntax {
     /// The node types ``localBinding(at:scope:)`` can answer for.
     var localBindingNodeTypes: Set<String> { get }
 
-    /// The name and provably-declared type of the local this node declares, so calls on locals resolve
-    /// (`var x = Foo(); x.method()`). A later binding for the same name wins. Default: no locals.
+    /// The local this node declares and its provable type, so `var x = Foo(); x.method()` resolves. Default: none.
     func localBinding(at node: Node, scope: CallSiteScope) -> (name: String, type: String)?
 }
 
