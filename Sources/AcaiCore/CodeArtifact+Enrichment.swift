@@ -20,8 +20,8 @@ extension CodeArtifact {
     func enrichedAndIndexed(
         using resolver: LanguageConfigurationResolver, counting counter: TypeFlattenCounter?
     ) -> (artifact: CodeArtifact, index: ArtifactIndex) {
-        let merged = resolvingExtensions(counting: counter).resolvingDeferredFieldReads()
-        let modules = ModuleMap(artifact: merged)
+        let modules = ModuleMap(artifact: self)
+        let merged = resolvingExtensions(modules: modules, counting: counter).resolvingDeferredFieldReads()
         var index = ArtifactIndex(types: merged.types, counting: counter)
         let enriched = merged
             .resolvingRelationshipNames(in: &index, modules: modules)

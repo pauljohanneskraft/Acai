@@ -236,7 +236,7 @@ extension CodeArtifact {
     }
 
     public func resolvingExtensions() -> CodeArtifact {
-        resolvingExtensions(counting: nil)
+        resolvingExtensions(modules: ModuleMap(artifact: self), counting: nil)
     }
 
     // MARK: - Generated-Code Filtering

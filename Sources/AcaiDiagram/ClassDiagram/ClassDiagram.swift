@@ -87,7 +87,8 @@ public struct ClassDiagram: Sendable {
         var resultTypes = flatTypes
         if let focus = options.focus {
             let subset = FocusedSubsetBuilder(
-                types: flatTypes, relationships: relationships, configuration: focus
+                types: flatTypes, relationships: relationships, configuration: focus,
+                modules: ModuleMap(artifact: base)
             ).subset
             resultTypes = subset.types
             relationships = subset.relationships

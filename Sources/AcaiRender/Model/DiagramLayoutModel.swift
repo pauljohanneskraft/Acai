@@ -41,11 +41,13 @@ public struct DiagramLayoutModel: Sendable {
             resolved = resolved.filteringGeneratedTypes(using: languages)
         }
 
+        let modules = ModuleMap(artifact: artifact)
         // Prune to the focused subgraph before visibility filtering, so access/relationship
         // toggles apply to the focused set.
         if let focus = configuration.focus {
             let subset = FocusedSubsetBuilder(
-                types: resolved.types, relationships: resolved.relationships, configuration: focus
+                types: resolved.types, relationships: resolved.relationships, configuration: focus,
+                modules: modules
             ).subset
             resolved.types = subset.types
             resolved.relationships = subset.relationships
@@ -67,7 +69,6 @@ public struct DiagramLayoutModel: Sendable {
         // Distinct types can share an id when a language doesn't qualify by module (e.g. two
         // top-level Python classes of the same name in different files); node ids must be unique
         // or downstream `Dictionary(uniqueKeysWithValues:)` layout maps trap. First wins.
-        let modules = ModuleMap(artifact: artifact)
         self.nodes = visibleTypes.map { type in
             let config = languages.configuration(for: type)
             return GeneratedDiagramNode(

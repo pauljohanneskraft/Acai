@@ -6,11 +6,13 @@ struct ImportResolutionTests {
     private let screenPath = "Sources/App/Screen.swift"
 
     private func type(
-        _ name: String, in filePath: String, inheriting supertype: String? = nil, properties: [Member] = []
+        _ name: String, in filePath: String, inheriting supertype: String? = nil, properties: [Member] = [],
+        extending target: String? = nil
     ) -> TypeDeclaration {
         TypeDeclaration(
-            id: name, name: name, qualifiedName: name, kind: .class, accessLevel: .public,
+            id: name, name: name, qualifiedName: name, kind: target == nil ? .class : .extension, accessLevel: .public,
             inheritedTypes: supertype.map { [TypeReference(name: $0)] } ?? [], members: properties,
+            extensionOf: target,
             location: SourceLocation(filePath: filePath, line: 1, column: 1))
     }
 
@@ -153,6 +155,34 @@ struct ImportResolutionTests {
         #expect(supertype(of: "ios/App.Screen", in: artifact) == "ios/Core.Widget")
         #expect(targets(from: "ios/App.Screen", in: artifact) == ["Gadget"])
         #expect(supertype(of: "ios/App.Page", in: artifact) == "web/Net.Client")
+    }
+
+    @Test(arguments: [(["Core"], ["Core"]), (["Kit"], ["Kit"]), (["Core", "Kit"], []), (["Foundation"], [])])
+    func anExtensionExtendsTheImportedModulesType(imports: [String], extended: [String]) {
+        let artifact = enriched(
+            [
+                type("Widget", in: "Sources/Core/Widget.swift"),
+                type("Widget", in: "Sources/Kit/Widget.swift"),
+                type(
+                    "Widget", in: screenPath, inheriting: "Loud",
+                    properties: [property("volume", type: "Int", in: screenPath)], extending: "Widget")
+            ],
+            imports: [screenPath: imports])
+
+        #expect(artifact.types.filter { !$0.members.isEmpty }.map(\.id) == extended.map { "\($0).Widget" })
+        #expect(artifact.relationships.map(\.source) == extended.map { "\($0).Widget" })
+    }
+
+    @Test(arguments: [(["Core"], ["App.Screen"]), (["Foundation"], [])])
+    func onlyAnImportingTypeDependsOnAnotherModulesType(imports: [String], dependents: [String]) {
+        let artifact = enriched(
+            [
+                type("Widget", in: "Sources/Core/Widget.swift"),
+                type("Screen", in: screenPath, properties: [property("widget", type: "Widget", in: screenPath)])
+            ],
+            imports: [screenPath: imports])
+
+        #expect(ImpactAnalysis(artifact: artifact, rootType: "Core.Widget").report.dependents.map(\.id) == dependents)
     }
 
     @Test func mergingKeepsEveryFilesImportsOnce() {
