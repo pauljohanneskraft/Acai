@@ -58,7 +58,7 @@ custom_rules:
   # Operators and the named protocol requirements are allowed; a factory returning `Self` carries a waiver.
   static_function:
     name: "Static function"
-    regex: '(?<!override )\b(?:static|class)(?:\s+@?\w+(?:\(\w+\))?)*?\s+func\s+(?!(?:reduce|dismantleNSView|dismantleUIView)\b)[\w`]'
+    regex: '(?<!override (?:(?:public|open|package) )?)\b(?:static|class)(?:\s+@?\w+(?:\(\w+\))?)*?\s+func\s+(?!(?:reduce|dismantleNSView|dismantleUIView)\b)[\w`]'
     excluded_match_kinds:
       - comment
       - doccomment

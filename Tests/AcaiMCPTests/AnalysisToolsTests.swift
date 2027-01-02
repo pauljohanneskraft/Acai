@@ -80,6 +80,18 @@ struct AnalysisToolsTests {
         }
     }
 
+    @Test(arguments: [("publicVars", "radius"), ("overrides", "draw")])
+    func anInspectMemberFacetKeepsOnlyItsOwnMembers(facet: String, member: String) async throws {
+        try await harness.withTempDirectory { dir in
+            try "public class Circle: Shape { public var radius = 1; override func draw() {} }"
+                .write(to: dir.appendingPathComponent("Circle.swift"), atomically: true, encoding: .utf8)
+            let value = try await harness.call("acai_inspect", path: dir, [facet: .bool(true)])
+            let rows = try #require(value.objectValue?["types"]?.arrayValue)
+            let members = rows.flatMap { $0.objectValue?["members"]?.arrayValue ?? [] }
+            #expect(members.map { $0.objectValue?["name"]?.stringValue } == [member])
+        }
+    }
+
     @Test func dependentsReportsBlastRadiusWithDependents() async throws {
         try await harness.withTempDirectory { dir in
             try harness.writeSampleSwiftSource(in: dir)

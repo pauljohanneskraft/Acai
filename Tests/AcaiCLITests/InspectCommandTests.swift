@@ -89,6 +89,23 @@ struct InspectCommandTests {
         }
     }
 
+    @Test(arguments: [("--public-vars", "radius"), ("--overrides", "draw")])
+    func aMemberFlagKeepsOnlyItsOwnMembers(flag: String, member: String) async throws {
+        try await CLIRunner().withTempDirectory { dir in
+            try "public class Circle: Shape { public var radius = 1; override func draw() {} }"
+                .write(to: dir.appendingPathComponent("Circle.swift"), atomically: true, encoding: .utf8)
+            let output = dir.appendingPathComponent("inspect.json")
+            var cmd = try CLIRunner().parseInspect(
+                ["--source", dir.path, "--language", "swift", flag, "--format", "json", "--output", output.path])
+            try await cmd.run()
+            let report = try #require(
+                try JSONSerialization.jsonObject(with: Data(contentsOf: output)) as? [String: Any])
+            let types = try #require(report["types"] as? [[String: Any]])
+            let members = types.flatMap { $0["members"] as? [[String: Any]] ?? [] }
+            #expect(members.map { $0["name"] as? String } == [member])
+        }
+    }
+
     @Test func healthFieldIsPerfectOnCleanParse() async throws {
         try await CLIRunner().withTempDirectory { dir in
             try CLIRunner().writeSampleSwiftSource(in: dir)
