@@ -107,8 +107,7 @@ struct DartCallSiteSyntax: CallSiteSyntax {
         if let typeId = node.firstChild(withType: "type_identifier") {
             return (name, typeId.text(in: context))
         }
-        // Inferred `var h = Helper()` / `var h = compute()`: a `value` identifier followed by a
-        // `selector` argument part.
+        // `var h = Helper()` is an identifier as `value`, followed by a `selector` holding the arguments.
         guard let value = node.child(byFieldName: "value"), value.nodeType == "identifier",
               node.namedChildren().contains(where: {
                   $0.nodeType == "selector" && $0.firstChild(withType: "argument_part") != nil

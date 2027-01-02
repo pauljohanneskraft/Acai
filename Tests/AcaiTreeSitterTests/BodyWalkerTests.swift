@@ -19,7 +19,8 @@ private struct WalkerCallSyntax: CallSiteSyntax {
         guard let type = node.child(byFieldName: "type"),
               let name = node.child(byFieldName: "declarator")?.child(byFieldName: "name")
         else { return nil }
-        return (name.text(in: context), type.text(in: context))
+        let typeName = type.text(in: context)
+        return (name.text(in: context), typeName == "var" ? "" : typeName)
     }
 }
 
@@ -78,6 +79,17 @@ struct BodyWalkerTests {
         let facts = try facts(in: try #require(JavaFixture(source)))
         #expect(facts.callSites.map(\.methodName) == ["early"])
         #expect(facts.callSites.map(\.receiver) == [.type("Helper")])
+    }
+
+    @Test(arguments: [
+        ("{ First helper = a(); } { Second helper = b(); } helper.go();", "Second"),
+        ("var helper = a(); helper.go();", "Known")
+    ])
+    func theLastLocalWithATypeNamesTheReceiver(statements: String, type: String) throws {
+        let fixture = try #require(JavaFixture("class Service { void run() { \(statements) } }"))
+        let scope = CallSiteScope(knownProperties: ["helper": "Known"])
+        let facts = walker(in: fixture.context).facts(in: try #require(fixture.methodBody("run")), scope: scope)
+        #expect(facts.callSites.map(\.receiver) == [.type(type)])
     }
 
     @Test func aMissingBodyHasNoFacts() throws {
