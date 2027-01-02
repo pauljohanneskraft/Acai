@@ -246,8 +246,12 @@ Narrow a class diagram to one type's neighbourhood.
 
 The full `CodeArtifact` as JSON — or, with `--health`, a trust score over parse diagnostics. Every
 `CodeArtifact` carries a top-level `schemaVersion` integer, so a reader can tell which shape it's
-looking at without guessing from a decode failure; a file written before this field existed reads as
-`schemaVersion: 0`.
+looking at without guessing from a decode failure. An artifact from a build with another shape is not
+read: regenerate it.
+
+`metadata.imports` maps a file's path to the modules it imports. Where a file has an entry, a name in it
+resolves to another module's type only if the file imports that module. Files without an entry, which today
+is every file, may mean a type in any module.
 
 | Flag | Notes |
 | --- | --- |

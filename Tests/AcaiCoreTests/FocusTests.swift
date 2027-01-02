@@ -45,7 +45,8 @@ struct FocusTests {
             includedRelationshipKinds: kinds, includeInterconnections: interconnections
         )
         let result = FocusedSubsetBuilder(
-            types: types, relationships: relationships, configuration: config
+            types: types, relationships: relationships, configuration: config,
+            modules: ModuleMap(roots: [], filePaths: [])
         ).subset
         return (
             Set(result.types.map(\.id)),
@@ -95,7 +96,8 @@ struct FocusTests {
     @Test func unresolvableRootYieldsEmptySubset() {
         let config = FocusConfiguration(rootTypeName: "DoesNotExist")
         let result = FocusedSubsetBuilder(
-            types: types, relationships: relationships, configuration: config
+            types: types, relationships: relationships, configuration: config,
+            modules: ModuleMap(roots: [], filePaths: [])
         ).subset
         #expect(result.types.isEmpty)
         #expect(result.relationships.isEmpty)

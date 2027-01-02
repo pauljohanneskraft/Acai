@@ -278,7 +278,7 @@ Structural delta between two revisions — added/removed types, changed relation
 | `refresh` | boolean | Applies to both sides. |
 | `includeGenerated` | boolean | Applies to both sides before diffing, so a generated type is never reported as added or removed by the filtering itself. Default `false`. |
 
-Note there's no `path` here. **Both sides must be real filesystem paths** — unlike the CLI, a bare stored-analysis name is not resolved. Produce baselines with `acai analyze --output` on the CLI and pass the resulting `.json` path. A baseline whose `schemaVersion` is newer than this build understands is rejected with the found and expected version numbers, rather than being misread.
+Note there's no `path` here. **Both sides must be real filesystem paths** — unlike the CLI, a bare stored-analysis name is not resolved. Produce baselines with `acai analyze --output` on the CLI and pass the resulting `.json` path. A baseline with another `schemaVersion` than this build writes is rejected with the found and expected version numbers, rather than being misread: regenerate it with this build.
 
 Types are matched by **module plus qualified name**, not by artifact id — an id is re-scoped to the file path as soon as a second file declares the same name, and always for a file-private type, so a new same-named type or a renamed file leaves an untouched type unchanged. Relationship endpoints resolve through the same match. The file path separates two declarations of one qualified name inside one module and nothing else.
 

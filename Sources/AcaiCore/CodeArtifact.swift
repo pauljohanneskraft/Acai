@@ -1,11 +1,10 @@
 public struct CodeArtifact: Codable, Equatable, Hashable, Sendable {
     /// The shape this build writes. Bump on any change a reader could misinterpret (a field made
     /// optional, a meaning changed under the same name, a new enum case an older reader defaults).
-    public static let currentSchemaVersion = 5
+    public static let currentSchemaVersion = 6
 
     /// Which shape this artifact follows — not `metadata.toolVersion`, which says which binary wrote
-    /// it: two tool versions can share a schema. Missing on disk (written before this field existed)
-    /// decodes as `0`, which every reader accepts.
+    /// it: two tool versions can share a schema. Missing on disk decodes as `0`.
     public var schemaVersion: Int
     public var metadata: Metadata
     public var types: [TypeDeclaration]
@@ -62,6 +61,8 @@ public struct CodeArtifact: Codable, Equatable, Hashable, Sendable {
         /// The project roots discovery claimed, in the order it found them. Empty when the artifact
         /// came straight from a parser, which does no discovery of its own.
         public var discoveredRoots: [DiscoveredRoot]
+        /// By file path. A file without an entry has unknown imports; one with an empty entry imports nothing.
+        public var imports: [String: [Import]]
 
         /// `true` when at least one source file could not be fully parsed
         /// (the best-effort tree contained missing/unexpected nodes).
@@ -72,31 +73,25 @@ public struct CodeArtifact: Codable, Equatable, Hashable, Sendable {
             filePaths: [String] = [],
             toolVersion: String? = nil,
             parseDiagnostics: [ParseDiagnostic] = [],
-            discoveredRoots: [DiscoveredRoot] = []
+            discoveredRoots: [DiscoveredRoot] = [],
+            imports: [String: [Import]] = [:]
         ) {
             self.sourceLanguage = sourceLanguage
             self.filePaths = filePaths
             self.toolVersion = toolVersion
             self.parseDiagnostics = parseDiagnostics
             self.discoveredRoots = discoveredRoots
+            self.imports = imports
         }
+    }
 
-        private enum CodingKeys: String, CodingKey {
-            case sourceLanguage, filePaths, toolVersion, parseDiagnostics, discoveredRoots
-        }
+    /// Something a source file imports.
+    public struct Import: Codable, Equatable, Hashable, Sendable {
+        /// As the source names it, without a project.
+        public var module: String
 
-        /// Hand-written only for `discoveredRoots`: a plain synthesized decoder requires every key,
-        /// which would reject every artifact written before this field existed. `encode(to:)` stays
-        /// synthesized from the same `CodingKeys`, so it still always writes the key (see
-        /// `emptyDiscoveredRootsStillEncodesTheKey`) — only decoding needs the fallback.
-        public init(from decoder: any Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.sourceLanguage = try container.decode(SourceLanguage.self, forKey: .sourceLanguage)
-            self.filePaths = try container.decode([String].self, forKey: .filePaths)
-            self.toolVersion = try container.decodeIfPresent(String.self, forKey: .toolVersion)
-            self.parseDiagnostics = try container.decode([ParseDiagnostic].self, forKey: .parseDiagnostics)
-            self.discoveredRoots =
-                try container.decodeIfPresent([DiscoveredRoot].self, forKey: .discoveredRoots) ?? []
+        public init(module: String) {
+            self.module = module
         }
     }
 
@@ -171,6 +166,7 @@ extension CodeArtifact {
     public var elementCount: Int {
         metadata.filePaths.count + metadata.parseDiagnostics.count + metadata.discoveredRoots.count
             + types.count + relationships.count + freestandingFunctions.count + globalVariables.count
+            + metadata.imports.count
     }
 
     /// Concatenates in one pass; `nil` for no fragments, and a single fragment is adopted without copying.
@@ -193,7 +189,8 @@ extension CodeArtifact {
                 filePaths: accumulated.filePaths,
                 toolVersion: fragments.lazy.compactMap(\.metadata.toolVersion).first,
                 parseDiagnostics: accumulated.parseDiagnostics,
-                discoveredRoots: accumulated.discoveredRoots.removingDuplicates { $0 }
+                discoveredRoots: accumulated.discoveredRoots.removingDuplicates { $0 },
+                imports: accumulated.imports
             ),
             types: accumulated.types,
             relationships: accumulated.relationships,
@@ -206,6 +203,7 @@ extension CodeArtifact {
         var filePaths: [String] = []
         var parseDiagnostics: [ParseDiagnostic] = []
         var discoveredRoots: [DiscoveredRoot] = []
+        var imports: [String: [Import]] = [:]
         var types: [TypeDeclaration] = []
         var relationships: [Relationship] = []
         var freestandingFunctions: [Member] = []
@@ -216,6 +214,7 @@ extension CodeArtifact {
             filePaths.reserveCapacity(fragments.reduce(0) { $0 + $1.metadata.filePaths.count })
             parseDiagnostics.reserveCapacity(fragments.reduce(0) { $0 + $1.metadata.parseDiagnostics.count })
             discoveredRoots.reserveCapacity(fragments.reduce(0) { $0 + $1.metadata.discoveredRoots.count })
+            imports.reserveCapacity(fragments.reduce(0) { $0 + $1.metadata.imports.count })
             types.reserveCapacity(fragments.reduce(0) { $0 + $1.types.count })
             relationships.reserveCapacity(fragments.reduce(0) { $0 + $1.relationships.count })
             freestandingFunctions.reserveCapacity(fragments.reduce(0) { $0 + $1.freestandingFunctions.count })
@@ -226,6 +225,7 @@ extension CodeArtifact {
             filePaths.append(contentsOf: fragment.metadata.filePaths)
             parseDiagnostics.append(contentsOf: fragment.metadata.parseDiagnostics)
             discoveredRoots.append(contentsOf: fragment.metadata.discoveredRoots)
+            imports.merge(fragment.metadata.imports) { ($0 + $1).removingDuplicates { $0 } }
             types.append(contentsOf: fragment.types)
             relationships.append(contentsOf: fragment.relationships)
             freestandingFunctions.append(contentsOf: fragment.freestandingFunctions)
@@ -235,7 +235,7 @@ extension CodeArtifact {
     }
 
     public func resolvingExtensions() -> CodeArtifact {
-        resolvingExtensions(counting: nil)
+        resolvingExtensions(modules: ModuleMap(artifact: self), counting: nil)
     }
 
     // MARK: - Generated-Code Filtering

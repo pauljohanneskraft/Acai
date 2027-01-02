@@ -17,10 +17,10 @@ public final class TypeFlattenCounter: @unchecked Sendable {
 }
 
 extension CodeArtifact {
-    func resolvingExtensions(counting counter: TypeFlattenCounter?) -> CodeArtifact {
+    func resolvingExtensions(modules: ModuleMap, counting counter: TypeFlattenCounter?) -> CodeArtifact {
         let extensions = types.filter { $0.kind == .extension }
         var resolved = ExtensionTargetIndex(
-            types: types.filter { $0.kind != .extension }, counting: counter)
+            types: types.filter { $0.kind != .extension }, modules: modules, counting: counter)
         // Drop any standalone extension edges; conformances are re-derived below so
         // their source is the real target id (never a dangling `extension.*` node).
         var resolvedRelationships = relationships.filter { $0.kind != .extension }
@@ -108,19 +108,21 @@ extension Array where Element == TypeDeclaration {
 struct ExtensionTargetIndex {
     private struct Entry {
         let id: String
-        let module: String
+        let scope: TypeIDScope
         let path: [Int]
     }
 
     private(set) var types: [TypeDeclaration]
+    private let modules: ModuleMap
     private var entries: [Entry] = []
     /// The earliest-registered type per qualified name or id.
     private var entryByExactName: [String: Int] = [:]
     private var entriesBySimpleName: [String: [Int]] = [:]
     private var entriesByUnqualifiedID: [String: [Int]] = [:]
 
-    init(types: [TypeDeclaration], counting counter: TypeFlattenCounter?) {
+    init(types: [TypeDeclaration], modules: ModuleMap, counting counter: TypeFlattenCounter?) {
         self.types = types
+        self.modules = modules
         counter?.recordPass()
         for (offset, type) in types.enumerated() {
             register(type, at: [offset])
@@ -129,7 +131,7 @@ struct ExtensionTargetIndex {
 
     private mutating func register(_ type: TypeDeclaration, at path: [Int]) {
         let index = entries.count
-        entries.append(Entry(id: type.id, module: type.idScope.module, path: path))
+        entries.append(Entry(id: type.id, scope: type.idScope, path: path))
         if entryByExactName[type.qualifiedName] == nil { entryByExactName[type.qualifiedName] = index }
         if entryByExactName[type.id] == nil { entryByExactName[type.id] = index }
         entriesBySimpleName[type.name, default: []].append(index)
@@ -151,16 +153,17 @@ struct ExtensionTargetIndex {
         return entries[target].id
     }
 
-    /// An exact id, else a sole same-module match, else a sole unqualified-id match; never a foreign simple name.
+    /// An exact id, else a sole match in the module, else a sole unqualified-id match in a module the file can name.
     private func targetEntry(for ext: TypeDeclaration, name: String) -> Int? {
         if let exact = entryByExactName[name] { return exact }
         let unqualifiedMatches = entriesByUnqualifiedID[name] ?? []
         var candidates = Set(entriesBySimpleName[name] ?? [])
         candidates.formUnion(unqualifiedMatches)
-        let extModule = ext.idScope.module
-        let sameModuleMatches = candidates.filter { entries[$0].module == extModule }
+        let site = ext.idScope
+        let sameModuleMatches = candidates.filter { entries[$0].scope.module == site.module }
         if sameModuleMatches.count == 1 { return sameModuleMatches.first }
-        guard sameModuleMatches.isEmpty, unqualifiedMatches.count == 1 else { return nil }
-        return unqualifiedMatches[0]
+        guard sameModuleMatches.isEmpty else { return nil }
+        let nameable = unqualifiedMatches.filter { modules.canName(entries[$0].scope, from: site) }
+        return nameable.count == 1 ? nameable[0] : nil
     }
 }

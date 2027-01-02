@@ -134,6 +134,9 @@
     "filePaths" : [
       "shop.kt"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -151,7 +154,7 @@
       "target" : "com.example.shop.Item"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "public",

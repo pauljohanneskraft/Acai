@@ -165,7 +165,7 @@ private struct StoredSchemaVersion: Decodable {
     func mismatch(describedAs description: String) -> ValidationError {
         ValidationError(
             "\(description) was produced by a different Açaí version: it has schema version "
-            + "\(schemaVersion) and this build reads up to \(CodeArtifact.currentSchemaVersion). "
+            + "\(schemaVersion) and this build reads \(CodeArtifact.currentSchemaVersion). "
             + "Update Açaí to read it, or regenerate it with this build."
         )
     }

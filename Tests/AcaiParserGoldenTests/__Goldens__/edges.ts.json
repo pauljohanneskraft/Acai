@@ -84,6 +84,9 @@
     "filePaths" : [
       "edges.ts"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -126,7 +129,7 @@
       "target" : "Entity"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "public",

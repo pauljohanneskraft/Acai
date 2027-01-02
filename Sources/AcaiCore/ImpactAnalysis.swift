@@ -36,6 +36,7 @@ public struct ImpactAnalysis: Sendable {
                 maxDepth: maxDepth,
                 direction: .dependents,
                 includeInterconnections: false),
+            modules: ModuleMap(artifact: artifact),
             index: index).subset
 
         // An unresolvable root yields an empty subset; a resolvable but isolated root yields just

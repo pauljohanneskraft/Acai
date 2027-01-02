@@ -12,6 +12,9 @@
     "filePaths" : [
       "Edges.swift"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -49,7 +52,7 @@
       "target" : "Outer"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "internal",

@@ -726,6 +726,9 @@
     "filePaths" : [
       "module.py"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -734,7 +737,7 @@
   "relationships" : [
 
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "public",

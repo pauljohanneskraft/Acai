@@ -12,6 +12,9 @@
     "filePaths" : [
       "types.dart"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -105,7 +108,7 @@
       "target" : "Meters"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "public",

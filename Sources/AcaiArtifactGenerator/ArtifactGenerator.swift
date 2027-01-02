@@ -35,11 +35,15 @@ public struct ArtifactGenerator: Sendable {
             relationships.append(makeRelationship(random: &random, identifiers: identifiers, namer: &namer))
         }
 
+        let filePaths = identifiers.map { "Sources/Generated/\($0.hashValue.magnitude % 1000).swift" }
         return CodeArtifact(
             metadata: CodeArtifact.Metadata(
                 sourceLanguage: CodeArtifact.SourceLanguage(rawValue: "swift"),
-                filePaths: identifiers.map { "Sources/Generated/\($0.hashValue.magnitude % 1000).swift" },
-                toolVersion: "generator-\(seed)"
+                filePaths: filePaths,
+                toolVersion: "generator-\(seed)",
+                imports: Dictionary(
+                    filePaths.map { ($0, [CodeArtifact.Import(module: "Module\(seed)")]) },
+                    uniquingKeysWith: { first, _ in first })
             ),
             types: types,
             relationships: relationships,

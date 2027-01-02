@@ -123,7 +123,7 @@ struct TypeNameLookup: Sendable {
         let scopes: [[Declaration]] = [
             nameable.filter { $0.scope.filePath == site.scope.filePath },
             nameable.filter { $0.scope.module == site.scope.module },
-            nameable
+            nameable.filter { site.modules?.canName($0.scope, from: site.scope) ?? true }
         ] + (site.modules == nil ? [] : [
             // Languages differ in what else a module's files can name, such as another file's private type.
             declared.filter { $0.scope.filePath == site.scope.filePath },

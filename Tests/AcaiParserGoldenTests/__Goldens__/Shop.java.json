@@ -12,6 +12,9 @@
     "filePaths" : [
       "Shop.java"
     ],
+    "imports" : {
+
+    },
     "parseDiagnostics" : [
 
     ],
@@ -29,7 +32,7 @@
       "target" : "com.example.shop.Item"
     }
   ],
-  "schemaVersion" : 5,
+  "schemaVersion" : 6,
   "types" : [
     {
       "accessLevel" : "packagePrivate",

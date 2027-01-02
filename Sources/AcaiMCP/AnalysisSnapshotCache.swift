@@ -151,12 +151,17 @@ actor AnalysisSnapshotCache {
     nonisolated private func decodeArtifact(at url: URL) throws -> CodeArtifact {
         let artifact: CodeArtifact
         do {
-            artifact = try JSONDecoder().decode(CodeArtifact.self, from: Data(contentsOf: url))
+            let data = try Data(contentsOf: url)
+            if let header = try? JSONDecoder().decode(SchemaHeader.self, from: data) {
+                try validateSchemaVersion(header.schemaVersion, at: url.path)
+            }
+            artifact = try JSONDecoder().decode(CodeArtifact.self, from: data)
+        } catch let error as MCPError {
+            throw error
         } catch {
             throw MCPError.invalidParams(
                 "Could not read an Açaí artifact from \(url.path): \(error.localizedDescription)")
         }
-        try validateSchemaVersion(of: artifact, at: url.path)
         do {
             try AnalysisService.standard.registry.validateLanguages(of: artifact)
         } catch {
@@ -165,13 +170,16 @@ actor AnalysisSnapshotCache {
         return artifact
     }
 
-    /// Rejects an artifact newer than this build understands, naming both versions rather than
-    /// letting the mismatch surface later as some unrelated tool failure.
-    nonisolated private func validateSchemaVersion(of artifact: CodeArtifact, at path: String) throws {
-        guard artifact.schemaVersion <= CodeArtifact.currentSchemaVersion else {
+    private struct SchemaHeader: Decodable {
+        let schemaVersion: Int
+    }
+
+    /// Names both versions, which a failure to decode another version's shape would not.
+    nonisolated private func validateSchemaVersion(_ schemaVersion: Int, at path: String) throws {
+        guard schemaVersion == CodeArtifact.currentSchemaVersion else {
             throw MCPError.invalidParams(
-                "Açaí artifact at \(path) has schema version \(artifact.schemaVersion), but this build of Açaí "
-                + "supports up to \(CodeArtifact.currentSchemaVersion). Regenerate it with a newer build."
+                "Açaí artifact at \(path) has schema version \(schemaVersion), but this build of Açaí "
+                + "reads \(CodeArtifact.currentSchemaVersion). Regenerate it with this build."
             )
         }
     }

@@ -33,7 +33,8 @@ struct MetadataRoundTripTests {
                     sourceDirs: ["web"],
                     isFallback: true
                 )
-            ]
+            ],
+            imports: ["Sources/A/A.swift": [.init(module: "B")], "Sources/B/B.swift": []]
         )
         #expect(try roundTrip(original) == original)
     }
@@ -48,17 +49,13 @@ struct MetadataRoundTripTests {
         #expect(try roundTrip(metadata) == metadata)
     }
 
-    /// An artifact written before `discoveredRoots` existed has no such key at all — not an empty
-    /// array, an absent one. It must still decode, with `discoveredRoots` reading as `[]`, exactly as
-    /// issue #336 requires; a plain synthesized decoder would reject it with `keyNotFound`.
-    @Test func metadataWithoutDiscoveredRootsKeyDecodesAsEmpty() throws {
-        let legacyJSON = Data("""
-        {"sourceLanguage":"swift","filePaths":["A.swift"],"parseDiagnostics":[]}
+    @Test func metadataOfAnEarlierSchemaWithoutImportsIsNotRead() {
+        let earlierJSON = Data("""
+        {"sourceLanguage":"swift","filePaths":["A.swift"],"parseDiagnostics":[],"discoveredRoots":[]}
         """.utf8)
-        let decoded = try JSONDecoder().decode(CodeArtifact.Metadata.self, from: legacyJSON)
-        #expect(decoded.discoveredRoots.isEmpty)
-        #expect(decoded.sourceLanguage == .swift)
-        #expect(decoded.filePaths == ["A.swift"])
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(CodeArtifact.Metadata.self, from: earlierJSON)
+        }
     }
 
     private func roundTrip<T: Codable & Equatable>(_ value: T) throws -> T {

@@ -93,6 +93,7 @@ the existing plugins for a template.
 - ``TypeKind``
 - ``Modifier``
 - ``CodeArtifact/SourceLanguage``
+- ``CodeArtifact/Import``
 - ``SourceLocation``
 
 ### Analysis & metrics

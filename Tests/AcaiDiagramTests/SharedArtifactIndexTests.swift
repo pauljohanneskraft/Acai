@@ -64,7 +64,8 @@ struct SharedArtifactIndexTests {
             == ["Client.run()", "Service.unused()"])
         #expect(FocusedSubsetBuilder(
             types: enriched.types, relationships: enriched.relationships,
-            configuration: FocusConfiguration(rootTypeName: "Client"), index: index
+            configuration: FocusConfiguration(rootTypeName: "Client"),
+            modules: ModuleMap(artifact: enriched), index: index
         ).subset.relationships.isEmpty == false)
     }
 }

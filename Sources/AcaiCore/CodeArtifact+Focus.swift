@@ -46,6 +46,7 @@ public struct FocusedSubsetBuilder {
     let types: [TypeDeclaration]
     let relationships: [Relationship]
     let configuration: FocusConfiguration
+    private let modules: ModuleMap
     private let index: ArtifactIndex
 
     /// `index` must describe `types`; one is built when it is omitted.
@@ -53,12 +54,14 @@ public struct FocusedSubsetBuilder {
         types: [TypeDeclaration],
         relationships: [Relationship],
         configuration: FocusConfiguration,
+        modules: ModuleMap,
         index: ArtifactIndex? = nil
     ) {
         self.index = index ?? ArtifactIndex(types: types)
         self.types = types
         self.relationships = relationships
         self.configuration = configuration
+        self.modules = modules
     }
 
     /// The subset of `types`/`relationships` that falls within the focus.
@@ -73,7 +76,7 @@ public struct FocusedSubsetBuilder {
         let resolved = relationships.map { relationship in
             var resolved = relationship
             resolved.source = index.identity.canonicalName(for: relationship.source)
-            resolved.target = index.resolveTarget(of: resolved, modules: nil).canonicalName
+            resolved.target = index.resolveTarget(of: resolved, modules: modules).canonicalName
             return resolved
         }
 
