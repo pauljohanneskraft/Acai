@@ -7,6 +7,7 @@ struct DiffSide: Sendable {
     let ref: String?
     let source: String?
     let language: [LanguageOption]
+    var store: FragmentStore?
     let generated: GeneratedScope
 
     func validate(named name: String) throws {
@@ -21,7 +22,8 @@ struct DiffSide: Sendable {
 
     func artifact(sharing parses: SharedParses) async throws -> CodeArtifact {
         let artifact = try await ArtifactRequest(
-            from: ref, source: source, language: language, service: AnalysisService.standard.sharing(parses)
+            from: ref, source: source, language: language, store: store,
+            service: AnalysisService.standard.sharing(parses)
         ).resolve()
         return generated.applied(to: artifact)
     }

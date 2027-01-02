@@ -3,7 +3,7 @@ import Foundation
 import AcaiCore
 import AcaiLibrary
 
-/// The shared `--from` / `--source` / `--language` inputs that select the `CodeArtifact` a command
+/// The shared `--from` / `--source` / `--language` / `--cache` inputs that select the `CodeArtifact` a command
 /// operates on, plus the loading and validation logic. `@OptionGroup`-ed into each command.
 struct ArtifactSource: ParsableArguments {
     @Option(name: .long, help: "Name of a stored analysis or path to a .json file.")
@@ -19,6 +19,8 @@ struct ArtifactSource: ParsableArguments {
     ))
     var language: [LanguageOption] = []
 
+    @OptionGroup var parseCache: ParseCacheOption
+
     /// Validates that exactly one of `--from` / `--source` is provided. Call from the command's
     /// `validate()` — ArgumentParser doesn't invoke `validate()` on option groups.
     func validate() throws {
@@ -31,7 +33,7 @@ struct ArtifactSource: ParsableArguments {
     }
 
     func resolve() async throws -> CodeArtifact {
-        try await ArtifactRequest(from: from, source: source, language: language).resolve()
+        try await ArtifactRequest(from: from, source: source, language: language, store: parseCache.store).resolve()
     }
 }
 
@@ -40,6 +42,8 @@ struct ArtifactRequest {
     var from: String?
     var source: String?
     var language: [LanguageOption]
+    /// Where a source directory's parses are reused from and kept; `nil` touches nothing on disk.
+    var store: FragmentStore?
     var service: AnalysisService = .standard
 
     func resolve() async throws -> CodeArtifact {
@@ -53,7 +57,8 @@ struct ArtifactRequest {
             }
             do {
                 artifact = try await service.analyzeProject(
-                    at: url, allowedLanguages: language.map(\.sourceLanguage))
+                    at: url, allowedLanguages: language.map(\.sourceLanguage),
+                    reusing: store.map { AnalysisCache(store: $0, for: url) } ?? .disabled)
             } catch let error as NoSourceFilesError {
                 throw ValidationError(error.commandLineMessage)
             }

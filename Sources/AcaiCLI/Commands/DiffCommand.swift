@@ -39,6 +39,8 @@ extension AcaiCommand {
         ))
         var language: [LanguageOption] = []
 
+        @OptionGroup var parseCache: ParseCacheOption
+
         @OptionGroup var generatedScope: GeneratedScopeOption
 
         @Option(name: .long, help: "Report format: human (default) or json.")
@@ -129,7 +131,9 @@ extension AcaiCommand {
         }
 
         private func side(ref: String?, source: String?) -> DiffSide {
-            DiffSide(ref: ref, source: source, language: language, generated: generatedScope.scope)
+            DiffSide(
+                ref: ref, source: source, language: language, store: parseCache.store,
+                generated: generatedScope.scope)
         }
 
         private func report(for diff: ArtifactDiff, health: HealthCheck.Summary) -> RenderedReport {
